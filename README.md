@@ -80,7 +80,10 @@ plus tôt pour une frappe suivante après retour. Retour supposé à la même vi
 Membres de l'alliance (Attaques, volet au-dessus d'« Envois par joueur ») : ajout d'un joueur sans fiche, à la main
 (pseudo + un château par ligne « X:Y troupe nombre [nom] ») ou par import CSV / Google Sheet au format Player · Coordonnées ·
 Troupes · Nombre (TS à défaut de Nombre). Crée une fiche marquée `membre: true` et ses villes (`fiches/{id}/villes/{x-y}`,
-unités home = total = nombre) ; un joueur déjà existant est complété. Les lignes sans X:Y sont signalées et ignorées.
+unités home = total = nombre) ; un joueur déjà existant est complété. Un château sans X:Y est quand même inscrit (nom de la colonne Coordonnées, ou « Château à préciser » ; un joueur sans
+château en reçoit un) : on peut lui attribuer des attaques, sans calcul de trajet, et son message dit de vérifier dans le
+jeu qu'il arrive à temps. Quand ses X:Y sont donnés plus tard avec le même nom, le même château est complété (les
+attaques déjà attribuées restent liées).
 Les membres apparaissent dans le choix des villes du plan et ont chacun leur fichier texte.
 Message en jeu (Attaques › Envois par joueur) : « Message en jeu (.txt) » pour le joueur choisi, « Un fichier par joueur
 (.zip) » (JSZip chargé à la demande depuis jsDelivr, sinon un téléchargement par joueur) et aperçu copiable. Chaque fichier

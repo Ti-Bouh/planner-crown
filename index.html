@@ -852,14 +852,15 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
         <label class="field"><span class="lbl">Pseudo</span><input id="mem-nom" maxlength="30" placeholder="ex. dect" list="memNoms"></label>
         <datalist id="memNoms"></datalist>
       </div>
-      <label class="field" style="margin-top:8px"><span class="lbl">Châteaux : un par ligne, « X:Y troupe nombre » (le nom de la ville peut suivre)</span>
+      <label class="field" style="margin-top:8px"><span class="lbl">Châteaux : un par ligne, « X:Y troupe nombre nom ». Sans coordonnées : « nom troupe nombre », ou laisse vide</span>
         <textarea id="mem-villes" rows="5" class="manote" style="font-family:var(--f-mono);font-size:12.5px" placeholder="251:449 Vanquisher 100000
 253:447 Horseman 50000 Château nord
-255:450 Praetor 3965"></textarea></label>
+C11_A_002 Vanquisher 90000   (coordonnées inconnues)
+Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <div class="crow"><button type="button" class="primary" id="mem-add">Ajouter / mettre à jour</button><span class="chint" id="mem-addInfo"></span></div>
     </details>
     <details class="madet" id="memImpPanel"><summary>Importer depuis le Google Sheet ou un CSV (Player · Coordonnées · Troupes · Nombre)</summary>
-      <p class="chint">Une ligne par château et par troupe. Colonnes reconnues : Player / Joueur, Coordonnées (X:Y), Troupes, Nombre (à défaut, TS). Les lignes sans coordonnées X:Y sont signalées et ignorées. Pour un Google Sheet : partage « Tous les utilisateurs disposant du lien » en lecteur.</p>
+      <p class="chint">Une ligne par château et par troupe. Colonnes reconnues : Player / Joueur, Coordonnées (X:Y), Troupes, Nombre (à défaut, TS). Une ligne sans coordonnées X:Y est quand même inscrite (château « à préciser » ou nom de la colonne Coordonnées) : on peut lui attribuer des attaques, sans calcul de trajet. Pour un Google Sheet : partage « Tous les utilisateurs disposant du lien » en lecteur.</p>
       <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
         <label class="field"><span class="lbl">Fichier CSV</span><input type="file" id="mem-file" accept=".csv,.txt,text/csv"></label>
         <label class="field" style="flex:1;min-width:260px"><span class="lbl">ou lien du Google Sheet</span><input id="mem-sheet" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
@@ -1822,6 +1823,8 @@ const pCol = fid => `var(--p${pIdx(fid)})`;
 const pSoft = fid => `var(--p${pIdx(fid)}-soft)`;
 const pName = (fid, txt) => `<span class="pn" style="color:${pCol(fid)}">${esc(txt ?? ficheNom(fid))}</span>`;
 const dist = (a, b) => Math.hypot((+a.x)-(+b.x), (+a.y)-(+b.y));
+const hasXY = c => !!c && c.x !== "" && c.x != null && c.y !== "" && c.y != null;
+const xyTxt = c => hasXY(c) ? `${c.x}:${c.y}` : "coordonnées à préciser";
 const affKey = (cid, vid) => cid + "__" + vid;
 function armDelete(btn, fn){
   if (btn.dataset.armed){ fn(); return; }
@@ -1952,9 +1955,9 @@ function fillVilles(fid, sel, c, st){
   st = st || opStats();
   const vw = opVagues.find(x => x.id === (openCell||"").split("__")[1]); const ug = unitGame(vw?.unite);
   const ag = atkUnitG(vw?.unite), heure = normT($("e-heure")?.value || vw?.heure || "");
-  const list = (allCities[fid]||[]).map(x => ({x, r:effRole(x), d:dist(x, c), n:st.used[fid + "/" + x.id]||0, u: ug ? unitCount(x, ug) : -1, f:atkFeas(x, c, ag, heure)}))
+  const list = (allCities[fid]||[]).map(x => ({x, r:effRole(x), d:hasXY(x) ? dist(x, c) : 1e6, n:st.used[fid + "/" + x.id]||0, u: ug ? unitCount(x, ug) : -1, f:atkFeas(x, c, ag, heure)}))
     .sort((p,q) => (ug ? (q.u>0) - (p.u>0) : 0) || ((q.f.ok === true) - (p.f.ok === true)) || (["off","mixte"].includes(q.r) - ["off","mixte"].includes(p.r)) || p.d - q.d);
-  $("e-ville").innerHTML = `<option value="">Choisir…</option>` + list.map(o => `<option value="${esc(o.x.id)}"${o.x.id===sel?" selected":""}>${o.f.ok === false ? "⛔ " : o.f.ok ? "✓ " : ""}${esc(o.x.name)} (${o.x.x}:${o.x.y}) · ${ROLE_LABEL[o.r]}${ug ? (o.u>0 ? ` · ${fmt(o.u)} ${UNIT_COMBO[ug] ? "Ram/Scorpion" : ug}` : ` · sans ${UNIT_COMBO[ug] ? "Ram ni Scorpion" : ug}`) : ""} · ${o.d.toFixed(1)} cases${o.f.trajet != null ? ` · trajet ${dureeTxt(o.f.trajet)}` : ""}${o.f.dep ? ` · partir avant ${atkDepTxt(o.f)}` : ""}${o.f.ok === false ? " · TROP TARD" : ""}${o.f.autreCont ? " · autre continent" : ""}${o.n ? ` · déjà ${o.n}×` : ""}</option>`).join("");
+  $("e-ville").innerHTML = `<option value="">Choisir…</option>` + list.map(o => `<option value="${esc(o.x.id)}"${o.x.id===sel?" selected":""}>${o.f.ok === false ? "⛔ " : o.f.ok ? "✓ " : ""}${esc(o.x.name)} (${xyTxt(o.x)}) · ${ROLE_LABEL[o.r]}${ug ? (o.u>0 ? ` · ${fmt(o.u)} ${UNIT_COMBO[ug] ? "Ram/Scorpion" : ug}` : ` · sans ${UNIT_COMBO[ug] ? "Ram ni Scorpion" : ug}`) : ""}${o.d < 1e6 ? ` · ${o.d.toFixed(1)} cases` : " · trajet inconnu"}${o.f.trajet != null ? ` · trajet ${dureeTxt(o.f.trajet)}` : ""}${o.f.dep ? ` · partir avant ${atkDepTxt(o.f)}` : ""}${o.f.ok === false ? " · TROP TARD" : ""}${o.f.autreCont ? " · autre continent" : ""}${o.n ? ` · déjà ${o.n}×` : ""}</option>`).join("");
   warnVille();
 }
 function warnVille(){
@@ -1968,7 +1971,8 @@ function warnVille(){
   if (city && vw && tg){ const f = atkFeas(city, tg, atkUnitG(vw.unite), normT($("e-heure").value || vw.heure));
     if (f.ok === false) w.unshift(`Trop tard : trajet ${dureeTxt(f.trajet)}, il aurait fallu partir avant ${atkDepTxt(f)}.`);
     else if (f.ok) w.unshift(`Trajet ${dureeTxt(f.trajet)} : partir avant ${atkDepTxt(f)} (dans ${dureeTxt(f.marge)}).`);
-    else if (f.autreCont) w.unshift("Ville sur un autre continent : trajet par la mer non calculé."); }
+    else if (f.autreCont) w.unshift("Ville sur un autre continent : trajet par la mer non calculé.");
+    else if (!hasXY(city)) w.unshift("Coordonnées du château inconnues : pas de calcul de trajet, le joueur vérifiera dans le jeu qu'il arrive à temps."); }
   $("e-warn").textContent = w.join(" ");
 }
 
@@ -1980,7 +1984,7 @@ function renderEnvois(){
   $("envTable").innerHTML = !curOp ? `<tbody><tr><td class="empty">Aucune opération sélectionnée.</td></tr></tbody>`
     : !rows.length ? `<tbody><tr><td class="empty">Aucun envoi attribué à ce joueur pour cette opération.</td></tr></tbody>`
     : `<thead><tr><th>Arrivée</th><th>Vague</th><th>Cible</th><th>Depuis</th><th>Distance</th><th>Statut</th></tr></thead><tbody>` + rows.map(r =>
-      `<tr><td class="mono">${hhmm(r.t)}</td><td><span class="vt vt-${esc(r.v.type)}">${VT_LABEL[r.v.type]||""}</span> ${esc(r.v.unite||"")}${r.a.fake ? ' <span class="fake">fake</span>' : ""}</td><td><b>${esc(r.c.joueur)}</b> <span class="mono">${r.c.x}:${r.c.y}</span></td><td>${r.city ? esc(r.city.name) + ` <span class="mono">${r.city.x}:${r.city.y}</span>` : "ville supprimée"}</td><td class="mono">${r.city ? dist(r.city, r.c).toFixed(1) + " cases" : "—"}</td><td><button type="button" class="stbtn s-${esc(r.a.statut||"prevu")}" data-st="${esc(r.a.id)}">${ST_LABEL[r.a.statut||"prevu"]}</button></td></tr>`).join("") + `</tbody>`;
+      `<tr><td class="mono">${hhmm(r.t)}</td><td><span class="vt vt-${esc(r.v.type)}">${VT_LABEL[r.v.type]||""}</span> ${esc(r.v.unite||"")}${r.a.fake ? ' <span class="fake">fake</span>' : ""}</td><td><b>${esc(r.c.joueur)}</b> <span class="mono">${r.c.x}:${r.c.y}</span></td><td>${r.city ? esc(r.city.name) + ` <span class="mono">${xyTxt(r.city)}</span>` : "ville supprimée"}</td><td class="mono">${hasXY(r.city) ? dist(r.city, r.c).toFixed(1) + " cases" : "—"}</td><td><button type="button" class="stbtn s-${esc(r.a.statut||"prevu")}" data-st="${esc(r.a.id)}">${ST_LABEL[r.a.statut||"prevu"]}</button></td></tr>`).join("") + `</tbody>`;
   $("env-copy").disabled = !rows.length; $("env-copy")._rows = rows; $("env-msg").disabled = !rows.length; $("env-msgall").disabled = !curOp;
   renderShares(rows); renderMsg();
 }
@@ -1996,7 +2000,7 @@ function renderShares(rows){
   const groups = {}; live.forEach(r => { const k = r.a.villeId + "|" + r.t; (groups[k] ||= []).push(r); });
   const date = shareDate(op.date, op.dfmt || "mdy");
   el.innerHTML = Object.values(groups).map((g, i) => { const code = buildShare(g, g[0].t, date); const nf = g.filter(r => r.a.fake).length;
-    return `<div class="share"><div class="sh"><span><b>${esc(g[0].city.name)}</b> <span class="mono">${g[0].city.x}:${g[0].city.y}</span> · arrivée <span class="mono">${hhmm(g[0].t)}</span> · ${g.length - nf} réelle${g.length-nf>1?"s":""}, ${nf} fake${nf>1?"s":""}</span><button type="button" data-share="${i}">Copier le code</button></div><code>${esc(code)}</code>${date ? "" : `<p class="warn">Renseigne la date de l'opération en haut : sans elle, le code est incomplet.</p>`}</div>`; }).join("");
+    return `<div class="share"><div class="sh"><span><b>${esc(g[0].city.name)}</b> <span class="mono">${xyTxt(g[0].city)}</span> · arrivée <span class="mono">${hhmm(g[0].t)}</span> · ${g.length - nf} réelle${g.length-nf>1?"s":""}, ${nf} fake${nf>1?"s":""}</span><button type="button" data-share="${i}">Copier le code</button></div><code>${esc(code)}</code>${date ? "" : `<p class="warn">Renseigne la date de l'opération en haut : sans elle, le code est incomplet.</p>`}</div>`; }).join("");
   el._codes = Object.values(groups).map(g => buildShare(g, g[0].t, date));
 }
 
@@ -2088,7 +2092,7 @@ $("envTable").addEventListener("click", async e => {
 });
 $("env-copy").addEventListener("click", async () => {
   const rows = $("env-copy")._rows || []; const op = ops.find(o => o.id === curOp);
-  const txt = `${op?.nom || "Opération"}${op?.date ? " · " + op.date : ""} · ${ficheNom($("env-fiche").value)}\n` + rows.map(r => `${hhmm(r.t)} · ${VT_LABEL[r.v.type]||""} ${r.v.unite||""} → ${r.c.joueur} ${r.c.x}:${r.c.y} · depuis ${r.city ? r.city.name + " " + r.city.x + ":" + r.city.y : "?"}`).join("\n");
+  const txt = `${op?.nom || "Opération"}${op?.date ? " · " + op.date : ""} · ${ficheNom($("env-fiche").value)}\n` + rows.map(r => `${hhmm(r.t)} · ${VT_LABEL[r.v.type]||""} ${r.v.unite||""} → ${r.c.joueur} ${r.c.x}:${r.c.y} · depuis ${r.city ? r.city.name + " " + xyTxt(r.city) : "?"}`).join("\n");
   try { await navigator.clipboard.writeText(txt); setStatus("Liste copiée."); }
   catch { const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); setStatus("Liste copiée."); } catch { setStatus("Copie refusée : sélectionne la liste à la main."); } ta.remove(); }
 });
@@ -4413,7 +4417,7 @@ async function atkProgram(r){
 function msgRows(fid){ const out = [];
   opCibles.forEach(c => opVagues.forEach(v => { const a = opAff[affKey(c.id, v.id)]; if (!a || !a.villeId || a.fiche !== fid || a.statut === "annule") return;
     const city = cityByRef(fid, a.villeId), t = normT(a.heure || v.heure), op = ops.find(o => o.id === curOp), arr = atkArrAt(op, t), g = atkUnitG(v.unite), vit = g && !NAVAL.includes(g) ? maVit(g) : 0;
-    const tr = city && vit && contOf(+city.x, +city.y) === contOf(+c.x, +c.y) ? dist(city, c) * vit : null;
+    const tr = hasXY(city) && vit && contOf(+city.x, +city.y) === contOf(+c.x, +c.y) ? dist(city, c) * vit : null;
     out.push({c, v, a, city, t, arr, tr, dep:arr && tr != null ? new Date(Math.floor((arr - tr * 6e4) / 6e4) * 6e4) : null}); }));   /* départ arrondi à la minute inférieure */
   return out.sort((p, q) => ((p.dep || p.arr || 0) - (q.dep || q.arr || 0)));
 }
@@ -4425,11 +4429,11 @@ function msgText(fid){
   if (!rows.length) return t + "\nAucun envoi pour toi dans cette opération.\n";
   t += `${rows.length} envoi(s). Dans le jeu, règle l'heure d'arrivée : le départ se calcule tout seul.\n\n`;
   rows.forEach((r, i) => {
-    t += `${i + 1}) ${r.dep ? "Partir avant " + hdep(r.dep) + " depuis " : "Depuis "}${r.city ? `${r.city.name} (${r.city.x}:${r.city.y})` : "ville supprimée"}\n`;
+    t += `${i + 1}) ${r.dep ? "Partir avant " + hdep(r.dep) + " depuis " : "Depuis "}${r.city ? (hasXY(r.city) ? `${r.city.name} (${r.city.x}:${r.city.y})` : (/^Château à préciser/.test(r.city.name) ? "le château de ton choix (vérifie dans le jeu que tu arrives à temps)" : `${r.city.name} (vérifie dans le jeu que tu arrives à temps)`)) : "ville supprimée"}\n`;
     t += `   ${VT_LABEL[r.v.type] || ""} ${UNIT_TEXT[atkUnitG(r.v.unite)] || r.v.unite || ""} -> ${r.c.joueur} ${r.c.x}:${r.c.y}${r.a.fake ? "   FAKE (leurre)" : ""}\n`;
     t += `   Arrivée ${hhmm(r.t)}${r.tr != null ? ` · trajet ${dureeTxt(r.tr)}` : ""}${r.a.note ? ` · ${r.a.note}` : ""}\n`; });
   const live = rows.filter(r => r.city); if (live.length && date){ const groups = {}; live.forEach(r => { const k = r.a.villeId + "|" + r.t; (groups[k] ||= []).push(r); });
-    t += `\nCodes à importer dans le jeu :\n` + Object.values(groups).map(g => `${g[0].city.name} ${g[0].city.x}:${g[0].city.y} · arrivée ${hhmm(g[0].t)}\n${buildShare(g, g[0].t, date)}`).join("\n") + "\n"; }
+    t += `\nCodes à importer dans le jeu :\n` + Object.values(groups).map(g => `${g[0].city.name}${hasXY(g[0].city) ? " " + g[0].city.x + ":" + g[0].city.y : ""} · arrivée ${hhmm(g[0].t)}\n${buildShare(g, g[0].t, date)}`).join("\n") + "\n"; }
   return t;
 }
 const msgFile = fid => `${(ops.find(o => o.id === curOp) || {}).nom || "operation"} - ${ficheNom(fid)}.txt`.replace(/[\\/:*?"<>|]+/g, "-");
@@ -4451,12 +4455,18 @@ function memNum(v){ let t = String(v ?? "").toLowerCase().replace(/\s| | /g, 
 function memXY(v){ const m = String(v ?? "").match(/(\d{1,3})\s*[:;,\s]\s*(\d{1,3})/); return m && +m[1] < 600 && +m[2] < 600 ? {x:+m[1], y:+m[2]} : null; }
 function memTroop(v){ return maUnits(v)[0] || ""; }
 /* regroupe des lignes {joueur, xy, troupe, nombre, nom} par joueur puis par château */
+function memSlug(t){ return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30); }
 function memGroup(lines){ const players = {}, skipped = [];
   lines.forEach(l => { const nom = String(l.joueur || "").trim(); if (!nom) return;
-    const xy = memXY(l.xy); if (!xy){ skipped.push(`${nom} · ${l.xy || "sans coordonnées"}`); return; }
-    const p = players[nom.toLowerCase()] ||= {nom, villes:{}}, k = xy.x + "-" + xy.y, v = p.villes[k] ||= {x:xy.x, y:xy.y, name:"", units:{}};
-    if (l.nom && !v.name) v.name = String(l.nom).trim();
+    const p = players[nom.toLowerCase()] ||= {nom, villes:{}, n:0};
+    const xy = memXY(l.xy), label = String(l.nom || "").trim() || (!xy && String(l.xy || "").trim()) || "";
+    let k, v;
+    if (xy){ k = xy.x + "-" + xy.y; v = p.villes[k] ||= {x:xy.x, y:xy.y, name:"", units:{}}; }
+    else { const nm = label || "Château à préciser" + (Object.values(p.villes).some(z => z.sans && !z.label) ? " " + (++p.n + 1) : "");
+      k = "sans-" + (memSlug(nm) || "chateau"); v = p.villes[k] ||= {x:"", y:"", name:nm, units:{}, sans:true, label:!!label}; }
+    if (label && !v.name) v.name = label;
     const t = memTroop(l.troupe), n = memNum(l.nombre); if (t && n > 0){ const u = v.units[t] ||= {home:0, total:0}; u.home += n; u.total += n; } });
+  Object.values(players).forEach(p => { if (!Object.keys(p.villes).length) p.villes["sans-chateau-a-preciser"] = {x:"", y:"", name:"Château à préciser", units:{}, sans:true}; });
   return {players:Object.values(players), skipped}; }
 function memFicheOf(nom){ const n = nom.trim().toLowerCase(); return fiches.find(f => String(f.nom).trim().toLowerCase() === n || f.id === n); }
 async function memSave(group){
@@ -4467,7 +4477,10 @@ async function memSave(group){
     if (!id){ const slug = p.nom.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "joueur";
       id = fiches.some(x => x.id === slug) ? slug + "-" + Math.random().toString(36).slice(2, 6) : slug;
       await db.doc("fiches/" + id).set({nom:p.nom, creeLe:new Date().toISOString(), membre:true}); nf++; }
-    for (const k in p.villes){ const v = p.villes[k], old = (allCities[id] || []).find(c => c.id === k) || {};
+    for (let k in p.villes){ const v = p.villes[k], have = allCities[id] || [];
+      let old = have.find(c => c.id === k);
+      if (!old && !v.sans){ const twin = have.find(c => !hasXY(c) && v.name && String(c.name).trim().toLowerCase() === v.name.toLowerCase()); if (twin){ old = twin; k = twin.id; } }   /* même château, coordonnées enfin connues */
+      old = old || {};
       const units = {...(old.units || {}), ...v.units}, troops = Object.keys(units).filter(t => (units[t] || {}).total > 0);
       const {id:_oid, ...keep} = old;
       await db.doc(`fiches/${id}/villes/${k}`).set({...keep, name:v.name || old.name || `${v.x}:${v.y}`, x:v.x, y:v.y, units, troops, troopSource:"Membres de l'alliance", majMembre:new Date().toISOString()}); nv++; } }
@@ -4476,7 +4489,7 @@ async function memSave(group){
 function memPrevHtml(g){
   if (!g.players.length && !g.skipped.length) return "Aucune ligne reconnue : vérifie les colonnes Player, Coordonnées, Troupes, Nombre.";
   const tot = p => Object.values(p.villes).reduce((s, v) => s + Object.values(v.units).reduce((a, u) => a + u.total, 0), 0);
-  return `<b>${g.players.length} joueur(s)</b> : ` + g.players.map(p => `${esc(p.nom)}${memFicheOf(p.nom) ? "" : " (nouveau)"} · ${Object.keys(p.villes).length} château(x) · ${fmt(tot(p))} unités`).join(" ; ")
+  return `<b>${g.players.length} joueur(s)</b> : ` + g.players.map(p => { const sv = Object.values(p.villes).filter(v => v.sans).length; return `${esc(p.nom)}${memFicheOf(p.nom) ? "" : " (nouveau)"} · ${Object.keys(p.villes).length} château(x)${sv ? ` dont ${sv} sans coordonnées` : ""} · ${fmt(tot(p))} unités`; }).join(" ; ")
     + (g.skipped.length ? `<br><span style="color:var(--danger,#b3261e)">${g.skipped.length} ligne(s) ignorée(s), coordonnées X:Y manquantes :</span> ${g.skipped.slice(0, 12).map(esc).join(", ")}${g.skipped.length > 12 ? "…" : ""}` : ""); }
 function memRowsToLines(rows){
   const norm = s => maNorm(s), hi = rows.findIndex(r => r.some(c => ["player","joueur","pseudo"].includes(norm(c))));
@@ -4499,12 +4512,14 @@ function renderMembres(){
 }
 $("mem-add").addEventListener("click", async () => {
   const nom = $("mem-nom").value.trim(); if (!nom){ $("mem-addInfo").textContent = "Indique le pseudo."; return; }
-  const lines = $("mem-villes").value.split(/\r?\n/).filter(l => l.trim()).map(l => { const xy = memXY(l), rest = l.replace(/^\s*\(?\d{1,3}\s*[:;,\s]\s*\d{1,3}\)?\s*/, "");
-    const m = rest.match(/^([A-Za-zÀ-ÿ'’]+)\s+([\d\s.,]+k?)\s*(.*)$/i); return {joueur:nom, xy:xy ? xy.x + ":" + xy.y : l, troupe:m ? m[1] : "", nombre:m ? m[2] : "", nom:m ? m[3] : rest}; });
-  if (!lines.length && !memFicheOf(nom)) lines.push({joueur:nom, xy:""});
+  const lines = $("mem-villes").value.split(/\r?\n/).filter(l => l.trim()).map(l => { const xy = memXY(l), rest = xy ? l.replace(/\(?\d{1,3}\s*[:;,\s]\s*\d{1,3}\)?/, " ") : l;
+    let troupe = "", nombre = ""; const left = [];
+    rest.trim().split(/\s+/).forEach(w => { if (!troupe && memTroop(w)) troupe = w; else if (!nombre && /^\d[\d.,]*k?$/i.test(w)) nombre = w; else left.push(w); });
+    return {joueur:nom, xy:xy ? xy.x + ":" + xy.y : "", troupe, nombre, nom:left.join(" ")}; });
+  if (!lines.length) lines.push({joueur:nom, xy:""});
   const g = memGroup(lines);
-  if (!g.players.length && !memFicheOf(nom)){ try { await memSave({players:[{nom, villes:{}}]}); $("mem-addInfo").textContent = `${nom} ajouté, sans château : ajoute ses coordonnées pour pouvoir lui attribuer des attaques.`; } catch(e){ $("mem-addInfo").textContent = "Non enregistré : " + (e.message || e.code); } return; }
-  try { const r = await memSave(g); $("mem-addInfo").textContent = `${nom} : ${r.nv} château(x) enregistré(s).` + (g.skipped.length ? ` Ligne(s) ignorée(s) faute de X:Y : ${g.skipped.join(", ")}.` : ""); $("mem-villes").value = ""; setStatus(`Membre ${nom} enregistré.`); }
+  if (!g.players.length){ try { await memSave({players:[{nom, villes:{}}]}); $("mem-addInfo").textContent = `${nom} ajouté, sans château : ajoute ses coordonnées pour pouvoir lui attribuer des attaques.`; } catch(e){ $("mem-addInfo").textContent = "Non enregistré : " + (e.message || e.code); } return; }
+  try { const r = await memSave(g); const sans = Object.values(g.players[0].villes).filter(v => v.sans).length; $("mem-addInfo").textContent = `${nom} : ${r.nv} château(x) enregistré(s)` + (sans ? `, dont ${sans} sans coordonnées (pas de calcul de trajet tant qu'elles manquent).` : "."); $("mem-villes").value = ""; setStatus(`Membre ${nom} enregistré.`); }
   catch(e){ $("mem-addInfo").textContent = "Non enregistré : " + (e.message || e.code); }
 });
 $("mem-file").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; memShow(memGroup(memRowsToLines(maParseCsvText(await f.text())))); e.target.value = ""; });
