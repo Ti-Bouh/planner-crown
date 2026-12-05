@@ -468,6 +468,8 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .czoom{display:grid;gap:3px}.czbtns{display:flex;gap:4px;align-items:center}.czbtns button{width:32px;padding:4px 0;font-weight:700;font-size:16px;line-height:1}
 #cMap.panning{cursor:grabbing}
 .ctool select,.ctool input:not([type=checkbox]):not([type=range]):not([type=file]),.cform select,.cform input,#cAutres{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#cellEditor .field{min-width:0}#cellEditor #e-ville{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
+.cellbtn .dispo{display:block;font-size:10.5px;font-weight:600;color:#2e7d32;margin-top:2px}.cellbtn .dispo.none{color:#b23a3a}
 /* ---------- carte d'attaque ---------- */
 #maMap{display:block;cursor:pointer;touch-action:none}
 #maMap.panning{cursor:grabbing}
@@ -1820,7 +1822,7 @@ function renderAttaques(){
         h += `<tr><td class="tgt"><div class="tgtname">${esc(c.joueur)}</div><div class="tgtsub"><span class="cont">C${continentOf(c.x,c.y) ?? "?"}</span><span class="mono">${c.x}:${c.y}</span>${c.def ? ` · ${esc(c.def)}` : ""}</div>${c.note ? `<div class="tgtsub">${esc(c.note)}</div>` : ""}<span class="mini"><button type="button" class="link" data-tedit="${esc(c.id)}">modifier</button><button type="button" class="link danger" data-tdel="${esc(c.id)}">suppr.</button></span></td>`;
         vagues.forEach(v => {
           const k = affKey(c.id, v.id), a = opAff[k], open = openCell === k;
-          if (!a || !a.villeId){ h += `<td><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}">${v.prio ? "Prioritaire" : "Libre"}</button></td>`; return; }
+          if (!a || !a.villeId){ const nd = atkDispo(c, v, st); h += `<td><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "Prioritaire" : "Libre"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; return; }
           const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
           h += `<td><button type="button" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${k}" aria-expanded="${open}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + city.x + ":" + city.y : "ville supprimée"}</span><span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""} · ${ST_LABEL[a.statut||"prevu"]}</span></button></td>`;
         });
@@ -1832,6 +1834,28 @@ function renderAttaques(){
   }
   renderEditor(st); renderEnvois(); renderAtkMap();
 }
+
+/* ---- disponibilité à temps : trajet (unité la plus lente de la vague), départ au plus tard, marge par rapport à maintenant ----
+   Arrivée = jour de l'opération + heure de la vague ; sans jour, la prochaine occurrence de cette heure. Vitesses : MA_VIT (page Troops du jeu). */
+function atkArrival(heure){ if (!heure) return null; const op = ops.find(o => o.id === curOp), t = normT(heure);
+  if (op && op.date) return new Date(op.date + "T" + t);
+  const d = new Date(), a = new Date(d.toDateString() + " " + t); if (a < d) a.setDate(a.getDate() + 1); return a; }
+function atkUnitG(u){ let g = unitGame(u); if (g === "Ram" || g === "Scorpion") g = "Ram+Scorpion"; return g; }
+function atkFeas(city, tgt, g, heure){
+  const vit = g && !NAVAL.includes(g) ? maVit(g) : 0; if (!vit || city.x === "" || city.x == null) return {ok:null};
+  if (contOf(+city.x, +city.y) !== contOf(+tgt.x, +tgt.y)) return {ok:null, autreCont:true};
+  const d = dist(city, tgt), trajet = d * vit, arr = atkArrival(heure); if (!arr) return {ok:null, d, trajet};
+  const dep = new Date(arr - trajet * 60000), marge = (dep - Date.now()) / 60000;
+  return {ok:marge >= 0, d, trajet, dep, marge};
+}
+function atkDepTxt(f){ if (!f.dep) return ""; const op = ops.find(o => o.id === curOp); return (op && op.date) || f.dep.toDateString() !== new Date().toDateString() ? hm(f.dep) : hhmm(f.dep.toTimeString().slice(0, 8)); }
+function atkMargeTxt(f){ if (f.ok == null || !f.dep) return ""; return f.ok ? `partir dans ${dureeTxt(f.marge)}` : `trop tard de ${dureeTxt(-f.marge)}`; }
+/* villes capables d'une case : unité présente (ou ville off si troupes inconnues), même continent, encore à temps, pas déjà engagée dans l'opé */
+function atkDispo(c, v, st){ const g = atkUnitG(v.unite); let n = 0;
+  for (const f of fiches) for (const x of (allCities[f.id] || [])){
+    const has = x.units ? (g ? unitCount(x, g) > 0 : ["off","mixte"].includes(effRole(x))) : ["off","mixte"].includes(effRole(x)); if (!has) continue;
+    if ((st.used[f.id + "/" + x.id] || 0) > 0) continue; const r = atkFeas(x, c, g, normT(v.heure)); if (r.ok) n++; }
+  return n; }
 
 function renderEditor(st){
   const ed = $("cellEditor");
@@ -1858,9 +1882,10 @@ function renderEditor(st){
 function fillVilles(fid, sel, c, st){
   st = st || opStats();
   const vw = opVagues.find(x => x.id === (openCell||"").split("__")[1]); const ug = unitGame(vw?.unite);
-  const list = (allCities[fid]||[]).map(x => ({x, r:effRole(x), d:dist(x, c), n:st.used[fid + "/" + x.id]||0, u: ug ? unitCount(x, ug) : -1}))
-    .sort((p,q) => (ug ? (q.u>0) - (p.u>0) : 0) || (["off","mixte"].includes(q.r) - ["off","mixte"].includes(p.r)) || p.d - q.d);
-  $("e-ville").innerHTML = `<option value="">Choisir…</option>` + list.map(o => `<option value="${esc(o.x.id)}"${o.x.id===sel?" selected":""}>${esc(o.x.name)} (${o.x.x}:${o.x.y}) · ${ROLE_LABEL[o.r]}${ug ? (o.u>0 ? ` · ${fmt(o.u)} ${UNIT_COMBO[ug] ? "Ram/Scorpion" : ug}` : ` · sans ${UNIT_COMBO[ug] ? "Ram ni Scorpion" : ug}`) : ""} · ${o.d.toFixed(1)} cases${o.n ? ` · déjà ${o.n}×` : ""}</option>`).join("");
+  const ag = atkUnitG(vw?.unite), heure = normT($("e-heure")?.value || vw?.heure || "");
+  const list = (allCities[fid]||[]).map(x => ({x, r:effRole(x), d:dist(x, c), n:st.used[fid + "/" + x.id]||0, u: ug ? unitCount(x, ug) : -1, f:atkFeas(x, c, ag, heure)}))
+    .sort((p,q) => (ug ? (q.u>0) - (p.u>0) : 0) || ((q.f.ok === true) - (p.f.ok === true)) || (["off","mixte"].includes(q.r) - ["off","mixte"].includes(p.r)) || p.d - q.d);
+  $("e-ville").innerHTML = `<option value="">Choisir…</option>` + list.map(o => `<option value="${esc(o.x.id)}"${o.x.id===sel?" selected":""}>${o.f.ok === false ? "⛔ " : o.f.ok ? "✓ " : ""}${esc(o.x.name)} (${o.x.x}:${o.x.y}) · ${ROLE_LABEL[o.r]}${ug ? (o.u>0 ? ` · ${fmt(o.u)} ${UNIT_COMBO[ug] ? "Ram/Scorpion" : ug}` : ` · sans ${UNIT_COMBO[ug] ? "Ram ni Scorpion" : ug}`) : ""} · ${o.d.toFixed(1)} cases${o.f.trajet != null ? ` · trajet ${dureeTxt(o.f.trajet)}` : ""}${o.f.dep ? ` · partir avant ${atkDepTxt(o.f)}` : ""}${o.f.ok === false ? " · TROP TARD" : ""}${o.f.autreCont ? " · autre continent" : ""}${o.n ? ` · déjà ${o.n}×` : ""}</option>`).join("");
   warnVille();
 }
 function warnVille(){
@@ -1870,6 +1895,11 @@ function warnVille(){
   const w = [];
   if (city && !["off","mixte"].includes(effRole(city))) w.push(`Cette ville est classée ${ROLE_LABEL[effRole(city)]}, pas off.`);
   if (n > 0) w.push(`Cette ville est déjà engagée sur ${n} autre${n>1?"s":""} case${n>1?"s":""} de l'opération : vérifie qu'elle a assez de troupes.`);
+  const vw = opVagues.find(x => x.id === (openCell||"").split("__")[1]), tg = opCibles.find(x => x.id === cid);
+  if (city && vw && tg){ const f = atkFeas(city, tg, atkUnitG(vw.unite), normT($("e-heure").value || vw.heure));
+    if (f.ok === false) w.unshift(`Trop tard : trajet ${dureeTxt(f.trajet)}, il aurait fallu partir avant ${atkDepTxt(f)}.`);
+    else if (f.ok) w.unshift(`Trajet ${dureeTxt(f.trajet)} : partir avant ${atkDepTxt(f)} (dans ${dureeTxt(f.marge)}).`);
+    else if (f.autreCont) w.unshift("Ville sur un autre continent : trajet par la mer non calculé."); }
   $("e-warn").textContent = w.join(" ");
 }
 
@@ -1960,6 +1990,7 @@ $("planTable").addEventListener("click", async e => {
 $("cellEditor").addEventListener("change", e => {
   if (e.target.id === "e-fiche"){ const [cid] = openCell.split("__"); fillVilles(e.target.value, "", opCibles.find(x => x.id === cid)); }
   if (e.target.id === "e-ville") warnVille();
+  if (e.target.id === "e-heure"){ const [cid] = openCell.split("__"); fillVilles($("e-fiche").value, $("e-ville").value, opCibles.find(x => x.id === cid)); }
 });
 $("cellEditor").addEventListener("click", async e => {
   const id = e.target.id; if (!["e-save","e-clear","e-close"].includes(id)) return;
@@ -3711,6 +3742,12 @@ function maInitUI(){
   const stop = ev => { if (drag && !drag.moved && drag.cell && drag.btn === 0 && ev.type === "pointerup") maSelect(drag.cell.x, drag.cell.y, false); drag = null; cv.classList.remove("panning"); };
   cv.addEventListener("pointerup", stop); cv.addEventListener("pointercancel", stop);
   wrap.addEventListener("wheel", ev => { ev.preventDefault(); const rc = wrap.getBoundingClientRect(); maZoom(ev.deltaY < 0 ? 1 : -1, ev.clientX - rc.left, ev.clientY - rc.top); }, {passive:false});
+  $("maProp").addEventListener("click", async e => { const b = e.target.closest("[data-maatt]"); if (!b || !db || !maSel) return;
+    const [fid, villeId] = b.dataset.maatt.split("|"), tg = opCibles[maTargetIdx(maSel.x, maSel.y)], wv = opVagues.find(w => w.id === $("ma-wave").value); if (!tg || !wv) return;
+    const k = affKey(tg.id, wv.id), old = opAff[k] || {};
+    try { await db.doc(opPath("affectations", k)).set({cibleId:tg.id, vagueId:wv.id, fiche:fid, villeId, heure:old.heure || "", statut:old.statut && old.villeId === villeId ? old.statut : "prevu", fake:!!old.fake, note:old.note || "", maj:new Date().toISOString()});
+      setStatus(`Case attribuée : ${ficheNom(fid)} → ${tg.joueur} (${VT_LABEL[wv.type] || ""} ${hhmm(wv.heure)}).`); }
+    catch(err){ setStatus("Attribution non enregistrée : " + (err.message || err.code)); } });
   $("maList").addEventListener("click", e => { const li = e.target.closest("li[data-x]"); if (li) maSelect(+li.dataset.x, +li.dataset.y); });
 }
 function maZoom(dir, mx, my){
@@ -3736,16 +3773,12 @@ function maProposals(t){
   const same = all.filter(o => contOf(o.x, o.y) === tc);
   const rows = same.map(o => { const d = dist(o, t), u = o.c.units;
     return {...o, d, trajet:d * vit, n:u ? unitCount(o.c, g) : null, home:u ? unitParts(g).reduce((s, x) => s + (+((u[x]||{}).home)||0), 0) : null, r:effRole(o.c), used:st.used[o.fid + "/" + o.c.id] || 0}; });
-  const avec = rows.filter(r => r.n > 0).sort((a, b) => a.trajet - b.trajet);
-  const inconnues = rows.filter(r => r.n == null && ["off","mixte"].includes(r.r)).sort((a, b) => a.trajet - b.trajet);
+  const h = $("ma-heure").value, arr = h ? atkArrival(h) : null;
+  rows.forEach(r => { if (arr){ r.dep = new Date(arr - r.trajet * 60000); r.marge = (r.dep - Date.now()) / 60000; r.ok = r.marge >= 0; } });
+  const srt = (a, b) => ((b.ok === true) - (a.ok === true)) || ((a.used > 0) - (b.used > 0)) || a.trajet - b.trajet;   /* à temps et libres d'abord */
+  const avec = rows.filter(r => r.n > 0).sort(srt);
+  const inconnues = rows.filter(r => r.n == null && ["off","mixte"].includes(r.r)).sort(srt);
   return {g, vit, avec, inconnues, autresCont:all.length - same.length};
-}
-function maDepart(trajet){
-  const h = $("ma-heure").value; if (!h) return "";
-  const op = ops.find(o => o.id === curOp), base = new Date(((op && op.date) || "2000-01-10") + "T" + normT(h)), dep = new Date(base - trajet * 60000);
-  if (op && op.date) return hm(dep);
-  const j = Math.round((new Date(base.toDateString()) - new Date(dep.toDateString())) / 864e5);
-  return hhmm(dep.toTimeString().slice(0, 8)) + (j ? ` (J-${j})` : "");
 }
 function maDraw(){
   const cv = $("maMap"); if (!cv || carteCont == null) return; maCell = +$("ma-zoom").value;
@@ -3905,19 +3938,26 @@ function maSide(propOnly){
 }
 function maSideProp(op){
   const pb = $("maProp");
-  if (!maSel){ pb.innerHTML = `<p class="chint">Choisis une case pour voir nos villes les plus proches.</p>`; return; }
+  if (!maSel){ pb.dataset.h = ""; pb.innerHTML = `<p class="chint">Choisis une case pour voir nos villes les plus proches.</p>`; return; }
   const P = maProposals(maSel), list = P.avec.length ? P.avec : P.inconnues, uName = (MA_UNITS.find(m => m[0] === P.g) || [, P.g])[1];
-  let h = `<p class="chint" style="margin-top:0">${esc(uName)} : ${P.vit} min par case (vitesse de base, sans recherche de vitesse).${$("ma-heure").value ? ` Arrivée ${hhmm(normT($("ma-heure").value))}${op && op.date ? " le " + dDate(op.date) : ""}.` : " Indique une arrivée pour voir l'heure de départ."}</p>`;
+  const ti = maTargetIdx(maSel.x, maSel.y), tg = opCibles[ti], wv = opVagues.find(w => w.id === $("ma-wave").value), cellK = tg && wv ? affKey(tg.id, wv.id) : null, cur = cellK ? opAff[cellK] : null;
+  const arr = $("ma-heure").value ? atkArrival($("ma-heure").value) : null;
+  let h = `<p class="chint" style="margin-top:0">${esc(uName)} : ${P.vit} min par case (vitesse de base, sans recherche de vitesse).${arr ? ` Arrivée ${hm(arr)}.` : " Indique une arrivée (ou choisis une vague) pour savoir qui est encore à temps."}</p>`;
+  if (tg && wv) h += `<p class="chint">Case « ${esc(tg.joueur)} × ${VT_LABEL[wv.type] || ""} ${hhmm(wv.heure)} » : ${cur && cur.villeId ? `déjà attribuée à ${esc(ficheNom(cur.fiche))} (${esc((cityByRef(cur.fiche, cur.villeId) || {}).name || "?")}). « Attribuer » la remplace.` : "libre. Clique « Attribuer » sur une ville."}</p>`;
+  else if (tg && !wv && opVagues.length) h += `<p class="chint">Choisis une vague en haut pour attribuer directement depuis la carte.</p>`;
   if (!list.length) h += `<p class="chint">Aucune de nos villes de ce continent n'a ${UNIT_COMBO[P.g] ? "de Ram ni de Scorpion" : "de " + esc(uName)} d'après les imports.</p>`;
   else {
     if (!P.avec.length) h += `<p class="chint">Troupes inconnues (pas d'export des troupes importé) : villes off et mixtes classées par trajet.</p>`;
-    h += `<ol class="maprop">` + list.slice(0, 8).map((o, i) => { const dep = maDepart(o.trajet);
-      return `<li class="${i === 0 ? "best" : ""}"><span class="rk">${i + 1}</span><span>${esc(o.c.name || "")} <span class="mono">${o.x}:${o.y}</span> · ${pName(o.fid)}</span><span class="tt">${dureeTxt(o.trajet)}</span>
-        <span class="sub">${o.n != null ? `${fmt(o.n)} ${UNIT_COMBO[P.g] ? "Ram/Scorpion" : esc(P.g)}${o.home != null && o.home < o.n ? ` (dont ${fmt(o.home)} en ville)` : ""} · ` : ""}${o.d.toFixed(1)} cases · ${ROLE_LABEL[o.r]}${o.used ? ` · déjà engagée ${o.used}× dans l'opé` : ""}${dep ? ` · <b>partir avant ${dep}</b>` : ""}</span></li>`; }).join("") + `</ol>`;
-    if (list.length > 8) h += `<p class="chint">+ ${list.length - 8} autre(s) ville(s), plus loin.</p>`;
+    if (arr){ const ok = list.filter(o => o.ok && !o.used).length; h += `<p class="chint"><b>${ok}</b> ville(s) libre(s) encore à temps sur ${list.length}.</p>`; }
+    h += `<ol class="maprop">` + list.slice(0, 10).map((o, i) => {
+      const st = o.ok == null ? "" : o.ok ? `<b style="color:#2e7d32">à temps</b> · partir avant ${hm(o.dep)} (dans ${dureeTxt(o.marge)})` : `<b style="color:#b23a3a">trop tard</b> de ${dureeTxt(-o.marge)}`;
+      return `<li class="${i === 0 && o.ok !== false ? "best" : ""}" style="${o.ok === false ? "opacity:.6" : ""}"><span class="rk">${i + 1}</span><span>${esc(o.c.name || "")} <span class="mono">${o.x}:${o.y}</span> · ${pName(o.fid)}</span><span class="tt">${dureeTxt(o.trajet)}</span>
+        <span class="sub">${o.n != null ? `${fmt(o.n)} ${UNIT_COMBO[P.g] ? "Ram/Scorpion" : esc(P.g)}${o.home != null && o.home < o.n ? ` (dont ${fmt(o.home)} en ville)` : ""} · ` : ""}${o.d.toFixed(1)} cases · ${ROLE_LABEL[o.r]}${o.used ? ` · <b>déjà engagée ${o.used}×</b> dans l'opé` : ""}${st ? " · " + st : ""}</span>
+        ${cellK && db ? `<span class="sub"><button type="button" class="link" data-maatt="${esc(o.fid)}|${esc(o.c.id)}"${cur && cur.fiche === o.fid && cur.villeId === o.c.id ? " disabled" : ""}>${cur && cur.fiche === o.fid && cur.villeId === o.c.id ? "Attribuée à cette case" : "Attribuer à cette case"}</button></span>` : ""}</li>`; }).join("") + `</ol>`;
+    if (list.length > 10) h += `<p class="chint">+ ${list.length - 10} autre(s) ville(s), plus loin.</p>`;
   }
   if (P.autresCont) h += `<p class="chint">${P.autresCont} ville(s) sur d'autres continents non proposée(s) : trajet par la mer, non calculé.</p>`;
-  pb.innerHTML = h;
+  if (pb.dataset.h !== h){ pb.dataset.h = h; pb.innerHTML = h; }   /* ne pas recréer les boutons sous le pointeur */
 }
 function renderAtkMap(){
   const view = $("view-carteatk"); if (!view || view.hidden) return;

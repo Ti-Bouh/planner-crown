@@ -60,6 +60,11 @@ Import des villes ennemies (volet « Villes ennemies : importer ») : fichier CS
 mémorisés dans `reglages/sourcesCarte` avec « Actualiser »). Colonnes reconnues automatiquement (coordonnées « x:y »,
 « C42 (x:y) » ou X / Y, joueur, alliance, ville, château, troupes déf. / att. en noms anglais ou français, note) ; exports
 d'attaques entrantes lus côté attaquant ; aperçu avant enregistrement ; nos villes ignorées ; note existante conservée.
+Disponibilité à temps (Attaques et Carte d'attaque) : pour chaque ville, trajet = distance × vitesse de l'unité la plus lente
+de la vague, départ au plus tard = arrivée (jour de l'opération + heure de la vague, sinon prochaine occurrence de l'heure)
+− trajet, marge par rapport à maintenant. Grille : « N dispo à temps » sur chaque case libre (villes avec l'unité, même
+continent, pas déjà engagées). Éditeur de case : villes triées à temps d'abord (✓ / ⛔ TROP TARD), trajet et heure de départ.
+Carte : villes proposées triées à temps et libres d'abord, « Attribuer à cette case » quand une cible et une vague sont choisies.
 
 ### Défense
 - Composition de l'attaque (facultative : Vanquisher, Cavalier, Sorcière, Druide, Bélier, Scorpion, Navire) dans
