@@ -3789,45 +3789,77 @@ function maDraw(){
 function maHash(x, y, s){ let h = (x * 374761393 + y * 668265263 + (s || 0) * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 function maDrawStyled(g, px, py, C, x0, y0, N, inC){
   const S = 7, lerp = (a, b, t) => a + (b - a) * t * t * (3 - 2 * t);
-  const vn = (x, y) => { const gx = Math.floor(x / S), gy = Math.floor(y / S), fx = x / S - gx, fy = y / S - gy;   /* bruit doux : prairie sans taches carrées */
-    return lerp(lerp(maHash(gx, gy, 7), maHash(gx + 1, gy, 7), fx), lerp(maHash(gx, gy + 1, 7), maHash(gx + 1, gy + 1, 7), fx), fy); };
-  for (let y = y0; y < y0 + N; y++) for (let x = x0; x < x0 + N; x++){ const n = maHash(x, y), m = vn(x, y);
-    g.fillStyle = `hsl(${82 + m * 18},${30 + m * 12}%,${49 + m * 7 + n * 2}%)`; g.fillRect(px(x), py(y), C + .5, C + .5);
-    if (C >= 12 && n > .82){ g.fillStyle = "rgba(255,255,230,.18)"; g.beginPath(); g.arc(px(x) + C * maHash(x, y, 61), py(y) + C * maHash(x, y, 62), C * .07, 0, 7); g.fill(); } }
-  const cells = []; for (const k in terrain){ const t = terrain[k]; if (!TERR[t]) continue; const [x, y] = k.split("_").map(Number); if (inC(x, y)) cells.push([x, y, t]); }
-  const ord = {mer:0, eau:1, colline:2, foret:3, montagne:4}; cells.sort((a, b) => ord[a[2]] - ord[b[2]] || a[1] - b[1]);
-  for (const [x, y, t] of cells){ const X = px(x), Y = py(y), n = maHash(x, y, 3);
-    if (t === "eau"){ g.fillStyle = `hsl(205,${48 + n * 8}%,${44 + n * 6}%)`; g.fillRect(X, Y, C + .5, C + .5);
-      if (C >= 9 && n > .35){ g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = Math.max(1, C / 14); const yy = Y + C * (.35 + n * .3);
-        g.beginPath(); g.moveTo(X + C * .2, yy); g.quadraticCurveTo(X + C * .35, yy - C * .12, X + C * .5, yy); g.quadraticCurveTo(X + C * .65, yy + C * .12, X + C * .8, yy); g.stroke(); } }
-    else if (t === "mer"){ g.fillStyle = "rgba(233,214,160,.55)"; g.fillRect(X, Y, C + .5, C + .5); }
-    else if (t === "colline"){ g.fillStyle = `hsl(66,${30 + n * 8}%,${50 + n * 5}%)`; g.fillRect(X, Y, C + .5, C + .5);
-      if (C >= 7){ g.fillStyle = "hsl(52,32%,40%)"; g.beginPath(); g.ellipse(X + C * (.45 + n * .1), Y + C * .72, C * .38, C * .26, 0, Math.PI, 0); g.fill();
-        g.fillStyle = "hsla(60,45%,70%,.6)"; g.beginPath(); g.ellipse(X + C * (.38 + n * .1), Y + C * .62, C * .14, C * .07, -.4, 0, 7); g.fill(); } }
-    else if (t === "foret"){ g.fillStyle = `hsl(100,${32 + n * 8}%,${34 + n * 5}%)`; g.fillRect(X, Y, C + .5, C + .5);
-      if (C >= 6){ const k = C >= 14 ? 3 : 2; for (let i = 0; i < k; i++){ const tx = X + C * (.22 + .56 * maHash(x, y, 11 + i)), ty = Y + C * (.3 + .45 * maHash(x, y, 21 + i)), r = C * (.2 + .08 * maHash(x, y, 31 + i));
-        g.fillStyle = "hsl(30,35%,25%)"; g.fillRect(tx - C * .03, ty + r * .5, C * .06, r * .7);
-        g.fillStyle = `hsl(${105 + 15 * maHash(x, y, 41 + i)},40%,${22 + 8 * maHash(x, y, 51 + i)}%)`; g.beginPath(); g.arc(tx, ty, r, 0, 7); g.fill();
-        g.fillStyle = "rgba(255,255,255,.12)"; g.beginPath(); g.arc(tx - r * .3, ty - r * .3, r * .45, 0, 7); g.fill(); } } }
-    else if (t === "montagne"){ g.fillStyle = `hsl(40,${8 + n * 6}%,${54 + n * 6}%)`; g.fillRect(X, Y, C + .5, C + .5);
-      if (C >= 6){ const cx = X + C * (.45 + n * .1), top = Y + C * .12, base = Y + C * .9;
-        g.fillStyle = "hsl(30,8%,42%)"; g.beginPath(); g.moveTo(X + C * .06, base); g.lineTo(cx, top); g.lineTo(X + C * .94, base); g.closePath(); g.fill();
-        g.fillStyle = "hsl(30,8%,32%)"; g.beginPath(); g.moveTo(cx, top); g.lineTo(X + C * .94, base); g.lineTo(cx + C * .05, base); g.closePath(); g.fill();
-        if (C >= 10){ g.fillStyle = "#f4f1ea"; g.beginPath(); g.moveTo(cx, top); g.lineTo(cx - C * .13, top + C * .2); g.lineTo(cx, top + C * .15); g.lineTo(cx + C * .12, top + C * .2); g.closePath(); g.fill(); } } }
-  }
+  const vn = (x, y, s) => { const gx = Math.floor(x / S), gy = Math.floor(y / S), fx = x / S - gx, fy = y / S - gy;   /* bruit doux */
+    return lerp(lerp(maHash(gx, gy, s), maHash(gx + 1, gy, s), fx), lerp(maHash(gx, gy + 1, s), maHash(gx + 1, gy + 1, s), fx), fy); };
+  const T = (x, y) => terrain[ck(x, y)], isW = (x, y) => T(x, y) === "eau";
+  /* 1. prairie : teinte qui varie doucement, petites touffes d'herbe et fleurs au zoom */
+  for (let y = y0; y < y0 + N; y++) for (let x = x0; x < x0 + N; x++){ const m = vn(x, y, 7), d = vn(x * 2, y * 2, 9);
+    g.fillStyle = `hsl(${80 + m * 20},${33 + m * 12}%,${46 + m * 8 + d * 4}%)`; g.fillRect(px(x), py(y), C + .6, C + .6); }
+  if (C >= 12) for (let y = y0; y < y0 + N; y++) for (let x = x0; x < x0 + N; x++){ if (T(x, y) && T(x, y) !== "mer") continue; const X = px(x), Y = py(y);
+    for (let i = 0; i < 2; i++){ const h = maHash(x, y, 70 + i); if (h < .45) continue; const tx = X + C * maHash(x, y, 80 + i), ty = Y + C * maHash(x, y, 90 + i);
+      g.strokeStyle = `hsla(${95 + 20 * h},40%,${28 + 10 * h}%,.45)`; g.lineWidth = Math.max(1, C / 22);
+      g.beginPath(); g.moveTo(tx - C * .06, ty); g.lineTo(tx - C * .08, ty - C * .1); g.moveTo(tx, ty); g.lineTo(tx, ty - C * .13); g.moveTo(tx + C * .06, ty); g.lineTo(tx + C * .09, ty - C * .1); g.stroke(); }
+    const f = maHash(x, y, 99); if (f > .965){ g.fillStyle = ["#f3e27a", "#f6f1e8", "#e9a3c2"][Math.floor(f * 1000) % 3]; g.beginPath(); g.arc(X + C * maHash(x, y, 98), Y + C * maHash(x, y, 97), C * .045, 0, 7); g.fill(); } }
+  const cells = { mer:[], eau:[], colline:[], foret:[], montagne:[] };
+  for (const k in terrain){ const t = terrain[k]; if (!cells[t]) continue; const [x, y] = k.split("_").map(Number); if (inC(x, y)) cells[t].push([x, y]); }
+  const blob = (list, r, col, jit, seed, core) => { g.fillStyle = col; g.beginPath();
+    if (core != null) for (const [x, y] of list) g.rect(px(x) + C * core, py(y) + C * core, C * (1 - 2 * core), C * (1 - 2 * core));   /* cœur plein : pas de trous entre les cercles */
+    for (const [x, y] of list){ const cx = px(x) + C / 2 + (maHash(x, y, seed) - .5) * C * jit, cy = py(y) + C / 2 + (maHash(x, y, seed + 1) - .5) * C * jit, rr = C * r * (.9 + .2 * maHash(x, y, seed + 2));
+      g.moveTo(cx + rr, cy); g.arc(cx, cy, rr, 0, 7); } g.fill(); };
+  /* 2. rives : sable sous l'eau et sur les cases maritimes */
+  blob([...cells.eau, ...cells.mer], .72, "hsl(44,46%,70%)", .12, 200, -.12);
+  blob(cells.mer, .5, "hsl(44,52%,77%)", .3, 210);
+  /* 3. eau : formes arrondies qui se fondent, plus foncé au milieu, reflets */
+  blob(cells.eau, .62, "hsl(198,46%,54%)", .05, 220, -.02);
+  blob(cells.eau.filter(([x, y]) => isW(x - 1, y) && isW(x + 1, y) && isW(x, y - 1) && isW(x, y + 1)), .45, "hsl(205,50%,46%)", .05, 230, .12);
+  if (C >= 9){ g.strokeStyle = "rgba(255,255,255,.42)"; g.lineWidth = Math.max(1, C / 16); g.lineCap = "round";
+    for (const [x, y] of cells.eau){ const n = maHash(x, y, 3); if (n < .45) continue; const X = px(x), yy = py(y) + C * (.3 + n * .4);
+      g.beginPath(); g.moveTo(X + C * .25, yy); g.quadraticCurveTo(X + C * .4, yy - C * .1, X + C * .55, yy); g.stroke(); } g.lineCap = "butt"; }
+  /* 4. collines : bosses ombrées */
+  blob(cells.colline, .58, "hsl(62,30%,52%)", .2, 240, .1);
+  if (C >= 7) for (const [x, y] of cells.colline.sort((a, b) => a[1] - b[1])){ const n = maHash(x, y, 5), cx = px(x) + C * (.5 + (n - .5) * .3), by = py(y) + C * .78;
+    g.fillStyle = "hsl(55,30%,40%)"; g.beginPath(); g.ellipse(cx, by, C * .42, C * .3, 0, Math.PI, 0); g.fill();
+    g.fillStyle = "hsl(60,34%,56%)"; g.beginPath(); g.ellipse(cx - C * .06, by, C * .3, C * .24, 0, Math.PI, 0); g.fill();
+    g.fillStyle = "hsla(60,50%,78%,.55)"; g.beginPath(); g.ellipse(cx - C * .14, by - C * .14, C * .1, C * .05, -.5, 0, 7); g.fill(); }
+  /* 5. forêts : sous-bois qui se fondent, puis arbres triés de haut en bas (ceux de devant passent devant) */
+  blob(cells.foret, .6, "hsl(105,32%,31%)", .2, 250, .04);
+  if (C >= 6){ const trees = [];
+    for (const [x, y] of cells.foret){ const k = C >= 20 ? 4 : C >= 12 ? 3 : 2; for (let i = 0; i < k; i++) trees.push([px(x) + C * (.12 + .76 * maHash(x, y, 11 + i)), py(y) + C * (.12 + .76 * maHash(x, y, 21 + i)), C * (.24 + .1 * maHash(x, y, 31 + i)), maHash(x, y, 41 + i)]); }
+    trees.sort((a, b) => a[1] - b[1]);
+    for (const [tx, ty, r, h] of trees){ g.fillStyle = "rgba(0,0,0,.22)"; g.beginPath(); g.ellipse(tx + r * .2, ty + r * .85, r * .8, r * .3, 0, 0, 7); g.fill();
+      g.fillStyle = "hsl(28,35%,24%)"; g.fillRect(tx - r * .12, ty + r * .2, r * .24, r * .6);
+      if (h > .7){ g.fillStyle = `hsl(${140 + 10 * h},35%,${20 + 6 * h}%)`; g.beginPath(); g.moveTo(tx, ty - r * 1.15); g.lineTo(tx + r * .8, ty + r * .45); g.lineTo(tx - r * .8, ty + r * .45); g.closePath(); g.fill(); }   /* conifère */
+      else { g.fillStyle = `hsl(${100 + 25 * h},${38 + 10 * h}%,${24 + 9 * h}%)`; g.beginPath(); g.arc(tx, ty, r, 0, 7); g.fill();
+        g.fillStyle = "rgba(255,255,210,.16)"; g.beginPath(); g.arc(tx - r * .3, ty - r * .35, r * .5, 0, 7); g.fill(); } } }
+  /* 6. montagnes : socle rocheux puis sommets à deux faces, neige au zoom */
+  blob(cells.montagne, .6, "hsl(38,12%,50%)", .2, 260, .06);
+  if (C >= 6) for (const [x, y] of cells.montagne.sort((a, b) => a[1] - b[1])){ const n = maHash(x, y, 6), X = px(x), Y = py(y), cx = X + C * (.5 + (n - .5) * .3), top = Y - C * (.05 + .2 * n), base = Y + C * .92, half = C * (.5 + .12 * n);
+    g.fillStyle = "hsl(32,10%,58%)"; g.beginPath(); g.moveTo(cx - half, base); g.lineTo(cx, top); g.lineTo(cx + half, base); g.closePath(); g.fill();
+    g.fillStyle = "hsl(30,10%,40%)"; g.beginPath(); g.moveTo(cx, top); g.lineTo(cx + half, base); g.lineTo(cx + C * .06, base); g.lineTo(cx + C * .02, top + (base - top) * .5); g.closePath(); g.fill();
+    if (C >= 10){ const sh = (base - top) * .28; g.fillStyle = "#f5f2ea"; g.beginPath(); g.moveTo(cx, top); g.lineTo(cx - half * sh / (base - top) * 1.1, top + sh); g.lineTo(cx - C * .03, top + sh * .75); g.lineTo(cx + C * .04, top + sh * 1.05); g.lineTo(cx + half * sh / (base - top), top + sh); g.closePath(); g.fill(); } }
+  /* 7. lumière douce venant du haut à gauche */
+  const W2 = N * C, gr = g.createLinearGradient(px(x0), py(y0), px(x0) + W2, py(y0) + W2);
+  gr.addColorStop(0, "rgba(255,250,220,.10)"); gr.addColorStop(1, "rgba(20,30,50,.12)"); g.fillStyle = gr; g.fillRect(px(x0), py(y0), W2, W2);
 }
 /* petit château original : couleur du joueur (plein = off / mixte), contour sombre */
 function maCastle(g, X, Y, C, col, plein, donjon, lettre){
-  const w = C * .9, h = C * .52, l = X + (C - w) / 2, b = Y + C * .92, t = b - h, m = w / 5;
-  g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(X + C / 2, b, w * .55, C * .07, 0, 0, 7); g.fill();
-  g.beginPath(); g.moveTo(l, b); g.lineTo(l, t);
-  for (let i = 0; i < 5; i++){ const xa = l + i * m; if (i % 2 === 0){ g.lineTo(xa, t - C * .12); g.lineTo(xa + m, t - C * .12); g.lineTo(xa + m, t); } else g.lineTo(xa + m, t); }
-  g.lineTo(l + w, b); g.closePath();
-  g.fillStyle = plein ? col : "#f3ead2"; g.fill(); g.strokeStyle = plein ? "#2b2113" : col; g.lineWidth = Math.max(1, C / (plein ? 16 : 9)); g.stroke();
-  if (donjon){ const dw = w * .34, dl = X + C / 2 - dw / 2, dt = t - C * .3; g.fillStyle = plein ? col : "#f3ead2"; g.fillRect(dl, dt, dw, C * .3); g.strokeRect(dl, dt, dw, C * .3);
-    g.fillStyle = "#2b2113"; g.beginPath(); g.moveTo(dl - C * .03, dt); g.lineTo(dl + dw / 2, dt - C * .14); g.lineTo(dl + dw + C * .03, dt); g.closePath(); g.fill(); }
-  if (lettre){ g.fillStyle = plein ? "#fff" : col; g.font = `700 ${Math.floor(C * .32)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lettre, X + C / 2, b - h * .45); }
-  else { g.fillStyle = "#2b2113"; g.beginPath(); g.arc(X + C / 2, b - h * .3, w * .1, Math.PI, 0); g.lineTo(X + C / 2 + w * .1, b); g.lineTo(X + C / 2 - w * .1, b); g.closePath(); g.fill(); }
+  const w = C * .82, h = C * .44, l = X + (C - w) / 2, b = Y + C * .9, t = b - h, m = w / 5, lw = Math.max(1, C / 16);
+  g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(X + C / 2 + C * .05, b, w * .6, C * .08, 0, 0, 7); g.fill();
+  const wall = plein ? col : "#ece3cc";
+  const path = () => { g.beginPath(); g.moveTo(l, b); g.lineTo(l, t);
+    for (let i = 0; i < 5; i++){ const xa = l + i * m; if (i % 2 === 0){ g.lineTo(xa, t - C * .1); g.lineTo(xa + m, t - C * .1); g.lineTo(xa + m, t); } else g.lineTo(xa + m, t); }
+    g.lineTo(l + w, b); g.closePath(); };
+  path(); g.fillStyle = wall; g.fill();
+  g.save(); path(); g.clip(); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(l + w * .62, t - C * .1, w * .38, h + C * .1); g.restore();   /* face à l'ombre */
+  path(); g.strokeStyle = plein ? "rgba(30,20,10,.85)" : col; g.lineWidth = plein ? lw : Math.max(1.4, C / 10); g.stroke();
+  /* tour centrale + bannière à la couleur du joueur */
+  const tw = w * .3, tl = X + C / 2 - tw / 2, tt = t - C * (donjon ? .34 : .22);
+  g.fillStyle = wall; g.fillRect(tl, tt, tw, b - tt); g.strokeRect(tl, tt, tw, b - tt);
+  g.fillStyle = plein ? "rgba(30,20,10,.85)" : col; g.beginPath(); g.moveTo(tl - C * .04, tt); g.lineTo(tl + tw / 2, tt - C * .16); g.lineTo(tl + tw + C * .04, tt); g.closePath(); g.fill();
+  if (C >= 12){ const fx = tl + tw / 2, fy = tt - C * .16; g.strokeStyle = "rgba(30,20,10,.85)"; g.lineWidth = Math.max(1, C / 22); g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy - C * .14); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.moveTo(fx, fy - C * .14); g.lineTo(fx + C * .15, fy - C * .1); g.lineTo(fx, fy - C * .06); g.closePath(); g.fill(); }
+  if (lettre){ g.fillStyle = plein ? "#fff" : col; g.font = `700 ${Math.floor(C * .26)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lettre, X + C / 2, b - h * .42); }
+  else { g.fillStyle = "rgba(30,20,10,.85)"; g.beginPath(); g.arc(X + C / 2, b - h * .28, tw * .28, Math.PI, 0); g.lineTo(X + C / 2 + tw * .28, b); g.lineTo(X + C / 2 - tw * .28, b); g.closePath(); g.fill(); }
 }
 function maSide(propOnly){
   const op = ops.find(o => o.id === curOp);
