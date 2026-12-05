@@ -91,7 +91,8 @@ l'éditeur et Envois par joueur. Source : unités importées (CSV de troupes) ou
 Villes proposées : par défaut, seulement celles du continent de la cible (plus les châteaux sans coordonnées), dans
 l'éditeur de case et dans la fenêtre « Attaquer ». Case « Toutes les villes » pour voir celles des autres continents
 (mémorisée pour l'éditeur).
-Vagues de cata (Ram / Scorpion) et de Sorcerer : l'éditeur ne propose que les villes qui ont ces troupes ; « Toutes les
+Vague qui demande une troupe précise (Ram / Scorpion, Sorcerer, Vanquisher, Horseman…) : l'éditeur ne propose que les
+villes qui ont cette troupe ; « Toutes les
 villes » lève aussi ce filtre et indique combien de villes sont cachées.
 Plusieurs joueurs par case : lien « + joueur » sous une case attribuée (même cible, même vague). Le 1er envoi garde
 la clé `cible__vague`, les suivants `cible__vague__2`, `__3`… Chaque joueur ne voit que ses envois dans son message ;

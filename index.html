@@ -1988,8 +1988,8 @@ function fillVilles(fid, sel, c, st){
   const vw = opVagues.find(x => x.id === (openCell||"").split("__")[1]); const ug = unitGame(vw?.unite);
   const ag = atkUnitG(vw?.unite), heure = normT($("e-heure")?.value || vw?.heure || "");
   const tc = contOf(+c.x, +c.y), tout = $("e-allv")?.checked, pool = allCities[fid] || [];
-  /* vagues de cata (Ram / Scorpion) et de Sorcerer : seulement les villes qui ont ces troupes */
-  const typeOnly = ["Ram+Scorpion", "Ram", "Scorpion", "Sorcerer"].includes(ag) || ["Ram+Scorpion", "Ram", "Scorpion", "Sorcerer"].includes(ug);
+  /* vague qui demande une troupe précise : seulement les villes qui ont cette troupe */
+  const typeOnly = !!(ag || ug);
   const hasType = x => { const parts = unitParts(ag || ug); return x.units ? parts.some(t => +((x.units[t] || {}).total) > 0) : parts.some(t => (x.troops || []).includes(t)); };
   const okC = x => !hasXY(x) || contOf(+x.x, +x.y) === tc;
   const list = pool.filter(x => tout || (okC(x) && (!typeOnly || hasType(x)))).map(x => ({x, r:effRole(x), d:hasXY(x) ? dist(x, c) : 1e6, n:st.used[fid + "/" + x.id]||0, u: ug ? unitCount(x, ug) : -1, f:atkFeas(x, c, ag, heure)}))
