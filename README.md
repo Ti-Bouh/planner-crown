@@ -72,6 +72,10 @@ compris s'il part), trajet, aller-retour, départ au plus tard, retour en ville,
 frappe, occupée = même type de troupe déjà engagé sur un créneau départ→retour qui se chevauche, trop tard, autre
 continent). « Programmer » crée au besoin la cible et la vague puis l'affectation ; « Refrapper dès … » propose l'arrivée la
 plus tôt pour une frappe suivante après retour. Retour supposé à la même vitesse qu'à l'aller (à vérifier en jeu).
+Message en jeu (Attaques › Envois par joueur) : « Message en jeu (.txt) » pour le joueur choisi, « Un fichier par joueur
+(.zip) » (JSZip chargé à la demande depuis jsDelivr, sinon un téléchargement par joueur) et aperçu copiable. Chaque fichier
+ne contient que les envois du joueur : départ au plus tard (arrondi à la minute inférieure), ville de départ, type, unité,
+cible, arrivée, trajet, fake, note, puis ses sharestrings.
 
 ### Défense
 - Composition de l'attaque (facultative : Vanquisher, Cavalier, Sorcière, Druide, Bélier, Scorpion, Navire) dans

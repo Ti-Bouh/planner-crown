@@ -850,6 +850,8 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
       <div class="row">
         <label class="field w-sel"><span class="lbl">Joueur</span><select id="env-fiche"></select></label>
         <button type="button" id="env-copy" style="align-self:end">Copier la liste</button>
+        <button type="button" id="env-msg" style="align-self:end" title="Fichier texte avec uniquement les envois de ce joueur, à coller dans un message en jeu">Message en jeu (.txt)</button>
+        <button type="button" id="env-msgall" style="align-self:end" title="Un fichier texte par joueur, chacun ne contient que ses propres envois">Un fichier par joueur (.zip)</button>
       </div>
     </div>
     <div class="scroll"><table class="env" id="envTable"></table></div>
@@ -857,6 +859,11 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
     <h3 class="h3">Sharestrings à importer</h3>
     <p class="note" style="margin-top:0">Un code par ville de départ et par heure d'arrivée, au format de ta Feuille 7 : coordonnées des cibles, 1 = réelle / 0 = fake, heure et date d'arrivée.</p>
     <div class="shares" id="shareList"></div>
+    <details class="madet" id="msgPanel"><summary>Aperçu du message en jeu de ce joueur</summary>
+      <p class="chint">Texte simple, uniquement les envois de ce joueur (ni ceux des autres, ni les cibles qu'il n'attaque pas). Classé par heure de départ au plus tard. Colle-le dans un message du jeu.</p>
+      <textarea id="msgText" rows="14" readonly class="manote" style="font-family:var(--f-mono);font-size:12.5px"></textarea>
+      <div class="crow"><button type="button" id="msgCopy">Copier le message</button></div>
+    </details>
   </section>
   </div>
 
@@ -1946,8 +1953,8 @@ function renderEnvois(){
     : !rows.length ? `<tbody><tr><td class="empty">Aucun envoi attribué à ce joueur pour cette opération.</td></tr></tbody>`
     : `<thead><tr><th>Arrivée</th><th>Vague</th><th>Cible</th><th>Depuis</th><th>Distance</th><th>Statut</th></tr></thead><tbody>` + rows.map(r =>
       `<tr><td class="mono">${hhmm(r.t)}</td><td><span class="vt vt-${esc(r.v.type)}">${VT_LABEL[r.v.type]||""}</span> ${esc(r.v.unite||"")}${r.a.fake ? ' <span class="fake">fake</span>' : ""}</td><td><b>${esc(r.c.joueur)}</b> <span class="mono">${r.c.x}:${r.c.y}</span></td><td>${r.city ? esc(r.city.name) + ` <span class="mono">${r.city.x}:${r.city.y}</span>` : "ville supprimée"}</td><td class="mono">${r.city ? dist(r.city, r.c).toFixed(1) + " cases" : "—"}</td><td><button type="button" class="stbtn s-${esc(r.a.statut||"prevu")}" data-st="${esc(r.a.id)}">${ST_LABEL[r.a.statut||"prevu"]}</button></td></tr>`).join("") + `</tbody>`;
-  $("env-copy").disabled = !rows.length; $("env-copy")._rows = rows;
-  renderShares(rows);
+  $("env-copy").disabled = !rows.length; $("env-copy")._rows = rows; $("env-msg").disabled = !rows.length; $("env-msgall").disabled = !curOp;
+  renderShares(rows); renderMsg();
 }
 function shareDate(iso, fmt){ if (!iso) return ""; const [y,m,d] = iso.split("-"); return fmt === "dmy" ? `${d}/${m}/${y}` : `${m}/${d}/${y}`; }
 function buildShare(list, t, date){
@@ -4360,6 +4367,43 @@ async function atkProgram(r){
     if (g){ const r = ($("atkTable")._list || [])[+g.dataset.atkgo]; if (r){ await atkProgram(r); atkFillWaves(); setTimeout(rr, 300); } }
     if (a){ const t = new Date(+a.dataset.atkagain), pad = n => String(n).padStart(2, "0"); $("atk-date").value = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; $("atk-heure").value = `${pad(t.getHours())}:${pad(t.getMinutes())}:00`; $("atk-wave").value = ""; rr(); } });
 })();
+
+/* ---------- message en jeu par joueur : uniquement ses envois, classés par départ au plus tard ---------- */
+function msgRows(fid){ const out = [];
+  opCibles.forEach(c => opVagues.forEach(v => { const a = opAff[affKey(c.id, v.id)]; if (!a || !a.villeId || a.fiche !== fid || a.statut === "annule") return;
+    const city = cityByRef(fid, a.villeId), t = normT(a.heure || v.heure), op = ops.find(o => o.id === curOp), arr = atkArrAt(op, t), g = atkUnitG(v.unite), vit = g && !NAVAL.includes(g) ? maVit(g) : 0;
+    const tr = city && vit && contOf(+city.x, +city.y) === contOf(+c.x, +c.y) ? dist(city, c) * vit : null;
+    out.push({c, v, a, city, t, arr, tr, dep:arr && tr != null ? new Date(Math.floor((arr - tr * 6e4) / 6e4) * 6e4) : null}); }));   /* départ arrondi à la minute inférieure */
+  return out.sort((p, q) => ((p.dep || p.arr || 0) - (q.dep || q.arr || 0)));
+}
+function msgText(fid){
+  const op = ops.find(o => o.id === curOp); if (!op) return "";
+  const rows = msgRows(fid), date = shareDate(op.date, op.dfmt || "mdy"), nom = ficheNom(fid);
+  const hdep = d => { const s = hhmm(d.toTimeString().slice(0, 8)); return op.date && d.toDateString() !== new Date(op.date + "T12:00").toDateString() ? `${s} le ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}` : s; };
+  let t = `${op.nom} : plan de ${nom}\n` + (op.date ? `Arrivées le ${dDate(op.date)} (heure du jeu)\n` : "Arrivées (heure du jeu)\n");
+  if (!rows.length) return t + "\nAucun envoi pour toi dans cette opération.\n";
+  t += `${rows.length} envoi(s). Dans le jeu, règle l'heure d'arrivée : le départ se calcule tout seul.\n\n`;
+  rows.forEach((r, i) => {
+    t += `${i + 1}) ${r.dep ? "Partir avant " + hdep(r.dep) + " depuis " : "Depuis "}${r.city ? `${r.city.name} (${r.city.x}:${r.city.y})` : "ville supprimée"}\n`;
+    t += `   ${VT_LABEL[r.v.type] || ""} ${UNIT_TEXT[atkUnitG(r.v.unite)] || r.v.unite || ""} -> ${r.c.joueur} ${r.c.x}:${r.c.y}${r.a.fake ? "   FAKE (leurre)" : ""}\n`;
+    t += `   Arrivée ${hhmm(r.t)}${r.tr != null ? ` · trajet ${dureeTxt(r.tr)}` : ""}${r.a.note ? ` · ${r.a.note}` : ""}\n`; });
+  const live = rows.filter(r => r.city); if (live.length && date){ const groups = {}; live.forEach(r => { const k = r.a.villeId + "|" + r.t; (groups[k] ||= []).push(r); });
+    t += `\nCodes à importer dans le jeu :\n` + Object.values(groups).map(g => `${g[0].city.name} ${g[0].city.x}:${g[0].city.y} · arrivée ${hhmm(g[0].t)}\n${buildShare(g, g[0].t, date)}`).join("\n") + "\n"; }
+  return t;
+}
+const msgFile = fid => `${(ops.find(o => o.id === curOp) || {}).nom || "operation"} - ${ficheNom(fid)}.txt`.replace(/[\\/:*?"<>|]+/g, "-");
+function msgDownload(name, text){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + text], {type:"text/plain;charset=utf-8"})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function renderMsg(){ const fid = $("env-fiche").value; if ($("msgText")) $("msgText").value = curOp && fid ? msgText(fid) : ""; }
+$("env-msg").addEventListener("click", () => { const fid = $("env-fiche").value; if (!curOp || !fid) return; msgDownload(msgFile(fid), msgText(fid)); setStatus(`Message de ${ficheNom(fid)} téléchargé.`); });
+$("env-msgall").addEventListener("click", async () => {
+  if (!curOp) return; const who = fiches.filter(f => msgRows(f.id).length); if (!who.length){ setStatus("Aucun envoi attribué dans cette opération."); return; }
+  try { if (!window.JSZip) await new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+    const z = new JSZip(); who.forEach(f => z.file(msgFile(f.id), "﻿" + msgText(f.id)));
+    const blob = await z.generateAsync({type:"blob"}), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = msgFile("_").replace(/ - _\.txt$/, "") + " - messages.zip"; a.click();
+    setStatus(`${who.length} fichier(s) : un par joueur.`); }
+  catch { who.forEach((f, i) => setTimeout(() => msgDownload(msgFile(f.id), msgText(f.id)), i * 400)); setStatus(`${who.length} fichier(s) téléchargé(s) un par un.`); }
+});
+$("msgCopy").addEventListener("click", async () => { const txt = $("msgText").value; try { await navigator.clipboard.writeText(txt); setStatus("Message copié."); } catch { $("msgText").select(); setStatus("Sélectionne le texte et copie-le avec Ctrl+C."); } });
 
 setInterval(renderAge, 60000);
 
