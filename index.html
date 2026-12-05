@@ -890,7 +890,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <p class="note" style="margin-top:0">Un code par ville de départ et par heure d'arrivée, au format de ta Feuille 7 : coordonnées des cibles, 1 = réelle / 0 = fake, heure et date d'arrivée.</p>
     <div class="shares" id="shareList"></div>
     <details class="madet" id="msgPanel"><summary>Aperçu du message en jeu de ce joueur</summary>
-      <p class="chint">Texte simple, uniquement les envois de ce joueur (ni ceux des autres, ni les cibles qu'il n'attaque pas). Classé par heure de départ au plus tard. Colle-le dans un message du jeu.</p>
+      <p class="chint">Uniquement les envois de ce joueur : nom de l'opération, puis une ligne par envoi « ville de départ / ville d'arrivée / heure / réelle ou fake », classé par heure d'arrivée.</p>
       <textarea id="msgText" rows="14" readonly class="manote" style="font-family:var(--f-mono);font-size:12.5px"></textarea>
       <div class="crow"><button type="button" id="msgCopy">Copier le message</button></div>
     </details>
@@ -4471,20 +4471,16 @@ function msgRows(fid){ const out = [];
       out.push({c, v:{...v, unite:"Senator"}, a:{...a, fake:false}, isSen:true, city, t:st_, arr:sarr, tr:str, dep:sarr && str != null ? new Date(Math.floor((sarr - str * 6e4) / 6e4) * 6e4) : null}); } })));   /* départ arrondi à la minute inférieure */
   return out.sort((p, q) => ((p.dep || p.arr || 0) - (q.dep || q.arr || 0)));
 }
+/* message en jeu : nom de l'opération, puis une ligne par envoi
+   « ville de départ (X:Y) / ville d'arrivée (X:Y) / 10:00:00 / réelle ou fake », classé par heure d'arrivée */
 function msgText(fid){
   const op = ops.find(o => o.id === curOp); if (!op) return "";
-  const rows = msgRows(fid), date = shareDate(op.date, op.dfmt || "mdy"), nom = ficheNom(fid);
-  const hdep = d => { const s = hhmm(d.toTimeString().slice(0, 8)); return op.date && d.toDateString() !== new Date(op.date + "T12:00").toDateString() ? `${s} le ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}` : s; };
-  let t = `${op.nom} : plan de ${nom}\n` + (op.date ? `Arrivées le ${dDate(op.date)} (heure du jeu)\n` : "Arrivées (heure du jeu)\n");
-  if (!rows.length) return t + "\nAucun envoi pour toi dans cette opération.\n";
-  t += `${rows.length} envoi(s). Dans le jeu, règle l'heure d'arrivée : le départ se calcule tout seul.\n\n`;
-  rows.forEach((r, i) => {
-    t += `${i + 1}) ${r.dep ? "Partir avant " + hdep(r.dep) + " depuis " : "Depuis "}${r.city ? (hasXY(r.city) ? `${r.city.name} (${r.city.x}:${r.city.y})` : (/^Château à préciser/.test(r.city.name) ? "le château de ton choix (vérifie dans le jeu que tu arrives à temps)" : `${r.city.name} (vérifie dans le jeu que tu arrives à temps)`)) : "ville supprimée"}\n`;
-    t += r.isSen ? `   SÉNATEUR${r.a.senN ? " ×" + r.a.senN : ""} -> ${r.c.joueur} ${r.c.x}:${r.c.y} (arrive juste après la frappe, envoi séparé)\n`
-                 : `   ${VT_LABEL[r.v.type] || ""} ${UNIT_TEXT[atkUnitG(r.v.unite)] || r.v.unite || ""} -> ${r.c.joueur} ${r.c.x}:${r.c.y}${r.a.fake ? "   FAKE (leurre)" : ""}${r.a.sen ? "   + sénateur (envoi séparé)" : ""}\n`;
-    t += `   Arrivée ${hhmm(r.t)}${r.tr != null ? ` · trajet ${dureeTxt(r.tr)}` : ""}${r.a.note ? ` · ${r.a.note}` : ""}\n`; });
-  const live = rows.filter(r => r.city); if (live.length && date){ const groups = {}; live.forEach(r => { const k = r.a.villeId + "|" + r.t; (groups[k] ||= []).push(r); });
-    t += `\nCodes à importer dans le jeu :\n` + Object.values(groups).map(g => `${g[0].city.name}${hasXY(g[0].city) ? " " + g[0].city.x + ":" + g[0].city.y : ""} · arrivée ${hhmm(g[0].t)}\n${buildShare(g, g[0].t, date)}`).join("\n") + "\n"; }
+  const rows = msgRows(fid).sort((p, q) => p.t.localeCompare(q.t));
+  const dep = r => r.city ? `${r.city.name}${hasXY(r.city) ? ` (${r.city.x}:${r.city.y})` : ""}` : "ville supprimée";
+  const arr = r => { const e = maEnemyAt(+r.c.x, +r.c.y), nm = (e && e.city) || r.c.joueur || ""; return `${nm} (${r.c.x}:${r.c.y})`; };
+  let t = `${op.nom}\n`;
+  if (!rows.length) return t;
+  rows.forEach(r => { t += `${dep(r)} / ${arr(r)} / ${normT(r.t)} / ${r.a.fake ? "fake" : "réelle"}${r.isSen ? " (sénateur)" : ""}\n`; });
   return t;
 }
 const msgFile = fid => `${(ops.find(o => o.id === curOp) || {}).nom || "operation"} - ${ficheNom(fid)}.txt`.replace(/[\\/:*?"<>|]+/g, "-");
