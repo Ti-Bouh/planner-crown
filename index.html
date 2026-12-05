@@ -470,6 +470,17 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .ctool select,.ctool input:not([type=checkbox]):not([type=range]):not([type=file]),.cform select,.cform input,#cAutres{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 #cellEditor .field{min-width:0}#cellEditor #e-ville{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
 .cellbtn .dispo{display:block;font-size:10.5px;font-weight:600;color:#2e7d32;margin-top:2px}.cellbtn .dispo.none{color:#b23a3a}
+.atkdlg{width:min(1180px,96vw);max-height:90vh;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:16px 18px;box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.atkdlg::backdrop{background:rgba(10,15,25,.55)}
+.atkhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.atkhead button{border:none;background:none;font-size:20px;cursor:pointer;color:var(--muted)}
+.atkfilt .chk{display:flex;gap:6px;align-items:center;font-size:13px}
+.atkscroll{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+#atkTable{width:100%;font-size:13px;border-collapse:collapse}
+#atkTable th{position:sticky;top:0;background:var(--keep-soft);text-align:left;padding:6px 8px;font-size:12px}
+#atkTable td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
+#atkTable tr.tard td{opacity:.55}
+.atkst{font-weight:700}.atkst.ok{color:#2e7d32}.atkst.ko{color:#b23a3a}.atkst.occ{color:#a15c00}
 /* ---------- carte d'attaque ---------- */
 #maMap{display:block;cursor:pointer;touch-action:none}
 #maMap.panning{cursor:grabbing}
@@ -893,6 +904,29 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
       </div>
     </div>
   </section>
+  <dialog id="atkDlg" class="atkdlg" aria-labelledby="atkTitle">
+    <div class="atkhead"><h2 id="atkTitle" style="margin:0">Attaquer</h2><button type="button" id="atkClose" aria-label="Fermer">✕</button></div>
+    <div id="atkTgt" class="chint"></div>
+    <div class="ctool">
+      <label><span class="lbl">Opération</span><select id="atk-op"></select></label>
+      <label><span class="lbl">Type</span><select id="atk-type"><option value="assaut">Assaut (aller-retour)</option><option value="cata">Cata (aller-retour)</option><option value="siege">Siège (les troupes restent)</option></select></label>
+      <label><span class="lbl">Jour d'arrivée</span><input id="atk-date" type="date"></label>
+      <label><span class="lbl">Heure d'arrivée</span><input id="atk-heure" type="time" step="1"></label>
+      <label><span class="lbl">ou vague existante</span><select id="atk-wave"></select></label>
+    </div>
+    <div class="ctool atkfilt">
+      <span class="lbl" style="align-self:center">Troupes</span>
+      <label class="chk"><input type="checkbox" data-af="inf"> Infanterie (Vanquisher)</label>
+      <label class="chk"><input type="checkbox" data-af="cav"> Cavalerie (Horseman)</label>
+      <label class="chk"><input type="checkbox" data-af="mys"> Mystique (Sorcerer, Druid)</label>
+      <label class="chk"><input type="checkbox" data-af="art"> Siège (Ram, Scorpion)</label>
+      <label class="chk"><input type="checkbox" data-af="nav"> Navale (Warship)</label>
+      <label><span class="lbl">Sénateur</span><select id="atk-sen"><option value="">indifférent</option><option value="avec">avec sénateur</option><option value="sans">sans sénateur</option></select></label>
+      <label class="chk"><input type="checkbox" id="atk-only"> Seulement à temps et libres</label>
+    </div>
+    <div class="atkscroll"><table class="rftab" id="atkTable"></table></div>
+    <p class="chint" id="atkNote"></p>
+  </dialog>
   </div>
 
   <div class="view" id="view-defense" hidden>
@@ -3914,6 +3948,7 @@ function maSide(propOnly){
       if (!ci && !au && !tg) h += `<span class="chint">Aucune ville connue sur cette case.</span>`;
       h += `</div>`;
       if (au && db) h += `<label class="cform"><span class="lbl">Note sur cette ville (partagée)</span><textarea id="ma-note" rows="2" class="manote" maxlength="400">${esc((iv && iv.note) || "")}</textarea></label><div class="crow"><button type="button" id="ma-notesave">Enregistrer la note</button></div>`;
+      if (au && !ci) h += `<div class="crow"><button type="button" class="primary" id="ma-atk">Attaquer…</button></div>`;
       if (tg) h += `<div class="crow"><button type="button" data-goto="attaques">Attribuer les vagues dans Attaques →</button></div>`;
       else if (ci) h += `<p class="chint">C'est une de nos villes : elle ne peut pas être ciblée.</p>`;
       else if (!db) {}
@@ -3924,6 +3959,7 @@ function maSide(propOnly){
         <div class="crow"><button type="button" class="primary" id="ma-tadd">Ajouter comme cible de « ${esc(op.nom)} »</button></div></div>`;
       if (box.dataset.h === h) return maSideProp(op);
       box.dataset.k = k; box.dataset.h = h; box.innerHTML = h;
+      if ($("ma-atk")) $("ma-atk").onclick = () => atkOpen(x, y);
       if ($("ma-note")) $("ma-note").closest(".cform").nextElementSibling.querySelector("#ma-notesave").onclick = async () => { const note = $("ma-note").value.trim();
         try { await db.doc("renseignements/" + k).set({...(intel[k] || {x, y, city:"", player:au.player || "", alliance:"", castle:null, def:[], atk:[], defDate:"", atkDate:""}), note}); box.dataset.k = ""; setStatus(`Note enregistrée sur ${x}:${y}.`); }
         catch(err){ setStatus("Note non enregistrée : " + (err.message || err.code)); } };
@@ -3975,7 +4011,7 @@ function renderAtkMap(){
   $("maList").innerHTML = !curOp ? `<li class="chint" style="cursor:default">Aucune opération choisie.</li>`
     : !opCibles.length ? `<li class="chint" style="cursor:default">Aucune cible : clique une ville ennemie sur la carte.</li>`
     : opCibles.map((t, i) => { const loin = contOf(+t.x, +t.y) !== carteCont; return `<li data-x="${+t.x}" data-y="${+t.y}"><span><b>${i + 1}.</b> ${esc(t.joueur)} <span class="mono">${t.x}:${t.y}</span></span><span class="lbl">C${String(contOf(+t.x, +t.y)).padStart(2, "0")}${loin ? " · autre continent" : ""}</span></li>`; }).join("");
-  maDraw(); maSide(); maRenderZones();
+  maDraw(); maSide(); maRenderZones(); if ($("atkDlg").open){ atkFillWaves(); atkRender(); }
 }
 
 /* ---------- carte d'attaque : villes ennemies (rapports), couleurs, zones de déplacement ----------
@@ -4221,6 +4257,109 @@ $("maSheetGo").onclick = () => maReadSheet($("maSheetUrl").value.trim());
 $("maSheetList").addEventListener("click", async e => { const r = e.target.dataset.shr, d = e.target.dataset.shd;
   if (r != null) maReadSheet(maSheets[+r]);
   if (d != null && db){ maSheets = maSheets.filter((_, i) => i !== +d); maRenderSheets(); try { await db.doc("reglages/sourcesCarte").set({sheets:maSheets}); } catch {} } });
+
+/* ---------- fenêtre « Attaquer » : villes de l'alliance (toutes les fiches) capables de frapper une cible ----------
+   Filtres par classe de troupe et sénateur ; trajet = distance × unité la plus lente parmi les troupes filtrées présentes
+   (+ sénateur s'il part) ; retour supposé à la même vitesse (attaque / cata : retour = arrivée + trajet ; siège : les troupes
+   restent). Occupation : fenêtres départ → retour des affectations des 10 dernières opérations, par type de troupe. */
+var atkT = null;
+const ATK_CLS = {inf:["Vanquisher"], cav:["Horseman"], mys:["Sorcerer","Druid"], art:["Ram","Scorpion"], nav:["Warship"]};
+const ATK_DEF = {assaut:["inf","cav","mys"], cata:["art"], siege:["inf","cav","mys","art"]};
+function atkArrAt(op, heure, dateStr){ if (!heure) return null; const d = dateStr || (op && op.date); if (d) return new Date(d + "T" + normT(heure));
+  const n = new Date(), a = new Date(n.toDateString() + " " + normT(heure)); if (a < n) a.setDate(a.getDate() + 1); return a; }
+function atkBusy(fid, villeId, city){   /* fenêtres déjà prises par cette ville : [{dep, back, units, lbl}] */
+  const out = [], seen = new Set();
+  const add = (op, cibles, vagues, aff) => { for (const a of aff){ if (a.fiche !== fid || a.villeId !== villeId || a.statut === "annule" || !a.villeId) continue;
+      const c = cibles.find(x => x.id === a.cibleId), v = vagues.find(x => x.id === a.vagueId); if (!c || !v) continue; const key = op.id + a.id; if (seen.has(key)) continue; seen.add(key);
+      const g = atkUnitG(v.unite), vit = g && !NAVAL.includes(g) ? maVit(g) : 20, tr = dist(city, c) * vit, arr = atkArrAt(op, a.heure || v.heure); if (!arr) continue;
+      out.push({dep:new Date(arr - tr * 6e4), back:v.type === "siege" ? new Date(+arr + 864e5) : new Date(+arr + tr * 6e4), units:g ? unitParts(g) : [], arr, cx:+c.x, cy:+c.y, lbl:`${VT_LABEL[v.type] || ""} sur ${c.joueur} ${c.x}:${c.y} (${op.nom})`, siege:v.type === "siege"}); } };
+  for (const op of ops){ if (op.id === curOp) add(op, opCibles, opVagues, Object.values(opAff)); else if (opAll[op.id]) add(op, opAll[op.id].cibles, opAll[op.id].vagues, opAll[op.id].aff); }
+  return out;
+}
+function atkOpen(x, y){
+  const e = maEnemyAt(x, y) || {x, y, player:""}; atkT = {x, y, player:e.player || "", alliance:e.alliance || "", def:e.def || []};
+  $("atkTitle").textContent = `Attaquer ${atkT.player || "?"} ${x}:${y}`;
+  $("atkTgt").innerHTML = `${atkT.alliance ? "Alliance " + esc(atkT.alliance) + " · " : ""}Troupes vues en défense : ${atkT.def.length ? esc(atkT.def.join(", ")) : "aucun relevé"} · continent C${String(contOf(x, y)).padStart(2, "0")}`;
+  $("atk-op").innerHTML = ops.length ? ops.map(o => `<option value="${esc(o.id)}"${o.id === curOp ? " selected" : ""}>${esc(o.nom)}</option>`).join("") : `<option value="">Aucune opération (crée-la dans Attaques)</option>`;
+  const op = ops.find(o => o.id === curOp); $("atk-date").value = (op && op.date) || "";
+  if (!$("atk-heure").value) $("atk-heure").value = $("ma-heure").value || "";
+  atkFillWaves(); atkSetType($("atk-type").value || "assaut", true);
+  const d = $("atkDlg"); if (!d.open) d.showModal(); atkRender();
+}
+function atkFillWaves(){ const cur = $("atk-wave").value; $("atk-wave").innerHTML = `<option value="">—</option>` + opVagues.map(v => `<option value="${esc(v.id)}">${VT_LABEL[v.type] || esc(v.type)} · ${esc(UNIT_TEXT[unitGame(v.unite)] || v.unite || "?")} · ${hhmm(v.heure)}</option>`).join(""); if (opVagues.some(v => v.id === cur)) $("atk-wave").value = cur; }
+function atkSetType(t, keepFilters){ $("atk-type").value = t;
+  if (!keepFilters || ![...document.querySelectorAll("[data-af]")].some(i => i.checked)) document.querySelectorAll("[data-af]").forEach(i => i.checked = ATK_DEF[t].includes(i.dataset.af));
+  if (t === "siege" && !keepFilters) $("atk-sen").value = "avec"; }
+function atkRows(){
+  const t = atkT, type = $("atk-type").value, cls = [...document.querySelectorAll("[data-af]:checked")].map(i => i.dataset.af), sen = $("atk-sen").value;
+  const wanted = cls.flatMap(k => ATK_CLS[k]), op = ops.find(o => o.id === $("atk-op").value), arr = atkArrAt(op, $("atk-heure").value, $("atk-date").value);
+  const rows = [], tc = contOf(t.x, t.y);
+  for (const f of fiches) for (const c of (allCities[f.id] || [])){ if (c.x === "" || c.x == null || c.units == null && !c.troops) continue;
+    const n = u => c.units ? +((c.units[u] || {}).total) || 0 : ((c.troops || []).includes(u) ? -1 : 0), home = u => c.units ? +((c.units[u] || {}).home) || 0 : -1;
+    const pres = wanted.filter(u => n(u) !== 0); if (!pres.length) continue;
+    const ns = n("Senator"); if (sen === "avec" && !ns) continue; if (sen === "sans" && ns > 0) continue;
+    const sends = [...pres, ...(sen === "avec" ? ["Senator"] : [])], naval = sends.some(u => NAVAL.includes(u));
+    const vit = Math.max(...sends.filter(u => !NAVAL.includes(u)).map(u => MA_VIT[u] || 0), 0), slow = sends.find(u => MA_VIT[u] === vit) || "";
+    const autre = contOf(+c.x, +c.y) !== tc, d = dist(c, t), tr = vit ? d * vit : null;
+    const r = {f, c, pres, ns, n, home, vit, slow, d, tr, autre, naval, sends};
+    if (arr && tr != null && !autre){ r.dep = new Date(arr - tr * 6e4); r.back = type === "siege" ? null : new Date(+arr + tr * 6e4); r.marge = (r.dep - Date.now()) / 6e4;
+      const end = r.back || new Date(+arr + 864e5);
+      const busy = atkBusy(f.id, c.id, c).filter(b => b.units.some(u => sends.includes(u)) && b.dep < end && b.back > r.dep);
+      r.ici = busy.some(b => b.cx === t.x && b.cy === t.y && Math.abs(b.arr - arr) < 6e4); r.conf = busy.filter(b => !(b.cx === t.x && b.cy === t.y && Math.abs(b.arr - arr) < 6e4));
+      r.etat = r.ici ? "prog" : r.marge < 0 ? "tard" : r.conf.length ? "occ" : "ok"; }
+    rows.push(r); }
+  const ord = {prog:0, ok:1, occ:2, tard:3, undefined:4}; rows.sort((a, b) => (a.autre - b.autre) || (ord[a.etat] - ord[b.etat]) || ((a.tr ?? 1e9) - (b.tr ?? 1e9)));
+  return {rows, arr, op, type};
+}
+function atkRender(){
+  if (!atkT || !$("atkDlg").open) return;
+  const {rows, arr, op, type} = atkRows(), only = $("atk-only").checked, list = only ? rows.filter(r => r.etat === "ok") : rows, prog = op && arr && db;
+  const fmtN = (r, u) => { const t = r.n(u), h = r.home(u); return t < 0 ? `${u} (qté ?)` : `${fmt(t)} ${u}${h >= 0 && h < t ? ` <span class="lbl">(${fmt(h)} en ville)</span>` : ""}`; };
+  const html = !rows.length ? `<tbody><tr><td class="empty">Aucune ville de l'alliance n'a ces troupes${$("atk-sen").value === "avec" ? " avec un sénateur" : ""}.</td></tr></tbody>`
+    : `<thead><tr><th>Joueur · ville</th><th>Troupes</th><th>Plus lente</th><th>Trajet</th><th>Partir avant</th><th>${type === "siege" ? "Retour" : "Retour en ville"}</th><th>État</th><th></th></tr></thead><tbody>` + list.map((r, i) => {
+      const st = r.autre ? `<span class="atkst">autre continent</span>` : r.tr == null ? `<span class="atkst">vitesse inconnue</span>` : !arr ? `<span class="lbl">indique une arrivée</span>`
+        : r.etat === "prog" ? `<span class="atkst ok">programmée sur cette frappe</span> <span class="lbl">partir avant ${hm(r.dep)}</span>`
+        : r.etat === "tard" ? `<span class="atkst ko">trop tard</span> <span class="lbl">de ${dureeTxt(-r.marge)}</span>`
+        : r.etat === "occ" ? `<span class="atkst occ">occupée</span> <span class="lbl">${r.conf.map(b => esc(b.lbl) + (b.siege ? " (siège)" : ` : de ${hm(b.dep)} à ${hm(b.back)}`)).join(" ; ")}</span>`
+        : `<span class="atkst ok">disponible</span> <span class="lbl">partir dans ${dureeTxt(r.marge)}</span>`;
+      const again = r.back && r.tr ? new Date(+r.back + r.tr * 6e4 + 6e4 - (r.back % 6e4)) : null;   /* prochaine arrivée possible après un aller-retour */
+      return `<tr class="${r.etat === "tard" ? "tard" : ""}"><td>${pName(r.f.id)}<br>${esc(r.c.name || "")} <span class="mono">${r.c.x}:${r.c.y}</span><br><span class="lbl">${r.d.toFixed(1)} cases</span></td>
+        <td>${r.pres.map(u => fmtN(r, u)).join("<br>")}${r.ns ? `<br>${r.ns < 0 ? "Sénateur" : fmt(r.ns) + " Senator"}` : ""}</td>
+        <td>${r.slow ? esc(r.slow) + ` · ${r.vit} min/case` : "—"}${r.naval ? `<br><span class="lbl">navires non calculés</span>` : ""}</td>
+        <td class="mono">${r.tr != null ? dureeTxt(r.tr) : "—"}${r.back ? `<br><span class="lbl">aller-retour ${dureeTxt(2 * r.tr)}</span>` : ""}</td>
+        <td class="mono">${r.dep ? hm(r.dep) : "—"}</td><td class="mono">${type === "siege" ? `<span class="lbl">restent sur place</span>` : r.back ? hm(r.back) : "—"}</td><td>${st}</td>
+        <td>${prog && !r.autre && r.tr != null && r.etat !== "prog" ? `<button type="button" class="link" data-atkgo="${i}">Programmer</button>` : ""}${prog && again && r.etat !== "tard" ? `<br><button type="button" class="link" data-atkagain="${+again}" title="Arrivée la plus tôt pour une 2e frappe après le retour">Refrapper dès ${hm(again)}</button>` : ""}</td></tr>`; }).join("") + `</tbody>`;
+  if ($("atkTable").dataset.h !== html){ $("atkTable").dataset.h = html; $("atkTable").innerHTML = html; }   /* pas de clic perdu */
+  $("atkTable")._list = list;
+  const ok = rows.filter(r => r.etat === "ok").length;
+  $("atkNote").innerHTML = `${arr ? `Arrivée ${hm(arr)} : <b>${ok}</b> ville(s) disponible(s) sur ${rows.length}. ` : "Indique une heure d'arrivée (ou une vague) pour savoir qui est disponible. "}Villes de toutes les fiches du planner. Vitesses de base sans recherche ; retour supposé à la même vitesse qu'à l'aller ; quantités non vérifiées ; « occupée » = la ville a déjà envoyé ce type de troupe sur un créneau qui se chevauche.${!op ? " Crée une opération dans Attaques pour pouvoir programmer." : ""}`;
+}
+async function atkProgram(r){
+  const t = atkT, opId = $("atk-op").value, type = $("atk-type").value, heure = normT($("atk-heure").value); if (!db || !opId || !heure) return;
+  const path = (...p) => ["operations", opId, ...p].join("/");
+  try {
+    const d = $("atk-date").value, op = ops.find(o => o.id === opId); if (d && op && !op.date) await db.doc("operations/" + opId).update({date:d});
+    let c = opCibles.find(x => +x.x === t.x && +x.y === t.y);
+    if (!c){ const ref = await db.collection(path("cibles")).add({joueur:t.player || "?", x:t.x, y:t.y, def:(t.def || []).join(", "), note:"", ordre:Date.now()}); c = {id:ref.id}; }
+    const unite = r.sends.some(u => u === "Ram" || u === "Scorpion") ? "Ram+Scorpion" : r.slow || r.pres[0];
+    let v = opVagues.find(x => x.type === type && normT(x.heure) === heure && atkUnitG(x.unite) === atkUnitG(unite));
+    if (!v){ const ref = await db.collection(path("vagues")).add({type, unite, heure, prio:false, ordre:Date.now()}); v = {id:ref.id}; }
+    await db.doc(path("affectations", affKey(c.id, v.id))).set({cibleId:c.id, vagueId:v.id, fiche:r.f.id, villeId:r.c.id, heure:"", statut:"prevu", fake:false, note:r.sends.includes("Senator") ? "avec sénateur" : "", maj:new Date().toISOString()});
+    setStatus(`Programmé : ${ficheNom(r.f.id)} (${r.c.name}) → ${t.player} ${t.x}:${t.y}, ${VT_LABEL[type]} à ${hhmm(heure)}.`);
+  } catch(err){ setStatus("Non programmé : " + (err.message || err.code)); }
+}
+(function atkUI(){
+  const d = $("atkDlg"), rr = () => atkRender();
+  $("atkClose").onclick = () => d.close();
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });
+  $("atk-type").onchange = () => { atkSetType($("atk-type").value, false); rr(); };
+  ["atk-date","atk-heure","atk-sen","atk-only","atk-op"].forEach(id => $(id).addEventListener("change", () => { if (id === "atk-op"){ const op = ops.find(o => o.id === $("atk-op").value); if (op && op.date) $("atk-date").value = op.date; if ($("atk-op").value && $("atk-op").value !== curOp) subscribeOp($("atk-op").value); } rr(); }));
+  document.querySelectorAll("[data-af]").forEach(i => i.addEventListener("change", rr));
+  $("atk-wave").onchange = () => { const v = opVagues.find(w => w.id === $("atk-wave").value); if (v){ $("atk-heure").value = normT(v.heure); atkSetType(v.type, false); } rr(); };
+  $("atkTable").addEventListener("click", async e => { const g = e.target.closest("[data-atkgo]"), a = e.target.closest("[data-atkagain]");
+    if (g){ const r = ($("atkTable")._list || [])[+g.dataset.atkgo]; if (r){ await atkProgram(r); atkFillWaves(); setTimeout(rr, 300); } }
+    if (a){ const t = new Date(+a.dataset.atkagain), pad = n => String(n).padStart(2, "0"); $("atk-date").value = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; $("atk-heure").value = `${pad(t.getHours())}:${pad(t.getMinutes())}:00`; $("atk-wave").value = ""; rr(); } });
+})();
 
 setInterval(renderAge, 60000);
 

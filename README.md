@@ -65,6 +65,13 @@ de la vague, départ au plus tard = arrivée (jour de l'opération + heure de la
 − trajet, marge par rapport à maintenant. Grille : « N dispo à temps » sur chaque case libre (villes avec l'unité, même
 continent, pas déjà engagées). Éditeur de case : villes triées à temps d'abord (✓ / ⛔ TROP TARD), trajet et heure de départ.
 Carte : villes proposées triées à temps et libres d'abord, « Attribuer à cette case » quand une cible et une vague sont choisies.
+Fenêtre « Attaquer… » (bouton dans la case choisie d'une ville ennemie) : type assaut / cata (aller-retour) ou siège (les
+troupes restent), arrivée (jour + heure ou vague existante), filtres infanterie / cavalerie / mystique / siège / navale et
+sénateur (indifférent, avec, sans). Liste les villes de toutes les fiches avec troupes, unité la plus lente (sénateur
+compris s'il part), trajet, aller-retour, départ au plus tard, retour en ville, état (disponible, programmée sur cette
+frappe, occupée = même type de troupe déjà engagé sur un créneau départ→retour qui se chevauche, trop tard, autre
+continent). « Programmer » crée au besoin la cible et la vague puis l'affectation ; « Refrapper dès … » propose l'arrivée la
+plus tôt pour une frappe suivante après retour. Retour supposé à la même vitesse qu'à l'aller (à vérifier en jeu).
 
 ### Défense
 - Composition de l'attaque (facultative : Vanquisher, Cavalier, Sorcière, Druide, Bélier, Scorpion, Navire) dans
