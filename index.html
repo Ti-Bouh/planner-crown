@@ -2215,11 +2215,6 @@ $("shareList").addEventListener("click", async e => {
   catch { const c = b.closest(".share").querySelector("code"); const r = document.createRange(); r.selectNodeContents(c); const s = getSelection(); s.removeAllRanges(); s.addRange(r); setStatus("Code sélectionné : copie-le avec Ctrl+C."); }
 });
 $("op-dfmt").addEventListener("change", async e => { if (db && curOp) try { await db.doc("operations/" + curOp).update({dfmt:e.target.value}); } catch(err){ setStatus("Format non enregistré : " + (err.message||err.code)); } });
-$("envTable").addEventListener("click", async e => {
-  const b = e.target.closest("[data-st]"); if (!b || !db) return; const a = opAff[b.dataset.st]; if (!a) return;
-  const i = ST_ORDER.indexOf(a.statut||"prevu"); const next = ST_ORDER[(i + 1) % ST_ORDER.length];
-  try { await db.doc(opPath("affectations", a.id)).update({statut:next, maj:new Date().toISOString()}); } catch(err){ setStatus("Statut non enregistré : " + (err.message||err.code)); }
-});
 $("env-copy").addEventListener("click", async () => {
   const rows = $("env-copy")._rows || []; const op = ops.find(o => o.id === curOp);
   const txt = `${op?.nom || "Opération"}${op?.date ? " · " + op.date : ""} · ${ficheNom($("env-fiche").value)}\n` + rows.map(r => `${hhmm(r.t)} · ${VT_LABEL[r.v.type]||""} ${r.v.unite||""} → ${r.c.joueur} ${r.c.x}:${r.c.y} · depuis ${r.city ? r.city.name + " " + xyTxt(r.city) : "?"}`).join("\n");
@@ -3949,7 +3944,7 @@ function maInitUI(){
   wrap.addEventListener("wheel", ev => { ev.preventDefault(); const rc = wrap.getBoundingClientRect(); maZoom(ev.deltaY < 0 ? 1 : -1, ev.clientX - rc.left, ev.clientY - rc.top); }, {passive:false});
   $("maProp").addEventListener("click", async e => { const b = e.target.closest("[data-maatt]"); if (!b || !db || !maSel) return;
     const [fid, villeId] = b.dataset.maatt.split("|"), tg = opCibles[maTargetIdx(maSel.x, maSel.y)], wv = opVagues.find(w => w.id === $("ma-wave").value); if (!tg || !wv) return;
-    const k0 = affKey(tg.id, wv.id), same = affsAt(tg.id, wv.id).find(a => a.fiche === fid), k = same ? same.id : affNewKey(tg.id, wv.id), old = opAff[k] || {};
+    const same = affsAt(tg.id, wv.id).find(a => a.fiche === fid), k = same ? same.id : affNewKey(tg.id, wv.id), old = opAff[k] || {};
     try { await db.doc(opPath("affectations", k)).set({cibleId:tg.id, vagueId:wv.id, fiche:fid, villeId, heure:old.heure || "", statut:old.statut && old.villeId === villeId ? old.statut : "prevu", fake:!!old.fake, note:old.note || "", maj:new Date().toISOString()});
       setStatus(`Case attribuée : ${ficheNom(fid)} → ${tg.joueur} (${VT_LABEL[wv.type] || ""} ${hhmm(wv.heure)}).`); }
     catch(err){ setStatus("Attribution non enregistrée : " + (err.message || err.code)); } });
