@@ -55,6 +55,11 @@ Case « Carte dessinée » : rendu original de style carte de jeu (prairie nuanc
 bords arrondis, forêts de feuillus et conifères, collines ombrées, montagnes enneigées, lumière douce ; petits
 châteaux aux couleurs des joueurs) dessiné à partir du terrain enregistré, sans aucune image du jeu ; le fond issu des
 captures se superpose par-dessus là où il existe.
+Case « Relief du monde » (cochée par défaut) : fond `cartes/Cxx.webp` (une image par continent, 2400 × 2400 px,
+24 px par case) dessiné à partir de la carte du monde au format Tiled : côtes et rivières à leur vraie largeur (forme
+des tuiles d'eau utilisée comme gabarit), lacs, forêts, collines et montagnes avec relief ombré ; graphismes originaux,
+sans ville, donjon ni boss (ce qui change dans le jeu reste dessiné par le site). Si le fichier du continent manque,
+la carte dessinée reprend le relais. Script de génération : `outils/relief_carte.py`.
 Import des villes ennemies (volet « Villes ennemies : importer ») : fichier CSV (virgule, point-virgule ou tabulation), JSON
 (export de la bibliothèque ou liste de villes) ou Google Sheet partagé par lien (lu via `gviz/tq?tqx=out:csv`, liens
 mémorisés dans `reglages/sourcesCarte` avec « Actualiser »). Colonnes reconnues automatiquement (coordonnées « x:y »,
