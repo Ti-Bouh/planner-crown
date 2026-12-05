@@ -499,7 +499,7 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .tiles{display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow:auto;padding:2px}
 .tile{border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:7px;background:var(--panel);padding:4px 8px;font-size:11.5px;min-width:130px;cursor:grab;user-select:none;line-height:1.3}
 .tile:active{cursor:grabbing}.tile b{font-size:12px}.tile .tt{color:var(--muted)}.tile .tu{font-size:10.5px;color:var(--brass)}
-.tile.used{opacity:.6}.dropok{outline:2px dashed var(--brass);outline-offset:-2px;background:rgba(200,160,60,.12)}
+.tile.used{opacity:.6}.cellbtn[draggable=true]{cursor:grab}body.moving .tiles{outline:2px dashed var(--line)}.dropok{outline:2px dashed var(--brass);outline-offset:-2px;background:rgba(200,160,60,.12)}
 .madet{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
 .madet summary{cursor:pointer;font-weight:600;color:var(--brass);font-variant:small-caps}
 .marule{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
@@ -853,7 +853,8 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
         <label class="field w-sel"><span class="lbl">Troupe</span><select id="tl-unit"></select></label>
         <span class="chint" style="align-self:end;padding-bottom:8px">Glisse une tuile sur une case du plan pour attribuer ce château. Sur une case déjà prise, il s'ajoute comme joueur suivant.</span>
       </div>
-      <div class="tiles" id="tileList"></div>
+      <div class="tiles" id="tileList" data-trash="1"></div>
+      <p class="chint" style="margin:4px 0 0">Pour corriger : glisse une case déjà attribuée vers une autre case pour la déplacer, ou ramène-la ici sur les tuiles pour la retirer du plan.</p>
     </details>
     <div class="planscroll"><table class="plan" id="planTable"></table></div>
     <div class="editor" id="cellEditor" hidden></div>
@@ -1924,12 +1925,35 @@ async function dropTile(cell, ref){
     setStatus(`${ficheNom(fid)} (${city.name}) → ${c.joueur} ${c.x}:${c.y}, ${VT_LABEL[v.type] || ""} ${hhmm(v.heure)}` + (ok ? "" : ` · attention : ce château n'a pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g}`) + (f.ok === false ? " · TROP TARD pour cette heure" : "")); }
   catch(err){ setStatus("Non attribué : " + (err.message || err.code)); }
 }
-document.addEventListener("dragstart", e => { const t = e.target.closest && e.target.closest("[data-tile]"); if (!t) return; e.dataTransfer.setData("text/plain", "tile:" + t.dataset.tile); e.dataTransfer.effectAllowed = "copy"; });
-document.addEventListener("dragover", e => { const td = e.target.closest && e.target.closest("[data-drop]"); if (!td) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy";
+document.addEventListener("dragstart", e => { if (!e.target.closest) return;
+  const m = e.target.closest("[data-move]"); if (m){ e.dataTransfer.setData("text/plain", "move:" + m.dataset.move); e.dataTransfer.effectAllowed = "copyMove"; document.body.classList.add("moving"); return; }
+  const t = e.target.closest("[data-tile]"); if (!t) return; document.body.classList.remove("moving"); e.dataTransfer.setData("text/plain", "tile:" + t.dataset.tile); e.dataTransfer.effectAllowed = "copyMove"; });
+document.addEventListener("dragend", () => { document.body.classList.remove("moving"); document.querySelectorAll(".dropok").forEach(x => x.classList.remove("dropok")); });
+async function moveAff(fromId, cell){
+  const a = opAff[fromId]; if (!db || !a) return; const [cid, vid] = cell.split("__");
+  if (fromId.split("__").slice(0, 2).join("__") === cell) return;   /* même case : rien à faire */
+  if (affsAt(cid, vid).some(x => x.fiche === a.fiche && x.villeId === a.villeId)){ setStatus("Ce château est déjà sur cette case."); return; }
+  const c = opCibles.find(x => x.id === cid), v = opVagues.find(x => x.id === vid), k = affNewKey(cid, vid);
+  const {id:_i, ...rest} = a;
+  try { await db.doc(opPath("affectations", k)).set({...rest, cibleId:cid, vagueId:vid, heure:"", senH:"", maj:new Date().toISOString()});
+    await db.doc(opPath("affectations", fromId)).delete();
+    if (openCell === fromId) openCell = null;
+    setStatus(`Déplacé : ${ficheNom(a.fiche)} → ${c ? c.joueur + " " + c.x + ":" + c.y : "?"}, ${v ? (VT_LABEL[v.type] || "") + " " + hhmm(v.heure) : ""}.`); }
+  catch(err){ setStatus("Déplacement non enregistré : " + (err.message || err.code)); }
+}
+async function removeAff(id){ const a = opAff[id]; if (!db || !a) return;
+  try { await db.doc(opPath("affectations", id)).delete(); if (openCell === id) openCell = null; setStatus(`Retiré du plan : ${ficheNom(a.fiche)} (${(cityByRef(a.fiche, a.villeId) || {}).name || "?"}).`); }
+  catch(err){ setStatus("Non retiré : " + (err.message || err.code)); } }
+document.addEventListener("dragover", e => { const tr = e.target.closest && e.target.closest("[data-trash]"); if (tr && document.body.classList.contains("moving")){ e.preventDefault(); tr.classList.add("dropok"); return; }
+  const td = e.target.closest && e.target.closest("[data-drop]"); if (!td) return; e.preventDefault();
   document.querySelectorAll(".dropok").forEach(x => x !== td && x.classList.remove("dropok")); td.classList.add("dropok"); });
 document.addEventListener("dragleave", e => { const td = e.target.closest && e.target.closest("[data-drop]"); if (td && !td.contains(e.relatedTarget)) td.classList.remove("dropok"); });
-document.addEventListener("drop", e => { const td = e.target.closest && e.target.closest("[data-drop]"); document.querySelectorAll(".dropok").forEach(x => x.classList.remove("dropok")); if (!td) return;
-  const d = e.dataTransfer.getData("text/plain"); if (!d.startsWith("tile:")) return; e.preventDefault(); dropTile(td.dataset.drop, d.slice(5)); });
+document.addEventListener("drop", e => { if (!e.target.closest) return; const td = e.target.closest("[data-drop]"), tr = e.target.closest("[data-trash]"); document.querySelectorAll(".dropok").forEach(x => x.classList.remove("dropok")); document.body.classList.remove("moving");
+  const d = e.dataTransfer.getData("text/plain");
+  if (tr && d.startsWith("move:")){ e.preventDefault(); removeAff(d.slice(5)); return; }
+  if (!td) return;
+  if (d.startsWith("move:")){ e.preventDefault(); moveAff(d.slice(5), td.dataset.drop); return; }
+  if (d.startsWith("tile:")){ e.preventDefault(); dropTile(td.dataset.drop, d.slice(5)); } });
 ["tl-fiche","tl-cont","tl-unit"].forEach(id => $(id).addEventListener("change", () => renderTiles()));
 
 function renderAttaques(){
@@ -1970,7 +1994,7 @@ function renderAttaques(){
           const k = affKey(c.id, v.id), list = affsAt(c.id, v.id), open = (openCell || "").startsWith(k);
           if (!list.length){ const nd = atkDispo(c, v, st); h += `<td data-drop="${k}"><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "Prioritaire" : "Libre"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; return; }
           h += `<td data-drop="${k}"><div class="cellstack">` + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
-            return `<button type="button" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + xyTxt(city) : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""}</span></button>`; }).join("")
+            return `<button type="button" draggable="true" data-move="${esc(a.id)}" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + xyTxt(city) : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""}</span></button>`; }).join("")
             + `<button type="button" class="link celladd" data-celladd="${k}" title="Ajouter un autre joueur sur cette cible, même vague">+ joueur</button></div></td>`;
         });
         h += `</tr>`;

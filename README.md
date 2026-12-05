@@ -98,6 +98,8 @@ Tuiles à glisser (Attaques, au-dessus du plan) : une tuile par château (joueur
 filtres joueur / continent (par défaut ceux des cibles) / troupe ; glisser-déposer sur une case du plan crée
 l'affectation, ou ajoute un joueur suivant si la case est prise. Avertit si le château n'a pas l'unité de la vague
 ou arrive trop tard. Glisser-déposer à la souris (ordinateur).
+Correction : une case attribuée se glisse vers une autre case (déplacement : nouvelle affectation, ancienne supprimée,
+heure décalée remise à celle de la vague) ou vers les tuiles (retrait du plan).
 Plusieurs joueurs par case : lien « + joueur » sous une case attribuée (même cible, même vague). Le 1er envoi garde
 la clé `cible__vague`, les suivants `cible__vague__2`, `__3`… Chaque joueur ne voit que ses envois dans son message ;
 « Attribuer » sur la carte et « Attaquer » ajoutent un joueur au lieu de remplacer celui déjà inscrit.
