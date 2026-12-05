@@ -1902,9 +1902,14 @@ function renderTiles(st){
   const keep = (id, html) => { const el = $(id), v = el.value; if (el.dataset.h !== html){ const had = !!el.dataset.h; el.innerHTML = html; el.dataset.h = html; if (had && [...el.options].some(o => o.value === v)) el.value = v; } };
   keep("tl-fiche", `<option value="">Tous</option>` + fiches.map(f => `<option value="${esc(f.id)}">${esc(f.nom)}</option>`).join(""));
   keep("tl-cont", `<option value="cibles">Continents des cibles${conts.length ? " (" + conts.map(n => "C" + String(n).padStart(2, "0")).join(", ") + ")" : ""}</option><option value="">Tous</option>` + [...Array(56).keys()].filter(n => n % 10 < 6).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join(""));
-  const units = [...new Set(opVagues.map(v => atkUnitG(v.unite)).filter(Boolean))];
-  keep("tl-unit", `<option value="">Toutes</option>` + units.map(u => `<option value="${esc(u)}">${UNIT_COMBO[u] ? "Ram / Scorpion" : esc(u)}</option>`).join(""));
-  const fF = $("tl-fiche").value, fC = $("tl-cont").value, fU = $("tl-unit").value;
+  const fF = $("tl-fiche").value, fC = $("tl-cont").value;
+  /* choix « Troupe » : toutes les troupes offensives présentes dans les villes off du continent choisi */
+  const inPlace = x => !((fC === "cibles" && conts.length && hasXY(x) && !conts.includes(contOf(+x.x, +x.y))) || (fC !== "" && fC !== "cibles" && (!hasXY(x) || contOf(+x.x, +x.y) !== +fC)));
+  const OFFU = [...TROOPS.off, "Scout", "Senator"], seen = new Set();
+  fiches.filter(f => !fF || f.id === fF).forEach(f => (allCities[f.id] || []).forEach(x => { if (!inPlace(x) || !["off", "mixte"].includes(effRole(x))) return;
+    OFFU.forEach(t => { if (x.units ? +((x.units[t] || {}).total) > 0 : (x.troops || []).includes(t)) seen.add(t); }); }));
+  keep("tl-unit", `<option value="">Toutes</option>` + OFFU.filter(t => seen.has(t)).map(t => `<option value="${t}">${esc(t)}</option>`).join(""));
+  const fU = $("tl-unit").value;
   const has = (x, g) => { const parts = unitParts(g); return x.units ? parts.some(t => +((x.units[t] || {}).total) > 0) : parts.some(t => (x.troops || []).includes(t)); };
   const list = fiches.filter(f => !fF || f.id === fF).flatMap(f => (allCities[f.id] || []).map(x => ({f, x}))).filter(({x}) => {
     if (fC === "cibles" && conts.length && hasXY(x) && !conts.includes(contOf(+x.x, +x.y))) return false;
