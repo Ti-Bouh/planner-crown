@@ -332,6 +332,7 @@ table.plan{border-collapse:separate;border-spacing:0;font-size:13px}
 .cellbtn{width:100%;min-width:96px;text-align:left;padding:5px 7px;border-radius:6px;font-size:12px;min-height:44px;display:grid;gap:1px;align-content:start}
 .cellbtn .who{font-weight:600}
 .cellbtn .from{color:var(--muted);font-size:11.5px}
+.cellbtn .trp{font-size:11px;color:var(--ink,inherit);opacity:.85}
 .cellbtn .tm{font-family:var(--f-mono);font-size:11px}
 .cellbtn.vide{border-style:dashed;color:var(--muted);align-content:center}
 .cellbtn.vide.prio{border-color:var(--ref);background:var(--ref-soft);color:var(--ref)}
@@ -1801,6 +1802,14 @@ const WAVE_UNITS = [["Siège",["Ram+Scorpion","Ram","Scorpion"]],["Offensives",[
 const UNIT_ALIAS = {cava:"Horseman", mage:"Sorcerer", druide:"Druid", druid:"Druid", ws:"Warship", warship:"Warship", zerk:"Vanquisher", zerks:"Vanquisher", vanq:"Vanquisher", vanqs:"Vanquisher", cata:"Ram+Scorpion", catas:"Ram+Scorpion"};
 const UNIT_COMBO = {"Ram+Scorpion":["Ram","Scorpion"]};
 const UNIT_TEXT = {"Ram+Scorpion":"Ram + Scorpion (cata)"};
+/* types de troupes d'une ville, du plus gros au plus petit : « 120k Vanquisher · 3k Ram » */
+const kTxt = n => n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace(".", ",") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n >= 1e3 ? (Math.round(n / 100) / 10).toString().replace(".", ",") + "k" : String(n);
+function troopTxt(c, max = 3){
+  if (!c) return "";
+  if (c.units){ const l = Object.entries(c.units).map(([t, u]) => [t, +((u || {}).total) || 0]).filter(([t, n]) => n > 0 && t !== "Guard" && t !== "Senator").sort((a, b) => b[1] - a[1]), sen = +((c.units.Senator || {}).total) || 0;
+    if (!l.length && !sen) return "aucune troupe"; return l.slice(0, max).map(([t, n]) => `${kTxt(n)} ${t}`).join(" · ") + (l.length > max ? ` · +${l.length - max}` : "") + (sen ? `${l.length ? " · " : ""}${sen} Senator` : ""); }
+  const t = (c.troops || []).filter(x => x !== "Guard"); return t.length ? t.slice(0, max).join(" · ") + (t.length > max ? ` · +${t.length - max}` : "") : "troupes inconnues";
+}
 const unitParts = g => UNIT_COMBO[g] || [g];
 const unitCount = (city, g) => unitParts(g).reduce((n, t) => n + (+((city.units||{})[t]||{}).total||0), 0);
 function unitGame(u){ if (!u) return ""; if (TROOP_CLASS[u] || UNIT_COMBO[u]) return u; return UNIT_ALIAS[String(u).toLowerCase()] || ""; }
@@ -1907,7 +1916,7 @@ function renderAttaques(){
           const k = affKey(c.id, v.id), list = affsAt(c.id, v.id), open = (openCell || "").startsWith(k);
           if (!list.length){ const nd = atkDispo(c, v, st); h += `<td><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "Prioritaire" : "Libre"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; return; }
           h += `<td><div class="cellstack">` + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
-            return `<button type="button" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + xyTxt(city) : "ville supprimée"}</span><span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""} · ${ST_LABEL[a.statut||"prevu"]}</span></button>`; }).join("")
+            return `<button type="button" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + xyTxt(city) : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""} · ${ST_LABEL[a.statut||"prevu"]}</span></button>`; }).join("")
             + `<button type="button" class="link celladd" data-celladd="${k}" title="Ajouter un autre joueur sur cette cible, même vague">+ joueur</button></div></td>`;
         });
         h += `</tr>`;
@@ -1980,7 +1989,7 @@ function fillVilles(fid, sel, c, st){
     .sort((p,q) => (ug ? (q.u>0) - (p.u>0) : 0) || ((q.f.ok === true) - (p.f.ok === true)) || (["off","mixte"].includes(q.r) - ["off","mixte"].includes(p.r)) || p.d - q.d);
   if (sel && !list.some(o => o.x.id === sel)){ const x = pool.find(y => y.id === sel); if (x) list.push({x, r:effRole(x), d:hasXY(x) ? dist(x, c) : 1e6, n:st.used[fid + "/" + x.id]||0, u: ug ? unitCount(x, ug) : -1, f:atkFeas(x, c, ag, heure)}); }   /* garder la ville déjà choisie */
   const horsC = pool.filter(x => hasXY(x) && contOf(+x.x, +x.y) !== tc).length;
-  $("e-ville").innerHTML = `<option value="">${list.length ? "Choisir…" : `Aucune ville de ce joueur sur le C${String(tc).padStart(2, "0")}`}</option>` + list.map(o => `<option value="${esc(o.x.id)}"${o.x.id===sel?" selected":""}>${o.f.ok === false ? "⛔ " : o.f.ok ? "✓ " : ""}${esc(o.x.name)} (${xyTxt(o.x)}) · ${ROLE_LABEL[o.r]}${ug ? (o.u>0 ? ` · ${fmt(o.u)} ${UNIT_COMBO[ug] ? "Ram/Scorpion" : ug}` : ` · sans ${UNIT_COMBO[ug] ? "Ram ni Scorpion" : ug}`) : ""}${o.d < 1e6 ? ` · ${o.d.toFixed(1)} cases` : " · trajet inconnu"}${o.f.trajet != null ? ` · trajet ${dureeTxt(o.f.trajet)}` : ""}${o.f.dep ? ` · partir avant ${atkDepTxt(o.f)}` : ""}${o.f.ok === false ? " · TROP TARD" : ""}${o.f.autreCont ? " · autre continent" : ""}${o.n ? ` · déjà ${o.n}×` : ""}</option>`).join("");
+  $("e-ville").innerHTML = `<option value="">${list.length ? "Choisir…" : `Aucune ville de ce joueur sur le C${String(tc).padStart(2, "0")}`}</option>` + list.map(o => `<option value="${esc(o.x.id)}"${o.x.id===sel?" selected":""}>${o.f.ok === false ? "⛔ " : o.f.ok ? "✓ " : ""}${esc(o.x.name)} (${xyTxt(o.x)}) · ${esc(troopTxt(o.x))} · ${ROLE_LABEL[o.r]}${ug ? (o.u>0 ? ` · ${fmt(o.u)} ${UNIT_COMBO[ug] ? "Ram/Scorpion" : ug}` : ` · sans ${UNIT_COMBO[ug] ? "Ram ni Scorpion" : ug}`) : ""}${o.d < 1e6 ? ` · ${o.d.toFixed(1)} cases` : " · trajet inconnu"}${o.f.trajet != null ? ` · trajet ${dureeTxt(o.f.trajet)}` : ""}${o.f.dep ? ` · partir avant ${atkDepTxt(o.f)}` : ""}${o.f.ok === false ? " · TROP TARD" : ""}${o.f.autreCont ? " · autre continent" : ""}${o.n ? ` · déjà ${o.n}×` : ""}</option>`).join("");
   if ($("e-allv")) $("e-allv").parentElement.lastChild.textContent = tout ? " Toutes les villes du joueur (autres continents compris)" : ` Toutes les villes du joueur${horsC ? ` (+${horsC} sur d'autres continents)` : ""}`;
   warnVille();
 }
@@ -2008,7 +2017,7 @@ function renderEnvois(){
   $("envTable").innerHTML = !curOp ? `<tbody><tr><td class="empty">Aucune opération sélectionnée.</td></tr></tbody>`
     : !rows.length ? `<tbody><tr><td class="empty">Aucun envoi attribué à ce joueur pour cette opération.</td></tr></tbody>`
     : `<thead><tr><th>Arrivée</th><th>Vague</th><th>Cible</th><th>Depuis</th><th>Distance</th><th>Statut</th></tr></thead><tbody>` + rows.map(r =>
-      `<tr><td class="mono">${hhmm(r.t)}</td><td><span class="vt vt-${esc(r.v.type)}">${VT_LABEL[r.v.type]||""}</span> ${r.isSen ? `Sénateur${r.a.senN ? " ×" + r.a.senN : ""} (après la frappe)` : esc(r.v.unite||"")}${r.a.fake ? ' <span class="fake">fake</span>' : ""}</td><td><b>${esc(r.c.joueur)}</b> <span class="mono">${r.c.x}:${r.c.y}</span></td><td>${r.city ? esc(r.city.name) + ` <span class="mono">${xyTxt(r.city)}</span>` : "ville supprimée"}</td><td class="mono">${hasXY(r.city) ? dist(r.city, r.c).toFixed(1) + " cases" : "—"}</td><td><button type="button" class="stbtn s-${esc(r.a.statut||"prevu")}" data-st="${esc(r.a.id)}">${ST_LABEL[r.a.statut||"prevu"]}</button></td></tr>`).join("") + `</tbody>`;
+      `<tr><td class="mono">${hhmm(r.t)}</td><td><span class="vt vt-${esc(r.v.type)}">${VT_LABEL[r.v.type]||""}</span> ${r.isSen ? `Sénateur${r.a.senN ? " ×" + r.a.senN : ""} (après la frappe)` : esc(r.v.unite||"")}${r.a.fake ? ' <span class="fake">fake</span>' : ""}</td><td><b>${esc(r.c.joueur)}</b> <span class="mono">${r.c.x}:${r.c.y}</span></td><td>${r.city ? esc(r.city.name) + ` <span class="mono">${xyTxt(r.city)}</span><br><span class="lbl">${esc(troopTxt(r.city))}</span>` : "ville supprimée"}</td><td class="mono">${hasXY(r.city) ? dist(r.city, r.c).toFixed(1) + " cases" : "—"}</td><td><button type="button" class="stbtn s-${esc(r.a.statut||"prevu")}" data-st="${esc(r.a.id)}">${ST_LABEL[r.a.statut||"prevu"]}</button></td></tr>`).join("") + `</tbody>`;
   $("env-copy").disabled = !rows.length; $("env-copy")._rows = rows; $("env-msg").disabled = !rows.length; $("env-msgall").disabled = !curOp;
   renderShares(rows); renderMsg();
 }

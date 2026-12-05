@@ -85,6 +85,9 @@ château en reçoit un) : on peut lui attribuer des attaques, sans calcul de tra
 jeu qu'il arrive à temps. Quand ses X:Y sont donnés plus tard avec le même nom, le même château est complété (les
 attaques déjà attribuées restent liées).
 Les membres apparaissent dans le choix des villes du plan et ont chacun leur fichier texte.
+Types de troupes : chaque ville affiche ses troupes (plus gros effectif d'abord, 3 types au plus, sénateurs toujours
+indiqués, ex. « 20k Vanquisher · 3k Ram · 1,5k Scorpion · 2 Senator ») dans les cases du plan, la liste des villes de
+l'éditeur et Envois par joueur. Source : unités importées (CSV de troupes) ou, à défaut, types de troupes de la ville.
 Villes proposées : par défaut, seulement celles du continent de la cible (plus les châteaux sans coordonnées), dans
 l'éditeur de case et dans la fenêtre « Attaquer ». Case « Toutes les villes » pour voir celles des autres continents
 (mémorisée pour l'éditeur).
