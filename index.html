@@ -885,7 +885,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       </div>
     </div>
     <div class="scroll"><table class="env" id="envTable"></table></div>
-    <p class="note">Ce qu'il faut saisir en jeu : la cible et l'heure d'arrivée. Le jeu calcule lui-même l'heure de départ. Clique le statut pour le faire avancer : prévu → envoyé → arrivé.</p>
+    <p class="note">Ce qu'il faut saisir en jeu : la cible et l'heure d'arrivée. Le jeu calcule lui-même l'heure de départ.</p>
     <h3 class="h3">Sharestrings à importer</h3>
     <p class="note" style="margin-top:0">Un code par ville de départ et par heure d'arrivée, au format de ta Feuille 7 : coordonnées des cibles, 1 = réelle / 0 = fake, heure et date d'arrivée.</p>
     <div class="shares" id="shareList"></div>
@@ -1894,7 +1894,6 @@ function renderAttaques(){
     ["Cibles", opCibles.length], ["Vagues", opVagues.length],
     ["Prioritaires couvertes", `${st.pFill}<small> / ${st.pTot}</small>`],
     ["Cases attribuées", `${st.filled}<small> / ${st.total}</small>`],
-    ["Envoyées", st.env], ["Arrivées", st.arr],
     ["Villes off engagées", `${st.engaged}<small> · ${st.free} libres</small>`]
   ].map(([l,v]) => `<div><span class="lbl">${l}</span><b>${v}</b></div>`).join("");
   $("op-rule").innerHTML = !op ? `<p class="ruleok">Crée une opération pour commencer : ajoute ensuite les cibles, puis les vagues.</p>`
@@ -1919,7 +1918,7 @@ function renderAttaques(){
           const k = affKey(c.id, v.id), list = affsAt(c.id, v.id), open = (openCell || "").startsWith(k);
           if (!list.length){ const nd = atkDispo(c, v, st); h += `<td><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "Prioritaire" : "Libre"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; return; }
           h += `<td><div class="cellstack">` + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
-            return `<button type="button" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + xyTxt(city) : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""} · ${ST_LABEL[a.statut||"prevu"]}</span></button>`; }).join("")
+            return `<button type="button" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + xyTxt(city) : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""}</span></button>`; }).join("")
             + `<button type="button" class="link celladd" data-celladd="${k}" title="Ajouter un autre joueur sur cette cible, même vague">+ joueur</button></div></td>`;
         });
         h += `</tr>`;
@@ -1969,7 +1968,6 @@ function renderEditor(st){
       <label class="field w-name" style="flex-basis:280px"><span class="lbl">Depuis la ville</span><select id="e-ville"></select>
         <span class="chint" style="margin:2px 0 0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="e-allv"${(() => { try { return localStorage.getItem("allVilles") === "1" ? " checked" : ""; } catch { return ""; } })()}> Toutes les villes du joueur (autres continents compris)</span></label>
       <label class="field w-sel"><span class="lbl">Arrivée</span><input id="e-heure" type="time" step="1" value="${esc(normT(a.heure || v.heure))}"></label>
-      <label class="field w-sel"><span class="lbl">Statut</span><select id="e-statut">${["prevu","envoye","arrive","annule"].map(s => `<option value="${s}"${(a.statut||"prevu")===s?" selected":""}>${ST_LABEL[s]}</option>`).join("")}</select></label>
       <label class="field w-name"><span class="lbl">Note</span><input id="e-note" maxlength="80" value="${esc(a.note||"")}"></label>
       <label class="chk" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="e-fake"${a.fake?" checked":""}> Fake (attaque leurre)</label>
     </div>
@@ -2024,8 +2022,8 @@ function renderEnvois(){
   rows.sort((p,q) => p.t.localeCompare(q.t));
   $("envTable").innerHTML = !curOp ? `<tbody><tr><td class="empty">Aucune opération sélectionnée.</td></tr></tbody>`
     : !rows.length ? `<tbody><tr><td class="empty">Aucun envoi attribué à ce joueur pour cette opération.</td></tr></tbody>`
-    : `<thead><tr><th>Arrivée</th><th>Vague</th><th>Cible</th><th>Depuis</th><th>Distance</th><th>Statut</th></tr></thead><tbody>` + rows.map(r =>
-      `<tr><td class="mono">${hhmm(r.t)}</td><td><span class="vt vt-${esc(r.v.type)}">${VT_LABEL[r.v.type]||""}</span> ${r.isSen ? `Sénateur${r.a.senN ? " ×" + r.a.senN : ""} (après la frappe)` : esc(r.v.unite||"")}${r.a.fake ? ' <span class="fake">fake</span>' : ""}</td><td><b>${esc(r.c.joueur)}</b> <span class="mono">${r.c.x}:${r.c.y}</span></td><td>${r.city ? esc(r.city.name) + ` <span class="mono">${xyTxt(r.city)}</span><br><span class="lbl">${esc(troopTxt(r.city))}</span>` : "ville supprimée"}</td><td class="mono">${hasXY(r.city) ? dist(r.city, r.c).toFixed(1) + " cases" : "—"}</td><td><button type="button" class="stbtn s-${esc(r.a.statut||"prevu")}" data-st="${esc(r.a.id)}">${ST_LABEL[r.a.statut||"prevu"]}</button></td></tr>`).join("") + `</tbody>`;
+    : `<thead><tr><th>Arrivée</th><th>Vague</th><th>Cible</th><th>Depuis</th><th>Distance</th></tr></thead><tbody>` + rows.map(r =>
+      `<tr><td class="mono">${hhmm(r.t)}</td><td><span class="vt vt-${esc(r.v.type)}">${VT_LABEL[r.v.type]||""}</span> ${r.isSen ? `Sénateur${r.a.senN ? " ×" + r.a.senN : ""} (après la frappe)` : esc(r.v.unite||"")}${r.a.fake ? ' <span class="fake">fake</span>' : ""}</td><td><b>${esc(r.c.joueur)}</b> <span class="mono">${r.c.x}:${r.c.y}</span></td><td>${r.city ? esc(r.city.name) + ` <span class="mono">${xyTxt(r.city)}</span><br><span class="lbl">${esc(troopTxt(r.city))}</span>` : "ville supprimée"}</td><td class="mono">${hasXY(r.city) ? dist(r.city, r.c).toFixed(1) + " cases" : "—"}</td></tr>`).join("") + `</tbody>`;
   $("env-copy").disabled = !rows.length; $("env-copy")._rows = rows; $("env-msg").disabled = !rows.length; $("env-msgall").disabled = !curOp;
   renderShares(rows); renderMsg();
 }
@@ -2120,7 +2118,7 @@ $("cellEditor").addEventListener("click", async e => {
     if (id === "e-clear"){ await db.doc(opPath("affectations", openCell)).delete(); openCell = null; setStatus("Case libérée."); return; }
     const villeId = $("e-ville").value; if (!villeId){ $("e-warn").textContent = "Choisis la ville qui envoie les troupes."; return; }
     const h = normT($("e-heure").value);
-    await db.doc(opPath("affectations", openCell)).set({cibleId:cid, vagueId:vid, fiche:$("e-fiche").value, villeId, heure: h && h !== normT(v?.heure) ? h : "", statut:$("e-statut").value, fake:$("e-fake").checked, note:$("e-note").value.trim(),
+    await db.doc(opPath("affectations", openCell)).set({cibleId:cid, vagueId:vid, fiche:$("e-fiche").value, villeId, heure: h && h !== normT(v?.heure) ? h : "", statut:(opAff[openCell] || {}).statut || "prevu", fake:$("e-fake").checked, note:$("e-note").value.trim(),
       sen:$("e-sen").checked, senN:$("e-sen").checked ? (+$("e-senn").value || "") : "", senH:$("e-sen").checked && normT($("e-senh").value) !== addSec(h || v?.heure, SEN_DELAI) ? normT($("e-senh").value) : "", maj:new Date().toISOString()});
     openCell = null; setStatus("Case attribuée."); renderAttaques();
   } catch(err){ setStatus("Attribution non enregistrée : " + (err.message||err.code)); }
