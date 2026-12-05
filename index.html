@@ -499,7 +499,7 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .tiles{display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow:auto;padding:2px}
 .tile{border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:7px;background:var(--panel);padding:4px 8px;font-size:11.5px;min-width:130px;cursor:grab;user-select:none;line-height:1.3}
 .tile:active{cursor:grabbing}.tile b{font-size:12px}.tile .tt{color:var(--muted)}.tile .tu{font-size:10.5px;color:var(--brass)}
-.tile.used{opacity:.6}.cellbtn[draggable=true]{cursor:grab}body.moving .tiles{outline:2px dashed var(--line)}.dropok{outline:2px dashed var(--brass);outline-offset:-2px;background:rgba(200,160,60,.12)}
+.tile.used{opacity:.6}#tilePanel.fakemode .tile{border-style:dashed;background:repeating-linear-gradient(135deg,var(--panel) 0 8px,rgba(180,60,60,.08) 8px 16px)}#tilePanel.fakemode .tile::after{content:"fake";float:right;font-size:10px;color:#b3261e;font-weight:700;margin-left:6px}.cellbtn[draggable=true]{cursor:grab}body.moving .tiles{outline:2px dashed var(--line)}.dropok{outline:2px dashed var(--brass);outline-offset:-2px;background:rgba(200,160,60,.12)}
 .madet{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
 .madet summary{cursor:pointer;font-weight:600;color:var(--brass);font-variant:small-caps}
 .marule{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
@@ -849,8 +849,9 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
     <details class="madet" id="tilePanel" open><summary>Châteaux off à glisser dans le plan</summary>
       <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;margin:6px 0">
         <label class="field w-sel"><span class="lbl">Joueur</span><select id="tl-fiche"></select></label>
-        <label class="field w-sel"><span class="lbl">Continent</span><select id="tl-cont"></select></label>
+        <label class="field w-sel" style="flex:0 0 270px"><span class="lbl">Continent</span><select id="tl-cont"></select></label>
         <label class="field w-sel"><span class="lbl">Troupe</span><select id="tl-unit"></select></label>
+        <label class="chk" style="align-self:end;padding-bottom:8px" title="Les tuiles déposées sont enregistrées comme attaques leurres"><input type="checkbox" id="tl-fake"> Déposer en <b>fake</b></label>
         <span class="chint" style="align-self:end;padding-bottom:8px">Glisse une tuile sur une case du plan pour attribuer ce château. Sur une case déjà prise, il s'ajoute comme joueur suivant.</span>
       </div>
       <div class="tiles" id="tileList" data-trash="1"></div>
@@ -1921,9 +1922,10 @@ async function dropTile(cell, ref){
   if (affsAt(cid, vid).some(a => a.fiche === fid && a.villeId === villeId)){ setStatus("Ce château est déjà sur cette case."); return; }
   const k = affNewKey(cid, vid), g = atkUnitG(v.unite), parts = g ? unitParts(g) : [];
   const ok = !g || (city.units ? parts.some(t => +((city.units[t] || {}).total) > 0) : parts.some(t => (city.troops || []).includes(t)));
-  try { await db.doc(opPath("affectations", k)).set({cibleId:cid, vagueId:vid, fiche:fid, villeId, heure:"", statut:"prevu", fake:false, note:"", sen:false, senN:"", senH:"", maj:new Date().toISOString()});
+  const fake = $("tl-fake").checked;
+  try { await db.doc(opPath("affectations", k)).set({cibleId:cid, vagueId:vid, fiche:fid, villeId, heure:"", statut:"prevu", fake, note:"", sen:false, senN:"", senH:"", maj:new Date().toISOString()});
     const f = atkFeas(city, c, g, normT(v.heure));
-    setStatus(`${ficheNom(fid)} (${city.name}) → ${c.joueur} ${c.x}:${c.y}, ${VT_LABEL[v.type] || ""} ${hhmm(v.heure)}` + (ok ? "" : ` · attention : ce château n'a pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g}`) + (f.ok === false ? " · TROP TARD pour cette heure" : "")); }
+    setStatus(`${ficheNom(fid)} (${city.name}) → ${c.joueur} ${c.x}:${c.y}, ${VT_LABEL[v.type] || ""} ${hhmm(v.heure)}${fake ? " · FAKE" : ""}` + (ok ? "" : ` · attention : ce château n'a pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g}`) + (f.ok === false ? " · TROP TARD pour cette heure" : "")); }
   catch(err){ setStatus("Non attribué : " + (err.message || err.code)); }
 }
 document.addEventListener("dragstart", e => { if (!e.target.closest) return;
@@ -1956,6 +1958,7 @@ document.addEventListener("drop", e => { if (!e.target.closest) return; const td
   if (d.startsWith("move:")){ e.preventDefault(); moveAff(d.slice(5), td.dataset.drop); return; }
   if (d.startsWith("tile:")){ e.preventDefault(); dropTile(td.dataset.drop, d.slice(5)); } });
 ["tl-fiche","tl-cont","tl-unit"].forEach(id => $(id).addEventListener("change", () => renderTiles()));
+$("tl-fake").addEventListener("change", () => $("tilePanel").classList.toggle("fakemode", $("tl-fake").checked));
 
 function renderAttaques(){
   if (!$("view-attaques")) return;
