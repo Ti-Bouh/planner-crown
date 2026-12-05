@@ -85,6 +85,9 @@ château en reçoit un) : on peut lui attribuer des attaques, sans calcul de tra
 jeu qu'il arrive à temps. Quand ses X:Y sont donnés plus tard avec le même nom, le même château est complété (les
 attaques déjà attribuées restent liées).
 Les membres apparaissent dans le choix des villes du plan et ont chacun leur fichier texte.
+Villes proposées : par défaut, seulement celles du continent de la cible (plus les châteaux sans coordonnées), dans
+l'éditeur de case et dans la fenêtre « Attaquer ». Case « Toutes les villes » pour voir celles des autres continents
+(mémorisée pour l'éditeur).
 Plusieurs joueurs par case : lien « + joueur » sous une case attribuée (même cible, même vague). Le 1er envoi garde
 la clé `cible__vague`, les suivants `cible__vague__2`, `__3`… Chaque joueur ne voit que ses envois dans son message ;
 « Attribuer » sur la carte et « Attaquer » ajoutent un joueur au lieu de remplacer celui déjà inscrit.
