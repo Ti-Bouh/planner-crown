@@ -55,6 +55,11 @@ Case « Carte dessinée » : rendu original de style carte de jeu (prairie nuanc
 bords arrondis, forêts de feuillus et conifères, collines ombrées, montagnes enneigées, lumière douce ; petits
 châteaux aux couleurs des joueurs) dessiné à partir du terrain enregistré, sans aucune image du jeu ; le fond issu des
 captures se superpose par-dessus là où il existe.
+Import des villes ennemies (volet « Villes ennemies : importer ») : fichier CSV (virgule, point-virgule ou tabulation), JSON
+(export de la bibliothèque ou liste de villes) ou Google Sheet partagé par lien (lu via `gviz/tq?tqx=out:csv`, liens
+mémorisés dans `reglages/sourcesCarte` avec « Actualiser »). Colonnes reconnues automatiquement (coordonnées « x:y »,
+« C42 (x:y) » ou X / Y, joueur, alliance, ville, château, troupes déf. / att. en noms anglais ou français, note) ; exports
+d'attaques entrantes lus côté attaquant ; aperçu avant enregistrement ; nos villes ignorées ; note existante conservée.
 
 ### Défense
 - Composition de l'attaque (facultative : Vanquisher, Cavalier, Sorcière, Druide, Bélier, Scorpion, Navire) dans

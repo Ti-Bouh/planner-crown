@@ -874,9 +874,13 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
           <div id="maRules"></div>
           <div class="crow"><button type="button" id="maRuleAdd">+ Ajouter une règle</button></div>
         </details>
-        <details class="madet"><summary>Villes ennemies : importer les rapports de combat</summary>
-          <p class="chint">Fichier « Exporter (JSON) » de la bibliothèque de rapports. Pour chaque ville vue dans un rapport : joueur, alliance, types de troupes vus en défense et en attaque (sans quantités). Les notes déjà écrites sont conservées. Partagé entre tous les joueurs du planner.</p>
-          <div class="crow"><button type="button" id="maImpBtn">Importer l'export JSON…</button><input type="file" id="maImpFile" accept=".json,application/json" hidden><span class="chint" id="maImpInfo"></span></div>
+        <details class="madet" id="maImpPanel"><summary>Villes ennemies : importer (CSV, JSON, Google Sheet)</summary>
+          <p class="chint">Fichier CSV (séparateur virgule, point-virgule ou tabulation), JSON (export de la bibliothèque de rapports ou liste de villes) ou Google Sheet partagé « Tous les utilisateurs disposant du lien ». Colonnes reconnues automatiquement : coordonnées (« 251:449 », « C42 (251:449) » ou X et Y séparés), joueur, alliance, ville, château, troupes vues en défense, troupes vues en attaque, note. Les exports d'attaques entrantes sont lus côté attaquant. Rien n'est enregistré avant « Enregistrer ». Partagé entre tous les joueurs du planner.</p>
+          <div class="crow"><button type="button" id="maImpBtn">Choisir un fichier CSV ou JSON…</button><input type="file" id="maImpFile" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden><button type="button" class="link" id="maImpModele">Télécharger un modèle CSV</button></div>
+          <div class="crow" style="align-items:end"><label class="cform" style="flex:1 1 360px;margin:0"><span class="lbl">Lien du Google Sheet</span><input id="maSheetUrl" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=0"></label><button type="button" id="maSheetGo">Lire le Google Sheet</button></div>
+          <ul class="clist" id="maSheetList" style="max-height:none"></ul>
+          <div id="maImpPrev"></div>
+          <p class="chint" id="maImpInfo"></p>
         </details>
       </div>
       <div class="cside">
@@ -3951,6 +3955,7 @@ function maZSave(){ try { localStorage.setItem("maZones", JSON.stringify(maZ)); 
 function startIntel(){
   db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); renderAtkMap(); }, () => {});
   db.doc("reglages/couleursCarte").onSnapshot(d => { maRules = (d.exists && d.data().rules) || []; if (!$("maRules").contains(document.activeElement)) maRenderRules(); renderAtkMap(); }, () => {});
+  db.doc("reglages/sourcesCarte").onSnapshot(d => { maSheets = (d.exists && d.data().sheets) || []; maRenderSheets(); }, () => {});
   db.doc("reglages/vitessesJoueurs").onSnapshot(d => { vitJoueurs = (d.exists && d.data().joueurs) || {}; renderAtkMap(); }, () => {});
 }
 const maTerms = s => String(s || "").split(",").map(x => x.toLowerCase().trim()).filter(Boolean);
@@ -4070,13 +4075,112 @@ function maImportReports(reports){
   for (const k in cities) if (ali[cities[k].player] && cities[k].alliance !== ali[cities[k].player]){ cities[k].alliance = ali[cities[k].player]; touched.add(k); }
   const nous = cityMap(); return [...touched].filter(k => !nous[k]).map(k => [k, cities[k]]);
 }
+/* ---- import générique : CSV / JSON / Google Sheet → renseignements ---- */
+var maPending = null, maSheets = [];
+const maNorm = v => String(v ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const MA_UNIT_ALIAS = {zerk:"Vanquisher", zerks:"Vanquisher", vanq:"Vanquisher", vanquisher:"Vanquisher", sorcerer:"Sorcerer", sorciere:"Sorcerer", sorc:"Sorcerer", mage:"Sorcerer", ranger:"Ranger", triari:"Triari", triaire:"Triari", tri:"Triari",
+  priestess:"Priestess", pretresse:"Priestess", priest:"Priestess", horseman:"Horseman", cavalier:"Horseman", cava:"Horseman", druid:"Druid", druide:"Druid", arbalist:"Arbalist", arbaletrier:"Arbalist", arb:"Arbalist", praetor:"Praetor", pretorien:"Praetor", pret:"Praetor",
+  scout:"Scout", eclaireur:"Scout", ram:"Ram", belier:"Ram", scorpion:"Scorpion", scorp:"Scorpion", ballista:"Ballista", baliste:"Ballista", guard:"Guard", garde:"Guard", senator:"Senator", senateur:"Senator", baron:"Senator",
+  galley:"Galley", galere:"Galley", stinger:"Stinger", warship:"Warship", ws:"Warship", naviredeguerre:"Warship"};
+function maUnits(v){ if (Array.isArray(v)) v = v.join(","); const out = [];
+  String(v || "").split(/[,;\/|+]/).forEach(t => { const k = maNorm(t.replace(/\d+/g, "")); if (!k) return;   /* un nombre seul n'est pas une troupe */
+    const u = MA_UNIT_ALIAS[k] || MA_UNIT_ALIAS[k.replace(/(s|x)$/, "")] || MA_UNIT_ALIAS[k.replace(/es$/, "")]; if (u && !out.includes(u)) out.push(u); });
+  return out; }
+function maParseCsvText(text){
+  text = text.replace(/^﻿/, ""); const first = text.split(/\r?\n/).find(l => l.trim()) || "";
+  const cnt = c => (first.match(new RegExp("\\" + c, "g")) || []).length, d = [",", ";", "\t"].sort((a, b) => cnt(b) - cnt(a))[0];
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++){ const ch = text[i];
+    if (q){ if (ch === '"'){ if (text[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true; else if (ch === d){ row.push(f); f = ""; }
+    else if (ch === "\n" || ch === "\r"){ if (ch === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; } else f += ch; }
+  if (f !== "" || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ""));
+}
+/* repère les colonnes ; pour un export d'attaques entrantes, prend le côté attaquant */
+const MA_COLS = {coords:["coords","coord","coordonnees","coordonnee","location","locatuin","position","lieu","localisation","xy"], x:["x"], y:["y"],
+  player:["player","joueur","owner","proprietaire","pseudo"], alliance:["alliance","ally"], city:["city","ville","cityname","nomville","nom","name"], castle:["castle","chateau"],
+  def:["def","troupesdef","troopsdef","deftroops","unitesdef","vuesendefense","troupes","troops","unites","units"], atk:["atk","troupesatk","troopsatk","atktroops","unitesatk","vuesenattaque"], note:["note","notes","commentaire","comment","remarque"]};
+function maMapHeader(h){
+  const n = h.map(maNorm), side = n.some(c => c.startsWith("attacker")) ? "attacker" : null, map = {};
+  for (const [key, names] of Object.entries(MA_COLS)){
+    let i = -1;
+    if (side) i = n.findIndex(c => c.startsWith(side) && names.includes(c.slice(side.length)));
+    if (i < 0) i = n.findIndex(c => names.includes(c) && !(side && /^defender/.test(c)));
+    if (i < 0 && key === "coords") i = n.findIndex(c => /(location|locatuin|coord)/.test(c) && !/^defender/.test(c));
+    if (i >= 0) map[key] = i; }
+  return {map, side};
+}
+function maCoords(v, x, y){ const m = String(v ?? "").match(/(\d{1,3})\s*[:;,\s]\s*(\d{1,3})\D*$/) || String(v ?? "").match(/\((\d{1,3}):(\d{1,3})\)/);
+  if (m) return [+m[1], +m[2]]; if (x !== undefined && y !== undefined && /^\d{1,3}$/.test(String(x).trim()) && /^\d{1,3}$/.test(String(y).trim())) return [+x, +y]; return null; }
+function maRowsToCities(rows){
+  let hi = rows.findIndex(r => { const {map} = maMapHeader(r); return map.coords != null || (map.x != null && map.y != null); });
+  if (hi < 0) return {err:"Aucune colonne de coordonnées trouvée (« coords », « location », « X » et « Y »…)."};
+  const {map, side} = maMapHeader(rows[hi]), head = rows[hi], out = {};
+  for (const r of rows.slice(hi + 1)){ const c = maCoords(map.coords != null ? r[map.coords] : null, r[map.x], r[map.y]); if (!c || c[0] >= 600 || c[1] >= 600) continue;
+    const g = k => map[k] != null ? String(r[map[k]] ?? "").trim() : "";
+    const o = out[ck(c[0], c[1])] = out[ck(c[0], c[1])] || {x:c[0], y:c[1]};
+    if (g("player")) o.player = g("player"); if (g("alliance")) o.alliance = g("alliance"); if (g("city")) o.city = g("city"); if (g("note")) o.note = g("note");
+    if (map.castle != null && g("castle")) o.castle = /^(1|y|yes|o|oui|true|x|vrai|chateau|castle)$/i.test(maNorm(g("castle")));
+    if (g("def")) o.def = maUnits(g("def")); if (g("atk")) o.atk = maUnits(g("atk")); }
+  const used = Object.entries(map).map(([k, i]) => `${{coords:"coordonnées", x:"X", y:"Y", player:"joueur", alliance:"alliance", city:"ville", castle:"château", def:"troupes en défense", atk:"troupes en attaque", note:"note"}[k]} ← « ${head[i]} »`);
+  return {list:Object.values(out), cols:used, side};
+}
+function maJsonToCities(data){
+  if (Array.isArray(data) && data.some(r => r && (r.attacker || r.defender))) return {list:maImportReports(data).map(([, v]) => v), cols:["export de la bibliothèque de rapports"], full:true};
+  const arr = Array.isArray(data) ? data : Array.isArray(data && data.cities) ? data.cities : data && typeof data.cities === "object" ? Object.values(data.cities) : data && typeof data === "object" ? Object.values(data) : [];
+  if (!arr.length || typeof arr[0] !== "object") return {err:"JSON non reconnu : attendu l'export de la bibliothèque ou une liste de villes."};
+  const keys = [...new Set(arr.flatMap(o => Object.keys(o || {})))];
+  const rows = [keys, ...arr.map(o => keys.map(k => Array.isArray(o[k]) ? o[k].join(",") : (o[k] ?? "")))];
+  return maRowsToCities(rows);
+}
+function maPreview(res, source){
+  const box = $("maImpPrev"); $("maImpInfo").textContent = "";
+  if (res.err){ maPending = null; box.innerHTML = `<p class="warn">${esc(source)} : ${esc(res.err)}</p>`; return; }
+  const nous = cityMap(), list = res.list.filter(v => !nous[ck(v.x, v.y)]), skip = res.list.length - list.length;
+  maPending = {list, full:res.full, source};
+  const nNew = list.filter(v => !intel[ck(v.x, v.y)]).length;
+  box.innerHTML = `<div class="cinfo"><span><b style="font-family:inherit;font-size:inherit">${esc(source)}</b> : ${list.length} ville(s) ennemie(s) reconnue(s), dont ${nNew} nouvelle(s) et ${list.length - nNew} mise(s) à jour${skip ? ` · ${skip} de nos villes ignorée(s)` : ""}.</span>
+    <span class="lbl">Colonnes lues${res.side ? " (côté attaquant)" : ""} : ${esc(res.cols.join(" · "))}</span>
+    ${list.slice(0, 5).map(v => `<span class="mono" style="font-size:12px">${v.x}:${v.y} · ${esc(v.player || "?")}${v.alliance ? " [" + esc(v.alliance) + "]" : ""}${v.city ? " · " + esc(v.city) : ""}${(v.def || []).length ? " · déf. " + esc(v.def.join(", ")) : ""}${(v.atk || []).length ? " · att. " + esc(v.atk.join(", ")) : ""}</span>`).join("")}${list.length > 5 ? `<span class="lbl">… et ${list.length - 5} autre(s)</span>` : ""}</div>
+    <div class="crow"><button type="button" class="primary" id="maImpOk"${list.length ? "" : " disabled"}>Enregistrer ${list.length} ville(s)</button><button type="button" id="maImpNo">Annuler</button></div>`;
+  $("maImpNo").onclick = () => { maPending = null; box.innerHTML = ""; };
+  $("maImpOk").onclick = maCommit;
+}
+async function maCommit(){
+  if (!maPending || !db) return; const {list, full, source} = maPending; maPending = null; $("maImpPrev").innerHTML = ""; $("maImpInfo").textContent = `Enregistrement de ${list.length} ville(s)…`;
+  const base = {city:"", player:"", alliance:"", castle:null, def:[], atk:[], defDate:"", atkDate:"", note:""};
+  try { for (let i = 0; i < list.length; i += 40) await Promise.all(list.slice(i, i + 40).map(v => { const k = ck(v.x, v.y), old = intel[k] || {};
+      const val = full ? {...base, ...v} : {...base, ...old, ...Object.fromEntries(Object.entries(v).filter(([, x]) => x !== "" && x != null && !(Array.isArray(x) && !x.length)))};
+      if (!v.note && old.note) val.note = old.note; return db.doc("renseignements/" + k).set(val); }));
+    $("maImpInfo").textContent = `${source} : ${list.length} ville(s) enregistrée(s).`; setStatus("Villes ennemies importées."); }
+  catch(err){ $("maImpInfo").textContent = ""; setStatus("Import interrompu : " + (err.message || err.code)); }
+}
 $("maImpBtn").onclick = () => $("maImpFile").click();
-$("maImpFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f || !db) return;
-  let arr; try { arr = JSON.parse(await f.text()); if (!Array.isArray(arr)) throw 0; } catch { setStatus("Fichier invalide : utilise « Exporter (JSON) » de la bibliothèque."); return; }
-  const list = maImportReports(arr); $("maImpInfo").textContent = `Import de ${list.length} ville(s)…`;
-  try { for (let i = 0; i < list.length; i += 40) await Promise.all(list.slice(i, i + 40).map(([k, v]) => db.doc("renseignements/" + k).set(v)));
-    $("maImpInfo").textContent = `${arr.length} rapport(s) lus : ${list.length} ville(s) ennemie(s) ajoutée(s) ou mise(s) à jour.`; setStatus("Rapports importés."); }
-  catch(err){ $("maImpInfo").textContent = ""; setStatus("Import interrompu : " + (err.message || err.code)); } };
+$("maImpFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const txt = await f.text(); let res;
+  if (/\.json$/i.test(f.name) || /^\s*[\[{]/.test(txt)){ try { res = maJsonToCities(JSON.parse(txt)); } catch { res = {err:"JSON illisible."}; } }
+  else res = maRowsToCities(maParseCsvText(txt));
+  maPreview(res, f.name); };
+$("maImpModele").onclick = () => { const csv = "coords;joueur;alliance;ville;chateau;troupes_def;troupes_atk;note\n251:449;LordDoritos;Semper Progredere;Dori 1;oui;Ranger, Triari, Ballista;Vanquisher, Ram;exemple\n";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], {type:"text/csv"})); a.download = "modele-villes-ennemies.csv"; a.click(); };
+/* Google Sheet : lu en CSV (le partage « Tous les utilisateurs disposant du lien » suffit) */
+function maSheetCsvUrl(u){ const m = String(u).match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/); if (!m) return null; const gid = (String(u).match(/[#&?]gid=(\d+)/) || [])[1];
+  return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${gid ? "&gid=" + gid : ""}`; }
+async function maReadSheet(u){
+  const url = maSheetCsvUrl(u); if (!url){ maPreview({err:"Lien non reconnu : copie l'adresse du Google Sheet (docs.google.com/spreadsheets/d/…)."}, "Google Sheet"); return; }
+  $("maImpInfo").textContent = "Lecture du Google Sheet…";
+  try { const r = await fetch(url); const txt = await r.text();
+    if (!r.ok || /^\s*<(!doctype|html)/i.test(txt)) throw new Error("accès refusé");
+    maPreview(maRowsToCities(maParseCsvText(txt)), "Google Sheet");
+    if (db && !maSheets.includes(u)){ maSheets = [...maSheets, u]; await db.doc("reglages/sourcesCarte").set({sheets:maSheets}); } }
+  catch(err){ $("maImpInfo").textContent = ""; maPreview({err:"lecture impossible. Vérifie le partage du Sheet : « Tous les utilisateurs disposant du lien » en lecteur."}, "Google Sheet"); }
+}
+function maRenderSheets(){ $("maSheetList").innerHTML = maSheets.map((u, i) => `<li style="cursor:default"><span class="mono" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%">${esc(u)}</span><span><button type="button" class="link" data-shr="${i}">Actualiser</button> <button type="button" class="link danger" data-shd="${i}">Retirer</button></span></li>`).join(""); }
+$("maSheetGo").onclick = () => maReadSheet($("maSheetUrl").value.trim());
+$("maSheetList").addEventListener("click", async e => { const r = e.target.dataset.shr, d = e.target.dataset.shd;
+  if (r != null) maReadSheet(maSheets[+r]);
+  if (d != null && db){ maSheets = maSheets.filter((_, i) => i !== +d); maRenderSheets(); try { await db.doc("reglages/sourcesCarte").set({sheets:maSheets}); } catch {} } });
 
 setInterval(renderAge, 60000);
 
