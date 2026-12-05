@@ -481,6 +481,22 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .maform{display:grid;gap:8px;margin-top:8px}
 .maform label{display:grid;gap:3px}
 .maform input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.madet{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
+.madet summary{cursor:pointer;font-weight:600;color:var(--brass);font-variant:small-caps}
+.marule{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.marule input[type=text]{font:inherit;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:150px}
+.marule input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px}
+.marule button{padding:4px 9px}
+.mazb{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.mazb button{padding:3px 8px;font-size:12.5px}
+.mazb button[aria-pressed="true"]{background:var(--navy);color:var(--gold)}
+.mazu{display:grid;gap:4px;margin:6px 0;font-size:13px}
+.mazu label{display:flex;gap:6px;align-items:center}
+.mares{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.mares label{display:grid;gap:2px;font-size:12px;color:var(--muted)}
+.mares input,.mazr input{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.mazr{display:flex;gap:6px;align-items:center;font-size:13px}.mazr input{width:64px}
+.manote{width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 /* ---------- thème « écran du jeu » : parchemin, bleu nuit et or (clair) / bleu nuit et or (sombre) ---------- */
 :root{
   --bg:#d3c29b; --panel:#ece1c5; --ink:#2b2113; --muted:#5c4b2e; --line:#b6a076;
@@ -852,9 +868,19 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
         <div class="chover" id="maHover">Survolez la carte pour voir les coordonnées.</div>
         <p class="chint">Clic : choisir une case · molette : zoomer sur le curseur · glisser : se déplacer. Le fond, le terrain et les villes des autres joueurs viennent de l'onglet Carte et barons.</p>
         <div class="clegend" id="maLegend"></div>
+        <details class="madet" id="maRulesPanel"><summary>Couleurs des villes ennemies</summary>
+          <p class="chint">La première règle qui correspond colore la ville. Une règle s'applique quand <b>tous</b> ses critères remplis correspondent. Joueurs : noms exacts séparés par des virgules. Alliance : nom ou début du nom. Unités : au moins une des unités citées (ex. ranger, praetor), vue du côté choisi.</p>
+          <div id="maRules"></div>
+          <div class="crow"><button type="button" id="maRuleAdd">+ Ajouter une règle</button></div>
+        </details>
+        <details class="madet"><summary>Villes ennemies : importer les rapports de combat</summary>
+          <p class="chint">Fichier « Exporter (JSON) » de la bibliothèque de rapports. Pour chaque ville vue dans un rapport : joueur, alliance, types de troupes vus en défense et en attaque (sans quantités). Les notes déjà écrites sont conservées. Partagé entre tous les joueurs du planner.</p>
+          <div class="crow"><button type="button" id="maImpBtn">Importer l'export JSON…</button><input type="file" id="maImpFile" accept=".json,application/json" hidden><span class="chint" id="maImpInfo"></span></div>
+        </details>
       </div>
       <div class="cside">
         <section aria-label="Case choisie"><h2>Case choisie</h2><div id="maCell"><p class="chint">Clique une ville ennemie ou une cible sur la carte.</p></div></section>
+        <section aria-label="Zones de déplacement"><h2>Zones de déplacement</h2><div id="maZones"><p class="chint">Choisis une ville sur la carte pour afficher jusqu'où ses troupes vont en X heures.</p></div></section>
         <section aria-label="Villes de départ proposées"><h2>Villes de départ proposées</h2><div id="maProp"><p class="chint">Choisis une case pour voir nos villes les plus proches.</p></div></section>
         <section aria-label="Cibles de l'opération"><h2>Cibles de l'opération</h2><ul class="clist" id="maList"></ul></section>
       </div>
@@ -3401,6 +3427,7 @@ function renderCarteCell(cm){
   if ($("cUnfound")) $("cUnfound").onclick = () => act(() => ref.update({statut:"reservee"}), "Remise en réservée.");
 }
 function startCarte(){
+  startIntel();
   db.collection("reservations").onSnapshot(s => { resa = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") resa[d.id] = v; }); renderCarte(); }, err => setStatus("Réservations indisponibles (" + (err.code || "erreur") + ")."));
   if (carteCont != null){ const c = carteCont; carteCont = null; setCarteCont(c); }
 }
@@ -3693,8 +3720,8 @@ function maSelect(x, y, scroll = true){
   if (scroll){ const w = $("maWrap"); w.scrollLeft = 24 + (x % 100) * maCell - w.clientWidth / 2; w.scrollTop = 24 + (y % 100) * maCell - w.clientHeight / 2; }
 }
 function maDescribe(x, y){
-  const k = ck(x, y), ci = cityMap()[k], au = autres.find(a => a.x === x && a.y === y), ti = maTargetIdx(x, y), t = terrain[k];
-  return `${x}:${y}` + (t && TERR[t] ? ` · ${TERR[t].n}` : "") + (ci ? ` · ville de ${ficheNom(ci.fid)} (${ci.name || ""})` : "") + (au ? ` · ${au.name || "autre joueur"}` : "") + (ti >= 0 ? ` · cible n° ${ti + 1}` : "");
+  const k = ck(x, y), ci = cityMap()[k], au = ci ? null : maEnemyAt(x, y), ti = maTargetIdx(x, y), t = terrain[k];
+  return `${x}:${y}` + (t && TERR[t] ? ` · ${TERR[t].n}` : "") + (ci ? ` · ville de ${ficheNom(ci.fid)} (${ci.name || ""})` : "") + (au ? ` · ${au.player || "autre joueur"}${au.alliance ? " [" + au.alliance + "]" : ""}${au.city ? " · " + au.city : ""}` : "") + (ti >= 0 ? ` · cible n° ${ti + 1}` : "");
 }
 function maProposals(t){
   const g = maUnit(), vit = maVit(g), tc = contOf(t.x, t.y), st = opStats();
@@ -3734,8 +3761,9 @@ function maDraw(){
   for (let i = 0; i <= N; i++){ const w = i % 10 === 0 ? 1.2 : (C >= 14 ? .5 : 0); if (!w) continue; g.lineWidth = w;
     g.beginPath(); g.moveTo(lab + i * C + .5, lab); g.lineTo(lab + i * C + .5, W); g.stroke();
     g.beginPath(); g.moveTo(lab, lab + i * C + .5); g.lineTo(W, lab + i * C + .5); g.stroke(); }
+  maDrawZones(g, px, py, C, lab, N);
   const lw = Math.max(1.5, C / 9);
-  autres.forEach(a => { if (!inC(a.x, a.y)) return; g.fillStyle = "rgba(198,40,40,.32)"; g.fillRect(px(a.x), py(a.y), C, C); g.strokeStyle = "#c62828"; g.lineWidth = lw; g.strokeRect(px(a.x) + lw / 2, py(a.y) + lw / 2, C - lw, C - lw); });
+  maEnemies().forEach(a => { const col = maEnemyCol(a); g.globalAlpha = .38; g.fillStyle = col; g.fillRect(px(a.x), py(a.y), C, C); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(a.x) + lw / 2, py(a.y) + lw / 2, C - lw, C - lw); });
   const prop = maSel && inC(maSel.x, maSel.y) ? maProposals(maSel) : null;
   if (prop){ const cx = px(maSel.x) + C / 2, cy = py(maSel.y) + C / 2; g.lineWidth = Math.max(1.5, C / 8); g.setLineDash([Math.max(4, C / 2), Math.max(3, C / 3)]);
     (prop.avec.length ? prop.avec : prop.inconnues).slice(0, 5).forEach(o => { g.strokeStyle = pVar(o.fid); g.beginPath(); g.moveTo(px(o.x) + C / 2, py(o.y) + C / 2); g.lineTo(cx, cy); g.stroke(); });
@@ -3755,24 +3783,31 @@ function maSide(propOnly){
   const op = ops.find(o => o.id === curOp);
   if (!propOnly){
     const box = $("maCell");
-    if (!maSel) box.innerHTML = `<p class="chint">Clique une ville ennemie ou une cible sur la carte.</p>`;
+    if (!maSel){ box.dataset.h = ""; box.innerHTML = `<p class="chint">Clique une ville ennemie ou une cible sur la carte.</p>`; }
     else if (!(box.dataset.k === ck(maSel.x, maSel.y) && box.contains(document.activeElement))){
-      const {x, y} = maSel, k = ck(x, y), ci = cityMap()[k], au = autres.find(a => a.x === x && a.y === y), ti = maTargetIdx(x, y), tg = opCibles[ti];
+      const {x, y} = maSel, k = ck(x, y), ci = cityMap()[k], au = ci ? null : maEnemyAt(x, y), ti = maTargetIdx(x, y), tg = opCibles[ti], iv = intel[k];
       let h = `<div class="cinfo"><b>${x}:${y}</b><span class="lbl">Continent C${String(contOf(x, y)).padStart(2, "0")}</span>`;
       if (ci) h += `<span>Ville de ${pName(ci.fid)} : ${esc(ci.name || "")}</span>`;
-      if (au) h += `<span>Autre joueur : <b style="font-family:inherit;font-size:inherit">${esc(au.name || "ville")}</b></span>`;
+      if (au){ h += `<span>Joueur : <b style="font-family:inherit;font-size:inherit">${esc(au.player || "inconnu")}</b>${au.alliance ? ` · alliance ${esc(au.alliance)}` : ""}</span>` + (au.city ? `<span>Ville : ${esc(au.city)}${au.castle ? " · château" : ""}</span>` : "");
+        if (iv){ h += `<span>Vues en défense : ${(iv.def || []).length ? esc(iv.def.join(", ")) : "aucun relevé"}${iv.defDate ? ` <span class="lbl">(${esc(iv.defDate)})</span>` : ""}</span><span>Vues en attaque : ${(iv.atk || []).length ? esc(iv.atk.join(", ")) : "aucun relevé"}</span>`;
+          const ri = maRuleIdx(au); if (ri >= 0) h += `<span><i class="csw" style="background:${esc(maRules[ri].color)}"></i> ${esc(maRules[ri].name || "Règle " + (ri + 1))}</span>`; } }
       if (tg) h += `<span><strong>Cible n° ${ti + 1}</strong> de « ${esc(op ? op.nom : "")} » : ${esc(tg.joueur)}${tg.def ? ` · défense repérée : ${esc(tg.def)}` : ""}</span>` + (tg.note ? `<span class="lbl">${esc(tg.note)}</span>` : "");
       if (!ci && !au && !tg) h += `<span class="chint">Aucune ville connue sur cette case.</span>`;
       h += `</div>`;
+      if (au && db) h += `<label class="cform"><span class="lbl">Note sur cette ville (partagée)</span><textarea id="ma-note" rows="2" class="manote" maxlength="400">${esc((iv && iv.note) || "")}</textarea></label><div class="crow"><button type="button" id="ma-notesave">Enregistrer la note</button></div>`;
       if (tg) h += `<div class="crow"><button type="button" data-goto="attaques">Attribuer les vagues dans Attaques →</button></div>`;
       else if (ci) h += `<p class="chint">C'est une de nos villes : elle ne peut pas être ciblée.</p>`;
       else if (!db) {}
       else if (!op) h += `<p class="chint">Choisis une opération en haut (ou crées-en une dans Attaques) pour ajouter des cibles.</p>`;
-      else h += `<div class="maform"><label><span class="lbl">Joueur ciblé</span><input id="ma-tj" maxlength="30" value="${esc(au ? au.name || "" : "")}"></label>
+      else h += `<div class="maform"><label><span class="lbl">Joueur ciblé</span><input id="ma-tj" maxlength="30" value="${esc(au ? au.player || "" : "")}"></label>
         <label><span class="lbl">Défense repérée (facultatif)</span><input id="ma-td" maxlength="40" placeholder="ex. Baliste"></label>
         <label><span class="lbl">Note (facultatif)</span><input id="ma-tn" maxlength="80"></label>
         <div class="crow"><button type="button" class="primary" id="ma-tadd">Ajouter comme cible de « ${esc(op.nom)} »</button></div></div>`;
-      box.dataset.k = k; box.innerHTML = h;
+      if (box.dataset.h === h) return maSideProp(op);
+      box.dataset.k = k; box.dataset.h = h; box.innerHTML = h;
+      if ($("ma-note")) $("ma-note").closest(".cform").nextElementSibling.querySelector("#ma-notesave").onclick = async () => { const note = $("ma-note").value.trim();
+        try { await db.doc("renseignements/" + k).set({...(intel[k] || {x, y, city:"", player:au.player || "", alliance:"", castle:null, def:[], atk:[], defDate:"", atkDate:""}), note}); box.dataset.k = ""; setStatus(`Note enregistrée sur ${x}:${y}.`); }
+        catch(err){ setStatus("Note non enregistrée : " + (err.message || err.code)); } };
       if ($("ma-tadd")) $("ma-tadd").onclick = async () => {
         const data = {joueur:$("ma-tj").value.trim(), x, y, def:$("ma-td").value.trim(), note:$("ma-tn").value.trim()};
         if (!data.joueur){ setStatus("Indique le joueur ciblé."); $("ma-tj").focus(); return; }
@@ -3780,6 +3815,9 @@ function maSide(propOnly){
         catch(err){ setStatus("Cible non enregistrée : " + (err.message || err.code)); } };
     }
   }
+  maSideProp(op);
+}
+function maSideProp(op){
   const pb = $("maProp");
   if (!maSel){ pb.innerHTML = `<p class="chint">Choisis une case pour voir nos villes les plus proches.</p>`; return; }
   const P = maProposals(maSel), list = P.avec.length ? P.avec : P.inconnues, uName = (MA_UNITS.find(m => m[0] === P.g) || [, P.g])[1];
@@ -3806,13 +3844,157 @@ function renderAtkMap(){
   if ($("ma-wave").dataset.h !== wH){ $("ma-wave").innerHTML = wH; $("ma-wave").dataset.h = wH; $("ma-wave").value = opVagues.some(v => v.id === wv) ? wv : ""; }
   $("ma-wave").disabled = !opVagues.length;
   $("maLegend").innerHTML = fiches.map(f => `<span><i class="csw" style="background:${pCol(f.id)}"></i>${esc(f.nom)} : off / mixte</span><span><i class="csw" style="border:2px solid ${pCol(f.id)}"></i>${esc(f.nom)} : def / hub</span>`).join("")
-    + `<span><i class="csw" style="background:rgba(198,40,40,.32);border:2px solid #c62828"></i>Autre joueur</span><span><i class="csw" style="background:#c62828;border-radius:50%"></i>Cible (numéro)</span><span>- - - Trajets des villes proposées</span>`;
+    + maRules.filter(r => r.on !== false).map((r, i) => `<span><i class="csw" style="background:${esc(r.color)}"></i>${esc(r.name || "Règle " + (i + 1))}</span>`).join("") + `<span><i class="csw" style="background:rgba(198,40,40,.38);border:2px solid #c62828"></i>Autre joueur${maRules.length ? " (sans règle)" : ""}</span><span><i class="csw" style="background:#c62828;border-radius:50%"></i>Cible (numéro)</span><span>- - - Trajets des villes proposées</span>`;
   const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
   $("maList").innerHTML = !curOp ? `<li class="chint" style="cursor:default">Aucune opération choisie.</li>`
     : !opCibles.length ? `<li class="chint" style="cursor:default">Aucune cible : clique une ville ennemie sur la carte.</li>`
     : opCibles.map((t, i) => { const loin = contOf(+t.x, +t.y) !== carteCont; return `<li data-x="${+t.x}" data-y="${+t.y}"><span><b>${i + 1}.</b> ${esc(t.joueur)} <span class="mono">${t.x}:${t.y}</span></span><span class="lbl">C${String(contOf(+t.x, +t.y)).padStart(2, "0")}${loin ? " · autre continent" : ""}</span></li>`; }).join("");
-  maDraw(); maSide();
+  maDraw(); maSide(); maRenderZones();
 }
+
+/* ---------- carte d'attaque : villes ennemies (rapports), couleurs, zones de déplacement ----------
+   Repris de l'extension « CotG Map ». Collection renseignements/{x_y} : {x, y, city, player, alliance, castle, def[], atk[],
+   defDate, atkDate, note} (types de troupes en noms du jeu). reglages/couleursCarte {rules}, reglages/vitessesJoueurs {joueurs}.
+   Ordre des troupes 0 à 17 des rapports (à vérifier) : celui de TS_DEFAULT. */
+var intel = {}, maRules = [], vitJoueurs = {};
+var MA_TROOP_IDS = ["Guard","Ballista","Ranger","Triari","Priestess","Vanquisher","Sorcerer","Scout","Arbalist","Praetor","Horseman","Druid","Ram","Scorpion","Galley","Stinger","Warship","Senator"];
+var MA_NAV = {Galley:1, Stinger:1, Warship:1};
+var MA_CAT = {Vanquisher:"inf", Sorcerer:"inf", Ranger:"inf", Triari:"inf", Priestess:"inf", Horseman:"cav", Druid:"cav", Arbalist:"cav", Praetor:"cav", Scout:"sct", Ram:"art", Scorpion:"art", Ballista:"art", Galley:"nav", Stinger:"nav", Warship:"nav", Senator:"sen"};
+var MA_CATN = {inf:"Infanterie", cav:"Cavalerie", sct:"Éclaireur", art:"Artillerie", nav:"Navires", sen:"Sénateur"};
+var MA_LVL = [0, 1, 3, 6, 10, 15, 20, 25, 30, 35, 40, 45, 50];   /* bonus de vitesse (%) par niveau de recherche : niveaux 1-2 confirmés (wiki), suite supposée */
+var MA_ZCOL = {Vanquisher:"#e53935", Sorcerer:"#8e24aa", Ranger:"#43a047", Triari:"#1e88e5", Priestess:"#f06292", Horseman:"#c0ca33", Druid:"#26a69a", Arbalist:"#00acc1", Praetor:"#fb8c00", Scout:"#fdd835", Ram:"#795548", Scorpion:"#ab47bc", Ballista:"#8d6e63", Galley:"#29b6f6", Stinger:"#5c6bc0", Warship:"#3949ab", Senator:"#607d8b"};
+var maZ = {on:false, from:0, to:3, atk:true, off:{}};
+try { Object.assign(maZ, JSON.parse(localStorage.getItem("maZones") || "{}")); } catch {}
+function maZSave(){ try { localStorage.setItem("maZones", JSON.stringify(maZ)); } catch {} }
+function startIntel(){
+  db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); renderAtkMap(); }, () => {});
+  db.doc("reglages/couleursCarte").onSnapshot(d => { maRules = (d.exists && d.data().rules) || []; if (!$("maRules").contains(document.activeElement)) maRenderRules(); renderAtkMap(); }, () => {});
+  db.doc("reglages/vitessesJoueurs").onSnapshot(d => { vitJoueurs = (d.exists && d.data().joueurs) || {}; renderAtkMap(); }, () => {});
+}
+const maTerms = s => String(s || "").split(",").map(x => x.toLowerCase().trim()).filter(Boolean);
+function maRuleIdx(e){
+  return maRules.findIndex(r => { if (r.on === false) return false;
+    const pl = maTerms(r.players); if (pl.length && !pl.includes(String(e.player || "").toLowerCase().trim())) return false;
+    if (r.alliance && !String(e.alliance || "").toLowerCase().startsWith(String(r.alliance).toLowerCase().trim())) return false;
+    const ul = maTerms(r.units); if (ul.length){ const set = r.side === "atk" ? (e.atk || []) : r.side === "both" ? [...(e.def || []), ...(e.atk || [])] : (e.def || []);
+      if (!ul.some(t => set.some(u => u.toLowerCase().includes(t)))) return false; }
+    return true; });
+}
+/* villes ennemies du continent : « autres villes » de Carte et barons + villes vues dans les rapports */
+function maEnemies(){
+  const m = {}, x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100, inC = (x, y) => x >= x0 && x < x0 + 100 && y >= y0 && y < y0 + 100;
+  autres.forEach(a => { if (inC(a.x, a.y)) m[ck(a.x, a.y)] = {x:a.x, y:a.y, player:a.name || "", def:[], atk:[]}; });
+  for (const k in intel){ const v = intel[k]; if (inC(v.x, v.y)) m[k] = {...(m[k] || {}), ...v, player:v.player || (m[k] || {}).player || "", def:v.def || [], atk:v.atk || []}; }
+  const cm = cityMap(); for (const k in m) if (cm[k]) delete m[k];
+  return Object.values(m);
+}
+function maEnemyAt(x, y){ const k = ck(x, y), v = intel[k], a = autres.find(o => o.x === x && o.y === y); if (!v && !a) return null; return {x, y, player:(v && v.player) || (a && a.name) || "", def:[], atk:[], ...(v || {})}; }
+function maEnemyCol(e){ const i = maRuleIdx(e); return i >= 0 ? (maRules[i].color || "#c62828") : "#c62828"; }
+/* ---- zones ---- */
+function maZoneSource(){
+  if (!maSel) return null; const {x, y} = maSel, ci = cityMap()[ck(x, y)];
+  if (ci){ const c = (allCities[ci.fid] || []).find(v => +v.x === x && +v.y === y); if (!c) return null;
+    const units = c.units ? Object.keys(c.units).filter(t => +c.units[t].total > 0) : (c.troops || []);
+    return {player:ficheNom(ci.fid), units:units.filter(t => MA_CAT[t]), nous:true}; }
+  const e = maEnemyAt(x, y); if (!e) return null;
+  const set = new Set(e.def || []); if (maZ.atk) (e.atk || []).forEach(u => set.add(u));
+  return {player:e.player || "", units:[...set].filter(t => MA_CAT[t]), nous:false};
+}
+function maMpt(u, player){ const lv = Math.max(0, Math.min(12, +(((vitJoueurs[player] || {})[MA_CAT[u]]) || 0))), b = MA_LVL[lv] / 100;
+  return (MA_NAV[u] ? 0.2 : MA_VIT[u]) / (1 + b); }
+function maRadius(u, player, h){ return (h * 60 - (MA_NAV[u] ? 60 : 0)) / maMpt(u, player); }
+function maDrawZones(g, px, py, C, lab, N){
+  const src = maZ.on && maZoneSource(); if (!src || !src.units.length) return;
+  const a = Math.max(0, +maZ.from || 0), b = Math.max(a + .5, +maZ.to || 0), cx = px(maSel.x) + C / 2, cy = py(maSel.y) + C / 2;
+  g.save(); g.beginPath(); g.rect(lab, lab, N * C, N * C); g.clip();
+  const grp = {}; src.units.filter(u => !maZ.off[u]).forEach(u => { const key = maMpt(u, src.player).toFixed(4) + (MA_NAV[u] ? "n" : ""); (grp[key] = grp[key] || []).push(u); });   /* même vitesse = même zone */
+  Object.values(grp).map(l => l[0]).forEach((u, k) => { const col = MA_ZCOL[u] || "#777", ro = maRadius(u, src.player, b) * C, ri = Math.max(0, maRadius(u, src.player, a)) * C; if (ro <= 0) return;
+    g.beginPath(); g.arc(cx, cy, ro, 0, 7); if (ri > 0){ g.moveTo(cx + ri, cy); g.arc(cx, cy, ri, 0, 7, true); }
+    g.globalAlpha = .18; g.fillStyle = col; g.fill("evenodd"); g.globalAlpha = .9; g.strokeStyle = col; g.lineWidth = 1.2; g.fillStyle = col;
+    g.font = `600 ${C >= 14 ? 12 : 10}px "IBM Plex Sans", sans-serif`; g.textAlign = "left"; g.textBaseline = "alphabetic";
+    const hs = new Set([a, b]); const step = b - a > 20 ? 5 : b - a > 10 ? 2 : 1; for (let h = Math.ceil(a); h <= Math.floor(b); h++) if (h % step === 0) hs.add(h);
+    for (const h of hs){ const r = maRadius(u, src.player, h) * C; if (r <= 0) continue; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+      const th = -Math.PI / 2 + k * .32; g.fillText(`${h} h`, cx + r * Math.cos(th) + 3, cy + r * Math.sin(th) - 3); } });
+  g.restore(); g.globalAlpha = 1;
+}
+function maRenderZones(){
+  const box = $("maZones"); if (!box || box.contains(document.activeElement) && box.dataset.k === (maSel ? ck(maSel.x, maSel.y) : "")) return;
+  const src = maZoneSource(); box.dataset.k = maSel ? ck(maSel.x, maSel.y) : "";
+  if (!src){ box.dataset.h = ""; box.innerHTML = `<p class="chint">Choisis une ville sur la carte (une des nôtres ou une ville ennemie connue) pour afficher jusqu'où ses troupes vont en X heures.</p>`; return; }
+  const P = [[0,1],[0,3],[0,7],[0,12],[0,24]];
+  let h = `<label class="chk"><input type="checkbox" id="mz-on"${maZ.on ? " checked" : ""}> Afficher les zones de ${esc(src.player || "cette ville")}</label>
+    <div class="mazr">de <input id="mz-from" type="number" min="0" max="40" step="0.5" value="${maZ.from}"> à <input id="mz-to" type="number" min="0.5" max="40" step="0.5" value="${maZ.to}"> heures</div>
+    <div class="mazb">${P.map(([a, b]) => `<button type="button" data-mzp="${a}-${b}" aria-pressed="${+maZ.from === a && +maZ.to === b}">${a}–${b} h</button>`).join("")}</div>`;
+  if (!src.units.length) h += `<p class="chint">${src.nous ? "Aucune troupe connue dans cette ville (importe l'export des troupes)." : "Aucun type de troupe vu dans les rapports pour cette ville."}</p>`;
+  else { const first = {}; src.units.filter(u => !maZ.off[u]).forEach(u => { const key = maMpt(u, src.player).toFixed(4) + (MA_NAV[u] ? "n" : ""); if (!first[key]) first[key] = u; });
+    const colOf = u => MA_ZCOL[first[maMpt(u, src.player).toFixed(4) + (MA_NAV[u] ? "n" : "")] || u];
+    h += `<div class="mazu">${src.units.map(u => { const m = maMpt(u, src.player); return `<label><input type="checkbox" data-mzu="${u}"${maZ.off[u] ? "" : " checked"}><i class="csw" style="background:${colOf(u)}"></i>${esc(u)} · ${m.toFixed(m < 1 ? 2 : 1).replace(".", ",")} min/case${MA_NAV[u] ? " + 1 h" : ""} · ${(60 / m).toFixed(1).replace(".", ",")} cases/h</label>`; }).join("")}</div>`; }
+  if (!src.nous) h += `<label class="chk"><input type="checkbox" id="mz-atk"${maZ.atk ? " checked" : ""}> Inclure les unités vues en attaque</label>`;
+  if (src.player){ const lv = vitJoueurs[src.player] || {};
+    h += `<p class="chint" style="margin-bottom:0">Recherches de vitesse de ${esc(src.player)} (niveau 0 à 12, partagé) :</p><div class="mares">${Object.entries(MA_CATN).map(([k, l]) => `<label>${l}<input type="number" min="0" max="12" step="1" data-mzr="${k}" value="${+lv[k] || 0}"></label>`).join("")}</div>`; }
+  h += `<p class="chint">Vitesses de base de la page Troops du jeu. Bonus de recherche : temps ÷ (1 + bonus), à vérifier sur un trajet réel. Les zones ignorent l'eau, le relief et les limites de continent.</p>`;
+  if (box.dataset.h === h) return;   /* ne pas recréer les boutons sous le pointeur si rien n'a changé */
+  box.dataset.h = h; box.innerHTML = h;
+  const redraw = () => { maZSave(); maDraw(); };
+  $("mz-on").onchange = e => { maZ.on = e.target.checked; redraw(); };
+  $("mz-from").onchange = e => { maZ.from = Math.max(0, +e.target.value || 0); maZ.on = true; $("mz-on").checked = true; redraw(); };
+  $("mz-to").onchange = e => { maZ.to = Math.max(.5, +e.target.value || 0); maZ.on = true; $("mz-on").checked = true; redraw(); };
+  box.querySelectorAll("[data-mzp]").forEach(b => b.onclick = () => { const [a, c] = b.dataset.mzp.split("-").map(Number); maZ.from = a; maZ.to = c; maZ.on = true; box.dataset.k = ""; maZSave(); maRenderZones(); maDraw(); });
+  box.querySelectorAll("[data-mzu]").forEach(i => i.onchange = () => { if (i.checked) delete maZ.off[i.dataset.mzu]; else maZ.off[i.dataset.mzu] = 1; redraw(); });
+  if ($("mz-atk")) $("mz-atk").onchange = e => { maZ.atk = e.target.checked; box.dataset.k = ""; maZSave(); maRenderZones(); maDraw(); };
+  box.querySelectorAll("[data-mzr]").forEach(i => i.onchange = async () => { if (!db) return; const v = Math.max(0, Math.min(12, Math.round(+i.value || 0))); i.value = v;
+    const lv = {...(vitJoueurs[src.player] || {}), [i.dataset.mzr]: v}; vitJoueurs = {...vitJoueurs, [src.player]: lv}; box.dataset.k = ""; maDraw();
+    try { await db.doc("reglages/vitessesJoueurs").set({joueurs:vitJoueurs}); setStatus(`Recherches de vitesse de ${src.player} enregistrées.`); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } });
+}
+/* ---- règles de couleur ---- */
+function maRenderRules(){
+  const box = $("maRules"); if (!box) return;
+  box.innerHTML = maRules.length ? maRules.map((r, i) => `<div class="marule" data-i="${i}">
+    <input type="checkbox" data-f="on"${r.on !== false ? " checked" : ""} title="Active"><input type="color" data-f="color" value="${esc(r.color || "#c62828")}">
+    <input type="text" data-f="name" placeholder="Nom de la règle" value="${esc(r.name || "")}"><input type="text" data-f="players" placeholder="Joueurs (virgules)" value="${esc(r.players || "")}">
+    <input type="text" data-f="alliance" placeholder="Alliance" value="${esc(r.alliance || "")}"><input type="text" data-f="units" placeholder="Unités (ex. ranger, praetor)" value="${esc(r.units || "")}">
+    <select data-f="side" class="csel" style="width:auto;font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"><option value="def"${(r.side || "def") === "def" ? " selected" : ""}>vues en défense</option><option value="atk"${r.side === "atk" ? " selected" : ""}>vues en attaque</option><option value="both"${r.side === "both" ? " selected" : ""}>les deux</option></select>
+    <button type="button" data-mv="-1" title="Monter">↑</button><button type="button" data-mv="1" title="Descendre">↓</button><button type="button" class="danger" data-del title="Supprimer">✕</button></div>`).join("")
+    : `<p class="chint">Aucune règle : les villes ennemies sont en rouge.</p>`;
+}
+async function maSaveRules(){ if (!db) return; try { await db.doc("reglages/couleursCarte").set({rules:maRules}); } catch(err){ setStatus("Couleurs non enregistrées : " + (err.message || err.code)); } }
+(function maRulesUI(){
+  const box = $("maRules");
+  box.addEventListener("change", e => { const row = e.target.closest(".marule"), f = e.target.dataset.f; if (!row || !f) return; const r = maRules[+row.dataset.i];
+    r[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value; maSaveRules(); renderAtkMap(); });
+  box.addEventListener("click", e => { const row = e.target.closest(".marule"); if (!row) return; const i = +row.dataset.i;
+    if (e.target.dataset.mv){ const j = i + +e.target.dataset.mv; if (j < 0 || j >= maRules.length) return; [maRules[i], maRules[j]] = [maRules[j], maRules[i]]; }
+    else if (e.target.hasAttribute("data-del")) maRules.splice(i, 1); else return;
+    maRenderRules(); maSaveRules(); renderAtkMap(); });
+  $("maRuleAdd").onclick = () => { maRules.push({name:"", players:"", alliance:"", units:"", side:"def", color:"#1e88e5", on:true}); maRenderRules(); maSaveRules(); };
+  maRenderRules();
+})();
+/* ---- import de l'export JSON de la bibliothèque de rapports (même logique que l'extension) ---- */
+function maImportReports(reports){
+  const cities = {}; for (const k in intel) cities[k] = JSON.parse(JSON.stringify(intel[k]));
+  const touched = new Set(), ali = {}, tn = id => MA_TROOP_IDS[+id] || String(id);
+  const get = s => { if (!s || !/^\d+:\d+$/.test(s.coords || "")) return null; const [x, y] = s.coords.split(":").map(Number), k = ck(x, y);
+    let c = cities[k]; if (!c) c = cities[k] = {x, y, city:"", player:"", alliance:"", castle:null, def:[], atk:[], defDate:"", atkDate:"", note:""};
+    if (s.city) c.city = s.city; if (s.player && !s.player.includes(",")) c.player = s.player; touched.add(k); return c; };
+  const sorted = reports.slice().sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+  for (const r of sorted){
+    for (const s of [r.attacker, r.defender]) if (s && s.player && !s.player.includes(",") && s.alliance) ali[s.player] = s.alliance;
+    const D = r.defender, cd = get(D);
+    if (cd && r.hasDetail && D.troops && Object.keys(D.troops).length && String(r.date || "") >= String(cd.defDate || "")){
+      cd.def = Object.entries(D.troops).filter(([k, v]) => v - ((D.lost || {})[k] || 0) > 0).map(([k]) => tn(k)); cd.defDate = r.date || ""; }
+    for (const a of (r.attacks && r.attacks.length ? r.attacks : [r.attacker])){ const ca = get(a);
+      if (ca && r.hasDetail && a.troops){ for (const k of Object.keys(a.troops)) if (!ca.atk.includes(tn(k))) ca.atk.push(tn(k)); if (String(r.date || "") > String(ca.atkDate || "")) ca.atkDate = r.date || ""; } }
+  }
+  for (const k in cities) if (ali[cities[k].player] && cities[k].alliance !== ali[cities[k].player]){ cities[k].alliance = ali[cities[k].player]; touched.add(k); }
+  const nous = cityMap(); return [...touched].filter(k => !nous[k]).map(k => [k, cities[k]]);
+}
+$("maImpBtn").onclick = () => $("maImpFile").click();
+$("maImpFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f || !db) return;
+  let arr; try { arr = JSON.parse(await f.text()); if (!Array.isArray(arr)) throw 0; } catch { setStatus("Fichier invalide : utilise « Exporter (JSON) » de la bibliothèque."); return; }
+  const list = maImportReports(arr); $("maImpInfo").textContent = `Import de ${list.length} ville(s)…`;
+  try { for (let i = 0; i < list.length; i += 40) await Promise.all(list.slice(i, i + 40).map(([k, v]) => db.doc("renseignements/" + k).set(v)));
+    $("maImpInfo").textContent = `${arr.length} rapport(s) lus : ${list.length} ville(s) ennemie(s) ajoutée(s) ou mise(s) à jour.`; setStatus("Rapports importés."); }
+  catch(err){ $("maImpInfo").textContent = ""; setStatus("Import interrompu : " + (err.message || err.code)); } };
 
 setInterval(renderAge, 60000);
 

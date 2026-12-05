@@ -46,6 +46,11 @@ du même continent, triées par temps de trajet pour l'unité la plus lente choi
 avec « partir avant » si une arrivée est indiquée. Vitesses de base en minutes par case (page Troops du site du jeu) :
 Scout 8 ; Horseman, Druid, Arbalist, Praetor 10 ; Vanquisher, Sorcerer, Ranger, Triari, Priestess 20 ; Ram, Scorpion,
 Ballista 30 ; Senator 40. Recherches de vitesse et trajets par la mer non calculés.
+Repris de l'extension « CotG Map » : villes ennemies importées depuis l'export JSON de la bibliothèque de rapports
+(`renseignements/{x_y}` : joueur, alliance, ville, château, types de troupes vus en défense / attaque, note partagée ;
+troupes 0 à 17 dans l'ordre de TS_DEFAULT, à vérifier), règles de couleur communes (`reglages/couleursCarte`), zones de
+déplacement d'une ville choisie (anneaux par heure, unités de même vitesse regroupées, navires + 1 h) avec recherches de
+vitesse par joueur (`reglages/vitessesJoueurs`, niveaux 0 à 12, bonus 0/1/3/6/10/15/20/25/30/35/40/45/50 %, temps ÷ (1 + bonus) : à vérifier).
 
 ### Défense
 - Composition de l'attaque (facultative : Vanquisher, Cavalier, Sorcière, Druide, Bélier, Scorpion, Navire) dans
