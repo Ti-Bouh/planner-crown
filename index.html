@@ -496,6 +496,10 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .maform label{display:grid;gap:3px}
 .maform input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .cellstack{display:flex;flex-direction:column;gap:3px}.cellstack .celladd{font-size:11px;align-self:flex-start;padding:0 2px}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow:auto;padding:2px}
+.tile{border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:7px;background:var(--panel);padding:4px 8px;font-size:11.5px;min-width:130px;cursor:grab;user-select:none;line-height:1.3}
+.tile:active{cursor:grabbing}.tile b{font-size:12px}.tile .tt{color:var(--muted)}.tile .tu{font-size:10.5px;color:var(--brass)}
+.tile.used{opacity:.6}.dropok{outline:2px dashed var(--brass);outline-offset:-2px;background:rgba(200,160,60,.12)}
 .madet{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
 .madet summary{cursor:pointer;font-weight:600;color:var(--brass);font-variant:small-caps}
 .marule{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
@@ -842,6 +846,15 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
         </form>
       </details>
     </div>
+    <details class="madet" id="tilePanel" open><summary>Châteaux à glisser dans le plan</summary>
+      <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;margin:6px 0">
+        <label class="field w-sel"><span class="lbl">Joueur</span><select id="tl-fiche"></select></label>
+        <label class="field w-sel"><span class="lbl">Continent</span><select id="tl-cont"></select></label>
+        <label class="field w-sel"><span class="lbl">Troupe</span><select id="tl-unit"></select></label>
+        <span class="chint" style="align-self:end;padding-bottom:8px">Glisse une tuile sur une case du plan pour attribuer ce château. Sur une case déjà prise, il s'ajoute comme joueur suivant.</span>
+      </div>
+      <div class="tiles" id="tileList"></div>
+    </details>
     <div class="planscroll"><table class="plan" id="planTable"></table></div>
     <div class="editor" id="cellEditor" hidden></div>
   </section>
@@ -890,7 +903,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <p class="note" style="margin-top:0">Un code par ville de départ et par heure d'arrivée, au format de ta Feuille 7 : coordonnées des cibles, 1 = réelle / 0 = fake, heure et date d'arrivée.</p>
     <div class="shares" id="shareList"></div>
     <details class="madet" id="msgPanel"><summary>Aperçu du message en jeu de ce joueur</summary>
-      <p class="chint">Texte simple, uniquement les envois de ce joueur (ni ceux des autres, ni les cibles qu'il n'attaque pas). Classé par heure de départ au plus tard. Colle-le dans un message du jeu.</p>
+      <p class="chint">Uniquement les envois de ce joueur : nom de l'opération, puis une ligne par envoi « ville de départ / ville d'arrivée / heure / réelle ou fake », classé par heure d'arrivée.</p>
       <textarea id="msgText" rows="14" readonly class="manote" style="font-family:var(--f-mono);font-size:12.5px"></textarea>
       <div class="crow"><button type="button" id="msgCopy">Copier le message</button></div>
     </details>
@@ -1880,6 +1893,45 @@ function opStats(){
   return {total, filled, pTot, pFill, nonPrioFilled, env, arr, used, engaged:Object.keys(used).length, free, offCount:offCities.length};
 }
 
+/* ---- tuiles : un château par tuile, à glisser sur une case du plan ---- */
+function renderTiles(st){
+  const box = $("tileList"); if (!box) return; st = st || opStats();
+  const conts = [...new Set(opCibles.map(c => contOf(+c.x, +c.y)).filter(n => !isNaN(n)))].sort((a, b) => a - b);
+  const keep = (id, html) => { const el = $(id), v = el.value; if (el.dataset.h !== html){ const had = !!el.dataset.h; el.innerHTML = html; el.dataset.h = html; if (had && [...el.options].some(o => o.value === v)) el.value = v; } };
+  keep("tl-fiche", `<option value="">Tous</option>` + fiches.map(f => `<option value="${esc(f.id)}">${esc(f.nom)}</option>`).join(""));
+  keep("tl-cont", `<option value="cibles">Continents des cibles${conts.length ? " (" + conts.map(n => "C" + String(n).padStart(2, "0")).join(", ") + ")" : ""}</option><option value="">Tous</option>` + [...Array(56).keys()].filter(n => n % 10 < 6).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join(""));
+  const units = [...new Set(opVagues.map(v => atkUnitG(v.unite)).filter(Boolean))];
+  keep("tl-unit", `<option value="">Toutes</option>` + units.map(u => `<option value="${esc(u)}">${UNIT_COMBO[u] ? "Ram / Scorpion" : esc(u)}</option>`).join(""));
+  const fF = $("tl-fiche").value, fC = $("tl-cont").value, fU = $("tl-unit").value;
+  const has = (x, g) => { const parts = unitParts(g); return x.units ? parts.some(t => +((x.units[t] || {}).total) > 0) : parts.some(t => (x.troops || []).includes(t)); };
+  const list = fiches.filter(f => !fF || f.id === fF).flatMap(f => (allCities[f.id] || []).map(x => ({f, x}))).filter(({x}) => {
+    if (fC === "cibles" && conts.length && hasXY(x) && !conts.includes(contOf(+x.x, +x.y))) return false;
+    if (fC !== "" && fC !== "cibles" && (!hasXY(x) || contOf(+x.x, +x.y) !== +fC)) return false;
+    if (fU && !has(x, fU)) return false;
+    return x.units ? Object.entries(x.units).some(([t, u]) => t !== "Guard" && +((u || {}).total) > 0) : (x.troops || []).some(t => t !== "Guard"); });
+  const html = list.length ? list.map(({f, x}) => { const n = st.used[f.id + "/" + x.id] || 0;
+    return `<div class="tile${n ? " used" : ""}" draggable="true" data-tile="${esc(f.id)}|${esc(x.id)}" style="--tc:${pCol(f.id)}" title="${esc(x.name)} · ${esc(troopTxt(x, 6))}"><b>${esc(f.nom)}</b> <span class="tt">${hasXY(x) ? x.x + ":" + x.y : esc(x.name)}</span><br><span>${esc(troopTypes(x))}</span>${n ? `<br><span class="tu">déjà ${n}×</span>` : ""}</div>`; }).join("")
+    : `<p class="chint" style="margin:0">Aucun château ne correspond aux filtres.</p>`;
+  if (box.dataset.h !== html){ box.innerHTML = html; box.dataset.h = html; }
+}
+async function dropTile(cell, ref){
+  if (!db || !curOp) return; const [cid, vid] = cell.split("__"), [fid, villeId] = ref.split("|"), c = opCibles.find(x => x.id === cid), v = opVagues.find(x => x.id === vid), city = cityByRef(fid, villeId); if (!c || !v || !city) return;
+  if (affsAt(cid, vid).some(a => a.fiche === fid && a.villeId === villeId)){ setStatus("Ce château est déjà sur cette case."); return; }
+  const k = affNewKey(cid, vid), g = atkUnitG(v.unite), parts = g ? unitParts(g) : [];
+  const ok = !g || (city.units ? parts.some(t => +((city.units[t] || {}).total) > 0) : parts.some(t => (city.troops || []).includes(t)));
+  try { await db.doc(opPath("affectations", k)).set({cibleId:cid, vagueId:vid, fiche:fid, villeId, heure:"", statut:"prevu", fake:false, note:"", sen:false, senN:"", senH:"", maj:new Date().toISOString()});
+    const f = atkFeas(city, c, g, normT(v.heure));
+    setStatus(`${ficheNom(fid)} (${city.name}) → ${c.joueur} ${c.x}:${c.y}, ${VT_LABEL[v.type] || ""} ${hhmm(v.heure)}` + (ok ? "" : ` · attention : ce château n'a pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g}`) + (f.ok === false ? " · TROP TARD pour cette heure" : "")); }
+  catch(err){ setStatus("Non attribué : " + (err.message || err.code)); }
+}
+document.addEventListener("dragstart", e => { const t = e.target.closest && e.target.closest("[data-tile]"); if (!t) return; e.dataTransfer.setData("text/plain", "tile:" + t.dataset.tile); e.dataTransfer.effectAllowed = "copy"; });
+document.addEventListener("dragover", e => { const td = e.target.closest && e.target.closest("[data-drop]"); if (!td) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy";
+  document.querySelectorAll(".dropok").forEach(x => x !== td && x.classList.remove("dropok")); td.classList.add("dropok"); });
+document.addEventListener("dragleave", e => { const td = e.target.closest && e.target.closest("[data-drop]"); if (td && !td.contains(e.relatedTarget)) td.classList.remove("dropok"); });
+document.addEventListener("drop", e => { const td = e.target.closest && e.target.closest("[data-drop]"); document.querySelectorAll(".dropok").forEach(x => x.classList.remove("dropok")); if (!td) return;
+  const d = e.dataTransfer.getData("text/plain"); if (!d.startsWith("tile:")) return; e.preventDefault(); dropTile(td.dataset.drop, d.slice(5)); });
+["tl-fiche","tl-cont","tl-unit"].forEach(id => $(id).addEventListener("change", () => renderTiles()));
+
 function renderAttaques(){
   if (!$("view-attaques")) return;
   // operation selector
@@ -1916,8 +1968,8 @@ function renderAttaques(){
         h += `<tr><td class="tgt"><div class="tgtname">${esc(c.joueur)}</div><div class="tgtsub"><span class="cont">C${continentOf(c.x,c.y) ?? "?"}</span><span class="mono">${c.x}:${c.y}</span>${c.def ? ` · ${esc(c.def)}` : ""}</div>${c.note ? `<div class="tgtsub">${esc(c.note)}</div>` : ""}<span class="mini"><button type="button" class="link" data-tedit="${esc(c.id)}">modifier</button><button type="button" class="link danger" data-tdel="${esc(c.id)}">suppr.</button></span></td>`;
         vagues.forEach(v => {
           const k = affKey(c.id, v.id), list = affsAt(c.id, v.id), open = (openCell || "").startsWith(k);
-          if (!list.length){ const nd = atkDispo(c, v, st); h += `<td><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "Prioritaire" : "Libre"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; return; }
-          h += `<td><div class="cellstack">` + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
+          if (!list.length){ const nd = atkDispo(c, v, st); h += `<td data-drop="${k}"><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "Prioritaire" : "Libre"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; return; }
+          h += `<td data-drop="${k}"><div class="cellstack">` + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
             return `<button type="button" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + xyTxt(city) : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""}</span></button>`; }).join("")
             + `<button type="button" class="link celladd" data-celladd="${k}" title="Ajouter un autre joueur sur cette cible, même vague">+ joueur</button></div></td>`;
         });
@@ -1927,7 +1979,7 @@ function renderAttaques(){
       $("planTable").innerHTML = h + `</tbody>`;
     }
   }
-  renderEditor(st); renderEnvois(); renderAtkMap();
+  renderEditor(st); renderEnvois(); renderAtkMap(); renderTiles(st);
 }
 
 /* ---- disponibilité à temps : trajet (unité la plus lente de la vague), départ au plus tard, marge par rapport à maintenant ----
@@ -4471,20 +4523,16 @@ function msgRows(fid){ const out = [];
       out.push({c, v:{...v, unite:"Senator"}, a:{...a, fake:false}, isSen:true, city, t:st_, arr:sarr, tr:str, dep:sarr && str != null ? new Date(Math.floor((sarr - str * 6e4) / 6e4) * 6e4) : null}); } })));   /* départ arrondi à la minute inférieure */
   return out.sort((p, q) => ((p.dep || p.arr || 0) - (q.dep || q.arr || 0)));
 }
+/* message en jeu : nom de l'opération, puis une ligne par envoi
+   « ville de départ (X:Y) / ville d'arrivée (X:Y) / 10:00:00 / réelle ou fake », classé par heure d'arrivée */
 function msgText(fid){
   const op = ops.find(o => o.id === curOp); if (!op) return "";
-  const rows = msgRows(fid), date = shareDate(op.date, op.dfmt || "mdy"), nom = ficheNom(fid);
-  const hdep = d => { const s = hhmm(d.toTimeString().slice(0, 8)); return op.date && d.toDateString() !== new Date(op.date + "T12:00").toDateString() ? `${s} le ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}` : s; };
-  let t = `${op.nom} : plan de ${nom}\n` + (op.date ? `Arrivées le ${dDate(op.date)} (heure du jeu)\n` : "Arrivées (heure du jeu)\n");
-  if (!rows.length) return t + "\nAucun envoi pour toi dans cette opération.\n";
-  t += `${rows.length} envoi(s). Dans le jeu, règle l'heure d'arrivée : le départ se calcule tout seul.\n\n`;
-  rows.forEach((r, i) => {
-    t += `${i + 1}) ${r.dep ? "Partir avant " + hdep(r.dep) + " depuis " : "Depuis "}${r.city ? (hasXY(r.city) ? `${r.city.name} (${r.city.x}:${r.city.y})` : (/^Château à préciser/.test(r.city.name) ? "le château de ton choix (vérifie dans le jeu que tu arrives à temps)" : `${r.city.name} (vérifie dans le jeu que tu arrives à temps)`)) : "ville supprimée"}\n`;
-    t += r.isSen ? `   SÉNATEUR${r.a.senN ? " ×" + r.a.senN : ""} -> ${r.c.joueur} ${r.c.x}:${r.c.y} (arrive juste après la frappe, envoi séparé)\n`
-                 : `   ${VT_LABEL[r.v.type] || ""} ${UNIT_TEXT[atkUnitG(r.v.unite)] || r.v.unite || ""} -> ${r.c.joueur} ${r.c.x}:${r.c.y}${r.a.fake ? "   FAKE (leurre)" : ""}${r.a.sen ? "   + sénateur (envoi séparé)" : ""}\n`;
-    t += `   Arrivée ${hhmm(r.t)}${r.tr != null ? ` · trajet ${dureeTxt(r.tr)}` : ""}${r.a.note ? ` · ${r.a.note}` : ""}\n`; });
-  const live = rows.filter(r => r.city); if (live.length && date){ const groups = {}; live.forEach(r => { const k = r.a.villeId + "|" + r.t; (groups[k] ||= []).push(r); });
-    t += `\nCodes à importer dans le jeu :\n` + Object.values(groups).map(g => `${g[0].city.name}${hasXY(g[0].city) ? " " + g[0].city.x + ":" + g[0].city.y : ""} · arrivée ${hhmm(g[0].t)}\n${buildShare(g, g[0].t, date)}`).join("\n") + "\n"; }
+  const rows = msgRows(fid).sort((p, q) => p.t.localeCompare(q.t));
+  const dep = r => r.city ? `${r.city.name}${hasXY(r.city) ? ` (${r.city.x}:${r.city.y})` : ""}` : "ville supprimée";
+  const arr = r => { const e = maEnemyAt(+r.c.x, +r.c.y), nm = (e && e.city) || r.c.joueur || ""; return `${nm} (${r.c.x}:${r.c.y})`; };
+  let t = `${op.nom}\n`;
+  if (!rows.length) return t;
+  rows.forEach(r => { t += `${dep(r)} / ${arr(r)} / ${normT(r.t)} / ${r.a.fake ? "fake" : "réelle"}${r.isSen ? " (sénateur)" : ""}\n`; });
   return t;
 }
 const msgFile = fid => `${(ops.find(o => o.id === curOp) || {}).nom || "operation"} - ${ficheNom(fid)}.txt`.replace(/[\\/:*?"<>|]+/g, "-");
