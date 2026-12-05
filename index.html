@@ -494,6 +494,7 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .maform{display:grid;gap:8px;margin-top:8px}
 .maform label{display:grid;gap:3px}
 .maform input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.cellstack{display:flex;flex-direction:column;gap:3px}.cellstack .celladd{font-size:11px;align-self:flex-start;padding:0 2px}
 .madet{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
 .madet summary{cursor:pointer;font-weight:600;color:var(--brass);font-variant:small-caps}
 .marule{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
@@ -959,6 +960,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <label class="chk"><input type="checkbox" data-af="nav"> Navale (Warship)</label>
       <label><span class="lbl">Sénateur</span><select id="atk-sen"><option value="">indifférent</option><option value="avec">avec sénateur</option><option value="sans">sans sénateur</option></select></label>
       <label class="chk"><input type="checkbox" id="atk-only"> Seulement à temps et libres</label>
+      <label class="chk"><input type="checkbox" id="atk-allc"> Toutes les villes (autres continents compris)</label>
     </div>
     <div class="atkscroll"><table class="rftab" id="atkTable"></table></div>
     <p class="chint" id="atkNote"></p>
@@ -1832,6 +1834,9 @@ const dist = (a, b) => Math.hypot((+a.x)-(+b.x), (+a.y)-(+b.y));
 const hasXY = c => !!c && c.x !== "" && c.x != null && c.y !== "" && c.y != null;
 const xyTxt = c => hasXY(c) ? `${c.x}:${c.y}` : "coordonnées à préciser";
 const affKey = (cid, vid) => cid + "__" + vid;
+/* plusieurs joueurs par case : 1er envoi = cid__vid, les suivants cid__vid__2, __3… */
+const affsAt = (cid, vid) => Object.keys(opAff).filter(k => k === affKey(cid, vid) || k.startsWith(affKey(cid, vid) + "__")).sort((a, b) => (+(a.split("__")[2] || 1)) - (+(b.split("__")[2] || 1))).map(k => opAff[k]).filter(a => a && a.villeId);
+function affNewKey(cid, vid){ const b = affKey(cid, vid); if (!opAff[b] || !opAff[b].villeId) return b; let n = 2; while (opAff[b + "__" + n]) n++; return b + "__" + n; }
 function armDelete(btn, fn){
   if (btn.dataset.armed){ fn(); return; }
   btn.dataset.armed = "1"; const old = btn.textContent; btn.textContent = "Confirmer ?"; btn.classList.add("confirm");
@@ -1854,10 +1859,10 @@ function opStats(){
   const prioV = new Set(opVagues.filter(v => v.prio).map(v => v.id));
   let filled = 0, pTot = opCibles.length * prioV.size, pFill = 0, nonPrioFilled = 0, env = 0, arr = 0;
   const used = {};
-  opCibles.forEach(c => opVagues.forEach(v => { const a = opAff[affKey(c.id, v.id)]; if (!a || !a.villeId || a.statut === "annule") return;
+  opCibles.forEach(c => opVagues.forEach(v => { const list = affsAt(c.id, v.id).filter(a => a.statut !== "annule"); if (!list.length) return;
     filled++; if (prioV.has(v.id)) pFill++; else nonPrioFilled++;
-    if (a.statut === "envoye") env++; if (a.statut === "arrive") arr++;
-    const k = a.fiche + "/" + a.villeId; used[k] = (used[k]||0) + 1; }));
+    list.forEach(a => { if (a.statut === "envoye") env++; if (a.statut === "arrive") arr++;
+      const k = a.fiche + "/" + a.villeId; used[k] = (used[k]||0) + 1; }); }));
   const offCities = fiches.flatMap(f => (allCities[f.id]||[]).filter(c => ["off","mixte"].includes(effRole(c))).map(c => f.id + "/" + c.id));
   const free = offCities.filter(k => !used[k]).length;
   return {total, filled, pTot, pFill, nonPrioFilled, env, arr, used, engaged:Object.keys(used).length, free, offCount:offCities.length};
@@ -1890,7 +1895,7 @@ function renderAttaques(){
     if (!opCibles.length && !opVagues.length) $("planTable").innerHTML = `<tbody><tr><td class="empty">Ajoute une première cible et une première vague avec les boutons ci-dessus.</td></tr></tbody>`;
     else {
       const fPrio = $("pf-prio").checked, fMine = $("pf-mine").checked && moi;
-      const mineAt = (c, v) => { const a = opAff[affKey(c.id, v.id)]; return a && a.villeId && a.fiche === moi; };
+      const mineAt = (c, v) => affsAt(c.id, v.id).some(a => a.fiche === moi);
       const vagues = opVagues.filter(v => (!fPrio || v.prio) && (!fMine || opCibles.some(c => mineAt(c, v))));
       const cibles = fMine ? opCibles.filter(c => vagues.some(v => mineAt(c, v))) : opCibles;
       $("pf-info").textContent = (fPrio || fMine) ? `${vagues.length} vague${vagues.length>1?"s":""} sur ${opVagues.length} · ${cibles.length} cible${cibles.length>1?"s":""} sur ${opCibles.length}` : "";
@@ -1899,10 +1904,11 @@ function renderAttaques(){
       cibles.forEach(c => {
         h += `<tr><td class="tgt"><div class="tgtname">${esc(c.joueur)}</div><div class="tgtsub"><span class="cont">C${continentOf(c.x,c.y) ?? "?"}</span><span class="mono">${c.x}:${c.y}</span>${c.def ? ` · ${esc(c.def)}` : ""}</div>${c.note ? `<div class="tgtsub">${esc(c.note)}</div>` : ""}<span class="mini"><button type="button" class="link" data-tedit="${esc(c.id)}">modifier</button><button type="button" class="link danger" data-tdel="${esc(c.id)}">suppr.</button></span></td>`;
         vagues.forEach(v => {
-          const k = affKey(c.id, v.id), a = opAff[k], open = openCell === k;
-          if (!a || !a.villeId){ const nd = atkDispo(c, v, st); h += `<td><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "Prioritaire" : "Libre"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; return; }
-          const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
-          h += `<td><button type="button" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${k}" aria-expanded="${open}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + city.x + ":" + city.y : "ville supprimée"}</span><span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""} · ${ST_LABEL[a.statut||"prevu"]}</span></button></td>`;
+          const k = affKey(c.id, v.id), list = affsAt(c.id, v.id), open = (openCell || "").startsWith(k);
+          if (!list.length){ const nd = atkDispo(c, v, st); h += `<td><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "Prioritaire" : "Libre"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; return; }
+          h += `<td><div class="cellstack">` + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
+            return `<button type="button" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + xyTxt(city) : "ville supprimée"}</span><span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""} · ${ST_LABEL[a.statut||"prevu"]}</span></button>`; }).join("")
+            + `<button type="button" class="link celladd" data-celladd="${k}" title="Ajouter un autre joueur sur cette cible, même vague">+ joueur</button></div></td>`;
         });
         h += `</tr>`;
       });
@@ -1944,10 +1950,12 @@ function renderEditor(st){
   const a = opAff[openCell] || {};
   const fid = a.fiche || moi || currentFiche || fiches[0]?.id || "";
   ed.dataset.cell = openCell; ed.hidden = false;
-  ed.innerHTML = `<h3>${VT_LABEL[v.type]||""} ${esc(v.unite||"")} sur ${esc(c.joueur)} <span class="mono">${c.x}:${c.y}</span></h3>
+  const rang = +(openCell.split("__")[2] || 1), autres = affsAt(cid, vid).filter(x => x.id !== openCell);
+  ed.innerHTML = `<h3>${VT_LABEL[v.type]||""} ${esc(v.unite||"")} sur ${esc(c.joueur)} <span class="mono">${c.x}:${c.y}</span>${rang > 1 || autres.length ? ` · joueur n° ${rang}` : ""}</h3>${autres.length ? `<p class="chint" style="margin:0 0 6px">Déjà sur cette case : ${autres.map(x => esc(ficheNom(x.fiche)) + " (" + esc((cityByRef(x.fiche, x.villeId) || {}).name || "?") + ")").join(", ")}.</p>` : ""}
     <div class="row">
       <label class="field w-sel"><span class="lbl">Joueur</span><select id="e-fiche">${fiches.map(f => `<option value="${esc(f.id)}"${f.id===fid?" selected":""}>${esc(f.nom)}</option>`).join("")}</select></label>
-      <label class="field w-name" style="flex-basis:280px"><span class="lbl">Depuis la ville</span><select id="e-ville"></select></label>
+      <label class="field w-name" style="flex-basis:280px"><span class="lbl">Depuis la ville</span><select id="e-ville"></select>
+        <span class="chint" style="margin:2px 0 0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="e-allv"${(() => { try { return localStorage.getItem("allVilles") === "1" ? " checked" : ""; } catch { return ""; } })()}> Toutes les villes du joueur (autres continents compris)</span></label>
       <label class="field w-sel"><span class="lbl">Arrivée</span><input id="e-heure" type="time" step="1" value="${esc(normT(a.heure || v.heure))}"></label>
       <label class="field w-sel"><span class="lbl">Statut</span><select id="e-statut">${["prevu","envoye","arrive","annule"].map(s => `<option value="${s}"${(a.statut||"prevu")===s?" selected":""}>${ST_LABEL[s]}</option>`).join("")}</select></label>
       <label class="field w-name"><span class="lbl">Note</span><input id="e-note" maxlength="80" value="${esc(a.note||"")}"></label>
@@ -1967,9 +1975,13 @@ function fillVilles(fid, sel, c, st){
   st = st || opStats();
   const vw = opVagues.find(x => x.id === (openCell||"").split("__")[1]); const ug = unitGame(vw?.unite);
   const ag = atkUnitG(vw?.unite), heure = normT($("e-heure")?.value || vw?.heure || "");
-  const list = (allCities[fid]||[]).map(x => ({x, r:effRole(x), d:hasXY(x) ? dist(x, c) : 1e6, n:st.used[fid + "/" + x.id]||0, u: ug ? unitCount(x, ug) : -1, f:atkFeas(x, c, ag, heure)}))
+  const tc = contOf(+c.x, +c.y), tout = $("e-allv")?.checked, pool = allCities[fid] || [];
+  const list = pool.filter(x => tout || !hasXY(x) || contOf(+x.x, +x.y) === tc).map(x => ({x, r:effRole(x), d:hasXY(x) ? dist(x, c) : 1e6, n:st.used[fid + "/" + x.id]||0, u: ug ? unitCount(x, ug) : -1, f:atkFeas(x, c, ag, heure)}))
     .sort((p,q) => (ug ? (q.u>0) - (p.u>0) : 0) || ((q.f.ok === true) - (p.f.ok === true)) || (["off","mixte"].includes(q.r) - ["off","mixte"].includes(p.r)) || p.d - q.d);
-  $("e-ville").innerHTML = `<option value="">Choisir…</option>` + list.map(o => `<option value="${esc(o.x.id)}"${o.x.id===sel?" selected":""}>${o.f.ok === false ? "⛔ " : o.f.ok ? "✓ " : ""}${esc(o.x.name)} (${xyTxt(o.x)}) · ${ROLE_LABEL[o.r]}${ug ? (o.u>0 ? ` · ${fmt(o.u)} ${UNIT_COMBO[ug] ? "Ram/Scorpion" : ug}` : ` · sans ${UNIT_COMBO[ug] ? "Ram ni Scorpion" : ug}`) : ""}${o.d < 1e6 ? ` · ${o.d.toFixed(1)} cases` : " · trajet inconnu"}${o.f.trajet != null ? ` · trajet ${dureeTxt(o.f.trajet)}` : ""}${o.f.dep ? ` · partir avant ${atkDepTxt(o.f)}` : ""}${o.f.ok === false ? " · TROP TARD" : ""}${o.f.autreCont ? " · autre continent" : ""}${o.n ? ` · déjà ${o.n}×` : ""}</option>`).join("");
+  if (sel && !list.some(o => o.x.id === sel)){ const x = pool.find(y => y.id === sel); if (x) list.push({x, r:effRole(x), d:hasXY(x) ? dist(x, c) : 1e6, n:st.used[fid + "/" + x.id]||0, u: ug ? unitCount(x, ug) : -1, f:atkFeas(x, c, ag, heure)}); }   /* garder la ville déjà choisie */
+  const horsC = pool.filter(x => hasXY(x) && contOf(+x.x, +x.y) !== tc).length;
+  $("e-ville").innerHTML = `<option value="">${list.length ? "Choisir…" : `Aucune ville de ce joueur sur le C${String(tc).padStart(2, "0")}`}</option>` + list.map(o => `<option value="${esc(o.x.id)}"${o.x.id===sel?" selected":""}>${o.f.ok === false ? "⛔ " : o.f.ok ? "✓ " : ""}${esc(o.x.name)} (${xyTxt(o.x)}) · ${ROLE_LABEL[o.r]}${ug ? (o.u>0 ? ` · ${fmt(o.u)} ${UNIT_COMBO[ug] ? "Ram/Scorpion" : ug}` : ` · sans ${UNIT_COMBO[ug] ? "Ram ni Scorpion" : ug}`) : ""}${o.d < 1e6 ? ` · ${o.d.toFixed(1)} cases` : " · trajet inconnu"}${o.f.trajet != null ? ` · trajet ${dureeTxt(o.f.trajet)}` : ""}${o.f.dep ? ` · partir avant ${atkDepTxt(o.f)}` : ""}${o.f.ok === false ? " · TROP TARD" : ""}${o.f.autreCont ? " · autre continent" : ""}${o.n ? ` · déjà ${o.n}×` : ""}</option>`).join("");
+  if ($("e-allv")) $("e-allv").parentElement.lastChild.textContent = tout ? " Toutes les villes du joueur (autres continents compris)" : ` Toutes les villes du joueur${horsC ? ` (+${horsC} sur d'autres continents)` : ""}`;
   warnVille();
 }
 function warnVille(){
@@ -1990,8 +2002,8 @@ function warnVille(){
 
 function renderEnvois(){
   const fid = $("env-fiche").value; const rows = [];
-  opCibles.forEach(c => opVagues.forEach(v => { const a = opAff[affKey(c.id, v.id)];
-    if (a && a.villeId && a.fiche === fid){ const r = {c, v, a, city:cityByRef(fid, a.villeId), t:normT(a.heure || v.heure)}; rows.push(r); if (a.sen) rows.push(senRow(r)); } }));
+  opCibles.forEach(c => opVagues.forEach(v => affsAt(c.id, v.id).forEach(a => {
+    if (a && a.villeId && a.fiche === fid){ const r = {c, v, a, city:cityByRef(fid, a.villeId), t:normT(a.heure || v.heure)}; rows.push(r); if (a.sen) rows.push(senRow(r)); } })));
   rows.sort((p,q) => p.t.localeCompare(q.t));
   $("envTable").innerHTML = !curOp ? `<tbody><tr><td class="empty">Aucune opération sélectionnée.</td></tr></tbody>`
     : !rows.length ? `<tbody><tr><td class="empty">Aucun envoi attribué à ce joueur pour cette opération.</td></tr></tbody>`
@@ -2077,8 +2089,11 @@ $("cellEditor").addEventListener("change", e => {
   if (e.target.id === "e-ville") warnVille();
   if (e.target.id === "e-heure" && $("e-senh") && !$("e-senh").dataset.touche) $("e-senh").value = addSec($("e-heure").value, SEN_DELAI);
   if (e.target.id === "e-senh") $("e-senh").dataset.touche = "1";
+  if (e.target.id === "e-allv"){ try { localStorage.setItem("allVilles", e.target.checked ? "1" : "0"); } catch {} const [cid] = openCell.split("__"); fillVilles($("e-fiche").value, $("e-ville").value, opCibles.find(x => x.id === cid)); }
   if (e.target.id === "e-heure"){ const [cid] = openCell.split("__"); fillVilles($("e-fiche").value, $("e-ville").value, opCibles.find(x => x.id === cid)); }
 });
+document.addEventListener("click", e => { const b = e.target.closest("[data-celladd]"); if (!b) return; const [cid, vid] = b.dataset.celladd.split("__");
+  openCell = affNewKey(cid, vid); renderAttaques(); $("cellEditor").scrollIntoView({block:"nearest"}); });
 $("cellEditor").addEventListener("click", async e => {
   const id = e.target.id; if (!["e-save","e-clear","e-close"].includes(id)) return;
   if (id === "e-close"){ openCell = null; renderAttaques(); return; }
@@ -3834,7 +3849,7 @@ function maInitUI(){
   wrap.addEventListener("wheel", ev => { ev.preventDefault(); const rc = wrap.getBoundingClientRect(); maZoom(ev.deltaY < 0 ? 1 : -1, ev.clientX - rc.left, ev.clientY - rc.top); }, {passive:false});
   $("maProp").addEventListener("click", async e => { const b = e.target.closest("[data-maatt]"); if (!b || !db || !maSel) return;
     const [fid, villeId] = b.dataset.maatt.split("|"), tg = opCibles[maTargetIdx(maSel.x, maSel.y)], wv = opVagues.find(w => w.id === $("ma-wave").value); if (!tg || !wv) return;
-    const k = affKey(tg.id, wv.id), old = opAff[k] || {};
+    const k0 = affKey(tg.id, wv.id), same = affsAt(tg.id, wv.id).find(a => a.fiche === fid), k = same ? same.id : affNewKey(tg.id, wv.id), old = opAff[k] || {};
     try { await db.doc(opPath("affectations", k)).set({cibleId:tg.id, vagueId:wv.id, fiche:fid, villeId, heure:old.heure || "", statut:old.statut && old.villeId === villeId ? old.statut : "prevu", fake:!!old.fake, note:old.note || "", maj:new Date().toISOString()});
       setStatus(`Case attribuée : ${ficheNom(fid)} → ${tg.joueur} (${VT_LABEL[wv.type] || ""} ${hhmm(wv.heure)}).`); }
     catch(err){ setStatus("Attribution non enregistrée : " + (err.message || err.code)); } });
@@ -4361,13 +4376,15 @@ function atkRows(){
   const t = atkT, type = $("atk-type").value, cls = [...document.querySelectorAll("[data-af]:checked")].map(i => i.dataset.af), sen = $("atk-sen").value;
   const wanted = cls.flatMap(k => ATK_CLS[k]), op = ops.find(o => o.id === $("atk-op").value), arr = atkArrAt(op, $("atk-heure").value, $("atk-date").value);
   const rows = [], tc = contOf(t.x, t.y);
-  for (const f of fiches) for (const c of (allCities[f.id] || [])){ if (c.x === "" || c.x == null || c.units == null && !c.troops) continue;
+  const tout = $("atk-allc").checked;
+  for (const f of fiches) for (const c of (allCities[f.id] || [])){ if (c.units == null && !c.troops) continue;
+    if (!tout && hasXY(c) && contOf(+c.x, +c.y) !== tc) continue;   /* par défaut : seulement le continent attaqué (et les châteaux sans coordonnées) */
     const n = u => c.units ? +((c.units[u] || {}).total) || 0 : ((c.troops || []).includes(u) ? -1 : 0), home = u => c.units ? +((c.units[u] || {}).home) || 0 : -1;
     const pres = wanted.filter(u => n(u) !== 0); if (!pres.length) continue;
     const ns = n("Senator"); if (sen === "avec" && !ns) continue; if (sen === "sans" && ns > 0) continue;
     const sends = [...pres, ...(sen === "avec" ? ["Senator"] : [])], naval = sends.some(u => NAVAL.includes(u));
     const vit = Math.max(...sends.filter(u => !NAVAL.includes(u)).map(u => MA_VIT[u] || 0), 0), slow = sends.find(u => MA_VIT[u] === vit) || "";
-    const autre = contOf(+c.x, +c.y) !== tc, d = dist(c, t), tr = vit ? d * vit : null;
+    const sansXY = !hasXY(c), autre = !sansXY && contOf(+c.x, +c.y) !== tc, d = sansXY ? null : dist(c, t), tr = vit && !sansXY ? d * vit : null;
     const r = {f, c, pres, ns, n, home, vit, slow, d, tr, autre, naval, sends};
     if (arr && tr != null && !autre){ r.dep = new Date(arr - tr * 6e4); r.back = type === "siege" ? null : new Date(+arr + tr * 6e4); r.marge = (r.dep - Date.now()) / 6e4;
       const end = r.back || new Date(+arr + 864e5);
@@ -4390,12 +4407,12 @@ function atkRender(){
         : r.etat === "occ" ? `<span class="atkst occ">occupée</span> <span class="lbl">${r.conf.map(b => esc(b.lbl) + (b.siege ? " (siège)" : ` : de ${hm(b.dep)} à ${hm(b.back)}`)).join(" ; ")}</span>`
         : `<span class="atkst ok">disponible</span> <span class="lbl">partir dans ${dureeTxt(r.marge)}</span>`;
       const again = r.back && r.tr ? new Date(+r.back + r.tr * 6e4 + 6e4 - (r.back % 6e4)) : null;   /* prochaine arrivée possible après un aller-retour */
-      return `<tr class="${r.etat === "tard" ? "tard" : ""}"><td>${pName(r.f.id)}<br>${esc(r.c.name || "")} <span class="mono">${r.c.x}:${r.c.y}</span><br><span class="lbl">${r.d.toFixed(1)} cases</span></td>
+      return `<tr class="${r.etat === "tard" ? "tard" : ""}"><td>${pName(r.f.id)}<br>${esc(r.c.name || "")} <span class="mono">${xyTxt(r.c)}</span><br><span class="lbl">${r.d != null ? r.d.toFixed(1) + " cases" : "trajet inconnu"}</span></td>
         <td>${r.pres.map(u => fmtN(r, u)).join("<br>")}${r.ns ? `<br>${r.ns < 0 ? "Sénateur" : fmt(r.ns) + " Senator"}` : ""}</td>
         <td>${r.slow ? esc(r.slow) + ` · ${r.vit} min/case` : "—"}${r.naval ? `<br><span class="lbl">navires non calculés</span>` : ""}</td>
         <td class="mono">${r.tr != null ? dureeTxt(r.tr) : "—"}${r.back ? `<br><span class="lbl">aller-retour ${dureeTxt(2 * r.tr)}</span>` : ""}</td>
         <td class="mono">${r.dep ? hm(r.dep) : "—"}</td><td class="mono">${type === "siege" ? `<span class="lbl">restent sur place</span>` : r.back ? hm(r.back) : "—"}</td><td>${st}</td>
-        <td>${prog && !r.autre && r.tr != null && r.etat !== "prog" ? `<button type="button" class="link" data-atkgo="${i}">Programmer</button>` : ""}${prog && again && r.etat !== "tard" ? `<br><button type="button" class="link" data-atkagain="${+again}" title="Arrivée la plus tôt pour une 2e frappe après le retour">Refrapper dès ${hm(again)}</button>` : ""}</td></tr>`; }).join("") + `</tbody>`;
+        <td>${prog && !r.autre && (r.tr != null || !hasXY(r.c)) && r.etat !== "prog" ? `<button type="button" class="link" data-atkgo="${i}">Programmer</button>` : ""}${prog && again && r.etat !== "tard" ? `<br><button type="button" class="link" data-atkagain="${+again}" title="Arrivée la plus tôt pour une 2e frappe après le retour">Refrapper dès ${hm(again)}</button>` : ""}</td></tr>`; }).join("") + `</tbody>`;
   if ($("atkTable").dataset.h !== html){ $("atkTable").dataset.h = html; $("atkTable").innerHTML = html; }   /* pas de clic perdu */
   $("atkTable")._list = list;
   const ok = rows.filter(r => r.etat === "ok").length;
@@ -4411,7 +4428,8 @@ async function atkProgram(r){
     const unite = r.sends.some(u => u === "Ram" || u === "Scorpion") ? "Ram+Scorpion" : r.slow || r.pres[0];
     let v = opVagues.find(x => x.type === type && normT(x.heure) === heure && atkUnitG(x.unite) === atkUnitG(unite));
     if (!v){ const ref = await db.collection(path("vagues")).add({type, unite, heure, prio:false, ordre:Date.now()}); v = {id:ref.id}; }
-    await db.doc(path("affectations", affKey(c.id, v.id))).set({cibleId:c.id, vagueId:v.id, fiche:r.f.id, villeId:r.c.id, heure:"", statut:"prevu", fake:false, note:"", sen:r.sends.includes("Senator"), senN:"", senH:"", maj:new Date().toISOString()});
+    const same = opId === curOp ? affsAt(c.id, v.id).find(a => a.fiche === r.f.id && a.villeId === r.c.id) : null, akey = opId === curOp ? (same ? same.id : affNewKey(c.id, v.id)) : affKey(c.id, v.id);
+    await db.doc(path("affectations", akey)).set({cibleId:c.id, vagueId:v.id, fiche:r.f.id, villeId:r.c.id, heure:"", statut:"prevu", fake:false, note:"", sen:r.sends.includes("Senator"), senN:"", senH:"", maj:new Date().toISOString()});
     setStatus(`Programmé : ${ficheNom(r.f.id)} (${r.c.name}) → ${t.player} ${t.x}:${t.y}, ${VT_LABEL[type]} à ${hhmm(heure)}.`);
   } catch(err){ setStatus("Non programmé : " + (err.message || err.code)); }
 }
@@ -4420,7 +4438,7 @@ async function atkProgram(r){
   $("atkClose").onclick = () => d.close();
   d.addEventListener("click", e => { if (e.target === d) d.close(); });
   $("atk-type").onchange = () => { atkSetType($("atk-type").value, false); rr(); };
-  ["atk-date","atk-heure","atk-sen","atk-only","atk-op"].forEach(id => $(id).addEventListener("change", () => { if (id === "atk-op"){ const op = ops.find(o => o.id === $("atk-op").value); if (op && op.date) $("atk-date").value = op.date; if ($("atk-op").value && $("atk-op").value !== curOp) subscribeOp($("atk-op").value); } rr(); }));
+  ["atk-date","atk-heure","atk-sen","atk-only","atk-allc","atk-op"].forEach(id => $(id).addEventListener("change", () => { if (id === "atk-op"){ const op = ops.find(o => o.id === $("atk-op").value); if (op && op.date) $("atk-date").value = op.date; if ($("atk-op").value && $("atk-op").value !== curOp) subscribeOp($("atk-op").value); } rr(); }));
   document.querySelectorAll("[data-af]").forEach(i => i.addEventListener("change", rr));
   $("atk-wave").onchange = () => { const v = opVagues.find(w => w.id === $("atk-wave").value); if (v){ $("atk-heure").value = normT(v.heure); atkSetType(v.type, false); } rr(); };
   $("atkTable").addEventListener("click", async e => { const g = e.target.closest("[data-atkgo]"), a = e.target.closest("[data-atkagain]");
@@ -4430,12 +4448,12 @@ async function atkProgram(r){
 
 /* ---------- message en jeu par joueur : uniquement ses envois, classés par départ au plus tard ---------- */
 function msgRows(fid){ const out = [];
-  opCibles.forEach(c => opVagues.forEach(v => { const a = opAff[affKey(c.id, v.id)]; if (!a || !a.villeId || a.fiche !== fid || a.statut === "annule") return;
+  opCibles.forEach(c => opVagues.forEach(v => affsAt(c.id, v.id).forEach(a => { if (!a || !a.villeId || a.fiche !== fid || a.statut === "annule") return;
     const city = cityByRef(fid, a.villeId), t = normT(a.heure || v.heure), op = ops.find(o => o.id === curOp), arr = atkArrAt(op, t), g = atkUnitG(v.unite), vit = g && !NAVAL.includes(g) ? maVit(g) : 0;
     const tr = hasXY(city) && vit && contOf(+city.x, +city.y) === contOf(+c.x, +c.y) ? dist(city, c) * vit : null;
     out.push({c, v, a, city, t, arr, tr, dep:arr && tr != null ? new Date(Math.floor((arr - tr * 6e4) / 6e4) * 6e4) : null});
     if (a.sen){ const st_ = senH(a, v), sarr = atkArrAt(op, st_), str = hasXY(city) && contOf(+city.x, +city.y) === contOf(+c.x, +c.y) ? dist(city, c) * MA_VIT.Senator : null;
-      out.push({c, v:{...v, unite:"Senator"}, a:{...a, fake:false}, isSen:true, city, t:st_, arr:sarr, tr:str, dep:sarr && str != null ? new Date(Math.floor((sarr - str * 6e4) / 6e4) * 6e4) : null}); } }));   /* départ arrondi à la minute inférieure */
+      out.push({c, v:{...v, unite:"Senator"}, a:{...a, fake:false}, isSen:true, city, t:st_, arr:sarr, tr:str, dep:sarr && str != null ? new Date(Math.floor((sarr - str * 6e4) / 6e4) * 6e4) : null}); } })));   /* départ arrondi à la minute inférieure */
   return out.sort((p, q) => ((p.dep || p.arr || 0) - (q.dep || q.arr || 0)));
 }
 function msgText(fid){
