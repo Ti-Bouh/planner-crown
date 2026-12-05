@@ -468,6 +468,48 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .czoom{display:grid;gap:3px}.czbtns{display:flex;gap:4px;align-items:center}.czbtns button{width:32px;padding:4px 0;font-weight:700;font-size:16px;line-height:1}
 #cMap.panning{cursor:grabbing}
 .ctool select,.ctool input:not([type=checkbox]):not([type=range]):not([type=file]),.cform select,.cform input,#cAutres{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#cellEditor .field{min-width:0}#cellEditor #e-ville{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
+.cellbtn .dispo{display:block;font-size:10.5px;font-weight:600;color:#2e7d32;margin-top:2px}.cellbtn .dispo.none{color:#b23a3a}
+.atkdlg{width:min(1180px,96vw);max-height:90vh;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:16px 18px;box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.atkdlg::backdrop{background:rgba(10,15,25,.55)}
+.atkhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.atkhead button{border:none;background:none;font-size:20px;cursor:pointer;color:var(--muted)}
+.atkfilt .chk{display:flex;gap:6px;align-items:center;font-size:13px}
+.atkscroll{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+#atkTable{width:100%;font-size:13px;border-collapse:collapse}
+#atkTable th{position:sticky;top:0;background:var(--keep-soft);text-align:left;padding:6px 8px;font-size:12px}
+#atkTable td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
+#atkTable tr.tard td{opacity:.55}
+.atkst{font-weight:700}.atkst.ok{color:#2e7d32}.atkst.ko{color:#b23a3a}.atkst.occ{color:#a15c00}
+/* ---------- carte d'attaque ---------- */
+#maMap{display:block;cursor:pointer;touch-action:none}
+#maMap.panning{cursor:grabbing}
+.ctool #ma-heure,.ctool #ma-goto{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.maprop{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.maprop li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:baseline;padding:6px 8px;border-radius:8px;background:var(--keep-soft);font-size:13px}
+.maprop li.best{box-shadow:inset 0 0 0 2px var(--brass)}
+.maprop .rk{font-family:var(--f-mono);font-weight:700;color:var(--brass)}
+.maprop .tt{font-family:var(--f-mono);font-weight:700;text-align:right}
+.maprop .sub{grid-column:2 / 4;color:var(--muted);font-size:12px}
+.maform{display:grid;gap:8px;margin-top:8px}
+.maform label{display:grid;gap:3px}
+.maform input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.madet{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
+.madet summary{cursor:pointer;font-weight:600;color:var(--brass);font-variant:small-caps}
+.marule{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.marule input[type=text]{font:inherit;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:150px}
+.marule input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px}
+.marule button{padding:4px 9px}
+.mazb{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.mazb button{padding:3px 8px;font-size:12.5px}
+.mazb button[aria-pressed="true"]{background:var(--navy);color:var(--gold)}
+.mazu{display:grid;gap:4px;margin:6px 0;font-size:13px}
+.mazu label{display:flex;gap:6px;align-items:center}
+.mares{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.mares label{display:grid;gap:2px;font-size:12px;color:var(--muted)}
+.mares input,.mazr input{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.mazr{display:flex;gap:6px;align-items:center;font-size:13px}.mazr input{width:64px}
+.manote{width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 /* ---------- thème « écran du jeu » : parchemin, bleu nuit et or (clair) / bleu nuit et or (sombre) ---------- */
 :root{
   --bg:#d3c29b; --panel:#ece1c5; --ink:#2b2113; --muted:#5c4b2e; --line:#b6a076;
@@ -525,6 +567,7 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
     <div class="vgrp"><span class="glbl">Ensemble</span>
       <button type="button" class="vbtn" role="tab" data-view="binome" aria-selected="false">Binôme</button>
       <button type="button" class="vbtn" role="tab" data-view="attaques" aria-selected="false">Attaques</button>
+      <button type="button" class="vbtn" role="tab" data-view="carteatk" aria-selected="false">Carte d'attaque</button>
       <button type="button" class="vbtn" role="tab" data-view="defense" aria-selected="false">Défense</button>
       <button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et barons</button>
       <button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button>
@@ -807,6 +850,8 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
       <div class="row">
         <label class="field w-sel"><span class="lbl">Joueur</span><select id="env-fiche"></select></label>
         <button type="button" id="env-copy" style="align-self:end">Copier la liste</button>
+        <button type="button" id="env-msg" style="align-self:end" title="Fichier texte avec uniquement les envois de ce joueur, à coller dans un message en jeu">Message en jeu (.txt)</button>
+        <button type="button" id="env-msgall" style="align-self:end" title="Un fichier texte par joueur, chacun ne contient que ses propres envois">Un fichier par joueur (.zip)</button>
       </div>
     </div>
     <div class="scroll"><table class="env" id="envTable"></table></div>
@@ -814,7 +859,81 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
     <h3 class="h3">Sharestrings à importer</h3>
     <p class="note" style="margin-top:0">Un code par ville de départ et par heure d'arrivée, au format de ta Feuille 7 : coordonnées des cibles, 1 = réelle / 0 = fake, heure et date d'arrivée.</p>
     <div class="shares" id="shareList"></div>
+    <details class="madet" id="msgPanel"><summary>Aperçu du message en jeu de ce joueur</summary>
+      <p class="chint">Texte simple, uniquement les envois de ce joueur (ni ceux des autres, ni les cibles qu'il n'attaque pas). Classé par heure de départ au plus tard. Colle-le dans un message du jeu.</p>
+      <textarea id="msgText" rows="14" readonly class="manote" style="font-family:var(--f-mono);font-size:12.5px"></textarea>
+      <div class="crow"><button type="button" id="msgCopy">Copier le message</button></div>
+    </details>
   </section>
+  </div>
+
+  <div class="view" id="view-carteatk" hidden>
+  <section class="panel" aria-label="Carte d'attaque">
+    <h2>Carte d'attaque</h2>
+    <div class="ctool">
+      <label><span class="lbl">Opération</span><select id="ma-op"></select></label>
+      <label><span class="lbl">Continent</span><select id="ma-cont"></select></label>
+      <div class="czoom"><span class="lbl">Zoom</span><div class="czbtns"><button type="button" id="maZoomOut" aria-label="Dézoomer">−</button><select id="ma-zoom" aria-label="Niveau de zoom"><option value="4">40 %</option><option value="6">60 %</option><option value="9" selected>100 %</option><option value="12">130 %</option><option value="16">180 %</option><option value="22">250 %</option><option value="30">330 %</option><option value="40">450 %</option></select><button type="button" id="maZoomIn" aria-label="Zoomer">+</button></div></div>
+      <label><span class="lbl">Aller à (X:Y)</span><input id="ma-goto" placeholder="251:449" style="width:110px"></label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ma-style" checked><span class="chint" style="margin:0">Carte dessinée</span></label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ma-fond" checked><span class="chint" style="margin:0">Fond (capture)</span></label>
+    </div>
+    <div class="ctool">
+      <label><span class="lbl">Vague de l'opération (facultatif)</span><select id="ma-wave"></select></label>
+      <label><span class="lbl">Unité la plus lente envoyée</span><select id="ma-unit"></select></label>
+      <label><span class="lbl">Arrivée (facultatif)</span><input id="ma-heure" type="time" step="1"></label>
+    </div>
+    <div class="clayout">
+      <div>
+        <div class="cmapbox"><div class="cmapwrap" id="maWrap"><canvas id="maMap" tabindex="0" aria-label="Carte d'attaque : cliquez sur une case"></canvas></div></div>
+        <div class="chover" id="maHover">Survolez la carte pour voir les coordonnées.</div>
+        <p class="chint">Clic : choisir une case · molette : zoomer sur le curseur · glisser : se déplacer. Le fond, le terrain et les villes des autres joueurs viennent de l'onglet Carte et barons.</p>
+        <div class="clegend" id="maLegend"></div>
+        <details class="madet" id="maRulesPanel"><summary>Couleurs des villes ennemies</summary>
+          <p class="chint">La première règle qui correspond colore la ville. Une règle s'applique quand <b>tous</b> ses critères remplis correspondent. Joueurs : noms exacts séparés par des virgules. Alliance : nom ou début du nom. Unités : au moins une des unités citées (ex. ranger, praetor), vue du côté choisi.</p>
+          <div id="maRules"></div>
+          <div class="crow"><button type="button" id="maRuleAdd">+ Ajouter une règle</button></div>
+        </details>
+        <details class="madet" id="maImpPanel"><summary>Villes ennemies : importer (CSV, JSON, Google Sheet)</summary>
+          <p class="chint">Fichier CSV (séparateur virgule, point-virgule ou tabulation), JSON (export de la bibliothèque de rapports ou liste de villes) ou Google Sheet partagé « Tous les utilisateurs disposant du lien ». Colonnes reconnues automatiquement : coordonnées (« 251:449 », « C42 (251:449) » ou X et Y séparés), joueur, alliance, ville, château, troupes vues en défense, troupes vues en attaque, note. Les exports d'attaques entrantes sont lus côté attaquant. Rien n'est enregistré avant « Enregistrer ». Partagé entre tous les joueurs du planner.</p>
+          <div class="crow"><button type="button" id="maImpBtn">Choisir un fichier CSV ou JSON…</button><input type="file" id="maImpFile" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden><button type="button" class="link" id="maImpModele">Télécharger un modèle CSV</button></div>
+          <div class="crow" style="align-items:end"><label class="cform" style="flex:1 1 360px;margin:0"><span class="lbl">Lien du Google Sheet</span><input id="maSheetUrl" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=0"></label><button type="button" id="maSheetGo">Lire le Google Sheet</button></div>
+          <ul class="clist" id="maSheetList" style="max-height:none"></ul>
+          <div id="maImpPrev"></div>
+          <p class="chint" id="maImpInfo"></p>
+        </details>
+      </div>
+      <div class="cside">
+        <section aria-label="Case choisie"><h2>Case choisie</h2><div id="maCell"><p class="chint">Clique une ville ennemie ou une cible sur la carte.</p></div></section>
+        <section aria-label="Zones de déplacement"><h2>Zones de déplacement</h2><div id="maZones"><p class="chint">Choisis une ville sur la carte pour afficher jusqu'où ses troupes vont en X heures.</p></div></section>
+        <section aria-label="Villes de départ proposées"><h2>Villes de départ proposées</h2><div id="maProp"><p class="chint">Choisis une case pour voir nos villes les plus proches.</p></div></section>
+        <section aria-label="Cibles de l'opération"><h2>Cibles de l'opération</h2><ul class="clist" id="maList"></ul></section>
+      </div>
+    </div>
+  </section>
+  <dialog id="atkDlg" class="atkdlg" aria-labelledby="atkTitle">
+    <div class="atkhead"><h2 id="atkTitle" style="margin:0">Attaquer</h2><button type="button" id="atkClose" aria-label="Fermer">✕</button></div>
+    <div id="atkTgt" class="chint"></div>
+    <div class="ctool">
+      <label><span class="lbl">Opération</span><select id="atk-op"></select></label>
+      <label><span class="lbl">Type</span><select id="atk-type"><option value="assaut">Assaut (aller-retour)</option><option value="cata">Cata (aller-retour)</option><option value="siege">Siège (les troupes restent)</option></select></label>
+      <label><span class="lbl">Jour d'arrivée</span><input id="atk-date" type="date"></label>
+      <label><span class="lbl">Heure d'arrivée</span><input id="atk-heure" type="time" step="1"></label>
+      <label><span class="lbl">ou vague existante</span><select id="atk-wave"></select></label>
+    </div>
+    <div class="ctool atkfilt">
+      <span class="lbl" style="align-self:center">Troupes</span>
+      <label class="chk"><input type="checkbox" data-af="inf"> Infanterie (Vanquisher)</label>
+      <label class="chk"><input type="checkbox" data-af="cav"> Cavalerie (Horseman)</label>
+      <label class="chk"><input type="checkbox" data-af="mys"> Mystique (Sorcerer, Druid)</label>
+      <label class="chk"><input type="checkbox" data-af="art"> Siège (Ram, Scorpion)</label>
+      <label class="chk"><input type="checkbox" data-af="nav"> Navale (Warship)</label>
+      <label><span class="lbl">Sénateur</span><select id="atk-sen"><option value="">indifférent</option><option value="avec">avec sénateur</option><option value="sans">sans sénateur</option></select></label>
+      <label class="chk"><input type="checkbox" id="atk-only"> Seulement à temps et libres</label>
+    </div>
+    <div class="atkscroll"><table class="rftab" id="atkTable"></table></div>
+    <p class="chint" id="atkNote"></p>
+  </dialog>
   </div>
 
   <div class="view" id="view-defense" hidden>
@@ -1461,7 +1580,7 @@ $("impApply").addEventListener("click", async () => {
 
 /* ---------- fiches ---------- */
 let fiches = [], currentFiche = null, unsubVilles = null, curView = "fiche", countTxt = "";
-const COMMON_VIEWS = ["maintenant","binome","attaques","defense","carte","plans","c33","outils"];
+const COMMON_VIEWS = ["maintenant","binome","attaques","carteatk","defense","carte","plans","c33","outils"];
 const countStatus = () => COMMON_VIEWS.includes(curView) ? "Enregistré automatiquement" : (countTxt || "Enregistré automatiquement");
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
@@ -1471,10 +1590,11 @@ function renderTabs(){
     || `<span class="note">Aucune fiche : crée la tienne dans Réglages.</span>`;
   const f = fiches.find(x => x.id === currentFiche);
   const common = COMMON_VIEWS.includes(curView);
-  document.querySelector("h1").textContent = common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", defense:"Défense", carte:"Carte et barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages"})[curView] : rv ? "Ravitaillement" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
+  document.querySelector("h1").textContent = common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages"})[curView] : rv ? "Ravitaillement" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
   $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce que tu as à faire, en un coup d'œil." : "Choisis qui tu es en haut à droite pour voir tes ordres.")
     : curView === "binome" ? "Vue commune : équilibre off / def et troupes de tous les joueurs."
     : curView === "attaques" ? "Vue commune : opérations, plan de frappe et envois de chaque joueur."
+    : curView === "carteatk" ? "Vue commune : nos villes et les cibles sur la carte, villes de départ proposées et ajout de cibles au clic."
     : curView === "defense" ? "Vue commune : villes menacées, renforts engagés et ce que chacun doit envoyer."
     : curView === "carte" ? "Vue commune : terrain du continent, cases réservées, villes des autres joueurs et barons envoyés."
     : curView === "plans" ? "Vue commune : vos plans de ville, à coller et recopier dans le jeu."
@@ -1743,7 +1863,7 @@ function renderAttaques(){
         h += `<tr><td class="tgt"><div class="tgtname">${esc(c.joueur)}</div><div class="tgtsub"><span class="cont">C${continentOf(c.x,c.y) ?? "?"}</span><span class="mono">${c.x}:${c.y}</span>${c.def ? ` · ${esc(c.def)}` : ""}</div>${c.note ? `<div class="tgtsub">${esc(c.note)}</div>` : ""}<span class="mini"><button type="button" class="link" data-tedit="${esc(c.id)}">modifier</button><button type="button" class="link danger" data-tdel="${esc(c.id)}">suppr.</button></span></td>`;
         vagues.forEach(v => {
           const k = affKey(c.id, v.id), a = opAff[k], open = openCell === k;
-          if (!a || !a.villeId){ h += `<td><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}">${v.prio ? "Prioritaire" : "Libre"}</button></td>`; return; }
+          if (!a || !a.villeId){ const nd = atkDispo(c, v, st); h += `<td><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "Prioritaire" : "Libre"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; return; }
           const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
           h += `<td><button type="button" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${k}" aria-expanded="${open}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + city.x + ":" + city.y : "ville supprimée"}</span><span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""} · ${ST_LABEL[a.statut||"prevu"]}</span></button></td>`;
         });
@@ -1753,8 +1873,30 @@ function renderAttaques(){
       $("planTable").innerHTML = h + `</tbody>`;
     }
   }
-  renderEditor(st); renderEnvois();
+  renderEditor(st); renderEnvois(); renderAtkMap();
 }
+
+/* ---- disponibilité à temps : trajet (unité la plus lente de la vague), départ au plus tard, marge par rapport à maintenant ----
+   Arrivée = jour de l'opération + heure de la vague ; sans jour, la prochaine occurrence de cette heure. Vitesses : MA_VIT (page Troops du jeu). */
+function atkArrival(heure){ if (!heure) return null; const op = ops.find(o => o.id === curOp), t = normT(heure);
+  if (op && op.date) return new Date(op.date + "T" + t);
+  const d = new Date(), a = new Date(d.toDateString() + " " + t); if (a < d) a.setDate(a.getDate() + 1); return a; }
+function atkUnitG(u){ let g = unitGame(u); if (g === "Ram" || g === "Scorpion") g = "Ram+Scorpion"; return g; }
+function atkFeas(city, tgt, g, heure){
+  const vit = g && !NAVAL.includes(g) ? maVit(g) : 0; if (!vit || city.x === "" || city.x == null) return {ok:null};
+  if (contOf(+city.x, +city.y) !== contOf(+tgt.x, +tgt.y)) return {ok:null, autreCont:true};
+  const d = dist(city, tgt), trajet = d * vit, arr = atkArrival(heure); if (!arr) return {ok:null, d, trajet};
+  const dep = new Date(arr - trajet * 60000), marge = (dep - Date.now()) / 60000;
+  return {ok:marge >= 0, d, trajet, dep, marge};
+}
+function atkDepTxt(f){ if (!f.dep) return ""; const op = ops.find(o => o.id === curOp); return (op && op.date) || f.dep.toDateString() !== new Date().toDateString() ? hm(f.dep) : hhmm(f.dep.toTimeString().slice(0, 8)); }
+function atkMargeTxt(f){ if (f.ok == null || !f.dep) return ""; return f.ok ? `partir dans ${dureeTxt(f.marge)}` : `trop tard de ${dureeTxt(-f.marge)}`; }
+/* villes capables d'une case : unité présente (ou ville off si troupes inconnues), même continent, encore à temps, pas déjà engagée dans l'opé */
+function atkDispo(c, v, st){ const g = atkUnitG(v.unite); let n = 0;
+  for (const f of fiches) for (const x of (allCities[f.id] || [])){
+    const has = x.units ? (g ? unitCount(x, g) > 0 : ["off","mixte"].includes(effRole(x))) : ["off","mixte"].includes(effRole(x)); if (!has) continue;
+    if ((st.used[f.id + "/" + x.id] || 0) > 0) continue; const r = atkFeas(x, c, g, normT(v.heure)); if (r.ok) n++; }
+  return n; }
 
 function renderEditor(st){
   const ed = $("cellEditor");
@@ -1781,9 +1923,10 @@ function renderEditor(st){
 function fillVilles(fid, sel, c, st){
   st = st || opStats();
   const vw = opVagues.find(x => x.id === (openCell||"").split("__")[1]); const ug = unitGame(vw?.unite);
-  const list = (allCities[fid]||[]).map(x => ({x, r:effRole(x), d:dist(x, c), n:st.used[fid + "/" + x.id]||0, u: ug ? unitCount(x, ug) : -1}))
-    .sort((p,q) => (ug ? (q.u>0) - (p.u>0) : 0) || (["off","mixte"].includes(q.r) - ["off","mixte"].includes(p.r)) || p.d - q.d);
-  $("e-ville").innerHTML = `<option value="">Choisir…</option>` + list.map(o => `<option value="${esc(o.x.id)}"${o.x.id===sel?" selected":""}>${esc(o.x.name)} (${o.x.x}:${o.x.y}) · ${ROLE_LABEL[o.r]}${ug ? (o.u>0 ? ` · ${fmt(o.u)} ${UNIT_COMBO[ug] ? "Ram/Scorpion" : ug}` : ` · sans ${UNIT_COMBO[ug] ? "Ram ni Scorpion" : ug}`) : ""} · ${o.d.toFixed(1)} cases${o.n ? ` · déjà ${o.n}×` : ""}</option>`).join("");
+  const ag = atkUnitG(vw?.unite), heure = normT($("e-heure")?.value || vw?.heure || "");
+  const list = (allCities[fid]||[]).map(x => ({x, r:effRole(x), d:dist(x, c), n:st.used[fid + "/" + x.id]||0, u: ug ? unitCount(x, ug) : -1, f:atkFeas(x, c, ag, heure)}))
+    .sort((p,q) => (ug ? (q.u>0) - (p.u>0) : 0) || ((q.f.ok === true) - (p.f.ok === true)) || (["off","mixte"].includes(q.r) - ["off","mixte"].includes(p.r)) || p.d - q.d);
+  $("e-ville").innerHTML = `<option value="">Choisir…</option>` + list.map(o => `<option value="${esc(o.x.id)}"${o.x.id===sel?" selected":""}>${o.f.ok === false ? "⛔ " : o.f.ok ? "✓ " : ""}${esc(o.x.name)} (${o.x.x}:${o.x.y}) · ${ROLE_LABEL[o.r]}${ug ? (o.u>0 ? ` · ${fmt(o.u)} ${UNIT_COMBO[ug] ? "Ram/Scorpion" : ug}` : ` · sans ${UNIT_COMBO[ug] ? "Ram ni Scorpion" : ug}`) : ""} · ${o.d.toFixed(1)} cases${o.f.trajet != null ? ` · trajet ${dureeTxt(o.f.trajet)}` : ""}${o.f.dep ? ` · partir avant ${atkDepTxt(o.f)}` : ""}${o.f.ok === false ? " · TROP TARD" : ""}${o.f.autreCont ? " · autre continent" : ""}${o.n ? ` · déjà ${o.n}×` : ""}</option>`).join("");
   warnVille();
 }
 function warnVille(){
@@ -1793,6 +1936,11 @@ function warnVille(){
   const w = [];
   if (city && !["off","mixte"].includes(effRole(city))) w.push(`Cette ville est classée ${ROLE_LABEL[effRole(city)]}, pas off.`);
   if (n > 0) w.push(`Cette ville est déjà engagée sur ${n} autre${n>1?"s":""} case${n>1?"s":""} de l'opération : vérifie qu'elle a assez de troupes.`);
+  const vw = opVagues.find(x => x.id === (openCell||"").split("__")[1]), tg = opCibles.find(x => x.id === cid);
+  if (city && vw && tg){ const f = atkFeas(city, tg, atkUnitG(vw.unite), normT($("e-heure").value || vw.heure));
+    if (f.ok === false) w.unshift(`Trop tard : trajet ${dureeTxt(f.trajet)}, il aurait fallu partir avant ${atkDepTxt(f)}.`);
+    else if (f.ok) w.unshift(`Trajet ${dureeTxt(f.trajet)} : partir avant ${atkDepTxt(f)} (dans ${dureeTxt(f.marge)}).`);
+    else if (f.autreCont) w.unshift("Ville sur un autre continent : trajet par la mer non calculé."); }
   $("e-warn").textContent = w.join(" ");
 }
 
@@ -1805,8 +1953,8 @@ function renderEnvois(){
     : !rows.length ? `<tbody><tr><td class="empty">Aucun envoi attribué à ce joueur pour cette opération.</td></tr></tbody>`
     : `<thead><tr><th>Arrivée</th><th>Vague</th><th>Cible</th><th>Depuis</th><th>Distance</th><th>Statut</th></tr></thead><tbody>` + rows.map(r =>
       `<tr><td class="mono">${hhmm(r.t)}</td><td><span class="vt vt-${esc(r.v.type)}">${VT_LABEL[r.v.type]||""}</span> ${esc(r.v.unite||"")}${r.a.fake ? ' <span class="fake">fake</span>' : ""}</td><td><b>${esc(r.c.joueur)}</b> <span class="mono">${r.c.x}:${r.c.y}</span></td><td>${r.city ? esc(r.city.name) + ` <span class="mono">${r.city.x}:${r.city.y}</span>` : "ville supprimée"}</td><td class="mono">${r.city ? dist(r.city, r.c).toFixed(1) + " cases" : "—"}</td><td><button type="button" class="stbtn s-${esc(r.a.statut||"prevu")}" data-st="${esc(r.a.id)}">${ST_LABEL[r.a.statut||"prevu"]}</button></td></tr>`).join("") + `</tbody>`;
-  $("env-copy").disabled = !rows.length; $("env-copy")._rows = rows;
-  renderShares(rows);
+  $("env-copy").disabled = !rows.length; $("env-copy")._rows = rows; $("env-msg").disabled = !rows.length; $("env-msgall").disabled = !curOp;
+  renderShares(rows); renderMsg();
 }
 function shareDate(iso, fmt){ if (!iso) return ""; const [y,m,d] = iso.split("-"); return fmt === "dmy" ? `${d}/${m}/${y}` : `${m}/${d}/${y}`; }
 function buildShare(list, t, date){
@@ -1883,6 +2031,7 @@ $("planTable").addEventListener("click", async e => {
 $("cellEditor").addEventListener("change", e => {
   if (e.target.id === "e-fiche"){ const [cid] = openCell.split("__"); fillVilles(e.target.value, "", opCibles.find(x => x.id === cid)); }
   if (e.target.id === "e-ville") warnVille();
+  if (e.target.id === "e-heure"){ const [cid] = openCell.split("__"); fillVilles($("e-fiche").value, $("e-ville").value, opCibles.find(x => x.id === cid)); }
 });
 $("cellEditor").addEventListener("click", async e => {
   const id = e.target.id; if (!["e-save","e-clear","e-close"].includes(id)) return;
@@ -3088,17 +3237,18 @@ function startAcc(){
 
 /* ---------- vues ---------- */
 function showView(v){
-  if (!["maintenant","fiche","rech","ravit","binome","attaques","defense","carte","plans","c33","outils"].includes(v)) v = "maintenant";
+  if (!["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
   const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
-  curView = v; renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
+  curView = v; renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
   document.querySelectorAll(".vbtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v || ((v === "ravit" || v === "rech") && b.dataset.view === "fiche"))));
-  ["maintenant","fiche","rech","ravit","binome","attaques","defense","carte","plans","c33","outils"].forEach(k => $("view-"+k).hidden = k !== v);
+  ["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","outils"].forEach(k => $("view-"+k).hidden = k !== v);
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
   if (v === "attaques") renderAttaques();
   if (v === "defense") renderDefense();
   if (v === "carte"){ renderCarte(); renderBarons(); }
+  if (v === "carteatk") renderAtkMap();
   if (v === "plans") renderPlans();
   if (v === "c33") renderTc();
   if (v === "maintenant") renderNow();
@@ -3304,7 +3454,7 @@ function drawCarte(){
   drawRulers();
 }
 function renderCarte(){
-  if ($("view-carte").hidden) return;
+  if ($("view-carte").hidden){ renderAtkMap(); return; }
   if (carteCont == null){ let c = 33; try { const s = localStorage.getItem("carteCont"); if (s !== null) c = +s; else { const v = (allCities[moi] || Object.values(allCities).flat())[0]; if (v && v.x !== "" && v.x != null) c = contOf(+v.x, +v.y); } } catch {} setCarteCont(c); return; }
   drawCarte();
   const cm = cityMap(), x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
@@ -3354,6 +3504,7 @@ function renderCarteCell(cm){
   if ($("cUnfound")) $("cUnfound").onclick = () => act(() => ref.update({statut:"reservee"}), "Remise en réservée.");
 }
 function startCarte(){
+  startIntel();
   db.collection("reservations").onSnapshot(s => { resa = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") resa[d.id] = v; }); renderCarte(); }, err => setStatus("Réservations indisponibles (" + (err.code || "erreur") + ")."));
   if (carteCont != null){ const c = carteCont; carteCont = null; setCarteCont(c); }
 }
@@ -3585,6 +3736,675 @@ function renderAge(){
   el.textContent = parts.join(" · "); el.className = "age" + (vieux ? " vieux" : ""); el.hidden = false;
   el.title = vieux ? `Plus de ${ageMax} h : réimporte tes CSV avant de planifier.` : "";
 }
+/* ---------- vue carte d'attaque ----------
+   Reprend le fond, le terrain et les « autres villes » de Carte et barons (même continent affiché), nos villes de toutes
+   les fiches et les cibles de l'opération choisie (la même que dans Attaques). Clic sur une case : ajout comme cible et
+   villes de départ proposées, triées par temps de trajet.
+   Vitesses de base en minutes par case : page Troops du site du jeu (crownofthegods.com/about/troops) ; une armée avance
+   à la vitesse de son unité la plus lente. Recherches de vitesse non comptées. */
+var MA_VIT = {Vanquisher:20, Sorcerer:20, Ranger:20, Triari:20, Priestess:20, Horseman:10, Druid:10, Arbalist:10, Praetor:10, Scout:8, Ram:30, Scorpion:30, Ballista:30, Senator:40};
+var MA_UNITS = [["Ram+Scorpion","Cata (Ram / Scorpion)"],["Vanquisher","Vanquisher (zerk)"],["Sorcerer","Sorcerer"],["Horseman","Horseman"],["Druid","Druid"],["Senator","Senator"],["Scout","Scout"]];
+var maSel = null, maCell = 9, maInit = false;
+function maVit(g){ return Math.max(...unitParts(g).map(t => MA_VIT[t] || 0)); }
+function maUnit(){ return $("ma-unit").value || "Vanquisher"; }
+function maOurCities(){ return fiches.flatMap(f => (allCities[f.id]||[]).filter(c => c.x !== "" && c.x != null && c.y !== "" && c.y != null).map(c => ({c, fid:f.id, x:+c.x, y:+c.y}))); }
+function maTargetIdx(x, y){ return opCibles.findIndex(t => +t.x === x && +t.y === y); }
+function maInitUI(){
+  maInit = true;
+  for (let c = 0; c <= 55; c++){ if (c % 10 > 5) continue; const o = document.createElement("option"); o.value = c; o.textContent = "C" + String(c).padStart(2, "0"); $("ma-cont").appendChild(o); }
+  $("ma-unit").innerHTML = MA_UNITS.map(([g, l]) => `<option value="${g}">${l} · ${maVit(g)} min/case</option>`).join("");
+  try { const u = localStorage.getItem("maUnit"); if (u && MA_UNITS.some(m => m[0] === u)) $("ma-unit").value = u; const z = localStorage.getItem("carteAtkZoom"); if (z) $("ma-zoom").value = z; } catch {}
+  if ($("ma-zoom").selectedIndex < 0) $("ma-zoom").value = "9";
+  $("ma-cont").addEventListener("change", () => { maSel = null; setCarteCont(+$("ma-cont").value); });
+  $("ma-op").addEventListener("change", () => subscribeOp($("ma-op").value || null));
+  $("ma-fond").addEventListener("change", () => maDraw());
+  try { if (localStorage.getItem("maStyle") === "0") $("ma-style").checked = false; } catch {}
+  $("ma-style").addEventListener("change", () => { try { localStorage.setItem("maStyle", $("ma-style").checked ? "1" : "0"); } catch {} maDraw(); });
+  $("ma-unit").addEventListener("change", () => { try { localStorage.setItem("maUnit", maUnit()); } catch {} $("ma-wave").value = ""; renderAtkMap(); });
+  $("ma-heure").addEventListener("change", () => { $("ma-wave").value = ""; maSide(true); });
+  $("ma-wave").addEventListener("change", () => { const v = opVagues.find(w => w.id === $("ma-wave").value); if (v){
+      let g = unitGame(v.unite); if (g === "Ram" || g === "Scorpion") g = "Ram+Scorpion";
+      if (MA_UNITS.some(m => m[0] === g)) $("ma-unit").value = g;
+      $("ma-heure").value = normT(v.heure); }
+    renderAtkMap(); });
+  $("ma-zoom").addEventListener("change", () => maZoom(0));
+  $("maZoomIn").onclick = () => maZoom(1); $("maZoomOut").onclick = () => maZoom(-1);
+  $("ma-goto").addEventListener("change", () => { const m = $("ma-goto").value.match(/(\d{1,3})\D+(\d{1,3})/); if (m && +m[1] < 600 && +m[2] < 600) maSelect(+m[1], +m[2]); });
+  const cv = $("maMap"), wrap = $("maWrap");
+  const at = ev => { const r = cv.getBoundingClientRect(), lab = 24; const cx = Math.floor((ev.clientX - r.left - lab) / maCell), cy = Math.floor((ev.clientY - r.top - lab) / maCell);
+    if (cx < 0 || cy < 0 || cx > 99 || cy > 99 || carteCont == null) return null; return {x:(carteCont % 10) * 100 + cx, y:Math.floor(carteCont / 10) * 100 + cy}; };
+  let drag = null;
+  cv.addEventListener("contextmenu", ev => ev.preventDefault());
+  cv.addEventListener("pointerdown", ev => { cv.setPointerCapture(ev.pointerId); drag = {x:ev.clientX, y:ev.clientY, sl:wrap.scrollLeft, st:wrap.scrollTop, moved:false, cell:at(ev), btn:ev.button}; });
+  cv.addEventListener("pointermove", ev => {
+    if (drag){ const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) > 5){ drag.moved = true; cv.classList.add("panning"); }
+      if (drag.moved){ wrap.scrollLeft = drag.sl - dx; wrap.scrollTop = drag.st - dy; } return; }
+    const c = at(ev); $("maHover").textContent = c ? maDescribe(c.x, c.y) : "Survolez la carte pour voir les coordonnées."; });
+  const stop = ev => { if (drag && !drag.moved && drag.cell && drag.btn === 0 && ev.type === "pointerup") maSelect(drag.cell.x, drag.cell.y, false); drag = null; cv.classList.remove("panning"); };
+  cv.addEventListener("pointerup", stop); cv.addEventListener("pointercancel", stop);
+  wrap.addEventListener("wheel", ev => { ev.preventDefault(); const rc = wrap.getBoundingClientRect(); maZoom(ev.deltaY < 0 ? 1 : -1, ev.clientX - rc.left, ev.clientY - rc.top); }, {passive:false});
+  $("maProp").addEventListener("click", async e => { const b = e.target.closest("[data-maatt]"); if (!b || !db || !maSel) return;
+    const [fid, villeId] = b.dataset.maatt.split("|"), tg = opCibles[maTargetIdx(maSel.x, maSel.y)], wv = opVagues.find(w => w.id === $("ma-wave").value); if (!tg || !wv) return;
+    const k = affKey(tg.id, wv.id), old = opAff[k] || {};
+    try { await db.doc(opPath("affectations", k)).set({cibleId:tg.id, vagueId:wv.id, fiche:fid, villeId, heure:old.heure || "", statut:old.statut && old.villeId === villeId ? old.statut : "prevu", fake:!!old.fake, note:old.note || "", maj:new Date().toISOString()});
+      setStatus(`Case attribuée : ${ficheNom(fid)} → ${tg.joueur} (${VT_LABEL[wv.type] || ""} ${hhmm(wv.heure)}).`); }
+    catch(err){ setStatus("Attribution non enregistrée : " + (err.message || err.code)); } });
+  $("maList").addEventListener("click", e => { const li = e.target.closest("li[data-x]"); if (li) maSelect(+li.dataset.x, +li.dataset.y); });
+}
+function maZoom(dir, mx, my){
+  const sel = $("ma-zoom"), wrap = $("maWrap"), lab = 24, old = maCell;
+  if (dir){ const i = sel.selectedIndex + dir; if (i < 0 || i >= sel.options.length) return; sel.selectedIndex = i; }
+  if (mx == null){ mx = wrap.clientWidth / 2; my = wrap.clientHeight / 2; }
+  const fx = (wrap.scrollLeft + mx - lab) / old, fy = (wrap.scrollTop + my - lab) / old;
+  try { localStorage.setItem("carteAtkZoom", sel.value); } catch {}
+  maDraw(); wrap.scrollLeft = fx * maCell + lab - mx; wrap.scrollTop = fy * maCell + lab - my;
+}
+function maSelect(x, y, scroll = true){
+  const c = contOf(x, y); maSel = {x, y};
+  if (c !== carteCont) setCarteCont(c); else renderAtkMap();
+  if (scroll){ const w = $("maWrap"); w.scrollLeft = 24 + (x % 100) * maCell - w.clientWidth / 2; w.scrollTop = 24 + (y % 100) * maCell - w.clientHeight / 2; }
+}
+function maDescribe(x, y){
+  const k = ck(x, y), ci = cityMap()[k], au = ci ? null : maEnemyAt(x, y), ti = maTargetIdx(x, y), t = terrain[k];
+  return `${x}:${y}` + (t && TERR[t] ? ` · ${TERR[t].n}` : "") + (ci ? ` · ville de ${ficheNom(ci.fid)} (${ci.name || ""})` : "") + (au ? ` · ${au.player || "autre joueur"}${au.alliance ? " [" + au.alliance + "]" : ""}${au.city ? " · " + au.city : ""}` : "") + (ti >= 0 ? ` · cible n° ${ti + 1}` : "");
+}
+function maProposals(t){
+  const g = maUnit(), vit = maVit(g), tc = contOf(t.x, t.y), st = opStats();
+  const all = maOurCities().filter(o => !(o.x === t.x && o.y === t.y));
+  const same = all.filter(o => contOf(o.x, o.y) === tc);
+  const rows = same.map(o => { const d = dist(o, t), u = o.c.units;
+    return {...o, d, trajet:d * vit, n:u ? unitCount(o.c, g) : null, home:u ? unitParts(g).reduce((s, x) => s + (+((u[x]||{}).home)||0), 0) : null, r:effRole(o.c), used:st.used[o.fid + "/" + o.c.id] || 0}; });
+  const h = $("ma-heure").value, arr = h ? atkArrival(h) : null;
+  rows.forEach(r => { if (arr){ r.dep = new Date(arr - r.trajet * 60000); r.marge = (r.dep - Date.now()) / 60000; r.ok = r.marge >= 0; } });
+  const srt = (a, b) => ((b.ok === true) - (a.ok === true)) || ((a.used > 0) - (b.used > 0)) || a.trajet - b.trajet;   /* à temps et libres d'abord */
+  const avec = rows.filter(r => r.n > 0).sort(srt);
+  const inconnues = rows.filter(r => r.n == null && ["off","mixte"].includes(r.r)).sort(srt);
+  return {g, vit, avec, inconnues, autresCont:all.length - same.length};
+}
+function maDraw(){
+  const cv = $("maMap"); if (!cv || carteCont == null) return; maCell = +$("ma-zoom").value;
+  const N = 100, lab = 24, dpr = window.devicePixelRatio || 1, W = lab + N * maCell, C = maCell;
+  cv.width = W * dpr; cv.height = W * dpr; cv.style.width = W + "px"; cv.style.height = W + "px";
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
+  const px = x => lab + (x - x0) * C, py = y => lab + (y - y0) * C, inC = (x, y) => x >= x0 && x < x0 + N && y >= y0 && y < y0 + N;
+  g.fillStyle = cvar("--panel"); g.fillRect(0, 0, W, W);
+  const fond = hasFond() && $("ma-fond").checked, styl = $("ma-style").checked;
+  if (styl) maDrawStyled(g, px, py, C, x0, y0, N, inC);
+  if (fond){ g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+    if (fondImg) g.drawImage(fondImg, lab, lab, N * C, N * C);
+    for (const k in fondTiles){ const t = fondTiles[k]; if (!t.img) continue; const [tx, ty] = k.split("_").map(Number); g.drawImage(t.img, lab + tx * 25 * C, lab + ty * 25 * C, 25 * C, 25 * C); } }
+  g.fillStyle = cvar("--muted"); g.font = '11px "IBM Plex Mono", monospace'; g.textAlign = "center"; g.textBaseline = "middle";
+  for (let i = 0; i < N; i += 10){ g.fillText(x0 + i, lab + i * C + C / 2, lab / 2); g.fillText(y0 + i, lab / 2, lab + i * C + C / 2); }
+  if (!styl){ g.globalAlpha = fond ? .3 : .55;
+    for (const k in terrain){ if (terrain[k] === "mer" || !TERR[terrain[k]]) continue; const [x, y] = k.split("_").map(Number); if (!inC(x, y)) continue; g.fillStyle = TERR[terrain[k]].c; g.fillRect(px(x), py(y), C, C); }
+    g.globalAlpha = 1; }
+  g.strokeStyle = fond ? "rgba(255,255,255,.35)" : styl ? "rgba(30,40,20,.16)" : cvar("--line");
+  for (let i = 0; i <= N; i++){ const w = i % 10 === 0 ? 1.2 : (C >= 14 ? (styl ? .25 : .5) : 0); if (!w) continue; g.lineWidth = w;
+    g.beginPath(); g.moveTo(lab + i * C + .5, lab); g.lineTo(lab + i * C + .5, W); g.stroke();
+    g.beginPath(); g.moveTo(lab, lab + i * C + .5); g.lineTo(W, lab + i * C + .5); g.stroke(); }
+  maDrawZones(g, px, py, C, lab, N);
+  const lw = Math.max(1.5, C / 9);
+  const icon = styl && C >= 9;
+  maEnemies().forEach(a => { const col = maEnemyCol(a); if (icon){ maCastle(g, px(a.x), py(a.y), C, col, true, a.castle); return; } g.globalAlpha = .38; g.fillStyle = col; g.fillRect(px(a.x), py(a.y), C, C); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(a.x) + lw / 2, py(a.y) + lw / 2, C - lw, C - lw); });
+  const prop = maSel && inC(maSel.x, maSel.y) ? maProposals(maSel) : null;
+  if (prop){ const cx = px(maSel.x) + C / 2, cy = py(maSel.y) + C / 2; g.lineWidth = Math.max(1.5, C / 8); g.setLineDash([Math.max(4, C / 2), Math.max(3, C / 3)]);
+    (prop.avec.length ? prop.avec : prop.inconnues).slice(0, 5).forEach(o => { g.strokeStyle = pVar(o.fid); g.beginPath(); g.moveTo(px(o.x) + C / 2, py(o.y) + C / 2); g.lineTo(cx, cy); g.stroke(); });
+    g.setLineDash([]); }
+  const letter = {off:"O", mixte:"M", def:"D", hub:"H", none:""};
+  maOurCities().forEach(o => { if (!inC(o.x, o.y)) return; const r = effRole(o.c), col = pVar(o.fid), plein = r === "off" || r === "mixte";
+    if (icon){ maCastle(g, px(o.x), py(o.y), C, col, plein, false, C >= 16 ? letter[r] : ""); return; }
+    if (plein){ g.fillStyle = col; g.fillRect(px(o.x), py(o.y), C, C); }
+    else { g.fillStyle = fond ? "rgba(255,255,255,.75)" : cvar("--panel"); g.fillRect(px(o.x) + lw, py(o.y) + lw, C - 2 * lw, C - 2 * lw); }
+    g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(o.x) + lw / 2, py(o.y) + lw / 2, C - lw, C - lw);
+    if (C >= 14 && letter[r]){ g.fillStyle = plein ? "#fff" : col; g.font = `700 ${Math.floor(C * .5)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(letter[r], px(o.x) + C / 2, py(o.y) + C / 2 + 1); } });
+  opCibles.forEach((t, i) => { const x = +t.x, y = +t.y; if (!inC(x, y)) return; const cx = px(x) + C / 2, cy = py(y) + C / 2, rr = Math.max(6, C * .62);
+    g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fillStyle = "#c62828"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = Math.max(1.5, C / 10); g.stroke();
+    g.fillStyle = "#fff"; g.font = `700 ${Math.max(9, Math.floor(rr * 1.05))}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(i + 1), cx, cy + 1); });
+  if (maSel && inC(maSel.x, maSel.y)){ g.strokeStyle = cvar("--brass"); g.lineWidth = 3; g.strokeRect(px(maSel.x) - 2, py(maSel.y) - 2, C + 4, C + 4); }
+}
+/* ---- carte dessinée : rendu original « carte de jeu » à partir du terrain enregistré (aucune image du jeu) ---- */
+function maHash(x, y, s){ let h = (x * 374761393 + y * 668265263 + (s || 0) * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function maDrawStyled(g, px, py, C, x0, y0, N, inC){
+  const S = 7, lerp = (a, b, t) => a + (b - a) * t * t * (3 - 2 * t);
+  const vn = (x, y, s) => { const gx = Math.floor(x / S), gy = Math.floor(y / S), fx = x / S - gx, fy = y / S - gy;   /* bruit doux */
+    return lerp(lerp(maHash(gx, gy, s), maHash(gx + 1, gy, s), fx), lerp(maHash(gx, gy + 1, s), maHash(gx + 1, gy + 1, s), fx), fy); };
+  const T = (x, y) => terrain[ck(x, y)], isW = (x, y) => T(x, y) === "eau";
+  /* 1. prairie : teinte qui varie doucement, petites touffes d'herbe et fleurs au zoom */
+  for (let y = y0; y < y0 + N; y++) for (let x = x0; x < x0 + N; x++){ const m = vn(x, y, 7), d = vn(x * 2, y * 2, 9);
+    g.fillStyle = `hsl(${80 + m * 20},${33 + m * 12}%,${46 + m * 8 + d * 4}%)`; g.fillRect(px(x), py(y), C + .6, C + .6); }
+  if (C >= 12) for (let y = y0; y < y0 + N; y++) for (let x = x0; x < x0 + N; x++){ if (T(x, y) && T(x, y) !== "mer") continue; const X = px(x), Y = py(y);
+    for (let i = 0; i < 2; i++){ const h = maHash(x, y, 70 + i); if (h < .45) continue; const tx = X + C * maHash(x, y, 80 + i), ty = Y + C * maHash(x, y, 90 + i);
+      g.strokeStyle = `hsla(${95 + 20 * h},40%,${28 + 10 * h}%,.45)`; g.lineWidth = Math.max(1, C / 22);
+      g.beginPath(); g.moveTo(tx - C * .06, ty); g.lineTo(tx - C * .08, ty - C * .1); g.moveTo(tx, ty); g.lineTo(tx, ty - C * .13); g.moveTo(tx + C * .06, ty); g.lineTo(tx + C * .09, ty - C * .1); g.stroke(); }
+    const f = maHash(x, y, 99); if (f > .965){ g.fillStyle = ["#f3e27a", "#f6f1e8", "#e9a3c2"][Math.floor(f * 1000) % 3]; g.beginPath(); g.arc(X + C * maHash(x, y, 98), Y + C * maHash(x, y, 97), C * .045, 0, 7); g.fill(); } }
+  const cells = { mer:[], eau:[], colline:[], foret:[], montagne:[] };
+  for (const k in terrain){ const t = terrain[k]; if (!cells[t]) continue; const [x, y] = k.split("_").map(Number); if (inC(x, y)) cells[t].push([x, y]); }
+  const blob = (list, r, col, jit, seed, core) => { g.fillStyle = col; g.beginPath();
+    if (core != null) for (const [x, y] of list) g.rect(px(x) + C * core, py(y) + C * core, C * (1 - 2 * core), C * (1 - 2 * core));   /* cœur plein : pas de trous entre les cercles */
+    for (const [x, y] of list){ const cx = px(x) + C / 2 + (maHash(x, y, seed) - .5) * C * jit, cy = py(y) + C / 2 + (maHash(x, y, seed + 1) - .5) * C * jit, rr = C * r * (.9 + .2 * maHash(x, y, seed + 2));
+      g.moveTo(cx + rr, cy); g.arc(cx, cy, rr, 0, 7); } g.fill(); };
+  /* 2. rives : sable sous l'eau et sur les cases maritimes */
+  blob([...cells.eau, ...cells.mer], .72, "hsl(44,46%,70%)", .12, 200, -.12);
+  blob(cells.mer, .5, "hsl(44,52%,77%)", .3, 210);
+  /* 3. eau : formes arrondies qui se fondent, plus foncé au milieu, reflets */
+  blob(cells.eau, .62, "hsl(198,46%,54%)", .05, 220, -.02);
+  blob(cells.eau.filter(([x, y]) => isW(x - 1, y) && isW(x + 1, y) && isW(x, y - 1) && isW(x, y + 1)), .45, "hsl(205,50%,46%)", .05, 230, .12);
+  if (C >= 9){ g.strokeStyle = "rgba(255,255,255,.42)"; g.lineWidth = Math.max(1, C / 16); g.lineCap = "round";
+    for (const [x, y] of cells.eau){ const n = maHash(x, y, 3); if (n < .45) continue; const X = px(x), yy = py(y) + C * (.3 + n * .4);
+      g.beginPath(); g.moveTo(X + C * .25, yy); g.quadraticCurveTo(X + C * .4, yy - C * .1, X + C * .55, yy); g.stroke(); } g.lineCap = "butt"; }
+  /* 4. collines : bosses ombrées */
+  blob(cells.colline, .58, "hsl(62,30%,52%)", .2, 240, .1);
+  if (C >= 7) for (const [x, y] of cells.colline.sort((a, b) => a[1] - b[1])){ const n = maHash(x, y, 5), cx = px(x) + C * (.5 + (n - .5) * .3), by = py(y) + C * .78;
+    g.fillStyle = "hsl(55,30%,40%)"; g.beginPath(); g.ellipse(cx, by, C * .42, C * .3, 0, Math.PI, 0); g.fill();
+    g.fillStyle = "hsl(60,34%,56%)"; g.beginPath(); g.ellipse(cx - C * .06, by, C * .3, C * .24, 0, Math.PI, 0); g.fill();
+    g.fillStyle = "hsla(60,50%,78%,.55)"; g.beginPath(); g.ellipse(cx - C * .14, by - C * .14, C * .1, C * .05, -.5, 0, 7); g.fill(); }
+  /* 5. forêts : sous-bois qui se fondent, puis arbres triés de haut en bas (ceux de devant passent devant) */
+  blob(cells.foret, .6, "hsl(105,32%,31%)", .2, 250, .04);
+  if (C >= 6){ const trees = [];
+    for (const [x, y] of cells.foret){ const k = C >= 20 ? 4 : C >= 12 ? 3 : 2; for (let i = 0; i < k; i++) trees.push([px(x) + C * (.12 + .76 * maHash(x, y, 11 + i)), py(y) + C * (.12 + .76 * maHash(x, y, 21 + i)), C * (.24 + .1 * maHash(x, y, 31 + i)), maHash(x, y, 41 + i)]); }
+    trees.sort((a, b) => a[1] - b[1]);
+    for (const [tx, ty, r, h] of trees){ g.fillStyle = "rgba(0,0,0,.22)"; g.beginPath(); g.ellipse(tx + r * .2, ty + r * .85, r * .8, r * .3, 0, 0, 7); g.fill();
+      g.fillStyle = "hsl(28,35%,24%)"; g.fillRect(tx - r * .12, ty + r * .2, r * .24, r * .6);
+      if (h > .7){ g.fillStyle = `hsl(${140 + 10 * h},35%,${20 + 6 * h}%)`; g.beginPath(); g.moveTo(tx, ty - r * 1.15); g.lineTo(tx + r * .8, ty + r * .45); g.lineTo(tx - r * .8, ty + r * .45); g.closePath(); g.fill(); }   /* conifère */
+      else { g.fillStyle = `hsl(${100 + 25 * h},${38 + 10 * h}%,${24 + 9 * h}%)`; g.beginPath(); g.arc(tx, ty, r, 0, 7); g.fill();
+        g.fillStyle = "rgba(255,255,210,.16)"; g.beginPath(); g.arc(tx - r * .3, ty - r * .35, r * .5, 0, 7); g.fill(); } } }
+  /* 6. montagnes : socle rocheux puis sommets à deux faces, neige au zoom */
+  blob(cells.montagne, .6, "hsl(38,12%,50%)", .2, 260, .06);
+  if (C >= 6) for (const [x, y] of cells.montagne.sort((a, b) => a[1] - b[1])){ const n = maHash(x, y, 6), X = px(x), Y = py(y), cx = X + C * (.5 + (n - .5) * .3), top = Y - C * (.05 + .2 * n), base = Y + C * .92, half = C * (.5 + .12 * n);
+    g.fillStyle = "hsl(32,10%,58%)"; g.beginPath(); g.moveTo(cx - half, base); g.lineTo(cx, top); g.lineTo(cx + half, base); g.closePath(); g.fill();
+    g.fillStyle = "hsl(30,10%,40%)"; g.beginPath(); g.moveTo(cx, top); g.lineTo(cx + half, base); g.lineTo(cx + C * .06, base); g.lineTo(cx + C * .02, top + (base - top) * .5); g.closePath(); g.fill();
+    if (C >= 10){ const sh = (base - top) * .28; g.fillStyle = "#f5f2ea"; g.beginPath(); g.moveTo(cx, top); g.lineTo(cx - half * sh / (base - top) * 1.1, top + sh); g.lineTo(cx - C * .03, top + sh * .75); g.lineTo(cx + C * .04, top + sh * 1.05); g.lineTo(cx + half * sh / (base - top), top + sh); g.closePath(); g.fill(); } }
+  /* 7. lumière douce venant du haut à gauche */
+  const W2 = N * C, gr = g.createLinearGradient(px(x0), py(y0), px(x0) + W2, py(y0) + W2);
+  gr.addColorStop(0, "rgba(255,250,220,.10)"); gr.addColorStop(1, "rgba(20,30,50,.12)"); g.fillStyle = gr; g.fillRect(px(x0), py(y0), W2, W2);
+}
+/* petit château original : couleur du joueur (plein = off / mixte), contour sombre */
+function maCastle(g, X, Y, C, col, plein, donjon, lettre){
+  const w = C * .82, h = C * .44, l = X + (C - w) / 2, b = Y + C * .9, t = b - h, m = w / 5, lw = Math.max(1, C / 16);
+  g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(X + C / 2 + C * .05, b, w * .6, C * .08, 0, 0, 7); g.fill();
+  const wall = plein ? col : "#ece3cc";
+  const path = () => { g.beginPath(); g.moveTo(l, b); g.lineTo(l, t);
+    for (let i = 0; i < 5; i++){ const xa = l + i * m; if (i % 2 === 0){ g.lineTo(xa, t - C * .1); g.lineTo(xa + m, t - C * .1); g.lineTo(xa + m, t); } else g.lineTo(xa + m, t); }
+    g.lineTo(l + w, b); g.closePath(); };
+  path(); g.fillStyle = wall; g.fill();
+  g.save(); path(); g.clip(); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(l + w * .62, t - C * .1, w * .38, h + C * .1); g.restore();   /* face à l'ombre */
+  path(); g.strokeStyle = plein ? "rgba(30,20,10,.85)" : col; g.lineWidth = plein ? lw : Math.max(1.4, C / 10); g.stroke();
+  /* tour centrale + bannière à la couleur du joueur */
+  const tw = w * .3, tl = X + C / 2 - tw / 2, tt = t - C * (donjon ? .34 : .22);
+  g.fillStyle = wall; g.fillRect(tl, tt, tw, b - tt); g.strokeRect(tl, tt, tw, b - tt);
+  g.fillStyle = plein ? "rgba(30,20,10,.85)" : col; g.beginPath(); g.moveTo(tl - C * .04, tt); g.lineTo(tl + tw / 2, tt - C * .16); g.lineTo(tl + tw + C * .04, tt); g.closePath(); g.fill();
+  if (C >= 12){ const fx = tl + tw / 2, fy = tt - C * .16; g.strokeStyle = "rgba(30,20,10,.85)"; g.lineWidth = Math.max(1, C / 22); g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy - C * .14); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.moveTo(fx, fy - C * .14); g.lineTo(fx + C * .15, fy - C * .1); g.lineTo(fx, fy - C * .06); g.closePath(); g.fill(); }
+  if (lettre){ g.fillStyle = plein ? "#fff" : col; g.font = `700 ${Math.floor(C * .26)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lettre, X + C / 2, b - h * .42); }
+  else { g.fillStyle = "rgba(30,20,10,.85)"; g.beginPath(); g.arc(X + C / 2, b - h * .28, tw * .28, Math.PI, 0); g.lineTo(X + C / 2 + tw * .28, b); g.lineTo(X + C / 2 - tw * .28, b); g.closePath(); g.fill(); }
+}
+function maSide(propOnly){
+  const op = ops.find(o => o.id === curOp);
+  if (!propOnly){
+    const box = $("maCell");
+    if (!maSel){ box.dataset.h = ""; box.innerHTML = `<p class="chint">Clique une ville ennemie ou une cible sur la carte.</p>`; }
+    else if (!(box.dataset.k === ck(maSel.x, maSel.y) && box.contains(document.activeElement))){
+      const {x, y} = maSel, k = ck(x, y), ci = cityMap()[k], au = ci ? null : maEnemyAt(x, y), ti = maTargetIdx(x, y), tg = opCibles[ti], iv = intel[k];
+      let h = `<div class="cinfo"><b>${x}:${y}</b><span class="lbl">Continent C${String(contOf(x, y)).padStart(2, "0")}</span>`;
+      if (ci) h += `<span>Ville de ${pName(ci.fid)} : ${esc(ci.name || "")}</span>`;
+      if (au){ h += `<span>Joueur : <b style="font-family:inherit;font-size:inherit">${esc(au.player || "inconnu")}</b>${au.alliance ? ` · alliance ${esc(au.alliance)}` : ""}</span>` + (au.city ? `<span>Ville : ${esc(au.city)}${au.castle ? " · château" : ""}</span>` : "");
+        if (iv){ h += `<span>Vues en défense : ${(iv.def || []).length ? esc(iv.def.join(", ")) : "aucun relevé"}${iv.defDate ? ` <span class="lbl">(${esc(iv.defDate)})</span>` : ""}</span><span>Vues en attaque : ${(iv.atk || []).length ? esc(iv.atk.join(", ")) : "aucun relevé"}</span>`;
+          const ri = maRuleIdx(au); if (ri >= 0) h += `<span><i class="csw" style="background:${esc(maRules[ri].color)}"></i> ${esc(maRules[ri].name || "Règle " + (ri + 1))}</span>`; } }
+      if (tg) h += `<span><strong>Cible n° ${ti + 1}</strong> de « ${esc(op ? op.nom : "")} » : ${esc(tg.joueur)}${tg.def ? ` · défense repérée : ${esc(tg.def)}` : ""}</span>` + (tg.note ? `<span class="lbl">${esc(tg.note)}</span>` : "");
+      if (!ci && !au && !tg) h += `<span class="chint">Aucune ville connue sur cette case.</span>`;
+      h += `</div>`;
+      if (au && db) h += `<label class="cform"><span class="lbl">Note sur cette ville (partagée)</span><textarea id="ma-note" rows="2" class="manote" maxlength="400">${esc((iv && iv.note) || "")}</textarea></label><div class="crow"><button type="button" id="ma-notesave">Enregistrer la note</button></div>`;
+      if (au && !ci) h += `<div class="crow"><button type="button" class="primary" id="ma-atk">Attaquer…</button></div>`;
+      if (tg) h += `<div class="crow"><button type="button" data-goto="attaques">Attribuer les vagues dans Attaques →</button></div>`;
+      else if (ci) h += `<p class="chint">C'est une de nos villes : elle ne peut pas être ciblée.</p>`;
+      else if (!db) {}
+      else if (!op) h += `<p class="chint">Choisis une opération en haut (ou crées-en une dans Attaques) pour ajouter des cibles.</p>`;
+      else h += `<div class="maform"><label><span class="lbl">Joueur ciblé</span><input id="ma-tj" maxlength="30" value="${esc(au ? au.player || "" : "")}"></label>
+        <label><span class="lbl">Défense repérée (facultatif)</span><input id="ma-td" maxlength="40" placeholder="ex. Baliste"></label>
+        <label><span class="lbl">Note (facultatif)</span><input id="ma-tn" maxlength="80"></label>
+        <div class="crow"><button type="button" class="primary" id="ma-tadd">Ajouter comme cible de « ${esc(op.nom)} »</button></div></div>`;
+      if (box.dataset.h === h) return maSideProp(op);
+      box.dataset.k = k; box.dataset.h = h; box.innerHTML = h;
+      if ($("ma-atk")) $("ma-atk").onclick = () => atkOpen(x, y);
+      if ($("ma-note")) $("ma-note").closest(".cform").nextElementSibling.querySelector("#ma-notesave").onclick = async () => { const note = $("ma-note").value.trim();
+        try { await db.doc("renseignements/" + k).set({...(intel[k] || {x, y, city:"", player:au.player || "", alliance:"", castle:null, def:[], atk:[], defDate:"", atkDate:""}), note}); box.dataset.k = ""; setStatus(`Note enregistrée sur ${x}:${y}.`); }
+        catch(err){ setStatus("Note non enregistrée : " + (err.message || err.code)); } };
+      if ($("ma-tadd")) $("ma-tadd").onclick = async () => {
+        const data = {joueur:$("ma-tj").value.trim(), x, y, def:$("ma-td").value.trim(), note:$("ma-tn").value.trim()};
+        if (!data.joueur){ setStatus("Indique le joueur ciblé."); $("ma-tj").focus(); return; }
+        try { await db.collection(opPath("cibles")).add({...data, ordre:Date.now()}); box.dataset.k = ""; maSide(); setStatus(`Cible ajoutée : ${data.joueur} ${x}:${y}`); }
+        catch(err){ setStatus("Cible non enregistrée : " + (err.message || err.code)); } };
+    }
+  }
+  maSideProp(op);
+}
+function maSideProp(op){
+  const pb = $("maProp");
+  if (!maSel){ pb.dataset.h = ""; pb.innerHTML = `<p class="chint">Choisis une case pour voir nos villes les plus proches.</p>`; return; }
+  const P = maProposals(maSel), list = P.avec.length ? P.avec : P.inconnues, uName = (MA_UNITS.find(m => m[0] === P.g) || [, P.g])[1];
+  const ti = maTargetIdx(maSel.x, maSel.y), tg = opCibles[ti], wv = opVagues.find(w => w.id === $("ma-wave").value), cellK = tg && wv ? affKey(tg.id, wv.id) : null, cur = cellK ? opAff[cellK] : null;
+  const arr = $("ma-heure").value ? atkArrival($("ma-heure").value) : null;
+  let h = `<p class="chint" style="margin-top:0">${esc(uName)} : ${P.vit} min par case (vitesse de base, sans recherche de vitesse).${arr ? ` Arrivée ${hm(arr)}.` : " Indique une arrivée (ou choisis une vague) pour savoir qui est encore à temps."}</p>`;
+  if (tg && wv) h += `<p class="chint">Case « ${esc(tg.joueur)} × ${VT_LABEL[wv.type] || ""} ${hhmm(wv.heure)} » : ${cur && cur.villeId ? `déjà attribuée à ${esc(ficheNom(cur.fiche))} (${esc((cityByRef(cur.fiche, cur.villeId) || {}).name || "?")}). « Attribuer » la remplace.` : "libre. Clique « Attribuer » sur une ville."}</p>`;
+  else if (tg && !wv && opVagues.length) h += `<p class="chint">Choisis une vague en haut pour attribuer directement depuis la carte.</p>`;
+  if (!list.length) h += `<p class="chint">Aucune de nos villes de ce continent n'a ${UNIT_COMBO[P.g] ? "de Ram ni de Scorpion" : "de " + esc(uName)} d'après les imports.</p>`;
+  else {
+    if (!P.avec.length) h += `<p class="chint">Troupes inconnues (pas d'export des troupes importé) : villes off et mixtes classées par trajet.</p>`;
+    if (arr){ const ok = list.filter(o => o.ok && !o.used).length; h += `<p class="chint"><b>${ok}</b> ville(s) libre(s) encore à temps sur ${list.length}.</p>`; }
+    h += `<ol class="maprop">` + list.slice(0, 10).map((o, i) => {
+      const st = o.ok == null ? "" : o.ok ? `<b style="color:#2e7d32">à temps</b> · partir avant ${hm(o.dep)} (dans ${dureeTxt(o.marge)})` : `<b style="color:#b23a3a">trop tard</b> de ${dureeTxt(-o.marge)}`;
+      return `<li class="${i === 0 && o.ok !== false ? "best" : ""}" style="${o.ok === false ? "opacity:.6" : ""}"><span class="rk">${i + 1}</span><span>${esc(o.c.name || "")} <span class="mono">${o.x}:${o.y}</span> · ${pName(o.fid)}</span><span class="tt">${dureeTxt(o.trajet)}</span>
+        <span class="sub">${o.n != null ? `${fmt(o.n)} ${UNIT_COMBO[P.g] ? "Ram/Scorpion" : esc(P.g)}${o.home != null && o.home < o.n ? ` (dont ${fmt(o.home)} en ville)` : ""} · ` : ""}${o.d.toFixed(1)} cases · ${ROLE_LABEL[o.r]}${o.used ? ` · <b>déjà engagée ${o.used}×</b> dans l'opé` : ""}${st ? " · " + st : ""}</span>
+        ${cellK && db ? `<span class="sub"><button type="button" class="link" data-maatt="${esc(o.fid)}|${esc(o.c.id)}"${cur && cur.fiche === o.fid && cur.villeId === o.c.id ? " disabled" : ""}>${cur && cur.fiche === o.fid && cur.villeId === o.c.id ? "Attribuée à cette case" : "Attribuer à cette case"}</button></span>` : ""}</li>`; }).join("") + `</ol>`;
+    if (list.length > 10) h += `<p class="chint">+ ${list.length - 10} autre(s) ville(s), plus loin.</p>`;
+  }
+  if (P.autresCont) h += `<p class="chint">${P.autresCont} ville(s) sur d'autres continents non proposée(s) : trajet par la mer, non calculé.</p>`;
+  if (pb.dataset.h !== h){ pb.dataset.h = h; pb.innerHTML = h; }   /* ne pas recréer les boutons sous le pointeur */
+}
+function renderAtkMap(){
+  const view = $("view-carteatk"); if (!view || view.hidden) return;
+  if (!maInit) maInitUI();
+  if (carteCont == null){ let c = 33; try { const s = localStorage.getItem("carteCont"); if (s !== null) c = +s; else { const v = (allCities[moi] || Object.values(allCities).flat())[0]; if (v && v.x !== "" && v.x != null) c = contOf(+v.x, +v.y); } } catch {} setCarteCont(c); return; }
+  $("ma-cont").value = carteCont;
+  const opH = ops.length ? `<option value="">— aucune —</option>` + ops.map(o => `<option value="${esc(o.id)}"${o.id === curOp ? " selected" : ""}>${esc(o.nom)}</option>`).join("") : `<option value="">Aucune opération</option>`;
+  if ($("ma-op").dataset.h !== opH){ $("ma-op").innerHTML = opH; $("ma-op").dataset.h = opH; } $("ma-op").value = curOp || "";
+  const wv = $("ma-wave").value, wH = `<option value="">— aucune : je choisis l'unité —</option>` + opVagues.map(v => `<option value="${esc(v.id)}">${VT_LABEL[v.type] || esc(v.type)} · ${esc(UNIT_TEXT[unitGame(v.unite)] || v.unite || "?")} · ${hhmm(v.heure)}${v.prio ? " · prioritaire" : ""}</option>`).join("");
+  if ($("ma-wave").dataset.h !== wH){ $("ma-wave").innerHTML = wH; $("ma-wave").dataset.h = wH; $("ma-wave").value = opVagues.some(v => v.id === wv) ? wv : ""; }
+  $("ma-wave").disabled = !opVagues.length;
+  $("maLegend").innerHTML = fiches.map(f => `<span><i class="csw" style="background:${pCol(f.id)}"></i>${esc(f.nom)} : off / mixte</span><span><i class="csw" style="border:2px solid ${pCol(f.id)}"></i>${esc(f.nom)} : def / hub</span>`).join("")
+    + maRules.filter(r => r.on !== false).map((r, i) => `<span><i class="csw" style="background:${esc(r.color)}"></i>${esc(r.name || "Règle " + (i + 1))}</span>`).join("") + `<span><i class="csw" style="background:rgba(198,40,40,.38);border:2px solid #c62828"></i>Autre joueur${maRules.length ? " (sans règle)" : ""}</span><span><i class="csw" style="background:#c62828;border-radius:50%"></i>Cible (numéro)</span><span>- - - Trajets des villes proposées</span>`;
+  const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
+  $("maList").innerHTML = !curOp ? `<li class="chint" style="cursor:default">Aucune opération choisie.</li>`
+    : !opCibles.length ? `<li class="chint" style="cursor:default">Aucune cible : clique une ville ennemie sur la carte.</li>`
+    : opCibles.map((t, i) => { const loin = contOf(+t.x, +t.y) !== carteCont; return `<li data-x="${+t.x}" data-y="${+t.y}"><span><b>${i + 1}.</b> ${esc(t.joueur)} <span class="mono">${t.x}:${t.y}</span></span><span class="lbl">C${String(contOf(+t.x, +t.y)).padStart(2, "0")}${loin ? " · autre continent" : ""}</span></li>`; }).join("");
+  maDraw(); maSide(); maRenderZones(); if ($("atkDlg").open){ atkFillWaves(); atkRender(); }
+}
+
+/* ---------- carte d'attaque : villes ennemies (rapports), couleurs, zones de déplacement ----------
+   Repris de l'extension « CotG Map ». Collection renseignements/{x_y} : {x, y, city, player, alliance, castle, def[], atk[],
+   defDate, atkDate, note} (types de troupes en noms du jeu). reglages/couleursCarte {rules}, reglages/vitessesJoueurs {joueurs}.
+   Ordre des troupes 0 à 17 des rapports (à vérifier) : celui de TS_DEFAULT. */
+var intel = {}, maRules = [], vitJoueurs = {};
+var MA_TROOP_IDS = ["Guard","Ballista","Ranger","Triari","Priestess","Vanquisher","Sorcerer","Scout","Arbalist","Praetor","Horseman","Druid","Ram","Scorpion","Galley","Stinger","Warship","Senator"];
+var MA_NAV = {Galley:1, Stinger:1, Warship:1};
+var MA_CAT = {Vanquisher:"inf", Sorcerer:"inf", Ranger:"inf", Triari:"inf", Priestess:"inf", Horseman:"cav", Druid:"cav", Arbalist:"cav", Praetor:"cav", Scout:"sct", Ram:"art", Scorpion:"art", Ballista:"art", Galley:"nav", Stinger:"nav", Warship:"nav", Senator:"sen"};
+var MA_CATN = {inf:"Infanterie", cav:"Cavalerie", sct:"Éclaireur", art:"Artillerie", nav:"Navires", sen:"Sénateur"};
+var MA_LVL = [0, 1, 3, 6, 10, 15, 20, 25, 30, 35, 40, 45, 50];   /* bonus de vitesse (%) par niveau de recherche : niveaux 1-2 confirmés (wiki), suite supposée */
+var MA_ZCOL = {Vanquisher:"#e53935", Sorcerer:"#8e24aa", Ranger:"#43a047", Triari:"#1e88e5", Priestess:"#f06292", Horseman:"#c0ca33", Druid:"#26a69a", Arbalist:"#00acc1", Praetor:"#fb8c00", Scout:"#fdd835", Ram:"#795548", Scorpion:"#ab47bc", Ballista:"#8d6e63", Galley:"#29b6f6", Stinger:"#5c6bc0", Warship:"#3949ab", Senator:"#607d8b"};
+var maZ = {on:false, from:0, to:3, atk:true, off:{}};
+try { Object.assign(maZ, JSON.parse(localStorage.getItem("maZones") || "{}")); } catch {}
+function maZSave(){ try { localStorage.setItem("maZones", JSON.stringify(maZ)); } catch {} }
+function startIntel(){
+  db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); renderAtkMap(); }, () => {});
+  db.doc("reglages/couleursCarte").onSnapshot(d => { maRules = (d.exists && d.data().rules) || []; if (!$("maRules").contains(document.activeElement)) maRenderRules(); renderAtkMap(); }, () => {});
+  db.doc("reglages/sourcesCarte").onSnapshot(d => { maSheets = (d.exists && d.data().sheets) || []; maRenderSheets(); }, () => {});
+  db.doc("reglages/vitessesJoueurs").onSnapshot(d => { vitJoueurs = (d.exists && d.data().joueurs) || {}; renderAtkMap(); }, () => {});
+}
+const maTerms = s => String(s || "").split(",").map(x => x.toLowerCase().trim()).filter(Boolean);
+function maRuleIdx(e){
+  return maRules.findIndex(r => { if (r.on === false) return false;
+    const pl = maTerms(r.players); if (pl.length && !pl.includes(String(e.player || "").toLowerCase().trim())) return false;
+    if (r.alliance && !String(e.alliance || "").toLowerCase().startsWith(String(r.alliance).toLowerCase().trim())) return false;
+    const ul = maTerms(r.units); if (ul.length){ const set = r.side === "atk" ? (e.atk || []) : r.side === "both" ? [...(e.def || []), ...(e.atk || [])] : (e.def || []);
+      if (!ul.some(t => set.some(u => u.toLowerCase().includes(t)))) return false; }
+    return true; });
+}
+/* villes ennemies du continent : « autres villes » de Carte et barons + villes vues dans les rapports */
+function maEnemies(){
+  const m = {}, x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100, inC = (x, y) => x >= x0 && x < x0 + 100 && y >= y0 && y < y0 + 100;
+  autres.forEach(a => { if (inC(a.x, a.y)) m[ck(a.x, a.y)] = {x:a.x, y:a.y, player:a.name || "", def:[], atk:[]}; });
+  for (const k in intel){ const v = intel[k]; if (inC(v.x, v.y)) m[k] = {...(m[k] || {}), ...v, player:v.player || (m[k] || {}).player || "", def:v.def || [], atk:v.atk || []}; }
+  const cm = cityMap(); for (const k in m) if (cm[k]) delete m[k];
+  return Object.values(m);
+}
+function maEnemyAt(x, y){ const k = ck(x, y), v = intel[k], a = autres.find(o => o.x === x && o.y === y); if (!v && !a) return null; return {x, y, player:(v && v.player) || (a && a.name) || "", def:[], atk:[], ...(v || {})}; }
+function maEnemyCol(e){ const i = maRuleIdx(e); return i >= 0 ? (maRules[i].color || "#c62828") : "#c62828"; }
+/* ---- zones ---- */
+function maZoneSource(){
+  if (!maSel) return null; const {x, y} = maSel, ci = cityMap()[ck(x, y)];
+  if (ci){ const c = (allCities[ci.fid] || []).find(v => +v.x === x && +v.y === y); if (!c) return null;
+    const units = c.units ? Object.keys(c.units).filter(t => +c.units[t].total > 0) : (c.troops || []);
+    return {player:ficheNom(ci.fid), units:units.filter(t => MA_CAT[t]), nous:true}; }
+  const e = maEnemyAt(x, y); if (!e) return null;
+  const set = new Set(e.def || []); if (maZ.atk) (e.atk || []).forEach(u => set.add(u));
+  return {player:e.player || "", units:[...set].filter(t => MA_CAT[t]), nous:false};
+}
+function maMpt(u, player){ const lv = Math.max(0, Math.min(12, +(((vitJoueurs[player] || {})[MA_CAT[u]]) || 0))), b = MA_LVL[lv] / 100;
+  return (MA_NAV[u] ? 0.2 : MA_VIT[u]) / (1 + b); }
+function maRadius(u, player, h){ return (h * 60 - (MA_NAV[u] ? 60 : 0)) / maMpt(u, player); }
+function maDrawZones(g, px, py, C, lab, N){
+  const src = maZ.on && maZoneSource(); if (!src || !src.units.length) return;
+  const a = Math.max(0, +maZ.from || 0), b = Math.max(a + .5, +maZ.to || 0), cx = px(maSel.x) + C / 2, cy = py(maSel.y) + C / 2;
+  g.save(); g.beginPath(); g.rect(lab, lab, N * C, N * C); g.clip();
+  const grp = {}; src.units.filter(u => !maZ.off[u]).forEach(u => { const key = maMpt(u, src.player).toFixed(4) + (MA_NAV[u] ? "n" : ""); (grp[key] = grp[key] || []).push(u); });   /* même vitesse = même zone */
+  Object.values(grp).map(l => l[0]).forEach((u, k) => { const col = MA_ZCOL[u] || "#777", ro = maRadius(u, src.player, b) * C, ri = Math.max(0, maRadius(u, src.player, a)) * C; if (ro <= 0) return;
+    g.beginPath(); g.arc(cx, cy, ro, 0, 7); if (ri > 0){ g.moveTo(cx + ri, cy); g.arc(cx, cy, ri, 0, 7, true); }
+    g.globalAlpha = .18; g.fillStyle = col; g.fill("evenodd"); g.globalAlpha = .9; g.strokeStyle = col; g.lineWidth = 1.2; g.fillStyle = col;
+    g.font = `600 ${C >= 14 ? 12 : 10}px "IBM Plex Sans", sans-serif`; g.textAlign = "left"; g.textBaseline = "alphabetic";
+    const hs = new Set([a, b]); const step = b - a > 20 ? 5 : b - a > 10 ? 2 : 1; for (let h = Math.ceil(a); h <= Math.floor(b); h++) if (h % step === 0) hs.add(h);
+    for (const h of hs){ const r = maRadius(u, src.player, h) * C; if (r <= 0) continue; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+      const th = -Math.PI / 2 + k * .32; g.fillText(`${h} h`, cx + r * Math.cos(th) + 3, cy + r * Math.sin(th) - 3); } });
+  g.restore(); g.globalAlpha = 1;
+}
+function maRenderZones(){
+  const box = $("maZones"); if (!box || box.contains(document.activeElement) && box.dataset.k === (maSel ? ck(maSel.x, maSel.y) : "")) return;
+  const src = maZoneSource(); box.dataset.k = maSel ? ck(maSel.x, maSel.y) : "";
+  if (!src){ box.dataset.h = ""; box.innerHTML = `<p class="chint">Choisis une ville sur la carte (une des nôtres ou une ville ennemie connue) pour afficher jusqu'où ses troupes vont en X heures.</p>`; return; }
+  const P = [[0,1],[0,3],[0,7],[0,12],[0,24]];
+  let h = `<label class="chk"><input type="checkbox" id="mz-on"${maZ.on ? " checked" : ""}> Afficher les zones de ${esc(src.player || "cette ville")}</label>
+    <div class="mazr">de <input id="mz-from" type="number" min="0" max="40" step="0.5" value="${maZ.from}"> à <input id="mz-to" type="number" min="0.5" max="40" step="0.5" value="${maZ.to}"> heures</div>
+    <div class="mazb">${P.map(([a, b]) => `<button type="button" data-mzp="${a}-${b}" aria-pressed="${+maZ.from === a && +maZ.to === b}">${a}–${b} h</button>`).join("")}</div>`;
+  if (!src.units.length) h += `<p class="chint">${src.nous ? "Aucune troupe connue dans cette ville (importe l'export des troupes)." : "Aucun type de troupe vu dans les rapports pour cette ville."}</p>`;
+  else { const first = {}; src.units.filter(u => !maZ.off[u]).forEach(u => { const key = maMpt(u, src.player).toFixed(4) + (MA_NAV[u] ? "n" : ""); if (!first[key]) first[key] = u; });
+    const colOf = u => MA_ZCOL[first[maMpt(u, src.player).toFixed(4) + (MA_NAV[u] ? "n" : "")] || u];
+    h += `<div class="mazu">${src.units.map(u => { const m = maMpt(u, src.player); return `<label><input type="checkbox" data-mzu="${u}"${maZ.off[u] ? "" : " checked"}><i class="csw" style="background:${colOf(u)}"></i>${esc(u)} · ${m.toFixed(m < 1 ? 2 : 1).replace(".", ",")} min/case${MA_NAV[u] ? " + 1 h" : ""} · ${(60 / m).toFixed(1).replace(".", ",")} cases/h</label>`; }).join("")}</div>`; }
+  if (!src.nous) h += `<label class="chk"><input type="checkbox" id="mz-atk"${maZ.atk ? " checked" : ""}> Inclure les unités vues en attaque</label>`;
+  if (src.player){ const lv = vitJoueurs[src.player] || {};
+    h += `<p class="chint" style="margin-bottom:0">Recherches de vitesse de ${esc(src.player)} (niveau 0 à 12, partagé) :</p><div class="mares">${Object.entries(MA_CATN).map(([k, l]) => `<label>${l}<input type="number" min="0" max="12" step="1" data-mzr="${k}" value="${+lv[k] || 0}"></label>`).join("")}</div>`; }
+  h += `<p class="chint">Vitesses de base de la page Troops du jeu. Bonus de recherche : temps ÷ (1 + bonus), à vérifier sur un trajet réel. Les zones ignorent l'eau, le relief et les limites de continent.</p>`;
+  if (box.dataset.h === h) return;   /* ne pas recréer les boutons sous le pointeur si rien n'a changé */
+  box.dataset.h = h; box.innerHTML = h;
+  const redraw = () => { maZSave(); maDraw(); };
+  $("mz-on").onchange = e => { maZ.on = e.target.checked; redraw(); };
+  $("mz-from").onchange = e => { maZ.from = Math.max(0, +e.target.value || 0); maZ.on = true; $("mz-on").checked = true; redraw(); };
+  $("mz-to").onchange = e => { maZ.to = Math.max(.5, +e.target.value || 0); maZ.on = true; $("mz-on").checked = true; redraw(); };
+  box.querySelectorAll("[data-mzp]").forEach(b => b.onclick = () => { const [a, c] = b.dataset.mzp.split("-").map(Number); maZ.from = a; maZ.to = c; maZ.on = true; box.dataset.k = ""; maZSave(); maRenderZones(); maDraw(); });
+  box.querySelectorAll("[data-mzu]").forEach(i => i.onchange = () => { if (i.checked) delete maZ.off[i.dataset.mzu]; else maZ.off[i.dataset.mzu] = 1; redraw(); });
+  if ($("mz-atk")) $("mz-atk").onchange = e => { maZ.atk = e.target.checked; box.dataset.k = ""; maZSave(); maRenderZones(); maDraw(); };
+  box.querySelectorAll("[data-mzr]").forEach(i => i.onchange = async () => { if (!db) return; const v = Math.max(0, Math.min(12, Math.round(+i.value || 0))); i.value = v;
+    const lv = {...(vitJoueurs[src.player] || {}), [i.dataset.mzr]: v}; vitJoueurs = {...vitJoueurs, [src.player]: lv}; box.dataset.k = ""; maDraw();
+    try { await db.doc("reglages/vitessesJoueurs").set({joueurs:vitJoueurs}); setStatus(`Recherches de vitesse de ${src.player} enregistrées.`); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } });
+}
+/* ---- règles de couleur ---- */
+function maRenderRules(){
+  const box = $("maRules"); if (!box) return;
+  box.innerHTML = maRules.length ? maRules.map((r, i) => `<div class="marule" data-i="${i}">
+    <input type="checkbox" data-f="on"${r.on !== false ? " checked" : ""} title="Active"><input type="color" data-f="color" value="${esc(r.color || "#c62828")}">
+    <input type="text" data-f="name" placeholder="Nom de la règle" value="${esc(r.name || "")}"><input type="text" data-f="players" placeholder="Joueurs (virgules)" value="${esc(r.players || "")}">
+    <input type="text" data-f="alliance" placeholder="Alliance" value="${esc(r.alliance || "")}"><input type="text" data-f="units" placeholder="Unités (ex. ranger, praetor)" value="${esc(r.units || "")}">
+    <select data-f="side" class="csel" style="width:auto;font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"><option value="def"${(r.side || "def") === "def" ? " selected" : ""}>vues en défense</option><option value="atk"${r.side === "atk" ? " selected" : ""}>vues en attaque</option><option value="both"${r.side === "both" ? " selected" : ""}>les deux</option></select>
+    <button type="button" data-mv="-1" title="Monter">↑</button><button type="button" data-mv="1" title="Descendre">↓</button><button type="button" class="danger" data-del title="Supprimer">✕</button></div>`).join("")
+    : `<p class="chint">Aucune règle : les villes ennemies sont en rouge.</p>`;
+}
+async function maSaveRules(){ if (!db) return; try { await db.doc("reglages/couleursCarte").set({rules:maRules}); } catch(err){ setStatus("Couleurs non enregistrées : " + (err.message || err.code)); } }
+(function maRulesUI(){
+  const box = $("maRules");
+  box.addEventListener("change", e => { const row = e.target.closest(".marule"), f = e.target.dataset.f; if (!row || !f) return; const r = maRules[+row.dataset.i];
+    r[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value; maSaveRules(); renderAtkMap(); });
+  box.addEventListener("click", e => { const row = e.target.closest(".marule"); if (!row) return; const i = +row.dataset.i;
+    if (e.target.dataset.mv){ const j = i + +e.target.dataset.mv; if (j < 0 || j >= maRules.length) return; [maRules[i], maRules[j]] = [maRules[j], maRules[i]]; }
+    else if (e.target.hasAttribute("data-del")) maRules.splice(i, 1); else return;
+    maRenderRules(); maSaveRules(); renderAtkMap(); });
+  $("maRuleAdd").onclick = () => { maRules.push({name:"", players:"", alliance:"", units:"", side:"def", color:"#1e88e5", on:true}); maRenderRules(); maSaveRules(); };
+  maRenderRules();
+})();
+/* ---- import de l'export JSON de la bibliothèque de rapports (même logique que l'extension) ---- */
+function maImportReports(reports){
+  const cities = {}; for (const k in intel) cities[k] = JSON.parse(JSON.stringify(intel[k]));
+  const touched = new Set(), ali = {}, tn = id => MA_TROOP_IDS[+id] || String(id);
+  const get = s => { if (!s || !/^\d+:\d+$/.test(s.coords || "")) return null; const [x, y] = s.coords.split(":").map(Number), k = ck(x, y);
+    let c = cities[k]; if (!c) c = cities[k] = {x, y, city:"", player:"", alliance:"", castle:null, def:[], atk:[], defDate:"", atkDate:"", note:""};
+    if (s.city) c.city = s.city; if (s.player && !s.player.includes(",")) c.player = s.player; touched.add(k); return c; };
+  const sorted = reports.slice().sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+  for (const r of sorted){
+    for (const s of [r.attacker, r.defender]) if (s && s.player && !s.player.includes(",") && s.alliance) ali[s.player] = s.alliance;
+    const D = r.defender, cd = get(D);
+    if (cd && r.hasDetail && D.troops && Object.keys(D.troops).length && String(r.date || "") >= String(cd.defDate || "")){
+      cd.def = Object.entries(D.troops).filter(([k, v]) => v - ((D.lost || {})[k] || 0) > 0).map(([k]) => tn(k)); cd.defDate = r.date || ""; }
+    for (const a of (r.attacks && r.attacks.length ? r.attacks : [r.attacker])){ const ca = get(a);
+      if (ca && r.hasDetail && a.troops){ for (const k of Object.keys(a.troops)) if (!ca.atk.includes(tn(k))) ca.atk.push(tn(k)); if (String(r.date || "") > String(ca.atkDate || "")) ca.atkDate = r.date || ""; } }
+  }
+  for (const k in cities) if (ali[cities[k].player] && cities[k].alliance !== ali[cities[k].player]){ cities[k].alliance = ali[cities[k].player]; touched.add(k); }
+  const nous = cityMap(); return [...touched].filter(k => !nous[k]).map(k => [k, cities[k]]);
+}
+/* ---- import générique : CSV / JSON / Google Sheet → renseignements ---- */
+var maPending = null, maSheets = [];
+const maNorm = v => String(v ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const MA_UNIT_ALIAS = {zerk:"Vanquisher", zerks:"Vanquisher", vanq:"Vanquisher", vanquisher:"Vanquisher", sorcerer:"Sorcerer", sorciere:"Sorcerer", sorc:"Sorcerer", mage:"Sorcerer", ranger:"Ranger", triari:"Triari", triaire:"Triari", tri:"Triari",
+  priestess:"Priestess", pretresse:"Priestess", priest:"Priestess", horseman:"Horseman", cavalier:"Horseman", cava:"Horseman", druid:"Druid", druide:"Druid", arbalist:"Arbalist", arbaletrier:"Arbalist", arb:"Arbalist", praetor:"Praetor", pretorien:"Praetor", pret:"Praetor",
+  scout:"Scout", eclaireur:"Scout", ram:"Ram", belier:"Ram", scorpion:"Scorpion", scorp:"Scorpion", ballista:"Ballista", baliste:"Ballista", guard:"Guard", garde:"Guard", senator:"Senator", senateur:"Senator", baron:"Senator",
+  galley:"Galley", galere:"Galley", stinger:"Stinger", warship:"Warship", ws:"Warship", naviredeguerre:"Warship"};
+function maUnits(v){ if (Array.isArray(v)) v = v.join(","); const out = [];
+  String(v || "").split(/[,;\/|+]/).forEach(t => { const k = maNorm(t.replace(/\d+/g, "")); if (!k) return;   /* un nombre seul n'est pas une troupe */
+    const u = MA_UNIT_ALIAS[k] || MA_UNIT_ALIAS[k.replace(/(s|x)$/, "")] || MA_UNIT_ALIAS[k.replace(/es$/, "")]; if (u && !out.includes(u)) out.push(u); });
+  return out; }
+function maParseCsvText(text){
+  text = text.replace(/^﻿/, ""); const first = text.split(/\r?\n/).find(l => l.trim()) || "";
+  const cnt = c => (first.match(new RegExp("\\" + c, "g")) || []).length, d = [",", ";", "\t"].sort((a, b) => cnt(b) - cnt(a))[0];
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++){ const ch = text[i];
+    if (q){ if (ch === '"'){ if (text[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true; else if (ch === d){ row.push(f); f = ""; }
+    else if (ch === "\n" || ch === "\r"){ if (ch === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; } else f += ch; }
+  if (f !== "" || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ""));
+}
+/* repère les colonnes ; pour un export d'attaques entrantes, prend le côté attaquant */
+const MA_COLS = {coords:["coords","coord","coordonnees","coordonnee","location","locatuin","position","lieu","localisation","xy"], x:["x"], y:["y"],
+  player:["player","joueur","owner","proprietaire","pseudo"], alliance:["alliance","ally"], city:["city","ville","cityname","nomville","nom","name"], castle:["castle","chateau"],
+  def:["def","troupesdef","troopsdef","deftroops","unitesdef","vuesendefense","troupes","troops","unites","units"], atk:["atk","troupesatk","troopsatk","atktroops","unitesatk","vuesenattaque"], note:["note","notes","commentaire","comment","remarque"]};
+function maMapHeader(h){
+  const n = h.map(maNorm), side = n.some(c => c.startsWith("attacker")) ? "attacker" : null, map = {};
+  for (const [key, names] of Object.entries(MA_COLS)){
+    let i = -1;
+    if (side) i = n.findIndex(c => c.startsWith(side) && names.includes(c.slice(side.length)));
+    if (i < 0) i = n.findIndex(c => names.includes(c) && !(side && /^defender/.test(c)));
+    if (i < 0 && key === "coords") i = n.findIndex(c => /(location|locatuin|coord)/.test(c) && !/^defender/.test(c));
+    if (i >= 0) map[key] = i; }
+  return {map, side};
+}
+function maCoords(v, x, y){ const m = String(v ?? "").match(/(\d{1,3})\s*[:;,\s]\s*(\d{1,3})\D*$/) || String(v ?? "").match(/\((\d{1,3}):(\d{1,3})\)/);
+  if (m) return [+m[1], +m[2]]; if (x !== undefined && y !== undefined && /^\d{1,3}$/.test(String(x).trim()) && /^\d{1,3}$/.test(String(y).trim())) return [+x, +y]; return null; }
+function maRowsToCities(rows){
+  let hi = rows.findIndex(r => { const {map} = maMapHeader(r); return map.coords != null || (map.x != null && map.y != null); });
+  if (hi < 0) return {err:"Aucune colonne de coordonnées trouvée (« coords », « location », « X » et « Y »…)."};
+  const {map, side} = maMapHeader(rows[hi]), head = rows[hi], out = {};
+  for (const r of rows.slice(hi + 1)){ const c = maCoords(map.coords != null ? r[map.coords] : null, r[map.x], r[map.y]); if (!c || c[0] >= 600 || c[1] >= 600) continue;
+    const g = k => map[k] != null ? String(r[map[k]] ?? "").trim() : "";
+    const o = out[ck(c[0], c[1])] = out[ck(c[0], c[1])] || {x:c[0], y:c[1]};
+    if (g("player")) o.player = g("player"); if (g("alliance")) o.alliance = g("alliance"); if (g("city")) o.city = g("city"); if (g("note")) o.note = g("note");
+    if (map.castle != null && g("castle")) o.castle = /^(1|y|yes|o|oui|true|x|vrai|chateau|castle)$/i.test(maNorm(g("castle")));
+    if (g("def")) o.def = maUnits(g("def")); if (g("atk")) o.atk = maUnits(g("atk")); }
+  const used = Object.entries(map).map(([k, i]) => `${{coords:"coordonnées", x:"X", y:"Y", player:"joueur", alliance:"alliance", city:"ville", castle:"château", def:"troupes en défense", atk:"troupes en attaque", note:"note"}[k]} ← « ${head[i]} »`);
+  return {list:Object.values(out), cols:used, side};
+}
+function maJsonToCities(data){
+  if (Array.isArray(data) && data.some(r => r && (r.attacker || r.defender))) return {list:maImportReports(data).map(([, v]) => v), cols:["export de la bibliothèque de rapports"], full:true};
+  const arr = Array.isArray(data) ? data : Array.isArray(data && data.cities) ? data.cities : data && typeof data.cities === "object" ? Object.values(data.cities) : data && typeof data === "object" ? Object.values(data) : [];
+  if (!arr.length || typeof arr[0] !== "object") return {err:"JSON non reconnu : attendu l'export de la bibliothèque ou une liste de villes."};
+  const keys = [...new Set(arr.flatMap(o => Object.keys(o || {})))];
+  const rows = [keys, ...arr.map(o => keys.map(k => Array.isArray(o[k]) ? o[k].join(",") : (o[k] ?? "")))];
+  return maRowsToCities(rows);
+}
+function maPreview(res, source){
+  const box = $("maImpPrev"); $("maImpInfo").textContent = "";
+  if (res.err){ maPending = null; box.innerHTML = `<p class="warn">${esc(source)} : ${esc(res.err)}</p>`; return; }
+  const nous = cityMap(), list = res.list.filter(v => !nous[ck(v.x, v.y)]), skip = res.list.length - list.length;
+  maPending = {list, full:res.full, source};
+  const nNew = list.filter(v => !intel[ck(v.x, v.y)]).length;
+  box.innerHTML = `<div class="cinfo"><span><b style="font-family:inherit;font-size:inherit">${esc(source)}</b> : ${list.length} ville(s) ennemie(s) reconnue(s), dont ${nNew} nouvelle(s) et ${list.length - nNew} mise(s) à jour${skip ? ` · ${skip} de nos villes ignorée(s)` : ""}.</span>
+    <span class="lbl">Colonnes lues${res.side ? " (côté attaquant)" : ""} : ${esc(res.cols.join(" · "))}</span>
+    ${list.slice(0, 5).map(v => `<span class="mono" style="font-size:12px">${v.x}:${v.y} · ${esc(v.player || "?")}${v.alliance ? " [" + esc(v.alliance) + "]" : ""}${v.city ? " · " + esc(v.city) : ""}${(v.def || []).length ? " · déf. " + esc(v.def.join(", ")) : ""}${(v.atk || []).length ? " · att. " + esc(v.atk.join(", ")) : ""}</span>`).join("")}${list.length > 5 ? `<span class="lbl">… et ${list.length - 5} autre(s)</span>` : ""}</div>
+    <div class="crow"><button type="button" class="primary" id="maImpOk"${list.length ? "" : " disabled"}>Enregistrer ${list.length} ville(s)</button><button type="button" id="maImpNo">Annuler</button></div>`;
+  $("maImpNo").onclick = () => { maPending = null; box.innerHTML = ""; };
+  $("maImpOk").onclick = maCommit;
+}
+async function maCommit(){
+  if (!maPending || !db) return; const {list, full, source} = maPending; maPending = null; $("maImpPrev").innerHTML = ""; $("maImpInfo").textContent = `Enregistrement de ${list.length} ville(s)…`;
+  const base = {city:"", player:"", alliance:"", castle:null, def:[], atk:[], defDate:"", atkDate:"", note:""};
+  try { for (let i = 0; i < list.length; i += 40) await Promise.all(list.slice(i, i + 40).map(v => { const k = ck(v.x, v.y), old = intel[k] || {};
+      const val = full ? {...base, ...v} : {...base, ...old, ...Object.fromEntries(Object.entries(v).filter(([, x]) => x !== "" && x != null && !(Array.isArray(x) && !x.length)))};
+      if (!v.note && old.note) val.note = old.note; return db.doc("renseignements/" + k).set(val); }));
+    $("maImpInfo").textContent = `${source} : ${list.length} ville(s) enregistrée(s).`; setStatus("Villes ennemies importées."); }
+  catch(err){ $("maImpInfo").textContent = ""; setStatus("Import interrompu : " + (err.message || err.code)); }
+}
+$("maImpBtn").onclick = () => $("maImpFile").click();
+$("maImpFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const txt = await f.text(); let res;
+  if (/\.json$/i.test(f.name) || /^\s*[\[{]/.test(txt)){ try { res = maJsonToCities(JSON.parse(txt)); } catch { res = {err:"JSON illisible."}; } }
+  else res = maRowsToCities(maParseCsvText(txt));
+  maPreview(res, f.name); };
+$("maImpModele").onclick = () => { const csv = "coords;joueur;alliance;ville;chateau;troupes_def;troupes_atk;note\n251:449;LordDoritos;Semper Progredere;Dori 1;oui;Ranger, Triari, Ballista;Vanquisher, Ram;exemple\n";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], {type:"text/csv"})); a.download = "modele-villes-ennemies.csv"; a.click(); };
+/* Google Sheet : lu en CSV (le partage « Tous les utilisateurs disposant du lien » suffit) */
+function maSheetCsvUrl(u){ const m = String(u).match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/); if (!m) return null; const gid = (String(u).match(/[#&?]gid=(\d+)/) || [])[1];
+  return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${gid ? "&gid=" + gid : ""}`; }
+async function maReadSheet(u){
+  const url = maSheetCsvUrl(u); if (!url){ maPreview({err:"Lien non reconnu : copie l'adresse du Google Sheet (docs.google.com/spreadsheets/d/…)."}, "Google Sheet"); return; }
+  $("maImpInfo").textContent = "Lecture du Google Sheet…";
+  try { const r = await fetch(url); const txt = await r.text();
+    if (!r.ok || /^\s*<(!doctype|html)/i.test(txt)) throw new Error("accès refusé");
+    maPreview(maRowsToCities(maParseCsvText(txt)), "Google Sheet");
+    if (db && !maSheets.includes(u)){ maSheets = [...maSheets, u]; await db.doc("reglages/sourcesCarte").set({sheets:maSheets}); } }
+  catch(err){ $("maImpInfo").textContent = ""; maPreview({err:"lecture impossible. Vérifie le partage du Sheet : « Tous les utilisateurs disposant du lien » en lecteur."}, "Google Sheet"); }
+}
+function maRenderSheets(){ $("maSheetList").innerHTML = maSheets.map((u, i) => `<li style="cursor:default"><span class="mono" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%">${esc(u)}</span><span><button type="button" class="link" data-shr="${i}">Actualiser</button> <button type="button" class="link danger" data-shd="${i}">Retirer</button></span></li>`).join(""); }
+$("maSheetGo").onclick = () => maReadSheet($("maSheetUrl").value.trim());
+$("maSheetList").addEventListener("click", async e => { const r = e.target.dataset.shr, d = e.target.dataset.shd;
+  if (r != null) maReadSheet(maSheets[+r]);
+  if (d != null && db){ maSheets = maSheets.filter((_, i) => i !== +d); maRenderSheets(); try { await db.doc("reglages/sourcesCarte").set({sheets:maSheets}); } catch {} } });
+
+/* ---------- fenêtre « Attaquer » : villes de l'alliance (toutes les fiches) capables de frapper une cible ----------
+   Filtres par classe de troupe et sénateur ; trajet = distance × unité la plus lente parmi les troupes filtrées présentes
+   (+ sénateur s'il part) ; retour supposé à la même vitesse (attaque / cata : retour = arrivée + trajet ; siège : les troupes
+   restent). Occupation : fenêtres départ → retour des affectations des 10 dernières opérations, par type de troupe. */
+var atkT = null;
+const ATK_CLS = {inf:["Vanquisher"], cav:["Horseman"], mys:["Sorcerer","Druid"], art:["Ram","Scorpion"], nav:["Warship"]};
+const ATK_DEF = {assaut:["inf","cav","mys"], cata:["art"], siege:["inf","cav","mys","art"]};
+function atkArrAt(op, heure, dateStr){ if (!heure) return null; const d = dateStr || (op && op.date); if (d) return new Date(d + "T" + normT(heure));
+  const n = new Date(), a = new Date(n.toDateString() + " " + normT(heure)); if (a < n) a.setDate(a.getDate() + 1); return a; }
+function atkBusy(fid, villeId, city){   /* fenêtres déjà prises par cette ville : [{dep, back, units, lbl}] */
+  const out = [], seen = new Set();
+  const add = (op, cibles, vagues, aff) => { for (const a of aff){ if (a.fiche !== fid || a.villeId !== villeId || a.statut === "annule" || !a.villeId) continue;
+      const c = cibles.find(x => x.id === a.cibleId), v = vagues.find(x => x.id === a.vagueId); if (!c || !v) continue; const key = op.id + a.id; if (seen.has(key)) continue; seen.add(key);
+      const g = atkUnitG(v.unite), vit = g && !NAVAL.includes(g) ? maVit(g) : 20, tr = dist(city, c) * vit, arr = atkArrAt(op, a.heure || v.heure); if (!arr) continue;
+      out.push({dep:new Date(arr - tr * 6e4), back:v.type === "siege" ? new Date(+arr + 864e5) : new Date(+arr + tr * 6e4), units:g ? unitParts(g) : [], arr, cx:+c.x, cy:+c.y, lbl:`${VT_LABEL[v.type] || ""} sur ${c.joueur} ${c.x}:${c.y} (${op.nom})`, siege:v.type === "siege"}); } };
+  for (const op of ops){ if (op.id === curOp) add(op, opCibles, opVagues, Object.values(opAff)); else if (opAll[op.id]) add(op, opAll[op.id].cibles, opAll[op.id].vagues, opAll[op.id].aff); }
+  return out;
+}
+function atkOpen(x, y){
+  const e = maEnemyAt(x, y) || {x, y, player:""}; atkT = {x, y, player:e.player || "", alliance:e.alliance || "", def:e.def || []};
+  $("atkTitle").textContent = `Attaquer ${atkT.player || "?"} ${x}:${y}`;
+  $("atkTgt").innerHTML = `${atkT.alliance ? "Alliance " + esc(atkT.alliance) + " · " : ""}Troupes vues en défense : ${atkT.def.length ? esc(atkT.def.join(", ")) : "aucun relevé"} · continent C${String(contOf(x, y)).padStart(2, "0")}`;
+  $("atk-op").innerHTML = ops.length ? ops.map(o => `<option value="${esc(o.id)}"${o.id === curOp ? " selected" : ""}>${esc(o.nom)}</option>`).join("") : `<option value="">Aucune opération (crée-la dans Attaques)</option>`;
+  const op = ops.find(o => o.id === curOp); $("atk-date").value = (op && op.date) || "";
+  if (!$("atk-heure").value) $("atk-heure").value = $("ma-heure").value || "";
+  atkFillWaves(); atkSetType($("atk-type").value || "assaut", true);
+  const d = $("atkDlg"); if (!d.open) d.showModal(); atkRender();
+}
+function atkFillWaves(){ const cur = $("atk-wave").value; $("atk-wave").innerHTML = `<option value="">—</option>` + opVagues.map(v => `<option value="${esc(v.id)}">${VT_LABEL[v.type] || esc(v.type)} · ${esc(UNIT_TEXT[unitGame(v.unite)] || v.unite || "?")} · ${hhmm(v.heure)}</option>`).join(""); if (opVagues.some(v => v.id === cur)) $("atk-wave").value = cur; }
+function atkSetType(t, keepFilters){ $("atk-type").value = t;
+  if (!keepFilters || ![...document.querySelectorAll("[data-af]")].some(i => i.checked)) document.querySelectorAll("[data-af]").forEach(i => i.checked = ATK_DEF[t].includes(i.dataset.af));
+  if (t === "siege" && !keepFilters) $("atk-sen").value = "avec"; }
+function atkRows(){
+  const t = atkT, type = $("atk-type").value, cls = [...document.querySelectorAll("[data-af]:checked")].map(i => i.dataset.af), sen = $("atk-sen").value;
+  const wanted = cls.flatMap(k => ATK_CLS[k]), op = ops.find(o => o.id === $("atk-op").value), arr = atkArrAt(op, $("atk-heure").value, $("atk-date").value);
+  const rows = [], tc = contOf(t.x, t.y);
+  for (const f of fiches) for (const c of (allCities[f.id] || [])){ if (c.x === "" || c.x == null || c.units == null && !c.troops) continue;
+    const n = u => c.units ? +((c.units[u] || {}).total) || 0 : ((c.troops || []).includes(u) ? -1 : 0), home = u => c.units ? +((c.units[u] || {}).home) || 0 : -1;
+    const pres = wanted.filter(u => n(u) !== 0); if (!pres.length) continue;
+    const ns = n("Senator"); if (sen === "avec" && !ns) continue; if (sen === "sans" && ns > 0) continue;
+    const sends = [...pres, ...(sen === "avec" ? ["Senator"] : [])], naval = sends.some(u => NAVAL.includes(u));
+    const vit = Math.max(...sends.filter(u => !NAVAL.includes(u)).map(u => MA_VIT[u] || 0), 0), slow = sends.find(u => MA_VIT[u] === vit) || "";
+    const autre = contOf(+c.x, +c.y) !== tc, d = dist(c, t), tr = vit ? d * vit : null;
+    const r = {f, c, pres, ns, n, home, vit, slow, d, tr, autre, naval, sends};
+    if (arr && tr != null && !autre){ r.dep = new Date(arr - tr * 6e4); r.back = type === "siege" ? null : new Date(+arr + tr * 6e4); r.marge = (r.dep - Date.now()) / 6e4;
+      const end = r.back || new Date(+arr + 864e5);
+      const busy = atkBusy(f.id, c.id, c).filter(b => b.units.some(u => sends.includes(u)) && b.dep < end && b.back > r.dep);
+      r.ici = busy.some(b => b.cx === t.x && b.cy === t.y && Math.abs(b.arr - arr) < 6e4); r.conf = busy.filter(b => !(b.cx === t.x && b.cy === t.y && Math.abs(b.arr - arr) < 6e4));
+      r.etat = r.ici ? "prog" : r.marge < 0 ? "tard" : r.conf.length ? "occ" : "ok"; }
+    rows.push(r); }
+  const ord = {prog:0, ok:1, occ:2, tard:3, undefined:4}; rows.sort((a, b) => (a.autre - b.autre) || (ord[a.etat] - ord[b.etat]) || ((a.tr ?? 1e9) - (b.tr ?? 1e9)));
+  return {rows, arr, op, type};
+}
+function atkRender(){
+  if (!atkT || !$("atkDlg").open) return;
+  const {rows, arr, op, type} = atkRows(), only = $("atk-only").checked, list = only ? rows.filter(r => r.etat === "ok") : rows, prog = op && arr && db;
+  const fmtN = (r, u) => { const t = r.n(u), h = r.home(u); return t < 0 ? `${u} (qté ?)` : `${fmt(t)} ${u}${h >= 0 && h < t ? ` <span class="lbl">(${fmt(h)} en ville)</span>` : ""}`; };
+  const html = !rows.length ? `<tbody><tr><td class="empty">Aucune ville de l'alliance n'a ces troupes${$("atk-sen").value === "avec" ? " avec un sénateur" : ""}.</td></tr></tbody>`
+    : `<thead><tr><th>Joueur · ville</th><th>Troupes</th><th>Plus lente</th><th>Trajet</th><th>Partir avant</th><th>${type === "siege" ? "Retour" : "Retour en ville"}</th><th>État</th><th></th></tr></thead><tbody>` + list.map((r, i) => {
+      const st = r.autre ? `<span class="atkst">autre continent</span>` : r.tr == null ? `<span class="atkst">vitesse inconnue</span>` : !arr ? `<span class="lbl">indique une arrivée</span>`
+        : r.etat === "prog" ? `<span class="atkst ok">programmée sur cette frappe</span> <span class="lbl">partir avant ${hm(r.dep)}</span>`
+        : r.etat === "tard" ? `<span class="atkst ko">trop tard</span> <span class="lbl">de ${dureeTxt(-r.marge)}</span>`
+        : r.etat === "occ" ? `<span class="atkst occ">occupée</span> <span class="lbl">${r.conf.map(b => esc(b.lbl) + (b.siege ? " (siège)" : ` : de ${hm(b.dep)} à ${hm(b.back)}`)).join(" ; ")}</span>`
+        : `<span class="atkst ok">disponible</span> <span class="lbl">partir dans ${dureeTxt(r.marge)}</span>`;
+      const again = r.back && r.tr ? new Date(+r.back + r.tr * 6e4 + 6e4 - (r.back % 6e4)) : null;   /* prochaine arrivée possible après un aller-retour */
+      return `<tr class="${r.etat === "tard" ? "tard" : ""}"><td>${pName(r.f.id)}<br>${esc(r.c.name || "")} <span class="mono">${r.c.x}:${r.c.y}</span><br><span class="lbl">${r.d.toFixed(1)} cases</span></td>
+        <td>${r.pres.map(u => fmtN(r, u)).join("<br>")}${r.ns ? `<br>${r.ns < 0 ? "Sénateur" : fmt(r.ns) + " Senator"}` : ""}</td>
+        <td>${r.slow ? esc(r.slow) + ` · ${r.vit} min/case` : "—"}${r.naval ? `<br><span class="lbl">navires non calculés</span>` : ""}</td>
+        <td class="mono">${r.tr != null ? dureeTxt(r.tr) : "—"}${r.back ? `<br><span class="lbl">aller-retour ${dureeTxt(2 * r.tr)}</span>` : ""}</td>
+        <td class="mono">${r.dep ? hm(r.dep) : "—"}</td><td class="mono">${type === "siege" ? `<span class="lbl">restent sur place</span>` : r.back ? hm(r.back) : "—"}</td><td>${st}</td>
+        <td>${prog && !r.autre && r.tr != null && r.etat !== "prog" ? `<button type="button" class="link" data-atkgo="${i}">Programmer</button>` : ""}${prog && again && r.etat !== "tard" ? `<br><button type="button" class="link" data-atkagain="${+again}" title="Arrivée la plus tôt pour une 2e frappe après le retour">Refrapper dès ${hm(again)}</button>` : ""}</td></tr>`; }).join("") + `</tbody>`;
+  if ($("atkTable").dataset.h !== html){ $("atkTable").dataset.h = html; $("atkTable").innerHTML = html; }   /* pas de clic perdu */
+  $("atkTable")._list = list;
+  const ok = rows.filter(r => r.etat === "ok").length;
+  $("atkNote").innerHTML = `${arr ? `Arrivée ${hm(arr)} : <b>${ok}</b> ville(s) disponible(s) sur ${rows.length}. ` : "Indique une heure d'arrivée (ou une vague) pour savoir qui est disponible. "}Villes de toutes les fiches du planner. Vitesses de base sans recherche ; retour supposé à la même vitesse qu'à l'aller ; quantités non vérifiées ; « occupée » = la ville a déjà envoyé ce type de troupe sur un créneau qui se chevauche.${!op ? " Crée une opération dans Attaques pour pouvoir programmer." : ""}`;
+}
+async function atkProgram(r){
+  const t = atkT, opId = $("atk-op").value, type = $("atk-type").value, heure = normT($("atk-heure").value); if (!db || !opId || !heure) return;
+  const path = (...p) => ["operations", opId, ...p].join("/");
+  try {
+    const d = $("atk-date").value, op = ops.find(o => o.id === opId); if (d && op && !op.date) await db.doc("operations/" + opId).update({date:d});
+    let c = opCibles.find(x => +x.x === t.x && +x.y === t.y);
+    if (!c){ const ref = await db.collection(path("cibles")).add({joueur:t.player || "?", x:t.x, y:t.y, def:(t.def || []).join(", "), note:"", ordre:Date.now()}); c = {id:ref.id}; }
+    const unite = r.sends.some(u => u === "Ram" || u === "Scorpion") ? "Ram+Scorpion" : r.slow || r.pres[0];
+    let v = opVagues.find(x => x.type === type && normT(x.heure) === heure && atkUnitG(x.unite) === atkUnitG(unite));
+    if (!v){ const ref = await db.collection(path("vagues")).add({type, unite, heure, prio:false, ordre:Date.now()}); v = {id:ref.id}; }
+    await db.doc(path("affectations", affKey(c.id, v.id))).set({cibleId:c.id, vagueId:v.id, fiche:r.f.id, villeId:r.c.id, heure:"", statut:"prevu", fake:false, note:r.sends.includes("Senator") ? "avec sénateur" : "", maj:new Date().toISOString()});
+    setStatus(`Programmé : ${ficheNom(r.f.id)} (${r.c.name}) → ${t.player} ${t.x}:${t.y}, ${VT_LABEL[type]} à ${hhmm(heure)}.`);
+  } catch(err){ setStatus("Non programmé : " + (err.message || err.code)); }
+}
+(function atkUI(){
+  const d = $("atkDlg"), rr = () => atkRender();
+  $("atkClose").onclick = () => d.close();
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });
+  $("atk-type").onchange = () => { atkSetType($("atk-type").value, false); rr(); };
+  ["atk-date","atk-heure","atk-sen","atk-only","atk-op"].forEach(id => $(id).addEventListener("change", () => { if (id === "atk-op"){ const op = ops.find(o => o.id === $("atk-op").value); if (op && op.date) $("atk-date").value = op.date; if ($("atk-op").value && $("atk-op").value !== curOp) subscribeOp($("atk-op").value); } rr(); }));
+  document.querySelectorAll("[data-af]").forEach(i => i.addEventListener("change", rr));
+  $("atk-wave").onchange = () => { const v = opVagues.find(w => w.id === $("atk-wave").value); if (v){ $("atk-heure").value = normT(v.heure); atkSetType(v.type, false); } rr(); };
+  $("atkTable").addEventListener("click", async e => { const g = e.target.closest("[data-atkgo]"), a = e.target.closest("[data-atkagain]");
+    if (g){ const r = ($("atkTable")._list || [])[+g.dataset.atkgo]; if (r){ await atkProgram(r); atkFillWaves(); setTimeout(rr, 300); } }
+    if (a){ const t = new Date(+a.dataset.atkagain), pad = n => String(n).padStart(2, "0"); $("atk-date").value = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; $("atk-heure").value = `${pad(t.getHours())}:${pad(t.getMinutes())}:00`; $("atk-wave").value = ""; rr(); } });
+})();
+
+/* ---------- message en jeu par joueur : uniquement ses envois, classés par départ au plus tard ---------- */
+function msgRows(fid){ const out = [];
+  opCibles.forEach(c => opVagues.forEach(v => { const a = opAff[affKey(c.id, v.id)]; if (!a || !a.villeId || a.fiche !== fid || a.statut === "annule") return;
+    const city = cityByRef(fid, a.villeId), t = normT(a.heure || v.heure), op = ops.find(o => o.id === curOp), arr = atkArrAt(op, t), g = atkUnitG(v.unite), vit = g && !NAVAL.includes(g) ? maVit(g) : 0;
+    const tr = city && vit && contOf(+city.x, +city.y) === contOf(+c.x, +c.y) ? dist(city, c) * vit : null;
+    out.push({c, v, a, city, t, arr, tr, dep:arr && tr != null ? new Date(Math.floor((arr - tr * 6e4) / 6e4) * 6e4) : null}); }));   /* départ arrondi à la minute inférieure */
+  return out.sort((p, q) => ((p.dep || p.arr || 0) - (q.dep || q.arr || 0)));
+}
+function msgText(fid){
+  const op = ops.find(o => o.id === curOp); if (!op) return "";
+  const rows = msgRows(fid), date = shareDate(op.date, op.dfmt || "mdy"), nom = ficheNom(fid);
+  const hdep = d => { const s = hhmm(d.toTimeString().slice(0, 8)); return op.date && d.toDateString() !== new Date(op.date + "T12:00").toDateString() ? `${s} le ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}` : s; };
+  let t = `${op.nom} : plan de ${nom}\n` + (op.date ? `Arrivées le ${dDate(op.date)} (heure du jeu)\n` : "Arrivées (heure du jeu)\n");
+  if (!rows.length) return t + "\nAucun envoi pour toi dans cette opération.\n";
+  t += `${rows.length} envoi(s). Dans le jeu, règle l'heure d'arrivée : le départ se calcule tout seul.\n\n`;
+  rows.forEach((r, i) => {
+    t += `${i + 1}) ${r.dep ? "Partir avant " + hdep(r.dep) + " depuis " : "Depuis "}${r.city ? `${r.city.name} (${r.city.x}:${r.city.y})` : "ville supprimée"}\n`;
+    t += `   ${VT_LABEL[r.v.type] || ""} ${UNIT_TEXT[atkUnitG(r.v.unite)] || r.v.unite || ""} -> ${r.c.joueur} ${r.c.x}:${r.c.y}${r.a.fake ? "   FAKE (leurre)" : ""}\n`;
+    t += `   Arrivée ${hhmm(r.t)}${r.tr != null ? ` · trajet ${dureeTxt(r.tr)}` : ""}${r.a.note ? ` · ${r.a.note}` : ""}\n`; });
+  const live = rows.filter(r => r.city); if (live.length && date){ const groups = {}; live.forEach(r => { const k = r.a.villeId + "|" + r.t; (groups[k] ||= []).push(r); });
+    t += `\nCodes à importer dans le jeu :\n` + Object.values(groups).map(g => `${g[0].city.name} ${g[0].city.x}:${g[0].city.y} · arrivée ${hhmm(g[0].t)}\n${buildShare(g, g[0].t, date)}`).join("\n") + "\n"; }
+  return t;
+}
+const msgFile = fid => `${(ops.find(o => o.id === curOp) || {}).nom || "operation"} - ${ficheNom(fid)}.txt`.replace(/[\\/:*?"<>|]+/g, "-");
+function msgDownload(name, text){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + text], {type:"text/plain;charset=utf-8"})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function renderMsg(){ const fid = $("env-fiche").value; if ($("msgText")) $("msgText").value = curOp && fid ? msgText(fid) : ""; }
+$("env-msg").addEventListener("click", () => { const fid = $("env-fiche").value; if (!curOp || !fid) return; msgDownload(msgFile(fid), msgText(fid)); setStatus(`Message de ${ficheNom(fid)} téléchargé.`); });
+$("env-msgall").addEventListener("click", async () => {
+  if (!curOp) return; const who = fiches.filter(f => msgRows(f.id).length); if (!who.length){ setStatus("Aucun envoi attribué dans cette opération."); return; }
+  try { if (!window.JSZip) await new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+    const z = new JSZip(); who.forEach(f => z.file(msgFile(f.id), "﻿" + msgText(f.id)));
+    const blob = await z.generateAsync({type:"blob"}), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = msgFile("_").replace(/ - _\.txt$/, "") + " - messages.zip"; a.click();
+    setStatus(`${who.length} fichier(s) : un par joueur.`); }
+  catch { who.forEach((f, i) => setTimeout(() => msgDownload(msgFile(f.id), msgText(f.id)), i * 400)); setStatus(`${who.length} fichier(s) téléchargé(s) un par un.`); }
+});
+$("msgCopy").addEventListener("click", async () => { const txt = $("msgText").value; try { await navigator.clipboard.writeText(txt); setStatus("Message copié."); } catch { $("msgText").select(); setStatus("Sélectionne le texte et copie-le avec Ctrl+C."); } });
+
 setInterval(renderAge, 60000);
 
 /* ---------- boot ---------- */

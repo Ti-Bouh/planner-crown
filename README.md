@@ -5,7 +5,7 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 ## Organisation du planner (`index.html`)
 
 - **Moi** : Maintenant, Mes villes, Début de serveur (`calculs.html`).
-- **Ensemble** : Binôme, Attaques, Défense, Carte et barons, Plans.
+- **Ensemble** : Binôme, Attaques, Carte d'attaque, Défense, Carte et barons, Plans.
 - **⚙ Réglages** : joueurs, import des exports du jeu, poids TS.
 - `index.html#vue` ouvre directement une vue (utilisé par la barre de `calculs.html`).
 - Toutes les listes suivent le même en-tête : titre, case « Voir les terminé(e)s », bouton « + … » qui ouvre le
@@ -36,6 +36,46 @@ Ligne « Voir la fiche de » : Tous, une fiche par joueur, puis deux sous-onglet
   joue contre le siège) et foi des dieux Naera, Vexemis, Cyndros, Ylanna, commune à l'alliance (`reglages/foi`).
   Bonus = 0/1/3/6/10/15/20/25/30/35/40/45/50 % selon le niveau + 0,5 % par point de foi du dieu de l'unité
   (d'après les scripts de joueurs GFunky et Dfunky ; table confirmée par les recherches de durabilité du jeu).
+
+### Carte d'attaque
+Vue `#carteatk`. Même continent, fond, terrain et « autres villes » que Carte et barons (pas de nouvelle collection) ;
+même opération que Attaques (`curOp`). Affiche nos villes de toutes les fiches (pleines = off / mixte, cadre = def / hub),
+les villes des autres joueurs (rouge) et les cibles numérotées de l'opération. Clic sur une case : fiche de la case,
+ajout comme cible (`operations/{op}/cibles`, joueur prérempli depuis les autres villes), et villes de départ proposées
+du même continent, triées par temps de trajet pour l'unité la plus lente choisie (ou celle d'une vague de l'opération),
+avec « partir avant » si une arrivée est indiquée. Vitesses de base en minutes par case (page Troops du site du jeu) :
+Scout 8 ; Horseman, Druid, Arbalist, Praetor 10 ; Vanquisher, Sorcerer, Ranger, Triari, Priestess 20 ; Ram, Scorpion,
+Ballista 30 ; Senator 40. Recherches de vitesse et trajets par la mer non calculés.
+Repris de l'extension « CotG Map » : villes ennemies importées depuis l'export JSON de la bibliothèque de rapports
+(`renseignements/{x_y}` : joueur, alliance, ville, château, types de troupes vus en défense / attaque, note partagée ;
+troupes 0 à 17 dans l'ordre de TS_DEFAULT, à vérifier), règles de couleur communes (`reglages/couleursCarte`), zones de
+déplacement d'une ville choisie (anneaux par heure, unités de même vitesse regroupées, navires + 1 h) avec recherches de
+vitesse par joueur (`reglages/vitessesJoueurs`, niveaux 0 à 12, bonus 0/1/3/6/10/15/20/25/30/35/40/45/50 %, temps ÷ (1 + bonus) : à vérifier).
+Case « Carte dessinée » : rendu original de style carte de jeu (prairie nuancée et touffes d'herbe, rives sableuses, eau aux
+bords arrondis, forêts de feuillus et conifères, collines ombrées, montagnes enneigées, lumière douce ; petits
+châteaux aux couleurs des joueurs) dessiné à partir du terrain enregistré, sans aucune image du jeu ; le fond issu des
+captures se superpose par-dessus là où il existe.
+Import des villes ennemies (volet « Villes ennemies : importer ») : fichier CSV (virgule, point-virgule ou tabulation), JSON
+(export de la bibliothèque ou liste de villes) ou Google Sheet partagé par lien (lu via `gviz/tq?tqx=out:csv`, liens
+mémorisés dans `reglages/sourcesCarte` avec « Actualiser »). Colonnes reconnues automatiquement (coordonnées « x:y »,
+« C42 (x:y) » ou X / Y, joueur, alliance, ville, château, troupes déf. / att. en noms anglais ou français, note) ; exports
+d'attaques entrantes lus côté attaquant ; aperçu avant enregistrement ; nos villes ignorées ; note existante conservée.
+Disponibilité à temps (Attaques et Carte d'attaque) : pour chaque ville, trajet = distance × vitesse de l'unité la plus lente
+de la vague, départ au plus tard = arrivée (jour de l'opération + heure de la vague, sinon prochaine occurrence de l'heure)
+− trajet, marge par rapport à maintenant. Grille : « N dispo à temps » sur chaque case libre (villes avec l'unité, même
+continent, pas déjà engagées). Éditeur de case : villes triées à temps d'abord (✓ / ⛔ TROP TARD), trajet et heure de départ.
+Carte : villes proposées triées à temps et libres d'abord, « Attribuer à cette case » quand une cible et une vague sont choisies.
+Fenêtre « Attaquer… » (bouton dans la case choisie d'une ville ennemie) : type assaut / cata (aller-retour) ou siège (les
+troupes restent), arrivée (jour + heure ou vague existante), filtres infanterie / cavalerie / mystique / siège / navale et
+sénateur (indifférent, avec, sans). Liste les villes de toutes les fiches avec troupes, unité la plus lente (sénateur
+compris s'il part), trajet, aller-retour, départ au plus tard, retour en ville, état (disponible, programmée sur cette
+frappe, occupée = même type de troupe déjà engagé sur un créneau départ→retour qui se chevauche, trop tard, autre
+continent). « Programmer » crée au besoin la cible et la vague puis l'affectation ; « Refrapper dès … » propose l'arrivée la
+plus tôt pour une frappe suivante après retour. Retour supposé à la même vitesse qu'à l'aller (à vérifier en jeu).
+Message en jeu (Attaques › Envois par joueur) : « Message en jeu (.txt) » pour le joueur choisi, « Un fichier par joueur
+(.zip) » (JSZip chargé à la demande depuis jsDelivr, sinon un téléchargement par joueur) et aperçu copiable. Chaque fichier
+ne contient que les envois du joueur : départ au plus tard (arrondi à la minute inférieure), ville de départ, type, unité,
+cible, arrivée, trajet, fake, note, puis ses sharestrings.
 
 ### Défense
 - Composition de l'attaque (facultative : Vanquisher, Cavalier, Sorcière, Druide, Bélier, Scorpion, Navire) dans
