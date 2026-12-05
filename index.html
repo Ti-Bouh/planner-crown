@@ -855,6 +855,7 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
       <label><span class="lbl">Continent</span><select id="ma-cont"></select></label>
       <div class="czoom"><span class="lbl">Zoom</span><div class="czbtns"><button type="button" id="maZoomOut" aria-label="Dézoomer">−</button><select id="ma-zoom" aria-label="Niveau de zoom"><option value="4">40 %</option><option value="6">60 %</option><option value="9" selected>100 %</option><option value="12">130 %</option><option value="16">180 %</option><option value="22">250 %</option><option value="30">330 %</option><option value="40">450 %</option></select><button type="button" id="maZoomIn" aria-label="Zoomer">+</button></div></div>
       <label><span class="lbl">Aller à (X:Y)</span><input id="ma-goto" placeholder="251:449" style="width:110px"></label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ma-style" checked><span class="chint" style="margin:0">Carte dessinée</span></label>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ma-fond" checked><span class="chint" style="margin:0">Fond (capture)</span></label>
     </div>
     <div class="ctool">
@@ -3681,6 +3682,8 @@ function maInitUI(){
   $("ma-cont").addEventListener("change", () => { maSel = null; setCarteCont(+$("ma-cont").value); });
   $("ma-op").addEventListener("change", () => subscribeOp($("ma-op").value || null));
   $("ma-fond").addEventListener("change", () => maDraw());
+  try { if (localStorage.getItem("maStyle") === "0") $("ma-style").checked = false; } catch {}
+  $("ma-style").addEventListener("change", () => { try { localStorage.setItem("maStyle", $("ma-style").checked ? "1" : "0"); } catch {} maDraw(); });
   $("ma-unit").addEventListener("change", () => { try { localStorage.setItem("maUnit", maUnit()); } catch {} $("ma-wave").value = ""; renderAtkMap(); });
   $("ma-heure").addEventListener("change", () => { $("ma-wave").value = ""; maSide(true); });
   $("ma-wave").addEventListener("change", () => { const v = opVagues.find(w => w.id === $("ma-wave").value); if (v){
@@ -3748,28 +3751,31 @@ function maDraw(){
   const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
   const px = x => lab + (x - x0) * C, py = y => lab + (y - y0) * C, inC = (x, y) => x >= x0 && x < x0 + N && y >= y0 && y < y0 + N;
   g.fillStyle = cvar("--panel"); g.fillRect(0, 0, W, W);
-  const fond = hasFond() && $("ma-fond").checked;
+  const fond = hasFond() && $("ma-fond").checked, styl = $("ma-style").checked;
+  if (styl) maDrawStyled(g, px, py, C, x0, y0, N, inC);
   if (fond){ g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
     if (fondImg) g.drawImage(fondImg, lab, lab, N * C, N * C);
     for (const k in fondTiles){ const t = fondTiles[k]; if (!t.img) continue; const [tx, ty] = k.split("_").map(Number); g.drawImage(t.img, lab + tx * 25 * C, lab + ty * 25 * C, 25 * C, 25 * C); } }
   g.fillStyle = cvar("--muted"); g.font = '11px "IBM Plex Mono", monospace'; g.textAlign = "center"; g.textBaseline = "middle";
   for (let i = 0; i < N; i += 10){ g.fillText(x0 + i, lab + i * C + C / 2, lab / 2); g.fillText(y0 + i, lab / 2, lab + i * C + C / 2); }
-  g.globalAlpha = fond ? .3 : .55;
-  for (const k in terrain){ if (terrain[k] === "mer" || !TERR[terrain[k]]) continue; const [x, y] = k.split("_").map(Number); if (!inC(x, y)) continue; g.fillStyle = TERR[terrain[k]].c; g.fillRect(px(x), py(y), C, C); }
-  g.globalAlpha = 1;
-  g.strokeStyle = fond ? "rgba(255,255,255,.35)" : cvar("--line");
-  for (let i = 0; i <= N; i++){ const w = i % 10 === 0 ? 1.2 : (C >= 14 ? .5 : 0); if (!w) continue; g.lineWidth = w;
+  if (!styl){ g.globalAlpha = fond ? .3 : .55;
+    for (const k in terrain){ if (terrain[k] === "mer" || !TERR[terrain[k]]) continue; const [x, y] = k.split("_").map(Number); if (!inC(x, y)) continue; g.fillStyle = TERR[terrain[k]].c; g.fillRect(px(x), py(y), C, C); }
+    g.globalAlpha = 1; }
+  g.strokeStyle = fond ? "rgba(255,255,255,.35)" : styl ? "rgba(30,40,20,.16)" : cvar("--line");
+  for (let i = 0; i <= N; i++){ const w = i % 10 === 0 ? 1.2 : (C >= 14 ? (styl ? .25 : .5) : 0); if (!w) continue; g.lineWidth = w;
     g.beginPath(); g.moveTo(lab + i * C + .5, lab); g.lineTo(lab + i * C + .5, W); g.stroke();
     g.beginPath(); g.moveTo(lab, lab + i * C + .5); g.lineTo(W, lab + i * C + .5); g.stroke(); }
   maDrawZones(g, px, py, C, lab, N);
   const lw = Math.max(1.5, C / 9);
-  maEnemies().forEach(a => { const col = maEnemyCol(a); g.globalAlpha = .38; g.fillStyle = col; g.fillRect(px(a.x), py(a.y), C, C); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(a.x) + lw / 2, py(a.y) + lw / 2, C - lw, C - lw); });
+  const icon = styl && C >= 9;
+  maEnemies().forEach(a => { const col = maEnemyCol(a); if (icon){ maCastle(g, px(a.x), py(a.y), C, col, true, a.castle); return; } g.globalAlpha = .38; g.fillStyle = col; g.fillRect(px(a.x), py(a.y), C, C); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(a.x) + lw / 2, py(a.y) + lw / 2, C - lw, C - lw); });
   const prop = maSel && inC(maSel.x, maSel.y) ? maProposals(maSel) : null;
   if (prop){ const cx = px(maSel.x) + C / 2, cy = py(maSel.y) + C / 2; g.lineWidth = Math.max(1.5, C / 8); g.setLineDash([Math.max(4, C / 2), Math.max(3, C / 3)]);
     (prop.avec.length ? prop.avec : prop.inconnues).slice(0, 5).forEach(o => { g.strokeStyle = pVar(o.fid); g.beginPath(); g.moveTo(px(o.x) + C / 2, py(o.y) + C / 2); g.lineTo(cx, cy); g.stroke(); });
     g.setLineDash([]); }
   const letter = {off:"O", mixte:"M", def:"D", hub:"H", none:""};
   maOurCities().forEach(o => { if (!inC(o.x, o.y)) return; const r = effRole(o.c), col = pVar(o.fid), plein = r === "off" || r === "mixte";
+    if (icon){ maCastle(g, px(o.x), py(o.y), C, col, plein, false, C >= 16 ? letter[r] : ""); return; }
     if (plein){ g.fillStyle = col; g.fillRect(px(o.x), py(o.y), C, C); }
     else { g.fillStyle = fond ? "rgba(255,255,255,.75)" : cvar("--panel"); g.fillRect(px(o.x) + lw, py(o.y) + lw, C - 2 * lw, C - 2 * lw); }
     g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(o.x) + lw / 2, py(o.y) + lw / 2, C - lw, C - lw);
@@ -3778,6 +3784,50 @@ function maDraw(){
     g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fillStyle = "#c62828"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = Math.max(1.5, C / 10); g.stroke();
     g.fillStyle = "#fff"; g.font = `700 ${Math.max(9, Math.floor(rr * 1.05))}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(i + 1), cx, cy + 1); });
   if (maSel && inC(maSel.x, maSel.y)){ g.strokeStyle = cvar("--brass"); g.lineWidth = 3; g.strokeRect(px(maSel.x) - 2, py(maSel.y) - 2, C + 4, C + 4); }
+}
+/* ---- carte dessinée : rendu original « carte de jeu » à partir du terrain enregistré (aucune image du jeu) ---- */
+function maHash(x, y, s){ let h = (x * 374761393 + y * 668265263 + (s || 0) * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function maDrawStyled(g, px, py, C, x0, y0, N, inC){
+  const S = 7, lerp = (a, b, t) => a + (b - a) * t * t * (3 - 2 * t);
+  const vn = (x, y) => { const gx = Math.floor(x / S), gy = Math.floor(y / S), fx = x / S - gx, fy = y / S - gy;   /* bruit doux : prairie sans taches carrées */
+    return lerp(lerp(maHash(gx, gy, 7), maHash(gx + 1, gy, 7), fx), lerp(maHash(gx, gy + 1, 7), maHash(gx + 1, gy + 1, 7), fx), fy); };
+  for (let y = y0; y < y0 + N; y++) for (let x = x0; x < x0 + N; x++){ const n = maHash(x, y), m = vn(x, y);
+    g.fillStyle = `hsl(${82 + m * 18},${30 + m * 12}%,${49 + m * 7 + n * 2}%)`; g.fillRect(px(x), py(y), C + .5, C + .5);
+    if (C >= 12 && n > .82){ g.fillStyle = "rgba(255,255,230,.18)"; g.beginPath(); g.arc(px(x) + C * maHash(x, y, 61), py(y) + C * maHash(x, y, 62), C * .07, 0, 7); g.fill(); } }
+  const cells = []; for (const k in terrain){ const t = terrain[k]; if (!TERR[t]) continue; const [x, y] = k.split("_").map(Number); if (inC(x, y)) cells.push([x, y, t]); }
+  const ord = {mer:0, eau:1, colline:2, foret:3, montagne:4}; cells.sort((a, b) => ord[a[2]] - ord[b[2]] || a[1] - b[1]);
+  for (const [x, y, t] of cells){ const X = px(x), Y = py(y), n = maHash(x, y, 3);
+    if (t === "eau"){ g.fillStyle = `hsl(205,${48 + n * 8}%,${44 + n * 6}%)`; g.fillRect(X, Y, C + .5, C + .5);
+      if (C >= 9 && n > .35){ g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = Math.max(1, C / 14); const yy = Y + C * (.35 + n * .3);
+        g.beginPath(); g.moveTo(X + C * .2, yy); g.quadraticCurveTo(X + C * .35, yy - C * .12, X + C * .5, yy); g.quadraticCurveTo(X + C * .65, yy + C * .12, X + C * .8, yy); g.stroke(); } }
+    else if (t === "mer"){ g.fillStyle = "rgba(233,214,160,.55)"; g.fillRect(X, Y, C + .5, C + .5); }
+    else if (t === "colline"){ g.fillStyle = `hsl(66,${30 + n * 8}%,${50 + n * 5}%)`; g.fillRect(X, Y, C + .5, C + .5);
+      if (C >= 7){ g.fillStyle = "hsl(52,32%,40%)"; g.beginPath(); g.ellipse(X + C * (.45 + n * .1), Y + C * .72, C * .38, C * .26, 0, Math.PI, 0); g.fill();
+        g.fillStyle = "hsla(60,45%,70%,.6)"; g.beginPath(); g.ellipse(X + C * (.38 + n * .1), Y + C * .62, C * .14, C * .07, -.4, 0, 7); g.fill(); } }
+    else if (t === "foret"){ g.fillStyle = `hsl(100,${32 + n * 8}%,${34 + n * 5}%)`; g.fillRect(X, Y, C + .5, C + .5);
+      if (C >= 6){ const k = C >= 14 ? 3 : 2; for (let i = 0; i < k; i++){ const tx = X + C * (.22 + .56 * maHash(x, y, 11 + i)), ty = Y + C * (.3 + .45 * maHash(x, y, 21 + i)), r = C * (.2 + .08 * maHash(x, y, 31 + i));
+        g.fillStyle = "hsl(30,35%,25%)"; g.fillRect(tx - C * .03, ty + r * .5, C * .06, r * .7);
+        g.fillStyle = `hsl(${105 + 15 * maHash(x, y, 41 + i)},40%,${22 + 8 * maHash(x, y, 51 + i)}%)`; g.beginPath(); g.arc(tx, ty, r, 0, 7); g.fill();
+        g.fillStyle = "rgba(255,255,255,.12)"; g.beginPath(); g.arc(tx - r * .3, ty - r * .3, r * .45, 0, 7); g.fill(); } } }
+    else if (t === "montagne"){ g.fillStyle = `hsl(40,${8 + n * 6}%,${54 + n * 6}%)`; g.fillRect(X, Y, C + .5, C + .5);
+      if (C >= 6){ const cx = X + C * (.45 + n * .1), top = Y + C * .12, base = Y + C * .9;
+        g.fillStyle = "hsl(30,8%,42%)"; g.beginPath(); g.moveTo(X + C * .06, base); g.lineTo(cx, top); g.lineTo(X + C * .94, base); g.closePath(); g.fill();
+        g.fillStyle = "hsl(30,8%,32%)"; g.beginPath(); g.moveTo(cx, top); g.lineTo(X + C * .94, base); g.lineTo(cx + C * .05, base); g.closePath(); g.fill();
+        if (C >= 10){ g.fillStyle = "#f4f1ea"; g.beginPath(); g.moveTo(cx, top); g.lineTo(cx - C * .13, top + C * .2); g.lineTo(cx, top + C * .15); g.lineTo(cx + C * .12, top + C * .2); g.closePath(); g.fill(); } } }
+  }
+}
+/* petit château original : couleur du joueur (plein = off / mixte), contour sombre */
+function maCastle(g, X, Y, C, col, plein, donjon, lettre){
+  const w = C * .9, h = C * .52, l = X + (C - w) / 2, b = Y + C * .92, t = b - h, m = w / 5;
+  g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(X + C / 2, b, w * .55, C * .07, 0, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(l, b); g.lineTo(l, t);
+  for (let i = 0; i < 5; i++){ const xa = l + i * m; if (i % 2 === 0){ g.lineTo(xa, t - C * .12); g.lineTo(xa + m, t - C * .12); g.lineTo(xa + m, t); } else g.lineTo(xa + m, t); }
+  g.lineTo(l + w, b); g.closePath();
+  g.fillStyle = plein ? col : "#f3ead2"; g.fill(); g.strokeStyle = plein ? "#2b2113" : col; g.lineWidth = Math.max(1, C / (plein ? 16 : 9)); g.stroke();
+  if (donjon){ const dw = w * .34, dl = X + C / 2 - dw / 2, dt = t - C * .3; g.fillStyle = plein ? col : "#f3ead2"; g.fillRect(dl, dt, dw, C * .3); g.strokeRect(dl, dt, dw, C * .3);
+    g.fillStyle = "#2b2113"; g.beginPath(); g.moveTo(dl - C * .03, dt); g.lineTo(dl + dw / 2, dt - C * .14); g.lineTo(dl + dw + C * .03, dt); g.closePath(); g.fill(); }
+  if (lettre){ g.fillStyle = plein ? "#fff" : col; g.font = `700 ${Math.floor(C * .32)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lettre, X + C / 2, b - h * .45); }
+  else { g.fillStyle = "#2b2113"; g.beginPath(); g.arc(X + C / 2, b - h * .3, w * .1, Math.PI, 0); g.lineTo(X + C / 2 + w * .1, b); g.lineTo(X + C / 2 - w * .1, b); g.closePath(); g.fill(); }
 }
 function maSide(propOnly){
   const op = ops.find(o => o.id === curOp);
