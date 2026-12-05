@@ -468,6 +468,19 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .czoom{display:grid;gap:3px}.czbtns{display:flex;gap:4px;align-items:center}.czbtns button{width:32px;padding:4px 0;font-weight:700;font-size:16px;line-height:1}
 #cMap.panning{cursor:grabbing}
 .ctool select,.ctool input:not([type=checkbox]):not([type=range]):not([type=file]),.cform select,.cform input,#cAutres{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+/* ---------- carte d'attaque ---------- */
+#maMap{display:block;cursor:pointer;touch-action:none}
+#maMap.panning{cursor:grabbing}
+.ctool #ma-heure,.ctool #ma-goto{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.maprop{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.maprop li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:baseline;padding:6px 8px;border-radius:8px;background:var(--keep-soft);font-size:13px}
+.maprop li.best{box-shadow:inset 0 0 0 2px var(--brass)}
+.maprop .rk{font-family:var(--f-mono);font-weight:700;color:var(--brass)}
+.maprop .tt{font-family:var(--f-mono);font-weight:700;text-align:right}
+.maprop .sub{grid-column:2 / 4;color:var(--muted);font-size:12px}
+.maform{display:grid;gap:8px;margin-top:8px}
+.maform label{display:grid;gap:3px}
+.maform input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 /* ---------- thème « écran du jeu » : parchemin, bleu nuit et or (clair) / bleu nuit et or (sombre) ---------- */
 :root{
   --bg:#d3c29b; --panel:#ece1c5; --ink:#2b2113; --muted:#5c4b2e; --line:#b6a076;
@@ -525,6 +538,7 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
     <div class="vgrp"><span class="glbl">Ensemble</span>
       <button type="button" class="vbtn" role="tab" data-view="binome" aria-selected="false">Binôme</button>
       <button type="button" class="vbtn" role="tab" data-view="attaques" aria-selected="false">Attaques</button>
+      <button type="button" class="vbtn" role="tab" data-view="carteatk" aria-selected="false">Carte d'attaque</button>
       <button type="button" class="vbtn" role="tab" data-view="defense" aria-selected="false">Défense</button>
       <button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et barons</button>
       <button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button>
@@ -814,6 +828,37 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
     <h3 class="h3">Sharestrings à importer</h3>
     <p class="note" style="margin-top:0">Un code par ville de départ et par heure d'arrivée, au format de ta Feuille 7 : coordonnées des cibles, 1 = réelle / 0 = fake, heure et date d'arrivée.</p>
     <div class="shares" id="shareList"></div>
+  </section>
+  </div>
+
+  <div class="view" id="view-carteatk" hidden>
+  <section class="panel" aria-label="Carte d'attaque">
+    <h2>Carte d'attaque</h2>
+    <div class="ctool">
+      <label><span class="lbl">Opération</span><select id="ma-op"></select></label>
+      <label><span class="lbl">Continent</span><select id="ma-cont"></select></label>
+      <div class="czoom"><span class="lbl">Zoom</span><div class="czbtns"><button type="button" id="maZoomOut" aria-label="Dézoomer">−</button><select id="ma-zoom" aria-label="Niveau de zoom"><option value="4">40 %</option><option value="6">60 %</option><option value="9" selected>100 %</option><option value="12">130 %</option><option value="16">180 %</option><option value="22">250 %</option><option value="30">330 %</option><option value="40">450 %</option></select><button type="button" id="maZoomIn" aria-label="Zoomer">+</button></div></div>
+      <label><span class="lbl">Aller à (X:Y)</span><input id="ma-goto" placeholder="251:449" style="width:110px"></label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ma-fond" checked><span class="chint" style="margin:0">Fond (capture)</span></label>
+    </div>
+    <div class="ctool">
+      <label><span class="lbl">Vague de l'opération (facultatif)</span><select id="ma-wave"></select></label>
+      <label><span class="lbl">Unité la plus lente envoyée</span><select id="ma-unit"></select></label>
+      <label><span class="lbl">Arrivée (facultatif)</span><input id="ma-heure" type="time" step="1"></label>
+    </div>
+    <div class="clayout">
+      <div>
+        <div class="cmapbox"><div class="cmapwrap" id="maWrap"><canvas id="maMap" tabindex="0" aria-label="Carte d'attaque : cliquez sur une case"></canvas></div></div>
+        <div class="chover" id="maHover">Survolez la carte pour voir les coordonnées.</div>
+        <p class="chint">Clic : choisir une case · molette : zoomer sur le curseur · glisser : se déplacer. Le fond, le terrain et les villes des autres joueurs viennent de l'onglet Carte et barons.</p>
+        <div class="clegend" id="maLegend"></div>
+      </div>
+      <div class="cside">
+        <section aria-label="Case choisie"><h2>Case choisie</h2><div id="maCell"><p class="chint">Clique une ville ennemie ou une cible sur la carte.</p></div></section>
+        <section aria-label="Villes de départ proposées"><h2>Villes de départ proposées</h2><div id="maProp"><p class="chint">Choisis une case pour voir nos villes les plus proches.</p></div></section>
+        <section aria-label="Cibles de l'opération"><h2>Cibles de l'opération</h2><ul class="clist" id="maList"></ul></section>
+      </div>
+    </div>
   </section>
   </div>
 
@@ -1461,7 +1506,7 @@ $("impApply").addEventListener("click", async () => {
 
 /* ---------- fiches ---------- */
 let fiches = [], currentFiche = null, unsubVilles = null, curView = "fiche", countTxt = "";
-const COMMON_VIEWS = ["maintenant","binome","attaques","defense","carte","plans","c33","outils"];
+const COMMON_VIEWS = ["maintenant","binome","attaques","carteatk","defense","carte","plans","c33","outils"];
 const countStatus = () => COMMON_VIEWS.includes(curView) ? "Enregistré automatiquement" : (countTxt || "Enregistré automatiquement");
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
@@ -1471,10 +1516,11 @@ function renderTabs(){
     || `<span class="note">Aucune fiche : crée la tienne dans Réglages.</span>`;
   const f = fiches.find(x => x.id === currentFiche);
   const common = COMMON_VIEWS.includes(curView);
-  document.querySelector("h1").textContent = common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", defense:"Défense", carte:"Carte et barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages"})[curView] : rv ? "Ravitaillement" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
+  document.querySelector("h1").textContent = common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages"})[curView] : rv ? "Ravitaillement" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
   $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce que tu as à faire, en un coup d'œil." : "Choisis qui tu es en haut à droite pour voir tes ordres.")
     : curView === "binome" ? "Vue commune : équilibre off / def et troupes de tous les joueurs."
     : curView === "attaques" ? "Vue commune : opérations, plan de frappe et envois de chaque joueur."
+    : curView === "carteatk" ? "Vue commune : nos villes et les cibles sur la carte, villes de départ proposées et ajout de cibles au clic."
     : curView === "defense" ? "Vue commune : villes menacées, renforts engagés et ce que chacun doit envoyer."
     : curView === "carte" ? "Vue commune : terrain du continent, cases réservées, villes des autres joueurs et barons envoyés."
     : curView === "plans" ? "Vue commune : vos plans de ville, à coller et recopier dans le jeu."
@@ -1753,7 +1799,7 @@ function renderAttaques(){
       $("planTable").innerHTML = h + `</tbody>`;
     }
   }
-  renderEditor(st); renderEnvois();
+  renderEditor(st); renderEnvois(); renderAtkMap();
 }
 
 function renderEditor(st){
@@ -3088,17 +3134,18 @@ function startAcc(){
 
 /* ---------- vues ---------- */
 function showView(v){
-  if (!["maintenant","fiche","rech","ravit","binome","attaques","defense","carte","plans","c33","outils"].includes(v)) v = "maintenant";
+  if (!["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
   const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
-  curView = v; renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
+  curView = v; renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
   document.querySelectorAll(".vbtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v || ((v === "ravit" || v === "rech") && b.dataset.view === "fiche"))));
-  ["maintenant","fiche","rech","ravit","binome","attaques","defense","carte","plans","c33","outils"].forEach(k => $("view-"+k).hidden = k !== v);
+  ["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","outils"].forEach(k => $("view-"+k).hidden = k !== v);
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
   if (v === "attaques") renderAttaques();
   if (v === "defense") renderDefense();
   if (v === "carte"){ renderCarte(); renderBarons(); }
+  if (v === "carteatk") renderAtkMap();
   if (v === "plans") renderPlans();
   if (v === "c33") renderTc();
   if (v === "maintenant") renderNow();
@@ -3304,7 +3351,7 @@ function drawCarte(){
   drawRulers();
 }
 function renderCarte(){
-  if ($("view-carte").hidden) return;
+  if ($("view-carte").hidden){ renderAtkMap(); return; }
   if (carteCont == null){ let c = 33; try { const s = localStorage.getItem("carteCont"); if (s !== null) c = +s; else { const v = (allCities[moi] || Object.values(allCities).flat())[0]; if (v && v.x !== "" && v.x != null) c = contOf(+v.x, +v.y); } } catch {} setCarteCont(c); return; }
   drawCarte();
   const cm = cityMap(), x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
@@ -3585,6 +3632,188 @@ function renderAge(){
   el.textContent = parts.join(" · "); el.className = "age" + (vieux ? " vieux" : ""); el.hidden = false;
   el.title = vieux ? `Plus de ${ageMax} h : réimporte tes CSV avant de planifier.` : "";
 }
+/* ---------- vue carte d'attaque ----------
+   Reprend le fond, le terrain et les « autres villes » de Carte et barons (même continent affiché), nos villes de toutes
+   les fiches et les cibles de l'opération choisie (la même que dans Attaques). Clic sur une case : ajout comme cible et
+   villes de départ proposées, triées par temps de trajet.
+   Vitesses de base en minutes par case : page Troops du site du jeu (crownofthegods.com/about/troops) ; une armée avance
+   à la vitesse de son unité la plus lente. Recherches de vitesse non comptées. */
+var MA_VIT = {Vanquisher:20, Sorcerer:20, Ranger:20, Triari:20, Priestess:20, Horseman:10, Druid:10, Arbalist:10, Praetor:10, Scout:8, Ram:30, Scorpion:30, Ballista:30, Senator:40};
+var MA_UNITS = [["Ram+Scorpion","Cata (Ram / Scorpion)"],["Vanquisher","Vanquisher (zerk)"],["Sorcerer","Sorcerer"],["Horseman","Horseman"],["Druid","Druid"],["Senator","Senator"],["Scout","Scout"]];
+var maSel = null, maCell = 9, maInit = false;
+function maVit(g){ return Math.max(...unitParts(g).map(t => MA_VIT[t] || 0)); }
+function maUnit(){ return $("ma-unit").value || "Vanquisher"; }
+function maOurCities(){ return fiches.flatMap(f => (allCities[f.id]||[]).filter(c => c.x !== "" && c.x != null && c.y !== "" && c.y != null).map(c => ({c, fid:f.id, x:+c.x, y:+c.y}))); }
+function maTargetIdx(x, y){ return opCibles.findIndex(t => +t.x === x && +t.y === y); }
+function maInitUI(){
+  maInit = true;
+  for (let c = 0; c <= 55; c++){ if (c % 10 > 5) continue; const o = document.createElement("option"); o.value = c; o.textContent = "C" + String(c).padStart(2, "0"); $("ma-cont").appendChild(o); }
+  $("ma-unit").innerHTML = MA_UNITS.map(([g, l]) => `<option value="${g}">${l} · ${maVit(g)} min/case</option>`).join("");
+  try { const u = localStorage.getItem("maUnit"); if (u && MA_UNITS.some(m => m[0] === u)) $("ma-unit").value = u; const z = localStorage.getItem("carteAtkZoom"); if (z) $("ma-zoom").value = z; } catch {}
+  if ($("ma-zoom").selectedIndex < 0) $("ma-zoom").value = "9";
+  $("ma-cont").addEventListener("change", () => { maSel = null; setCarteCont(+$("ma-cont").value); });
+  $("ma-op").addEventListener("change", () => subscribeOp($("ma-op").value || null));
+  $("ma-fond").addEventListener("change", () => maDraw());
+  $("ma-unit").addEventListener("change", () => { try { localStorage.setItem("maUnit", maUnit()); } catch {} $("ma-wave").value = ""; renderAtkMap(); });
+  $("ma-heure").addEventListener("change", () => { $("ma-wave").value = ""; maSide(true); });
+  $("ma-wave").addEventListener("change", () => { const v = opVagues.find(w => w.id === $("ma-wave").value); if (v){
+      let g = unitGame(v.unite); if (g === "Ram" || g === "Scorpion") g = "Ram+Scorpion";
+      if (MA_UNITS.some(m => m[0] === g)) $("ma-unit").value = g;
+      $("ma-heure").value = normT(v.heure); }
+    renderAtkMap(); });
+  $("ma-zoom").addEventListener("change", () => maZoom(0));
+  $("maZoomIn").onclick = () => maZoom(1); $("maZoomOut").onclick = () => maZoom(-1);
+  $("ma-goto").addEventListener("change", () => { const m = $("ma-goto").value.match(/(\d{1,3})\D+(\d{1,3})/); if (m && +m[1] < 600 && +m[2] < 600) maSelect(+m[1], +m[2]); });
+  const cv = $("maMap"), wrap = $("maWrap");
+  const at = ev => { const r = cv.getBoundingClientRect(), lab = 24; const cx = Math.floor((ev.clientX - r.left - lab) / maCell), cy = Math.floor((ev.clientY - r.top - lab) / maCell);
+    if (cx < 0 || cy < 0 || cx > 99 || cy > 99 || carteCont == null) return null; return {x:(carteCont % 10) * 100 + cx, y:Math.floor(carteCont / 10) * 100 + cy}; };
+  let drag = null;
+  cv.addEventListener("contextmenu", ev => ev.preventDefault());
+  cv.addEventListener("pointerdown", ev => { cv.setPointerCapture(ev.pointerId); drag = {x:ev.clientX, y:ev.clientY, sl:wrap.scrollLeft, st:wrap.scrollTop, moved:false, cell:at(ev), btn:ev.button}; });
+  cv.addEventListener("pointermove", ev => {
+    if (drag){ const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (!drag.moved && Math.hypot(dx, dy) > 5){ drag.moved = true; cv.classList.add("panning"); }
+      if (drag.moved){ wrap.scrollLeft = drag.sl - dx; wrap.scrollTop = drag.st - dy; } return; }
+    const c = at(ev); $("maHover").textContent = c ? maDescribe(c.x, c.y) : "Survolez la carte pour voir les coordonnées."; });
+  const stop = ev => { if (drag && !drag.moved && drag.cell && drag.btn === 0 && ev.type === "pointerup") maSelect(drag.cell.x, drag.cell.y, false); drag = null; cv.classList.remove("panning"); };
+  cv.addEventListener("pointerup", stop); cv.addEventListener("pointercancel", stop);
+  wrap.addEventListener("wheel", ev => { ev.preventDefault(); const rc = wrap.getBoundingClientRect(); maZoom(ev.deltaY < 0 ? 1 : -1, ev.clientX - rc.left, ev.clientY - rc.top); }, {passive:false});
+  $("maList").addEventListener("click", e => { const li = e.target.closest("li[data-x]"); if (li) maSelect(+li.dataset.x, +li.dataset.y); });
+}
+function maZoom(dir, mx, my){
+  const sel = $("ma-zoom"), wrap = $("maWrap"), lab = 24, old = maCell;
+  if (dir){ const i = sel.selectedIndex + dir; if (i < 0 || i >= sel.options.length) return; sel.selectedIndex = i; }
+  if (mx == null){ mx = wrap.clientWidth / 2; my = wrap.clientHeight / 2; }
+  const fx = (wrap.scrollLeft + mx - lab) / old, fy = (wrap.scrollTop + my - lab) / old;
+  try { localStorage.setItem("carteAtkZoom", sel.value); } catch {}
+  maDraw(); wrap.scrollLeft = fx * maCell + lab - mx; wrap.scrollTop = fy * maCell + lab - my;
+}
+function maSelect(x, y, scroll = true){
+  const c = contOf(x, y); maSel = {x, y};
+  if (c !== carteCont) setCarteCont(c); else renderAtkMap();
+  if (scroll){ const w = $("maWrap"); w.scrollLeft = 24 + (x % 100) * maCell - w.clientWidth / 2; w.scrollTop = 24 + (y % 100) * maCell - w.clientHeight / 2; }
+}
+function maDescribe(x, y){
+  const k = ck(x, y), ci = cityMap()[k], au = autres.find(a => a.x === x && a.y === y), ti = maTargetIdx(x, y), t = terrain[k];
+  return `${x}:${y}` + (t && TERR[t] ? ` · ${TERR[t].n}` : "") + (ci ? ` · ville de ${ficheNom(ci.fid)} (${ci.name || ""})` : "") + (au ? ` · ${au.name || "autre joueur"}` : "") + (ti >= 0 ? ` · cible n° ${ti + 1}` : "");
+}
+function maProposals(t){
+  const g = maUnit(), vit = maVit(g), tc = contOf(t.x, t.y), st = opStats();
+  const all = maOurCities().filter(o => !(o.x === t.x && o.y === t.y));
+  const same = all.filter(o => contOf(o.x, o.y) === tc);
+  const rows = same.map(o => { const d = dist(o, t), u = o.c.units;
+    return {...o, d, trajet:d * vit, n:u ? unitCount(o.c, g) : null, home:u ? unitParts(g).reduce((s, x) => s + (+((u[x]||{}).home)||0), 0) : null, r:effRole(o.c), used:st.used[o.fid + "/" + o.c.id] || 0}; });
+  const avec = rows.filter(r => r.n > 0).sort((a, b) => a.trajet - b.trajet);
+  const inconnues = rows.filter(r => r.n == null && ["off","mixte"].includes(r.r)).sort((a, b) => a.trajet - b.trajet);
+  return {g, vit, avec, inconnues, autresCont:all.length - same.length};
+}
+function maDepart(trajet){
+  const h = $("ma-heure").value; if (!h) return "";
+  const op = ops.find(o => o.id === curOp), base = new Date(((op && op.date) || "2000-01-10") + "T" + normT(h)), dep = new Date(base - trajet * 60000);
+  if (op && op.date) return hm(dep);
+  const j = Math.round((new Date(base.toDateString()) - new Date(dep.toDateString())) / 864e5);
+  return hhmm(dep.toTimeString().slice(0, 8)) + (j ? ` (J-${j})` : "");
+}
+function maDraw(){
+  const cv = $("maMap"); if (!cv || carteCont == null) return; maCell = +$("ma-zoom").value;
+  const N = 100, lab = 24, dpr = window.devicePixelRatio || 1, W = lab + N * maCell, C = maCell;
+  cv.width = W * dpr; cv.height = W * dpr; cv.style.width = W + "px"; cv.style.height = W + "px";
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
+  const px = x => lab + (x - x0) * C, py = y => lab + (y - y0) * C, inC = (x, y) => x >= x0 && x < x0 + N && y >= y0 && y < y0 + N;
+  g.fillStyle = cvar("--panel"); g.fillRect(0, 0, W, W);
+  const fond = hasFond() && $("ma-fond").checked;
+  if (fond){ g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+    if (fondImg) g.drawImage(fondImg, lab, lab, N * C, N * C);
+    for (const k in fondTiles){ const t = fondTiles[k]; if (!t.img) continue; const [tx, ty] = k.split("_").map(Number); g.drawImage(t.img, lab + tx * 25 * C, lab + ty * 25 * C, 25 * C, 25 * C); } }
+  g.fillStyle = cvar("--muted"); g.font = '11px "IBM Plex Mono", monospace'; g.textAlign = "center"; g.textBaseline = "middle";
+  for (let i = 0; i < N; i += 10){ g.fillText(x0 + i, lab + i * C + C / 2, lab / 2); g.fillText(y0 + i, lab / 2, lab + i * C + C / 2); }
+  g.globalAlpha = fond ? .3 : .55;
+  for (const k in terrain){ if (terrain[k] === "mer" || !TERR[terrain[k]]) continue; const [x, y] = k.split("_").map(Number); if (!inC(x, y)) continue; g.fillStyle = TERR[terrain[k]].c; g.fillRect(px(x), py(y), C, C); }
+  g.globalAlpha = 1;
+  g.strokeStyle = fond ? "rgba(255,255,255,.35)" : cvar("--line");
+  for (let i = 0; i <= N; i++){ const w = i % 10 === 0 ? 1.2 : (C >= 14 ? .5 : 0); if (!w) continue; g.lineWidth = w;
+    g.beginPath(); g.moveTo(lab + i * C + .5, lab); g.lineTo(lab + i * C + .5, W); g.stroke();
+    g.beginPath(); g.moveTo(lab, lab + i * C + .5); g.lineTo(W, lab + i * C + .5); g.stroke(); }
+  const lw = Math.max(1.5, C / 9);
+  autres.forEach(a => { if (!inC(a.x, a.y)) return; g.fillStyle = "rgba(198,40,40,.32)"; g.fillRect(px(a.x), py(a.y), C, C); g.strokeStyle = "#c62828"; g.lineWidth = lw; g.strokeRect(px(a.x) + lw / 2, py(a.y) + lw / 2, C - lw, C - lw); });
+  const prop = maSel && inC(maSel.x, maSel.y) ? maProposals(maSel) : null;
+  if (prop){ const cx = px(maSel.x) + C / 2, cy = py(maSel.y) + C / 2; g.lineWidth = Math.max(1.5, C / 8); g.setLineDash([Math.max(4, C / 2), Math.max(3, C / 3)]);
+    (prop.avec.length ? prop.avec : prop.inconnues).slice(0, 5).forEach(o => { g.strokeStyle = pVar(o.fid); g.beginPath(); g.moveTo(px(o.x) + C / 2, py(o.y) + C / 2); g.lineTo(cx, cy); g.stroke(); });
+    g.setLineDash([]); }
+  const letter = {off:"O", mixte:"M", def:"D", hub:"H", none:""};
+  maOurCities().forEach(o => { if (!inC(o.x, o.y)) return; const r = effRole(o.c), col = pVar(o.fid), plein = r === "off" || r === "mixte";
+    if (plein){ g.fillStyle = col; g.fillRect(px(o.x), py(o.y), C, C); }
+    else { g.fillStyle = fond ? "rgba(255,255,255,.75)" : cvar("--panel"); g.fillRect(px(o.x) + lw, py(o.y) + lw, C - 2 * lw, C - 2 * lw); }
+    g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(o.x) + lw / 2, py(o.y) + lw / 2, C - lw, C - lw);
+    if (C >= 14 && letter[r]){ g.fillStyle = plein ? "#fff" : col; g.font = `700 ${Math.floor(C * .5)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(letter[r], px(o.x) + C / 2, py(o.y) + C / 2 + 1); } });
+  opCibles.forEach((t, i) => { const x = +t.x, y = +t.y; if (!inC(x, y)) return; const cx = px(x) + C / 2, cy = py(y) + C / 2, rr = Math.max(6, C * .62);
+    g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fillStyle = "#c62828"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = Math.max(1.5, C / 10); g.stroke();
+    g.fillStyle = "#fff"; g.font = `700 ${Math.max(9, Math.floor(rr * 1.05))}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(i + 1), cx, cy + 1); });
+  if (maSel && inC(maSel.x, maSel.y)){ g.strokeStyle = cvar("--brass"); g.lineWidth = 3; g.strokeRect(px(maSel.x) - 2, py(maSel.y) - 2, C + 4, C + 4); }
+}
+function maSide(propOnly){
+  const op = ops.find(o => o.id === curOp);
+  if (!propOnly){
+    const box = $("maCell");
+    if (!maSel) box.innerHTML = `<p class="chint">Clique une ville ennemie ou une cible sur la carte.</p>`;
+    else if (!(box.dataset.k === ck(maSel.x, maSel.y) && box.contains(document.activeElement))){
+      const {x, y} = maSel, k = ck(x, y), ci = cityMap()[k], au = autres.find(a => a.x === x && a.y === y), ti = maTargetIdx(x, y), tg = opCibles[ti];
+      let h = `<div class="cinfo"><b>${x}:${y}</b><span class="lbl">Continent C${String(contOf(x, y)).padStart(2, "0")}</span>`;
+      if (ci) h += `<span>Ville de ${pName(ci.fid)} : ${esc(ci.name || "")}</span>`;
+      if (au) h += `<span>Autre joueur : <b style="font-family:inherit;font-size:inherit">${esc(au.name || "ville")}</b></span>`;
+      if (tg) h += `<span><strong>Cible n° ${ti + 1}</strong> de « ${esc(op ? op.nom : "")} » : ${esc(tg.joueur)}${tg.def ? ` · défense repérée : ${esc(tg.def)}` : ""}</span>` + (tg.note ? `<span class="lbl">${esc(tg.note)}</span>` : "");
+      if (!ci && !au && !tg) h += `<span class="chint">Aucune ville connue sur cette case.</span>`;
+      h += `</div>`;
+      if (tg) h += `<div class="crow"><button type="button" data-goto="attaques">Attribuer les vagues dans Attaques →</button></div>`;
+      else if (ci) h += `<p class="chint">C'est une de nos villes : elle ne peut pas être ciblée.</p>`;
+      else if (!db) {}
+      else if (!op) h += `<p class="chint">Choisis une opération en haut (ou crées-en une dans Attaques) pour ajouter des cibles.</p>`;
+      else h += `<div class="maform"><label><span class="lbl">Joueur ciblé</span><input id="ma-tj" maxlength="30" value="${esc(au ? au.name || "" : "")}"></label>
+        <label><span class="lbl">Défense repérée (facultatif)</span><input id="ma-td" maxlength="40" placeholder="ex. Baliste"></label>
+        <label><span class="lbl">Note (facultatif)</span><input id="ma-tn" maxlength="80"></label>
+        <div class="crow"><button type="button" class="primary" id="ma-tadd">Ajouter comme cible de « ${esc(op.nom)} »</button></div></div>`;
+      box.dataset.k = k; box.innerHTML = h;
+      if ($("ma-tadd")) $("ma-tadd").onclick = async () => {
+        const data = {joueur:$("ma-tj").value.trim(), x, y, def:$("ma-td").value.trim(), note:$("ma-tn").value.trim()};
+        if (!data.joueur){ setStatus("Indique le joueur ciblé."); $("ma-tj").focus(); return; }
+        try { await db.collection(opPath("cibles")).add({...data, ordre:Date.now()}); box.dataset.k = ""; maSide(); setStatus(`Cible ajoutée : ${data.joueur} ${x}:${y}`); }
+        catch(err){ setStatus("Cible non enregistrée : " + (err.message || err.code)); } };
+    }
+  }
+  const pb = $("maProp");
+  if (!maSel){ pb.innerHTML = `<p class="chint">Choisis une case pour voir nos villes les plus proches.</p>`; return; }
+  const P = maProposals(maSel), list = P.avec.length ? P.avec : P.inconnues, uName = (MA_UNITS.find(m => m[0] === P.g) || [, P.g])[1];
+  let h = `<p class="chint" style="margin-top:0">${esc(uName)} : ${P.vit} min par case (vitesse de base, sans recherche de vitesse).${$("ma-heure").value ? ` Arrivée ${hhmm(normT($("ma-heure").value))}${op && op.date ? " le " + dDate(op.date) : ""}.` : " Indique une arrivée pour voir l'heure de départ."}</p>`;
+  if (!list.length) h += `<p class="chint">Aucune de nos villes de ce continent n'a ${UNIT_COMBO[P.g] ? "de Ram ni de Scorpion" : "de " + esc(uName)} d'après les imports.</p>`;
+  else {
+    if (!P.avec.length) h += `<p class="chint">Troupes inconnues (pas d'export des troupes importé) : villes off et mixtes classées par trajet.</p>`;
+    h += `<ol class="maprop">` + list.slice(0, 8).map((o, i) => { const dep = maDepart(o.trajet);
+      return `<li class="${i === 0 ? "best" : ""}"><span class="rk">${i + 1}</span><span>${esc(o.c.name || "")} <span class="mono">${o.x}:${o.y}</span> · ${pName(o.fid)}</span><span class="tt">${dureeTxt(o.trajet)}</span>
+        <span class="sub">${o.n != null ? `${fmt(o.n)} ${UNIT_COMBO[P.g] ? "Ram/Scorpion" : esc(P.g)}${o.home != null && o.home < o.n ? ` (dont ${fmt(o.home)} en ville)` : ""} · ` : ""}${o.d.toFixed(1)} cases · ${ROLE_LABEL[o.r]}${o.used ? ` · déjà engagée ${o.used}× dans l'opé` : ""}${dep ? ` · <b>partir avant ${dep}</b>` : ""}</span></li>`; }).join("") + `</ol>`;
+    if (list.length > 8) h += `<p class="chint">+ ${list.length - 8} autre(s) ville(s), plus loin.</p>`;
+  }
+  if (P.autresCont) h += `<p class="chint">${P.autresCont} ville(s) sur d'autres continents non proposée(s) : trajet par la mer, non calculé.</p>`;
+  pb.innerHTML = h;
+}
+function renderAtkMap(){
+  const view = $("view-carteatk"); if (!view || view.hidden) return;
+  if (!maInit) maInitUI();
+  if (carteCont == null){ let c = 33; try { const s = localStorage.getItem("carteCont"); if (s !== null) c = +s; else { const v = (allCities[moi] || Object.values(allCities).flat())[0]; if (v && v.x !== "" && v.x != null) c = contOf(+v.x, +v.y); } } catch {} setCarteCont(c); return; }
+  $("ma-cont").value = carteCont;
+  const opH = ops.length ? `<option value="">— aucune —</option>` + ops.map(o => `<option value="${esc(o.id)}"${o.id === curOp ? " selected" : ""}>${esc(o.nom)}</option>`).join("") : `<option value="">Aucune opération</option>`;
+  if ($("ma-op").dataset.h !== opH){ $("ma-op").innerHTML = opH; $("ma-op").dataset.h = opH; } $("ma-op").value = curOp || "";
+  const wv = $("ma-wave").value, wH = `<option value="">— aucune : je choisis l'unité —</option>` + opVagues.map(v => `<option value="${esc(v.id)}">${VT_LABEL[v.type] || esc(v.type)} · ${esc(UNIT_TEXT[unitGame(v.unite)] || v.unite || "?")} · ${hhmm(v.heure)}${v.prio ? " · prioritaire" : ""}</option>`).join("");
+  if ($("ma-wave").dataset.h !== wH){ $("ma-wave").innerHTML = wH; $("ma-wave").dataset.h = wH; $("ma-wave").value = opVagues.some(v => v.id === wv) ? wv : ""; }
+  $("ma-wave").disabled = !opVagues.length;
+  $("maLegend").innerHTML = fiches.map(f => `<span><i class="csw" style="background:${pCol(f.id)}"></i>${esc(f.nom)} : off / mixte</span><span><i class="csw" style="border:2px solid ${pCol(f.id)}"></i>${esc(f.nom)} : def / hub</span>`).join("")
+    + `<span><i class="csw" style="background:rgba(198,40,40,.32);border:2px solid #c62828"></i>Autre joueur</span><span><i class="csw" style="background:#c62828;border-radius:50%"></i>Cible (numéro)</span><span>- - - Trajets des villes proposées</span>`;
+  const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
+  $("maList").innerHTML = !curOp ? `<li class="chint" style="cursor:default">Aucune opération choisie.</li>`
+    : !opCibles.length ? `<li class="chint" style="cursor:default">Aucune cible : clique une ville ennemie sur la carte.</li>`
+    : opCibles.map((t, i) => { const loin = contOf(+t.x, +t.y) !== carteCont; return `<li data-x="${+t.x}" data-y="${+t.y}"><span><b>${i + 1}.</b> ${esc(t.joueur)} <span class="mono">${t.x}:${t.y}</span></span><span class="lbl">C${String(contOf(+t.x, +t.y)).padStart(2, "0")}${loin ? " · autre continent" : ""}</span></li>`; }).join("");
+  maDraw(); maSide();
+}
+
 setInterval(renderAge, 60000);
 
 /* ---------- boot ---------- */

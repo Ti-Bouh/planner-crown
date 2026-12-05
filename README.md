@@ -5,7 +5,7 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 ## Organisation du planner (`index.html`)
 
 - **Moi** : Maintenant, Mes villes, Début de serveur (`calculs.html`).
-- **Ensemble** : Binôme, Attaques, Défense, Carte et barons, Plans.
+- **Ensemble** : Binôme, Attaques, Carte d'attaque, Défense, Carte et barons, Plans.
 - **⚙ Réglages** : joueurs, import des exports du jeu, poids TS.
 - `index.html#vue` ouvre directement une vue (utilisé par la barre de `calculs.html`).
 - Toutes les listes suivent le même en-tête : titre, case « Voir les terminé(e)s », bouton « + … » qui ouvre le
@@ -36,6 +36,16 @@ Ligne « Voir la fiche de » : Tous, une fiche par joueur, puis deux sous-onglet
   joue contre le siège) et foi des dieux Naera, Vexemis, Cyndros, Ylanna, commune à l'alliance (`reglages/foi`).
   Bonus = 0/1/3/6/10/15/20/25/30/35/40/45/50 % selon le niveau + 0,5 % par point de foi du dieu de l'unité
   (d'après les scripts de joueurs GFunky et Dfunky ; table confirmée par les recherches de durabilité du jeu).
+
+### Carte d'attaque
+Vue `#carteatk`. Même continent, fond, terrain et « autres villes » que Carte et barons (pas de nouvelle collection) ;
+même opération que Attaques (`curOp`). Affiche nos villes de toutes les fiches (pleines = off / mixte, cadre = def / hub),
+les villes des autres joueurs (rouge) et les cibles numérotées de l'opération. Clic sur une case : fiche de la case,
+ajout comme cible (`operations/{op}/cibles`, joueur prérempli depuis les autres villes), et villes de départ proposées
+du même continent, triées par temps de trajet pour l'unité la plus lente choisie (ou celle d'une vague de l'opération),
+avec « partir avant » si une arrivée est indiquée. Vitesses de base en minutes par case (page Troops du site du jeu) :
+Scout 8 ; Horseman, Druid, Arbalist, Praetor 10 ; Vanquisher, Sorcerer, Ranger, Triari, Priestess 20 ; Ram, Scorpion,
+Ballista 30 ; Senator 40. Recherches de vitesse et trajets par la mer non calculés.
 
 ### Défense
 - Composition de l'attaque (facultative : Vanquisher, Cavalier, Sorcière, Druide, Bélier, Scorpion, Navire) dans
