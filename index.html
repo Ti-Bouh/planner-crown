@@ -852,7 +852,7 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
         <label class="field"><span class="lbl">Pseudo</span><input id="mem-nom" maxlength="30" placeholder="ex. dect" list="memNoms"></label>
         <datalist id="memNoms"></datalist>
       </div>
-      <label class="field" style="margin-top:8px"><span class="lbl">Châteaux : un par ligne, « X:Y troupe nombre nom ». Sans coordonnées : « nom troupe nombre », ou laisse vide</span>
+      <label class="field" style="margin-top:8px"><span class="lbl">Châteaux : un par ligne, « X:Y troupe nombre nom ». Sans coordonnées : « nom troupe nombre », ou laisse vide. Tu peux aussi coller la liste du jeu (Number · Troop · TS Amount)</span>
         <textarea id="mem-villes" rows="5" class="manote" style="font-family:var(--f-mono);font-size:12.5px" placeholder="251:449 Vanquisher 100000
 253:447 Horseman 50000 Château nord
 C11_A_002 Vanquisher 90000   (coordonnées inconnues)
@@ -4222,7 +4222,7 @@ function maImportReports(reports){
 var maPending = null, maSheets = [];
 const maNorm = v => String(v ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const MA_UNIT_ALIAS = {zerk:"Vanquisher", zerks:"Vanquisher", vanq:"Vanquisher", vanquisher:"Vanquisher", sorcerer:"Sorcerer", sorciere:"Sorcerer", sorc:"Sorcerer", mage:"Sorcerer", ranger:"Ranger", triari:"Triari", triaire:"Triari", tri:"Triari",
-  priestess:"Priestess", pretresse:"Priestess", priest:"Priestess", horseman:"Horseman", cavalier:"Horseman", cava:"Horseman", druid:"Druid", druide:"Druid", arbalist:"Arbalist", arbaletrier:"Arbalist", arb:"Arbalist", praetor:"Praetor", pretorien:"Praetor", pret:"Praetor",
+  priestess:"Priestess", pretresse:"Priestess", priest:"Priestess", horseman:"Horseman", horsemen:"Horseman", horsemans:"Horseman", cavalier:"Horseman", cavaliers:"Horseman", triarii:"Triari", ballistae:"Ballista", priestesse:"Priestess", cava:"Horseman", druid:"Druid", druide:"Druid", arbalist:"Arbalist", arbaletrier:"Arbalist", arb:"Arbalist", praetor:"Praetor", pretorien:"Praetor", pret:"Praetor",
   scout:"Scout", eclaireur:"Scout", ram:"Ram", belier:"Ram", scorpion:"Scorpion", scorp:"Scorpion", ballista:"Ballista", baliste:"Ballista", guard:"Guard", garde:"Guard", senator:"Senator", senateur:"Senator", baron:"Senator",
   galley:"Galley", galere:"Galley", stinger:"Stinger", warship:"Warship", ws:"Warship", naviredeguerre:"Warship"};
 function maUnits(v){ if (Array.isArray(v)) v = v.join(","); const out = [];
@@ -4502,7 +4502,12 @@ async function memSave(group){
       const units = {...(old.units || {}), ...v.units}, troops = Object.keys(units).filter(t => (units[t] || {}).total > 0);
       const {id:_oid, ...keep} = old;
       await db.doc(`fiches/${id}/villes/${k}`).set({...keep, name:v.name || old.name || `${v.x}:${v.y}`, x:v.x, y:v.y, units, troops, troopSource:"Membres de l'alliance", majMembre:new Date().toISOString()}); nv++; } }
-  return {nf, nv};
+  let del = 0;
+  for (const p of group.players){ const f = memFicheOf(p.nom); if (!f || p.villes["sans-chateau-a-preciser"]) continue;
+    const ph = (allCities[f.id] || []).find(c => c.id === "sans-chateau-a-preciser");
+    const used = Object.values(opAff || {}).some(a => a && a.fiche === f.id && a.villeId === "sans-chateau-a-preciser");
+    if (ph && !Object.values(ph.units || {}).some(u => (u || {}).total > 0) && !used){ try { await db.doc(`fiches/${f.id}/villes/sans-chateau-a-preciser`).delete(); del++; } catch {} } }
+  return {nf, nv, del};
 }
 function memPrevHtml(g){
   if (!g.players.length && !g.skipped.length) return "Aucune ligne reconnue : vérifie les colonnes Player, Coordonnées, Troupes, Nombre.";
@@ -4520,6 +4525,19 @@ function memRowsToLines(rows){
     let n = cn >= 0 ? r[cn] : ""; if (!memNum(n) && cts >= 0){ const t = memTroop(r[ct]), ts = memNum(r[cts]); n = t ? Math.round(ts / ((typeof tsW !== "undefined" && tsW[t]) || (["Horseman","Scout","Praetor","Druid","Arbalist"].includes(t) ? 2 : 1))) : 0; }
     return {joueur:j, xy:r[cx], troupe:r[ct], nombre:n, nom:cv >= 0 ? r[cv] : ""}; });
 }
+/* liste copiée depuis le jeu : « Number of castles is '12' » puis Number / Troop / TS Amount, souvent une valeur par ligne */
+function memGameBlock(txt){
+  const raw = String(txt || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const head = raw.some(l => /ts\s*amount|number of castles/i.test(l));
+  const tok = raw.filter(l => !/ts\s*amount|number of castles|^number\b/i.test(l)).flatMap(l => l.split(/\t+/)).map(t => t.trim()).filter(Boolean);
+  const single = tok.every(t => memTroop(t) || /^\d[\d\s.,]*k?$/i.test(t));
+  if (!head && !single) return null;
+  const out = [];
+  for (let i = 0; i < tok.length; i++){ const t = memTroop(tok[i]); if (!t || i + 1 >= tok.length || !/^\d[\d\s.,]*k?$/i.test(tok[i + 1])) continue;
+    const ts = memNum(tok[i + 1]), num = i > 0 && /^\d{1,3}$/.test(tok[i - 1]) ? +tok[i - 1] : out.length + 1;
+    out.push({num, troupe:t, ts, nombre:Math.round(ts / ((tsW && tsW[t]) || TS_DEFAULT[t] || 1))}); i++; }
+  return out.length ? out : null;
+}
 let memPending = null;
 function memShow(g){ memPending = g; $("memPrev").innerHTML = memPrevHtml(g); $("mem-save").hidden = !g.players.length; }
 function renderMembres(){
@@ -4530,14 +4548,16 @@ function renderMembres(){
 }
 $("mem-add").addEventListener("click", async () => {
   const nom = $("mem-nom").value.trim(); if (!nom){ $("mem-addInfo").textContent = "Indique le pseudo."; return; }
-  const lines = $("mem-villes").value.split(/\r?\n/).filter(l => l.trim()).map(l => { const xy = memXY(l), rest = xy ? l.replace(/\(?\d{1,3}\s*[:;,\s]\s*\d{1,3}\)?/, " ") : l;
+  const blk = memGameBlock($("mem-villes").value);
+  const lines = blk ? blk.map(b => ({joueur:nom, xy:"", troupe:b.troupe, nombre:b.nombre, nom:`Château ${b.num} (${b.troupe})`}))
+   : $("mem-villes").value.split(/\r?\n/).filter(l => l.trim()).map(l => { const xy = memXY(l), rest = xy ? l.replace(/\(?\d{1,3}\s*[:;,\s]\s*\d{1,3}\)?/, " ") : l;
     let troupe = "", nombre = ""; const left = [];
     rest.trim().split(/\s+/).forEach(w => { if (!troupe && memTroop(w)) troupe = w; else if (!nombre && /^\d[\d.,]*k?$/i.test(w)) nombre = w; else left.push(w); });
     return {joueur:nom, xy:xy ? xy.x + ":" + xy.y : "", troupe, nombre, nom:left.join(" ")}; });
   if (!lines.length) lines.push({joueur:nom, xy:""});
   const g = memGroup(lines);
   if (!g.players.length){ try { await memSave({players:[{nom, villes:{}}]}); $("mem-addInfo").textContent = `${nom} ajouté, sans château : ajoute ses coordonnées pour pouvoir lui attribuer des attaques.`; } catch(e){ $("mem-addInfo").textContent = "Non enregistré : " + (e.message || e.code); } return; }
-  try { const r = await memSave(g); const sans = Object.values(g.players[0].villes).filter(v => v.sans).length; $("mem-addInfo").textContent = `${nom} : ${r.nv} château(x) enregistré(s)` + (sans ? `, dont ${sans} sans coordonnées (pas de calcul de trajet tant qu'elles manquent).` : "."); $("mem-villes").value = ""; setStatus(`Membre ${nom} enregistré.`); }
+  try { const r = await memSave(g); const sans = Object.values(g.players[0].villes).filter(v => v.sans).length; $("mem-addInfo").textContent = (blk ? `Liste du jeu reconnue (TS converti en nombre d'unités). ` : "") + `${nom} : ${r.nv} château(x) enregistré(s)` + (sans ? `, dont ${sans} sans coordonnées (pas de calcul de trajet tant qu'elles manquent).` : ".") + (r.del ? ` Ancien « Château à préciser » vide retiré.` : ""); $("mem-villes").value = ""; setStatus(`Membre ${nom} enregistré.`); }
   catch(e){ $("mem-addInfo").textContent = "Non enregistré : " + (e.message || e.code); }
 });
 $("mem-file").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; memShow(memGroup(memRowsToLines(maParseCsvText(await f.text())))); e.target.value = ""; });
