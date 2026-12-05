@@ -846,7 +846,7 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
         </form>
       </details>
     </div>
-    <details class="madet" id="tilePanel" open><summary>Châteaux à glisser dans le plan</summary>
+    <details class="madet" id="tilePanel" open><summary>Châteaux off à glisser dans le plan</summary>
       <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;margin:6px 0">
         <label class="field w-sel"><span class="lbl">Joueur</span><select id="tl-fiche"></select></label>
         <label class="field w-sel"><span class="lbl">Continent</span><select id="tl-cont"></select></label>
@@ -1909,6 +1909,7 @@ function renderTiles(st){
     if (fC === "cibles" && conts.length && hasXY(x) && !conts.includes(contOf(+x.x, +x.y))) return false;
     if (fC !== "" && fC !== "cibles" && (!hasXY(x) || contOf(+x.x, +x.y) !== +fC)) return false;
     if (fU && !has(x, fU)) return false;
+    if (!["off", "mixte"].includes(effRole(x))) return false;   /* tuiles : villes off seulement (les def, hubs et villes vides ne servent pas à attaquer) */
     return x.units ? Object.entries(x.units).some(([t, u]) => t !== "Guard" && +((u || {}).total) > 0) : (x.troops || []).some(t => t !== "Guard"); });
   const html = list.length ? list.map(({f, x}) => { const n = st.used[f.id + "/" + x.id] || 0;
     return `<div class="tile${n ? " used" : ""}" draggable="true" data-tile="${esc(f.id)}|${esc(x.id)}" style="--tc:${pCol(f.id)}" title="${esc(x.name)} · ${esc(troopTxt(x, 6))}"><b>${esc(f.nom)}</b> <span class="tt">${hasXY(x) ? x.x + ":" + x.y : esc(x.name)}</span><br><span>${esc(troopTypes(x))}</span>${n ? `<br><span class="tu">déjà ${n}×</span>` : ""}</div>`; }).join("")
