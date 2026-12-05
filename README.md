@@ -77,6 +77,11 @@ compris s'il part), trajet, aller-retour, départ au plus tard, retour en ville,
 frappe, occupée = même type de troupe déjà engagé sur un créneau départ→retour qui se chevauche, trop tard, autre
 continent). « Programmer » crée au besoin la cible et la vague puis l'affectation ; « Refrapper dès … » propose l'arrivée la
 plus tôt pour une frappe suivante après retour. Retour supposé à la même vitesse qu'à l'aller (à vérifier en jeu).
+Membres de l'alliance (Attaques, volet au-dessus d'« Envois par joueur ») : ajout d'un joueur sans fiche, à la main
+(pseudo + un château par ligne « X:Y troupe nombre [nom] ») ou par import CSV / Google Sheet au format Player · Coordonnées ·
+Troupes · Nombre (TS à défaut de Nombre). Crée une fiche marquée `membre: true` et ses villes (`fiches/{id}/villes/{x-y}`,
+unités home = total = nombre) ; un joueur déjà existant est complété. Les lignes sans X:Y sont signalées et ignorées.
+Les membres apparaissent dans le choix des villes du plan et ont chacun leur fichier texte.
 Message en jeu (Attaques › Envois par joueur) : « Message en jeu (.txt) » pour le joueur choisi, « Un fichier par joueur
 (.zip) » (JSZip chargé à la demande depuis jsDelivr, sinon un téléchargement par joueur) et aperçu copiable. Chaque fichier
 ne contient que les envois du joueur : départ au plus tard (arrondi à la minute inférieure), ville de départ, type, unité,

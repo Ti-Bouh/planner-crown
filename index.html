@@ -844,6 +844,33 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
     <div class="editor" id="cellEditor" hidden></div>
   </section>
 
+  <section class="panel" aria-label="Membres de l'alliance">
+    <div class="toolbar"><h2 style="margin:0">Membres de l'alliance</h2></div>
+    <p class="note" style="margin-top:0">Ajoute les joueurs de l'alliance qui n'ont pas de fiche sur le site, avec leurs châteaux. Ils apparaissent ensuite dans le plan (choix de la ville de départ) et dans « Envois par joueur » : chacun reçoit son propre fichier texte, avec uniquement ses attaques.</p>
+    <details class="madet" id="memAddPanel" open><summary>Ajouter un joueur à la main</summary>
+      <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
+        <label class="field"><span class="lbl">Pseudo</span><input id="mem-nom" maxlength="30" placeholder="ex. dect" list="memNoms"></label>
+        <datalist id="memNoms"></datalist>
+      </div>
+      <label class="field" style="margin-top:8px"><span class="lbl">Châteaux : un par ligne, « X:Y troupe nombre » (le nom de la ville peut suivre)</span>
+        <textarea id="mem-villes" rows="5" class="manote" style="font-family:var(--f-mono);font-size:12.5px" placeholder="251:449 Vanquisher 100000
+253:447 Horseman 50000 Château nord
+255:450 Praetor 3965"></textarea></label>
+      <div class="crow"><button type="button" class="primary" id="mem-add">Ajouter / mettre à jour</button><span class="chint" id="mem-addInfo"></span></div>
+    </details>
+    <details class="madet" id="memImpPanel"><summary>Importer depuis le Google Sheet ou un CSV (Player · Coordonnées · Troupes · Nombre)</summary>
+      <p class="chint">Une ligne par château et par troupe. Colonnes reconnues : Player / Joueur, Coordonnées (X:Y), Troupes, Nombre (à défaut, TS). Les lignes sans coordonnées X:Y sont signalées et ignorées. Pour un Google Sheet : partage « Tous les utilisateurs disposant du lien » en lecteur.</p>
+      <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
+        <label class="field"><span class="lbl">Fichier CSV</span><input type="file" id="mem-file" accept=".csv,.txt,text/csv"></label>
+        <label class="field" style="flex:1;min-width:260px"><span class="lbl">ou lien du Google Sheet</span><input id="mem-sheet" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+        <button type="button" id="mem-sheetGo">Lire le Sheet</button>
+      </div>
+      <div id="memPrev" class="chint" style="margin-top:8px"></div>
+      <div class="crow"><button type="button" class="primary" id="mem-save" hidden>Enregistrer ces joueurs</button></div>
+    </details>
+    <div id="memList" class="chint" style="margin-top:10px"></div>
+  </section>
+
   <section class="panel" aria-label="Envois par joueur">
     <div class="toolbar">
       <h2 style="margin:0"><span class="step">3</span>Envois par joueur</h2>
@@ -1762,7 +1789,7 @@ let objTimer = null;
 }));
 function syncFicheSubs(){
   fiches.forEach(f => { if (subsFiche[f.id]) return;
-    subsFiche[f.id] = db.collection(`fiches/${f.id}/villes`).onSnapshot(snap => { allCities[f.id] = snap.docs.map(d => ({id:d.id, ...d.data()})); renderBinome(); renderAttaques(); renderDefense(); renderWelcome(); if (isAll()) render(); renderCarte(); if (curView === "ravit") renderRavit(); if (curView === "c33") renderTc(); }, () => {}); });
+    subsFiche[f.id] = db.collection(`fiches/${f.id}/villes`).onSnapshot(snap => { allCities[f.id] = snap.docs.map(d => ({id:d.id, ...d.data()})); renderBinome(); renderAttaques(); renderDefense(); renderWelcome(); if (isAll()) render(); renderCarte(); if (curView === "ravit") renderRavit(); if (curView === "c33") renderTc(); renderMembres(); }, () => {}); });
   renderBinome();
 }
 
@@ -4417,6 +4444,79 @@ $("env-msgall").addEventListener("click", async () => {
     setStatus(`${who.length} fichier(s) : un par joueur.`); }
   catch { who.forEach((f, i) => setTimeout(() => msgDownload(msgFile(f.id), msgText(f.id)), i * 400)); setStatus(`${who.length} fichier(s) téléchargé(s) un par un.`); }
 });
+/* ---------- membres de l'alliance sans fiche : pseudo + châteaux (X:Y, troupe, nombre) → fiche « membre » et ses villes ---------- */
+function memNum(v){ let t = String(v ?? "").toLowerCase().replace(/\s| | /g, ""); const k = /k$/.test(t); t = t.replace(/k$/, "");
+  if (/^\d{1,3}([.,]\d{3})+$/.test(t)) t = t.replace(/[.,]/g, ""); else t = t.replace(",", ".");
+  const n = parseFloat(t); return isNaN(n) ? 0 : Math.round(k ? n * 1000 : n); }
+function memXY(v){ const m = String(v ?? "").match(/(\d{1,3})\s*[:;,\s]\s*(\d{1,3})/); return m && +m[1] < 600 && +m[2] < 600 ? {x:+m[1], y:+m[2]} : null; }
+function memTroop(v){ return maUnits(v)[0] || ""; }
+/* regroupe des lignes {joueur, xy, troupe, nombre, nom} par joueur puis par château */
+function memGroup(lines){ const players = {}, skipped = [];
+  lines.forEach(l => { const nom = String(l.joueur || "").trim(); if (!nom) return;
+    const xy = memXY(l.xy); if (!xy){ skipped.push(`${nom} · ${l.xy || "sans coordonnées"}`); return; }
+    const p = players[nom.toLowerCase()] ||= {nom, villes:{}}, k = xy.x + "-" + xy.y, v = p.villes[k] ||= {x:xy.x, y:xy.y, name:"", units:{}};
+    if (l.nom && !v.name) v.name = String(l.nom).trim();
+    const t = memTroop(l.troupe), n = memNum(l.nombre); if (t && n > 0){ const u = v.units[t] ||= {home:0, total:0}; u.home += n; u.total += n; } });
+  return {players:Object.values(players), skipped}; }
+function memFicheOf(nom){ const n = nom.trim().toLowerCase(); return fiches.find(f => String(f.nom).trim().toLowerCase() === n || f.id === n); }
+async function memSave(group){
+  if (!db) throw new Error("base indisponible");
+  let nf = 0, nv = 0;
+  for (const p of group.players){
+    let f = memFicheOf(p.nom), id = f && f.id;
+    if (!id){ const slug = p.nom.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "joueur";
+      id = fiches.some(x => x.id === slug) ? slug + "-" + Math.random().toString(36).slice(2, 6) : slug;
+      await db.doc("fiches/" + id).set({nom:p.nom, creeLe:new Date().toISOString(), membre:true}); nf++; }
+    for (const k in p.villes){ const v = p.villes[k], old = (allCities[id] || []).find(c => c.id === k) || {};
+      const units = {...(old.units || {}), ...v.units}, troops = Object.keys(units).filter(t => (units[t] || {}).total > 0);
+      const {id:_oid, ...keep} = old;
+      await db.doc(`fiches/${id}/villes/${k}`).set({...keep, name:v.name || old.name || `${v.x}:${v.y}`, x:v.x, y:v.y, units, troops, troopSource:"Membres de l'alliance", majMembre:new Date().toISOString()}); nv++; } }
+  return {nf, nv};
+}
+function memPrevHtml(g){
+  if (!g.players.length && !g.skipped.length) return "Aucune ligne reconnue : vérifie les colonnes Player, Coordonnées, Troupes, Nombre.";
+  const tot = p => Object.values(p.villes).reduce((s, v) => s + Object.values(v.units).reduce((a, u) => a + u.total, 0), 0);
+  return `<b>${g.players.length} joueur(s)</b> : ` + g.players.map(p => `${esc(p.nom)}${memFicheOf(p.nom) ? "" : " (nouveau)"} · ${Object.keys(p.villes).length} château(x) · ${fmt(tot(p))} unités`).join(" ; ")
+    + (g.skipped.length ? `<br><span style="color:var(--danger,#b3261e)">${g.skipped.length} ligne(s) ignorée(s), coordonnées X:Y manquantes :</span> ${g.skipped.slice(0, 12).map(esc).join(", ")}${g.skipped.length > 12 ? "…" : ""}` : ""); }
+function memRowsToLines(rows){
+  const norm = s => maNorm(s), hi = rows.findIndex(r => r.some(c => ["player","joueur","pseudo"].includes(norm(c))));
+  if (hi < 0) return [];
+  const h = rows[hi].map(norm), col = names => h.findIndex(c => names.includes(c));
+  const cj = col(["player","joueur","pseudo"]), cx = col(["coordonnees","coordonnee","coords","coord","xy","location","position"]), ct = col(["troupes","troupe","troops","troop","unite","unites","unit","type"]),
+        cn = col(["nombre","number","nb","quantite","count","total"]), cts = col(["ts","tsespacedetroupes","espacedetroupes"]), cv = col(["ville","city","nom","name","nomville"]);
+  let last = "";
+  return rows.slice(hi + 1).map(r => { const j = String(r[cj] ?? "").trim() || last; last = j;
+    let n = cn >= 0 ? r[cn] : ""; if (!memNum(n) && cts >= 0){ const t = memTroop(r[ct]), ts = memNum(r[cts]); n = t ? Math.round(ts / ((typeof tsW !== "undefined" && tsW[t]) || (["Horseman","Scout","Praetor","Druid","Arbalist"].includes(t) ? 2 : 1))) : 0; }
+    return {joueur:j, xy:r[cx], troupe:r[ct], nombre:n, nom:cv >= 0 ? r[cv] : ""}; });
+}
+let memPending = null;
+function memShow(g){ memPending = g; $("memPrev").innerHTML = memPrevHtml(g); $("mem-save").hidden = !g.players.length; }
+function renderMembres(){
+  if (!$("memList")) return;
+  $("memNoms").innerHTML = fiches.map(f => `<option value="${esc(f.nom)}">`).join("");
+  const mem = fiches.filter(f => f.membre);
+  $("memList").innerHTML = mem.length ? "<b>Membres ajoutés :</b> " + mem.map(f => `${esc(f.nom)} · ${(allCities[f.id] || []).length} château(x)`).join(" ; ") + ". Pour retirer un joueur : bouton « Supprimer » de sa fiche dans Planner des villes." : "";
+}
+$("mem-add").addEventListener("click", async () => {
+  const nom = $("mem-nom").value.trim(); if (!nom){ $("mem-addInfo").textContent = "Indique le pseudo."; return; }
+  const lines = $("mem-villes").value.split(/\r?\n/).filter(l => l.trim()).map(l => { const xy = memXY(l), rest = l.replace(/^\s*\(?\d{1,3}\s*[:;,\s]\s*\d{1,3}\)?\s*/, "");
+    const m = rest.match(/^([A-Za-zÀ-ÿ'’]+)\s+([\d\s.,]+k?)\s*(.*)$/i); return {joueur:nom, xy:xy ? xy.x + ":" + xy.y : l, troupe:m ? m[1] : "", nombre:m ? m[2] : "", nom:m ? m[3] : rest}; });
+  if (!lines.length && !memFicheOf(nom)) lines.push({joueur:nom, xy:""});
+  const g = memGroup(lines);
+  if (!g.players.length && !memFicheOf(nom)){ try { await memSave({players:[{nom, villes:{}}]}); $("mem-addInfo").textContent = `${nom} ajouté, sans château : ajoute ses coordonnées pour pouvoir lui attribuer des attaques.`; } catch(e){ $("mem-addInfo").textContent = "Non enregistré : " + (e.message || e.code); } return; }
+  try { const r = await memSave(g); $("mem-addInfo").textContent = `${nom} : ${r.nv} château(x) enregistré(s).` + (g.skipped.length ? ` Ligne(s) ignorée(s) faute de X:Y : ${g.skipped.join(", ")}.` : ""); $("mem-villes").value = ""; setStatus(`Membre ${nom} enregistré.`); }
+  catch(e){ $("mem-addInfo").textContent = "Non enregistré : " + (e.message || e.code); }
+});
+$("mem-file").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; memShow(memGroup(memRowsToLines(maParseCsvText(await f.text())))); e.target.value = ""; });
+$("mem-sheetGo").addEventListener("click", async () => { const url = maSheetCsvUrl($("mem-sheet").value);
+  if (!url){ $("memPrev").textContent = "Lien non reconnu : copie l'adresse du Google Sheet (docs.google.com/spreadsheets/d/…)."; return; }
+  $("memPrev").textContent = "Lecture du Google Sheet…";
+  try { const r = await fetch(url), txt = await r.text(); if (!r.ok || /^\s*<(!doctype|html)/i.test(txt)) throw 0; memShow(memGroup(memRowsToLines(maParseCsvText(txt)))); }
+  catch { $("memPrev").textContent = "Lecture impossible : vérifie le partage du Sheet (« Tous les utilisateurs disposant du lien », lecteur) et que l'onglet Troupes est celui ouvert dans le lien."; } });
+$("mem-save").addEventListener("click", async () => { if (!memPending) return; $("mem-save").disabled = true;
+  try { const r = await memSave(memPending); setStatus(`${memPending.players.length} joueur(s) enregistré(s) : ${r.nf} nouvelle(s) fiche(s), ${r.nv} château(x).`); $("memPrev").textContent = `Enregistré : ${r.nv} château(x), ${r.nf} nouveau(x) joueur(s).`; $("mem-save").hidden = true; memPending = null; }
+  catch(e){ setStatus("Import non enregistré : " + (e.message || e.code)); }
+  $("mem-save").disabled = false; });
 $("msgCopy").addEventListener("click", async () => { const txt = $("msgText").value; try { await navigator.clipboard.writeText(txt); setStatus("Message copié."); } catch { $("msgText").select(); setStatus("Sélectionne le texte et copie-le avec Ctrl+C."); } });
 
 setInterval(renderAge, 60000);
@@ -4432,7 +4532,8 @@ buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); rende
     if (document.activeElement?.id !== "obj-pct") $("obj-pct").value = objectif.pct; if (document.activeElement?.id !== "obj-ts") $("obj-ts").value = objectif.ts || ""; renderBinome(); } }, () => {});
   startAttaques(); startDefense(); startBarons(); startCarte(); startSuggestions(); startPlans(); startTc(); startAcc();
   db.collection("fiches").orderBy("creeLe").onSnapshot(snap => {
-    fiches = snap.docs.map(d => ({id:d.id, nom:d.data().nom || d.id, importVilles:d.data().importVilles || "", importTroupes:d.data().importTroupes || "", recherches:d.data().recherches || {}, durabilite:d.data().durabilite || {}}));
+    fiches = snap.docs.map(d => ({id:d.id, nom:d.data().nom || d.id, importVilles:d.data().importVilles || "", importTroupes:d.data().importTroupes || "", recherches:d.data().recherches || {}, durabilite:d.data().durabilite || {}, membre:!!d.data().membre}));
+    renderMembres();
     renderAge(); renderRech(); renderDefense();
     let want = currentFiche; if (!want){ try { want = moi || localStorage.getItem("ficheActive"); } catch {} }
     renderMe();
