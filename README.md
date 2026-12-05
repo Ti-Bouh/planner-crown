@@ -94,6 +94,10 @@ l'éditeur de case et dans la fenêtre « Attaquer ». Case « Toutes les villes
 Vague qui demande une troupe précise (Ram / Scorpion, Sorcerer, Vanquisher, Horseman…) : l'éditeur ne propose que les
 villes qui ont cette troupe ; « Toutes les
 villes » lève aussi ce filtre et indique combien de villes sont cachées.
+Tuiles à glisser (Attaques, au-dessus du plan) : une tuile par château (joueur, coordonnées, types de troupes, « déjà n× »),
+filtres joueur / continent (par défaut ceux des cibles) / troupe ; glisser-déposer sur une case du plan crée
+l'affectation, ou ajoute un joueur suivant si la case est prise. Avertit si le château n'a pas l'unité de la vague
+ou arrive trop tard. Glisser-déposer à la souris (ordinateur).
 Plusieurs joueurs par case : lien « + joueur » sous une case attribuée (même cible, même vague). Le 1er envoi garde
 la clé `cible__vague`, les suivants `cible__vague__2`, `__3`… Chaque joueur ne voit que ses envois dans son message ;
 « Attribuer » sur la carte et « Attaquer » ajoutent un joueur au lieu de remplacer celui déjà inscrit.
