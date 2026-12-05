@@ -85,6 +85,10 @@ château en reçoit un) : on peut lui attribuer des attaques, sans calcul de tra
 jeu qu'il arrive à temps. Quand ses X:Y sont donnés plus tard avec le même nom, le même château est complété (les
 attaques déjà attribuées restent liées).
 Les membres apparaissent dans le choix des villes du plan et ont chacun leur fichier texte.
+Sénateur (éditeur de case du plan) : case « + Sénateur », nombre et heure d'arrivée, par défaut 1 s après la frappe
+(10:00:00 → 10:00:01, `SEN_DELAI`). Le sénateur part de la même ville, en envoi séparé (40 min/case) : ligne à part dans
+Envois par joueur, dans le message en jeu (avec son heure de départ) et son propre code à importer. Champs `sen`, `senN`,
+`senH` de l'affectation ; « Attaquer » sur la carte coche la case quand un sénateur est envoyé.
 Message en jeu (Attaques › Envois par joueur) : « Message en jeu (.txt) » pour le joueur choisi, « Un fichier par joueur
 (.zip) » (JSZip chargé à la demande depuis jsDelivr, sinon un téléchargement par joueur) et aperçu copiable. Chaque fichier
 ne contient que les envois du joueur : départ au plus tard (arrondi à la minute inférieure), ville de départ, type, unité,
