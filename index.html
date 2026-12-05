@@ -875,6 +875,7 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
       <label><span class="lbl">Continent</span><select id="ma-cont"></select></label>
       <div class="czoom"><span class="lbl">Zoom</span><div class="czbtns"><button type="button" id="maZoomOut" aria-label="Dézoomer">−</button><select id="ma-zoom" aria-label="Niveau de zoom"><option value="4">40 %</option><option value="6">60 %</option><option value="9" selected>100 %</option><option value="12">130 %</option><option value="16">180 %</option><option value="22">250 %</option><option value="30">330 %</option><option value="40">450 %</option></select><button type="button" id="maZoomIn" aria-label="Zoomer">+</button></div></div>
       <label><span class="lbl">Aller à (X:Y)</span><input id="ma-goto" placeholder="251:449" style="width:110px"></label>
+      <label style="display:flex;gap:6px;align-items:center" title="Fond dessiné à partir de la carte du monde (fichier Tiled) : côtes, rivières, lacs, forêts, collines et montagnes à leur vraie place"><input type="checkbox" id="ma-relief" checked><span class="chint" style="margin:0">Relief du monde</span></label>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ma-style" checked><span class="chint" style="margin:0">Carte dessinée</span></label>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ma-fond" checked><span class="chint" style="margin:0">Fond (capture)</span></label>
     </div>
@@ -3758,6 +3759,8 @@ function maInitUI(){
   $("ma-cont").addEventListener("change", () => { maSel = null; setCarteCont(+$("ma-cont").value); });
   $("ma-op").addEventListener("change", () => subscribeOp($("ma-op").value || null));
   $("ma-fond").addEventListener("change", () => maDraw());
+  try { if (localStorage.getItem("maRelief") === "0") $("ma-relief").checked = false; } catch {}
+  $("ma-relief").addEventListener("change", () => { try { localStorage.setItem("maRelief", $("ma-relief").checked ? "1" : "0"); } catch {} maDraw(); });
   try { if (localStorage.getItem("maStyle") === "0") $("ma-style").checked = false; } catch {}
   $("ma-style").addEventListener("change", () => { try { localStorage.setItem("maStyle", $("ma-style").checked ? "1" : "0"); } catch {} maDraw(); });
   $("ma-unit").addEventListener("change", () => { try { localStorage.setItem("maUnit", maUnit()); } catch {} $("ma-wave").value = ""; renderAtkMap(); });
@@ -3821,6 +3824,16 @@ function maProposals(t){
   const inconnues = rows.filter(r => r.n == null && ["off","mixte"].includes(r.r)).sort(srt);
   return {g, vit, avec, inconnues, autresCont:all.length - same.length};
 }
+/* Relief du monde : une image par continent (cartes/Cxx.webp, 24 px par case), dessinée à partir de la carte du monde
+   (calques Tiled) avec nos propres graphismes. Chargée à la demande ; si le fichier manque, on garde la carte dessinée. */
+var maReliefImg = {};
+function maReliefFor(c){
+  if (!(c in maReliefImg)){ maReliefImg[c] = null; const im = new Image();
+    im.onload = () => { maReliefImg[c] = im; if (carteCont === c) maDraw(); };
+    im.onerror = () => { maReliefImg[c] = false; };
+    im.src = "cartes/C" + String(c).padStart(2, "0") + ".webp"; }
+  return maReliefImg[c] || null;
+}
 function maDraw(){
   const cv = $("maMap"); if (!cv || carteCont == null) return; maCell = +$("ma-zoom").value;
   const N = 100, lab = 24, dpr = window.devicePixelRatio || 1, W = lab + N * maCell, C = maCell;
@@ -3829,8 +3842,9 @@ function maDraw(){
   const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
   const px = x => lab + (x - x0) * C, py = y => lab + (y - y0) * C, inC = (x, y) => x >= x0 && x < x0 + N && y >= y0 && y < y0 + N;
   g.fillStyle = cvar("--panel"); g.fillRect(0, 0, W, W);
-  const fond = hasFond() && $("ma-fond").checked, styl = $("ma-style").checked;
-  if (styl) maDrawStyled(g, px, py, C, x0, y0, N, inC);
+  const fond = hasFond() && $("ma-fond").checked, rel = $("ma-relief").checked ? maReliefFor(carteCont) : null, styl = $("ma-style").checked || !!rel;
+  if (rel){ g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(rel, lab, lab, N * C, N * C); }
+  else if (styl) maDrawStyled(g, px, py, C, x0, y0, N, inC);
   if (fond){ g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
     if (fondImg) g.drawImage(fondImg, lab, lab, N * C, N * C);
     for (const k in fondTiles){ const t = fondTiles[k]; if (!t.img) continue; const [tx, ty] = k.split("_").map(Number); g.drawImage(t.img, lab + tx * 25 * C, lab + ty * 25 * C, 25 * C, 25 * C); } }
