@@ -4776,6 +4776,21 @@ buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); rende
     syncFicheSubs(); renderAttaques(); if (curView === "carte") renderBarons();
   }, err => setStatus("Connexion au registre perdue (" + (err.code||"erreur") + "). Recharge la page."));
 })();
+
+/* ---------- fluidité : les gros rendus sont regroupés (un seul par image affichée) et sautés quand leur onglet est caché ;
+   l'onglet est redessiné en entier à son ouverture (showView). Évite des dizaines de rendus inutiles à chaque mise à jour reçue. ---------- */
+window.__dragging = false; window.__afterDrag = new Set();
+document.addEventListener("dragstart", () => { window.__dragging = true; }, true);
+const __endDrag = () => { if (!window.__dragging) return; window.__dragging = false; const l = [...window.__afterDrag]; window.__afterDrag.clear(); setTimeout(() => l.forEach(f => f()), 0); };
+document.addEventListener("dragend", __endDrag, true); document.addEventListener("drop", () => setTimeout(__endDrag, 0), true);
+(function(){
+  const lazy = (name, viewId) => { const fn = window[name]; if (typeof fn !== "function") return; let pend = 0;
+    const run = () => { pend = 0; if (window.__dragging){ window.__afterDrag.add(window[name]); return; } fn(); };   /* pas de rendu pendant un glisser-déposer : il annulerait le glisser */
+    window[name] = function(){ const v = viewId && $(viewId); if (v && v.hidden && !(name === "renderBarons" && !$("view-carte").hidden)) return; if (!pend) pend = requestAnimationFrame(run); };
+    window[name].now = run; };
+  [["renderAttaques","view-attaques"],["renderDefense","view-defense"],["renderBarons","view-carte"],["renderPlans","view-plans"],
+   ["renderTc","view-c33"],["renderBinome","view-binome"],["renderAtkMap","view-carteatk"]].forEach(([n, v]) => lazy(n, v));
+})();
 </script>
 
 <script src="src/planner-addons.js"></script>
