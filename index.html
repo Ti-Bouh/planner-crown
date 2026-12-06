@@ -1923,7 +1923,7 @@ document.addEventListener("mouseover", e => { if (document.body.classList.contai
   clearTimeout(tileFocusT); tileFocusT = setTimeout(() => { if (document.querySelector(".dropok") ) return; tileFocus = cid; renderTiles(); }, 250); });
 function renderTiles(st){
   const box = $("tileList"); if (!box) return; st = st || opStats();
-  const conts = typeof pfCont === "number" ? [pfCont] : [...new Set(opCibles.map(c => contOf(+c.x, +c.y)).filter(n => !isNaN(n)))].sort((a, b) => a - b);
+  const conts = typeof pfCont === "number" ? [pfCont] : opConts();   /* « Tous » : tous les continents de l'opé (cibles + onglets ajoutés) */
   const keep = (id, html) => { const el = $(id), v = el.value; if (el.dataset.h !== html){ const had = !!el.dataset.h; el.innerHTML = html; el.dataset.h = html; if (had && [...el.options].some(o => o.value === v)) el.value = v; } };
   keep("tl-fiche", `<option value="">Tous</option>` + fiches.map(f => `<option value="${esc(f.id)}">${esc(f.nom)}</option>`).join(""));
   keep("tl-cont", `<option value="cibles">Cibles${conts.length ? " (" + conts.map(n => "C" + String(n).padStart(2, "0")).join(", ") + ")" : ""}</option><option value="">Tous</option>` + [...Array(56).keys()].filter(n => n % 10 < 6).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join(""));
@@ -2287,7 +2287,7 @@ try { $("pf-prio").checked = localStorage.getItem("pfPrio") === "1"; $("pf-mine"
 function renderPfTabs(op){
   const ccs = opConts();
   if (pfContOp !== curOp){ pfContOp = curOp; let v = ""; try { v = localStorage.getItem("pfCont_" + curOp) || ""; } catch {}
-    pfCont = v !== "" && ccs.includes(+v) ? +v : null;
+    pfCont = v !== "" && ccs.includes(+v) ? +v : null; const tc = $("tl-cont"); if (tc && tc.options.length) tc.value = "cibles";
     if (pfCont != null && carteCont !== pfCont){ maSel = null; setCarteCont(pfCont); } }   /* on retrouve l'onglet choisi la dernière fois pour cette opé */
   if (pfCont != null && !ccs.includes(pfCont)) pfCont = null;
   const tabs = $("pf-tabs"); tabs.hidden = false;
@@ -2300,7 +2300,9 @@ function renderPfTabs(op){
 function opConts(){ const op = ops.find(o => o.id === curOp) || {};
   return [...new Set([...opCibles.map(c => contOf(+c.x, +c.y)), ...(op.conts || []).map(Number)].filter(n => !isNaN(n)))].sort((a, b) => a - b); }
 var pfCont = null, pfContOp = undefined;   /* onglet de continent du plan (null = tous), mémorisé par opération */
-function setPfCont(n){ pfCont = n; try { localStorage.setItem("pfCont_" + curOp, n == null ? "" : String(n)); } catch {} }
+function setPfCont(n){ pfCont = n; try { localStorage.setItem("pfCont_" + curOp, n == null ? "" : String(n)); } catch {}
+  const tc = $("tl-cont"); if (tc && tc.value !== "cibles"){ tc.value = "cibles"; }   /* les tuiles suivent l'onglet de continent */
+  try { renderTiles(); } catch {} }
 const addContTab = async e => { const sel = e.target.closest("[data-addc]"); if (!sel || sel.value === "" || !db || !curOp) return; const n = +sel.value, op = ops.find(o => o.id === curOp) || {};
   try { await db.doc("operations/" + curOp).update({conts:[...new Set([...(op.conts || []).map(Number), n])]}); setPfCont(n); if (carteCont !== n){ maSel = null; setCarteCont(n); } renderAttaques(); setStatus(`Onglet C${String(n).padStart(2, "0")} ajouté à l'opération.`); }
   catch(err){ setStatus("Onglet non ajouté : " + (err.message || err.code)); } };
