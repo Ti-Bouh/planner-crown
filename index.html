@@ -2024,20 +2024,14 @@ function renderAttaques(){
     : `<p class="ruleok">Règle : couvrir toutes les cases vertes avant d'attribuer les autres.</p>`;
   $("planPanel").hidden = !op;
   // grid
+  $("pf-tabs").hidden = !op;
   if (op){
+    renderPfTabs(op);
     if (!opCibles.length && !opVagues.length) $("planTable").innerHTML = `<tbody><tr><td class="empty">Ajoute une première cible et une première vague avec les boutons ci-dessus.</td></tr></tbody>`;
     else {
       const fPrio = $("pf-prio").checked, fMine = $("pf-mine").checked && moi;
       const mineAt = (c, v) => affsAt(c.id, v.id).some(a => a.fiche === moi);
       const vagues = opVagues.filter(v => (!fPrio || v.prio) && (!fMine || opCibles.some(c => mineAt(c, v))));
-      const ccs = opConts();
-      if (pfCont != null && !ccs.includes(pfCont)) pfCont = null;
-      const tabs = $("pf-tabs"); tabs.hidden = false;
-      const nC = n => opCibles.filter(c => contOf(+c.x, +c.y) === n).length, manual = (op.conts || []).map(Number);
-      const tH = [[null, `Tous · ${opCibles.length}`], ...ccs.map(n => [n, `C${String(n).padStart(2, "0")} · ${nC(n) ? nC(n) + " cible" + (nC(n) > 1 ? "s" : "") : "aucune cible"}`])]
-        .map(([n, l]) => `<button type="button" role="tab" class="ctab${pfCont === n ? " on" : ""}" aria-selected="${pfCont === n}" data-pfc="${n == null ? "" : n}">${l}${n != null && !nC(n) && manual.includes(n) ? `<span class="ctabx" data-delc="${n}" title="Retirer cet onglet (aucune cible dessus)" aria-label="Retirer l'onglet C${n}">×</span>` : ""}</button>`).join("")
-        + `<select class="ctabadd" data-addc aria-label="Ajouter un onglet de continent"><option value="">+ Continent</option>${[...Array(56).keys()].filter(n => n % 10 < 6 && !ccs.includes(n)).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join("")}</select>`;
-      if (tabs.dataset.h !== tH){ tabs.innerHTML = tH; tabs.dataset.h = tH; }
       const fCont = pfCont;
       const cibles = (fMine ? opCibles.filter(c => vagues.some(v => mineAt(c, v))) : opCibles).filter(c => fCont == null || contOf(+c.x, +c.y) === fCont);
       $("pf-info").textContent = (fPrio || fMine || fCont != null) ? `${vagues.length} vague${vagues.length>1?"s":""} sur ${opVagues.length} · ${cibles.length} cible${cibles.length>1?"s":""} sur ${opCibles.length}` : "";
@@ -2289,12 +2283,25 @@ function syncOpAll(){
 /* ---------- je suis ---------- */
 try { $("pf-prio").checked = localStorage.getItem("pfPrio") === "1"; $("pf-mine").checked = localStorage.getItem("pfMine") === "1"; } catch {}
 /* continents de l'opération : ceux des cibles + ceux ajoutés à la main (champ conts de l'opération) */
+/* barre d'onglets de continent du plan : affichée dès qu'une opération est choisie, même vide */
+function renderPfTabs(op){
+  const ccs = opConts();
+  if (pfCont != null && !ccs.includes(pfCont)) pfCont = null;
+  const tabs = $("pf-tabs"); tabs.hidden = false;
+  const nC = n => opCibles.filter(c => contOf(+c.x, +c.y) === n).length, manual = (op.conts || []).map(Number);
+  const tH = [[null, `Tous · ${opCibles.length}`], ...ccs.map(n => [n, `C${String(n).padStart(2, "0")} · ${nC(n) ? nC(n) + " cible" + (nC(n) > 1 ? "s" : "") : "aucune cible"}`])]
+    .map(([n, l]) => `<button type="button" role="tab" class="ctab${pfCont === n ? " on" : ""}" aria-selected="${pfCont === n}" data-pfc="${n == null ? "" : n}">${l}${n != null && !nC(n) && manual.includes(n) ? `<span class="ctabx" data-delc="${n}" title="Retirer cet onglet (aucune cible dessus)" aria-label="Retirer l'onglet C${n}">×</span>` : ""}</button>`).join("")
+    + `<select class="ctabadd" data-addc aria-label="Ajouter un onglet de continent"><option value="">+ Continent</option>${[...Array(56).keys()].filter(n => n % 10 < 6 && !ccs.includes(n)).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join("")}</select>`;
+  if (tabs.dataset.h !== tH){ tabs.innerHTML = tH; tabs.dataset.h = tH; }
+}
 function opConts(){ const op = ops.find(o => o.id === curOp) || {};
   return [...new Set([...opCibles.map(c => contOf(+c.x, +c.y)), ...(op.conts || []).map(Number)].filter(n => !isNaN(n)))].sort((a, b) => a - b); }
 var pfCont = null;   /* onglet de continent du plan (null = tous) */
-$("pf-tabs").addEventListener("change", async e => { const sel = e.target.closest("[data-addc]"); if (!sel || sel.value === "" || !db || !curOp) return; const n = +sel.value, op = ops.find(o => o.id === curOp) || {};
+const addContTab = async e => { const sel = e.target.closest("[data-addc]"); if (!sel || sel.value === "" || !db || !curOp) return; const n = +sel.value, op = ops.find(o => o.id === curOp) || {};
   try { await db.doc("operations/" + curOp).update({conts:[...new Set([...(op.conts || []).map(Number), n])]}); pfCont = n; if (carteCont !== n){ maSel = null; setCarteCont(n); } renderAttaques(); setStatus(`Onglet C${String(n).padStart(2, "0")} ajouté à l'opération.`); }
-  catch(err){ setStatus("Onglet non ajouté : " + (err.message || err.code)); } });
+  catch(err){ setStatus("Onglet non ajouté : " + (err.message || err.code)); } };
+$("pf-tabs").addEventListener("change", addContTab);
+$("ma-tabs").addEventListener("change", e => { addContTab(e).then(() => renderAtkMap()); });
 $("pf-tabs").addEventListener("click", async e => { const x = e.target.closest("[data-delc]"); if (x){ e.stopPropagation(); const n = +x.dataset.delc, op = ops.find(o => o.id === curOp) || {};
     try { await db.doc("operations/" + curOp).update({conts:(op.conts || []).map(Number).filter(v => v !== n)}); if (pfCont === n) pfCont = null; renderAttaques(); setStatus(`Onglet C${String(n).padStart(2, "0")} retiré.`); } catch(err){ setStatus("Onglet non retiré : " + (err.message || err.code)); }
     return; } });
@@ -4237,8 +4244,9 @@ function renderAtkMap(){
   if (carteCont == null){ let c = 33; try { const s = localStorage.getItem("carteCont"); if (s !== null) c = +s; else { const v = (allCities[moi] || Object.values(allCities).flat())[0]; if (v && v.x !== "" && v.x != null) c = contOf(+v.x, +v.y); } } catch {} setCarteCont(c); return; }
   $("ma-cont").value = carteCont;
   { const ccs = curOp ? opConts() : [], tb = $("ma-tabs");
-    tb.hidden = !curOp || !ccs.length;
-    const h = ccs.map(n => { const k = opCibles.filter(c => contOf(+c.x, +c.y) === n).length; return `<button type="button" role="tab" class="ctab${carteCont === n ? " on" : ""}" aria-selected="${carteCont === n}" data-mac="${n}">C${String(n).padStart(2, "0")} · ${k ? k + " cible" + (k > 1 ? "s" : "") : "aucune cible"}</button>`; }).join("");
+    tb.hidden = !curOp;
+    const h = ccs.map(n => { const k = opCibles.filter(c => contOf(+c.x, +c.y) === n).length; return `<button type="button" role="tab" class="ctab${carteCont === n ? " on" : ""}" aria-selected="${carteCont === n}" data-mac="${n}">C${String(n).padStart(2, "0")} · ${k ? k + " cible" + (k > 1 ? "s" : "") : "aucune cible"}</button>`; }).join("")
+      + `<select class="ctabadd" data-addc aria-label="Ajouter un onglet de continent"><option value="">+ Continent</option>${[...Array(56).keys()].filter(n => n % 10 < 6 && !ccs.includes(n)).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join("")}</select>`;
     if (tb.dataset.h !== h){ tb.innerHTML = h; tb.dataset.h = h; } }
   const opH = ops.length ? `<option value="">— aucune —</option>` + ops.map(o => `<option value="${esc(o.id)}"${o.id === curOp ? " selected" : ""}>${esc(o.nom)}</option>`).join("") : `<option value="">Aucune opération</option>`;
   if ($("ma-op").dataset.h !== opH){ $("ma-op").innerHTML = opH; $("ma-op").dataset.h = opH; } $("ma-op").value = curOp || "";
