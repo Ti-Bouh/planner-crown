@@ -102,6 +102,8 @@ Onglets de continent : quand les cibles d'une opération sont sur plusieurs cont
 cibles », « C34 · 1 cible »…) apparaissent au-dessus du plan et de la Carte d'attaque. Dans le plan, l'onglet filtre les
 cibles et règle le continent des tuiles ; sur la carte, il affiche ce continent. Les deux onglets restent synchronisés.
 L'opération reste une seule opération (mêmes vagues, envois et messages).
+Les onglets sont toujours affichés ; « + Continent » ajoute un onglet avant d'avoir des cibles dessus (champ `conts` de
+l'opération), et le × le retire tant qu'il n'a aucune cible.
 Tuiles à glisser (Attaques, colonne collante à gauche du plan ; pendant le glisser, les cases compatibles sont colorées en vert, celles trop tard ou sur un autre continent en orange, les autres grisées) : une tuile par château (joueur, coordonnées, types de troupes, « déjà n× »),
 filtres joueur / continent (par défaut ceux des cibles) / troupe ; glisser-déposer sur une case du plan crée
 l'affectation, ou ajoute un joueur suivant si la case est prise. Avertit si le château n'a pas l'unité de la vague
