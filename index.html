@@ -496,7 +496,14 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .maform label{display:grid;gap:3px}
 .maform input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .cellstack{display:flex;flex-direction:column;gap:3px}.cellstack .celladd{font-size:11px;align-self:flex-start;padding:0 2px}
-.tiles{display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow:auto;padding:2px}
+.planlayout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:start;margin-top:10px}
+.tilecol{position:sticky;top:8px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--panel);max-height:calc(100vh - 24px);display:flex;flex-direction:column;gap:6px}
+.tilehead{display:flex;justify-content:space-between;align-items:baseline}.tilefilt{display:grid;gap:4px}.tilefilt .field{margin:0}.tilefilt select{width:100%}
+.tilehelp{margin:0;font-size:11px}
+.tiles{display:flex;flex-direction:column;gap:5px;overflow:auto;padding:2px;min-height:60px;flex:1}
+@media (max-width:900px){.planlayout{grid-template-columns:1fr}.tilecol{position:static;max-height:none}.tiles{flex-direction:row;flex-wrap:wrap;max-height:220px}}
+td.dz-ok{background:rgba(60,150,80,.12);outline:2px dashed rgba(60,150,80,.6);outline-offset:-3px}td.dz-warn{background:rgba(200,140,40,.10)}td.dz-no{opacity:.45}
+.ctab{transition:background .15s,color .15s}.conttabs{position:sticky;top:0;z-index:3;background:var(--panel)}
 .tile{border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:7px;background:var(--panel);padding:4px 8px;font-size:11.5px;min-width:130px;cursor:grab;user-select:none;line-height:1.3}
 .tile:active{cursor:grabbing}.tile b{font-size:12px}.tile .tt{color:var(--muted)}.tile .tu{font-size:10.5px;color:var(--brass)}
 .tile.used{opacity:.6}#tilePanel.fakemode .tile{border-style:dashed;background:repeating-linear-gradient(135deg,var(--panel) 0 8px,rgba(180,60,60,.08) 8px 16px)}#tilePanel.fakemode .tile::after{content:"fake";float:right;font-size:10px;color:#b3261e;font-weight:700;margin-left:6px}.cellbtn[draggable=true]{cursor:grab}body.moving .tiles{outline:2px dashed var(--line)}.dropok{outline:2px dashed var(--brass);outline-offset:-2px;background:rgba(200,160,60,.12)}
@@ -823,7 +830,8 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
         <span class="note" id="pf-info" style="margin:0"></span>
       </div>
     </div>
-    <p class="note" style="margin:0 0 8px">Une ligne par cible, une colonne par vague. Les cases vertes sont prioritaires. Clique une case pour l'attribuer.</p>
+    <div class="conttabs" id="pf-tabs" role="tablist" aria-label="Continents de l'opération" hidden></div>
+    <p class="note" style="margin:6px 0 8px">Une ligne par cible, une colonne par vague. Glisse un château depuis la colonne de gauche sur une case, ou clique la case pour l'attribuer.</p>
     <div class="adds">
       <details id="tgtPanel">
         <summary id="tgtTitle">Ajouter une cible</summary>
@@ -847,26 +855,28 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
         </form>
       </details>
     </div>
-    <div class="conttabs" id="pf-tabs" role="tablist" aria-label="Continents de l'opération" hidden></div>
-    <details class="madet" id="tilePanel" open><summary>Châteaux off à glisser dans le plan</summary>
-      <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;margin:6px 0">
-        <label class="field w-sel"><span class="lbl">Joueur</span><select id="tl-fiche"></select></label>
-        <label class="field w-sel" style="flex:0 0 270px"><span class="lbl">Continent</span><select id="tl-cont"></select></label>
-        <label class="field w-sel"><span class="lbl">Troupe</span><select id="tl-unit"></select></label>
-        <label class="chk" style="align-self:end;padding-bottom:8px" title="Les tuiles déposées sont enregistrées comme attaques leurres"><input type="checkbox" id="tl-fake"> Déposer en <b>fake</b></label>
-        <span class="chint" style="align-self:end;padding-bottom:8px">Glisse une tuile sur une case du plan pour attribuer ce château. Sur une case déjà prise, il s'ajoute comme joueur suivant.</span>
+    <div class="planlayout">
+    <aside class="tilecol" id="tilePanel" aria-label="Châteaux off à glisser">
+      <div class="tilehead"><b>Châteaux off</b><span class="chint" id="tl-count"></span></div>
+      <div class="tilefilt">
+        <label class="field"><span class="lbl">Joueur</span><select id="tl-fiche"></select></label>
+        <label class="field"><span class="lbl">Continent</span><select id="tl-cont"></select></label>
+        <label class="field"><span class="lbl">Troupe</span><select id="tl-unit"></select></label>
+        <label class="chk fakechk" title="Les tuiles déposées sont enregistrées comme attaques leurres"><input type="checkbox" id="tl-fake"> Déposer en <b>fake</b></label>
       </div>
       <div class="tiles" id="tileList" data-trash="1"></div>
-      <p class="chint" style="margin:4px 0 0">Pour corriger : glisse une case déjà attribuée vers une autre case pour la déplacer, ou ramène-la ici sur les tuiles pour la retirer du plan.</p>
-    </details>
+      <p class="chint tilehelp">Glisse une tuile sur une case. Pour corriger, glisse une case vers une autre case, ou ramène-la ici pour la retirer.</p>
+    </aside>
+    <div class="planmain">
     <div class="planscroll"><table class="plan" id="planTable"></table></div>
+    </div></div>
     <div class="editor" id="cellEditor" hidden></div>
   </section>
 
   <section class="panel" aria-label="Membres de l'alliance">
     <div class="toolbar"><h2 style="margin:0">Membres de l'alliance</h2></div>
     <p class="note" style="margin-top:0">Ajoute les joueurs de l'alliance qui n'ont pas de fiche sur le site, avec leurs châteaux. Ils apparaissent ensuite dans le plan (choix de la ville de départ) et dans « Envois par joueur » : chacun reçoit son propre fichier texte, avec uniquement ses attaques.</p>
-    <details class="madet" id="memAddPanel" open><summary>Ajouter un joueur à la main</summary>
+    <details class="madet" id="memAddPanel"><summary>Ajouter un joueur à la main</summary>
       <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
         <label class="field"><span class="lbl">Pseudo</span><input id="mem-nom" maxlength="30" placeholder="ex. dect" list="memNoms"></label>
         <datalist id="memNoms"></datalist>
@@ -917,6 +927,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   <div class="view" id="view-carteatk" hidden>
   <section class="panel" aria-label="Carte d'attaque">
     <h2>Carte d'attaque</h2>
+    <div class="conttabs" id="ma-tabs" role="tablist" aria-label="Continents de l'opération" hidden></div>
     <div class="ctool">
       <label><span class="lbl">Opération</span><select id="ma-op"></select></label>
       <label><span class="lbl">Continent</span><select id="ma-cont"></select></label>
@@ -931,7 +942,6 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <label><span class="lbl">Unité la plus lente envoyée</span><select id="ma-unit"></select></label>
       <label><span class="lbl">Arrivée (facultatif)</span><input id="ma-heure" type="time" step="1"></label>
     </div>
-    <div class="conttabs" id="ma-tabs" role="tablist" aria-label="Continents de l'opération" hidden></div>
     <div class="clayout">
       <div>
         <div class="cmapbox"><div class="cmapwrap" id="maWrap"><canvas id="maMap" tabindex="0" aria-label="Carte d'attaque : cliquez sur une case"></canvas></div></div>
@@ -1904,7 +1914,7 @@ function renderTiles(st){
   const conts = typeof pfCont === "number" ? [pfCont] : [...new Set(opCibles.map(c => contOf(+c.x, +c.y)).filter(n => !isNaN(n)))].sort((a, b) => a - b);
   const keep = (id, html) => { const el = $(id), v = el.value; if (el.dataset.h !== html){ const had = !!el.dataset.h; el.innerHTML = html; el.dataset.h = html; if (had && [...el.options].some(o => o.value === v)) el.value = v; } };
   keep("tl-fiche", `<option value="">Tous</option>` + fiches.map(f => `<option value="${esc(f.id)}">${esc(f.nom)}</option>`).join(""));
-  keep("tl-cont", `<option value="cibles">Continents des cibles${conts.length ? " (" + conts.map(n => "C" + String(n).padStart(2, "0")).join(", ") + ")" : ""}</option><option value="">Tous</option>` + [...Array(56).keys()].filter(n => n % 10 < 6).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join(""));
+  keep("tl-cont", `<option value="cibles">Cibles${conts.length ? " (" + conts.map(n => "C" + String(n).padStart(2, "0")).join(", ") + ")" : ""}</option><option value="">Tous</option>` + [...Array(56).keys()].filter(n => n % 10 < 6).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join(""));
   const fF = $("tl-fiche").value, fC = $("tl-cont").value;
   /* choix « Troupe » : toutes les troupes offensives présentes dans les villes off du continent choisi */
   const inPlace = x => !((fC === "cibles" && conts.length && hasXY(x) && !conts.includes(contOf(+x.x, +x.y))) || (fC !== "" && fC !== "cibles" && (!hasXY(x) || contOf(+x.x, +x.y) !== +fC)));
@@ -1924,6 +1934,7 @@ function renderTiles(st){
     return `<div class="tile${n ? " used" : ""}" draggable="true" data-tile="${esc(f.id)}|${esc(x.id)}" style="--tc:${pCol(f.id)}" title="${esc(x.name)} · ${esc(troopTxt(x, 6))}"><b>${esc(f.nom)}</b> <span class="tt">${hasXY(x) ? x.x + ":" + x.y : esc(x.name)}</span><br><span>${esc(troopTypes(x))}</span>${n ? `<br><span class="tu">déjà ${n}×</span>` : ""}</div>`; }).join("")
     : `<p class="chint" style="margin:0">Aucun château ne correspond aux filtres.</p>`;
   if (box.dataset.h !== html){ box.innerHTML = html; box.dataset.h = html; }
+  $("tl-count").textContent = list.length ? `${list.length} château${list.length > 1 ? "x" : ""}` : "";
 }
 async function dropTile(cell, ref){
   if (!db || !curOp) return; const [cid, vid] = cell.split("__"), [fid, villeId] = ref.split("|"), c = opCibles.find(x => x.id === cid), v = opVagues.find(x => x.id === vid), city = cityByRef(fid, villeId); if (!c || !v || !city) return;
@@ -1938,8 +1949,14 @@ async function dropTile(cell, ref){
 }
 document.addEventListener("dragstart", e => { if (!e.target.closest) return;
   const m = e.target.closest("[data-move]"); if (m){ e.dataTransfer.setData("text/plain", "move:" + m.dataset.move); e.dataTransfer.effectAllowed = "copyMove"; document.body.classList.add("moving"); return; }
-  const t = e.target.closest("[data-tile]"); if (!t) return; document.body.classList.remove("moving"); e.dataTransfer.setData("text/plain", "tile:" + t.dataset.tile); e.dataTransfer.effectAllowed = "copyMove"; });
-document.addEventListener("dragend", () => { document.body.classList.remove("moving"); document.querySelectorAll(".dropok").forEach(x => x.classList.remove("dropok")); });
+  const t = e.target.closest("[data-tile]"); if (!t) return; document.body.classList.remove("moving"); dzMark(t.dataset.tile); e.dataTransfer.setData("text/plain", "tile:" + t.dataset.tile); e.dataTransfer.effectAllowed = "copyMove"; });
+function dzMark(ref){ const [fid, vid0] = ref.split("|"), city = cityByRef(fid, vid0); if (!city) return;
+  document.querySelectorAll("td[data-drop]").forEach(td => { const [cid, wid] = td.dataset.drop.split("__"), c = opCibles.find(x => x.id === cid), v = opVagues.find(x => x.id === wid); if (!c || !v) return;
+    const g = atkUnitG(v.unite), parts = g ? unitParts(g) : [], has = !g || (city.units ? parts.some(t => +((city.units[t] || {}).total) > 0) : parts.some(t => (city.troops || []).includes(t)));
+    const f = atkFeas(city, c, g, normT(v.heure)), there = affsAt(cid, wid).some(a => a.fiche === fid && a.villeId === vid0);
+    td.classList.add(there || !has ? "dz-no" : f.ok === false || f.autreCont ? "dz-warn" : "dz-ok"); }); }
+const dzClear = () => document.querySelectorAll(".dz-ok,.dz-warn,.dz-no").forEach(x => x.classList.remove("dz-ok", "dz-warn", "dz-no"));
+document.addEventListener("dragend", () => { dzClear(); document.body.classList.remove("moving"); document.querySelectorAll(".dropok").forEach(x => x.classList.remove("dropok")); });
 async function moveAff(fromId, cell){
   const a = opAff[fromId]; if (!db || !a) return; const [cid, vid] = cell.split("__");
   if (fromId.split("__").slice(0, 2).join("__") === cell) return;   /* même case : rien à faire */
@@ -1959,7 +1976,7 @@ document.addEventListener("dragover", e => { const tr = e.target.closest && e.ta
   const td = e.target.closest && e.target.closest("[data-drop]"); if (!td) return; e.preventDefault();
   document.querySelectorAll(".dropok").forEach(x => x !== td && x.classList.remove("dropok")); td.classList.add("dropok"); });
 document.addEventListener("dragleave", e => { const td = e.target.closest && e.target.closest("[data-drop]"); if (td && !td.contains(e.relatedTarget)) td.classList.remove("dropok"); });
-document.addEventListener("drop", e => { if (!e.target.closest) return; const td = e.target.closest("[data-drop]"), tr = e.target.closest("[data-trash]"); document.querySelectorAll(".dropok").forEach(x => x.classList.remove("dropok")); document.body.classList.remove("moving");
+document.addEventListener("drop", e => { if (!e.target.closest) return; const td = e.target.closest("[data-drop]"), tr = e.target.closest("[data-trash]"); document.querySelectorAll(".dropok").forEach(x => x.classList.remove("dropok")); document.body.classList.remove("moving"); dzClear();
   const d = e.dataTransfer.getData("text/plain");
   if (tr && d.startsWith("move:")){ e.preventDefault(); removeAff(d.slice(5)); return; }
   if (!td) return;
