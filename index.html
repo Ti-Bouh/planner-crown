@@ -496,10 +496,21 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .maform label{display:grid;gap:3px}
 .maform input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .cellstack{display:flex;flex-direction:column;gap:3px}.cellstack .celladd{font-size:11px;align-self:flex-start;padding:0 2px}
-.tiles{display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow:auto;padding:2px}
+#toasts .toastundo{background:transparent;border:1px solid currentColor;color:inherit;border-radius:6px;padding:2px 10px;margin-left:8px;cursor:pointer;font-weight:600}
+.plan thead th{position:sticky;top:0;z-index:2;background:var(--panel)}
+@media (hover:hover){.plan .mini{opacity:0;transition:opacity .15s}.plan tr:hover .mini,.plan th:hover .mini,.plan .mini:focus-within{opacity:1}}
+.planlayout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:start;margin-top:10px}
+.tilecol{position:sticky;top:8px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--panel);max-height:calc(100vh - 24px);display:flex;flex-direction:column;gap:6px}
+.tilehead{display:flex;justify-content:space-between;align-items:baseline}.tilefilt{display:grid;gap:4px}.tilefilt .field{margin:0}.tilefilt select{width:100%}
+.tilehelp{margin:0;font-size:11px}
+.tiles{display:flex;flex-direction:column;gap:5px;overflow:auto;padding:2px;min-height:60px;flex:1}
+@media (max-width:900px){.planlayout{grid-template-columns:1fr}.tilecol{position:static;max-height:none}.tiles{flex-direction:row;flex-wrap:wrap;max-height:220px}}
+td.dz-ok{background:rgba(60,150,80,.12);outline:2px dashed rgba(60,150,80,.6);outline-offset:-3px}td.dz-warn{background:rgba(200,140,40,.10)}td.dz-no{opacity:.45}
+.ctab{transition:background .15s,color .15s}.conttabs{position:sticky;top:0;z-index:3;background:var(--panel)}
 .tile{border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:7px;background:var(--panel);padding:4px 8px;font-size:11.5px;min-width:130px;cursor:grab;user-select:none;line-height:1.3}
 .tile:active{cursor:grabbing}.tile b{font-size:12px}.tile .tt{color:var(--muted)}.tile .tu{font-size:10.5px;color:var(--brass)}
 .tile.used{opacity:.6}#tilePanel.fakemode .tile{border-style:dashed;background:repeating-linear-gradient(135deg,var(--panel) 0 8px,rgba(180,60,60,.08) 8px 16px)}#tilePanel.fakemode .tile::after{content:"fake";float:right;font-size:10px;color:#b3261e;font-weight:700;margin-left:6px}.cellbtn[draggable=true]{cursor:grab}body.moving .tiles{outline:2px dashed var(--line)}.dropok{outline:2px dashed var(--brass);outline-offset:-2px;background:rgba(200,160,60,.12)}
+.conttabs{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0 0;border-bottom:2px solid var(--line)}.ctab{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:transparent;padding:6px 14px;font-weight:600;cursor:pointer;margin-bottom:-2px}.ctab.on{background:var(--navy,#16213e);color:#fff;border-color:var(--navy,#16213e)}
 .madet{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
 .madet summary{cursor:pointer;font-weight:600;color:var(--brass);font-variant:small-caps}
 .marule{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
@@ -754,7 +765,6 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
     </section>
     <div id="rvZoom" hidden><img alt="Screen de l'écran d'échange"></div>
   </div>
-    </section>
   </div>
 
   <div class="view" id="view-binome" hidden>
@@ -805,8 +815,10 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
     </div>
     <div class="row" style="margin-top:12px;align-items:start">
       <label class="field w-sel" style="flex:0 1 190px"><span class="lbl">Jour d'arrivée</span><input id="op-date" type="date"></label>
+      <details class="madet" style="margin:0;align-self:end"><summary>Réglage : format de date du jeu</summary>
       <label class="field w-sel" style="flex:0 1 300px"><span class="lbl">Format de date du jeu</span><select id="op-dfmt"><option value="mdy">MM/JJ/AAAA</option><option value="dmy">JJ/MM/AAAA</option></select>
         <span class="note" style="margin:0">Celui affiché dans ton jeu (MM/JJ/AAAA si le jeu est en anglais) : il sert aux sharestrings.</span></label>
+      </details>
     </div>
     <div class="kpis" id="op-kpis"></div>
     <div id="op-rule"></div>
@@ -822,7 +834,8 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
         <span class="note" id="pf-info" style="margin:0"></span>
       </div>
     </div>
-    <p class="note" style="margin:0 0 8px">Une ligne par cible, une colonne par vague. Les cases vertes sont prioritaires. Clique une case pour l'attribuer.</p>
+    <div class="conttabs" id="pf-tabs" role="tablist" aria-label="Continents de l'opération" hidden></div>
+    <p class="note" style="margin:6px 0 8px">Une ligne par cible, une colonne par vague. Glisse un château depuis la colonne de gauche sur une case, ou clique la case pour l'attribuer.</p>
     <div class="adds">
       <details id="tgtPanel">
         <summary id="tgtTitle">Ajouter une cible</summary>
@@ -842,29 +855,33 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
           <label class="field w-sel"><span class="lbl">Unité</span><select id="w-unite"></select></label>
           <label class="field w-sel"><span class="lbl">Arrivée</span><input id="w-heure" type="time" step="1" required></label>
           <label class="chk"><input type="checkbox" id="w-prio"> Prioritaire</label>
+          <label class="chk" title="Chaque château attribué à cette vague envoie aussi un sénateur, arrivée 1 s après"><input type="checkbox" id="w-sen"> + Sénateur sur chaque envoi</label>
           <div class="btns"><button type="submit" class="primary" id="w-save">Ajouter la vague</button><button type="button" id="w-cancel" hidden>Annuler</button></div>
         </form>
       </details>
     </div>
-    <details class="madet" id="tilePanel" open><summary>Châteaux off à glisser dans le plan</summary>
-      <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;margin:6px 0">
-        <label class="field w-sel"><span class="lbl">Joueur</span><select id="tl-fiche"></select></label>
-        <label class="field w-sel" style="flex:0 0 270px"><span class="lbl">Continent</span><select id="tl-cont"></select></label>
-        <label class="field w-sel"><span class="lbl">Troupe</span><select id="tl-unit"></select></label>
-        <label class="chk" style="align-self:end;padding-bottom:8px" title="Les tuiles déposées sont enregistrées comme attaques leurres"><input type="checkbox" id="tl-fake"> Déposer en <b>fake</b></label>
-        <span class="chint" style="align-self:end;padding-bottom:8px">Glisse une tuile sur une case du plan pour attribuer ce château. Sur une case déjà prise, il s'ajoute comme joueur suivant.</span>
+    <div class="planlayout">
+    <aside class="tilecol" id="tilePanel" aria-label="Châteaux off à glisser">
+      <div class="tilehead"><b>Châteaux off</b><span class="chint" id="tl-count"></span></div>
+      <div class="tilefilt">
+        <label class="field"><span class="lbl">Joueur</span><select id="tl-fiche"></select></label>
+        <label class="field"><span class="lbl">Continent</span><select id="tl-cont"></select></label>
+        <label class="field"><span class="lbl">Troupe</span><select id="tl-unit"></select></label>
+        <label class="chk fakechk" title="Les tuiles déposées sont enregistrées comme attaques leurres"><input type="checkbox" id="tl-fake"> Déposer en <b>fake</b></label>
       </div>
       <div class="tiles" id="tileList" data-trash="1"></div>
-      <p class="chint" style="margin:4px 0 0">Pour corriger : glisse une case déjà attribuée vers une autre case pour la déplacer, ou ramène-la ici sur les tuiles pour la retirer du plan.</p>
-    </details>
+      <p class="chint tilehelp">Glisse une tuile sur une case. Pour corriger, glisse une case vers une autre case, ou ramène-la ici pour la retirer.</p>
+    </aside>
+    <div class="planmain">
     <div class="planscroll"><table class="plan" id="planTable"></table></div>
+    </div></div>
     <div class="editor" id="cellEditor" hidden></div>
   </section>
 
   <section class="panel" aria-label="Membres de l'alliance">
     <div class="toolbar"><h2 style="margin:0">Membres de l'alliance</h2></div>
     <p class="note" style="margin-top:0">Ajoute les joueurs de l'alliance qui n'ont pas de fiche sur le site, avec leurs châteaux. Ils apparaissent ensuite dans le plan (choix de la ville de départ) et dans « Envois par joueur » : chacun reçoit son propre fichier texte, avec uniquement ses attaques.</p>
-    <details class="madet" id="memAddPanel" open><summary>Ajouter un joueur à la main</summary>
+    <details class="madet" id="memAddPanel"><summary>Ajouter un joueur à la main</summary>
       <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
         <label class="field"><span class="lbl">Pseudo</span><input id="mem-nom" maxlength="30" placeholder="ex. dect" list="memNoms"></label>
         <datalist id="memNoms"></datalist>
@@ -901,9 +918,10 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     </div>
     <div class="scroll"><table class="env" id="envTable"></table></div>
     <p class="note">Ce qu'il faut saisir en jeu : la cible et l'heure d'arrivée. Le jeu calcule lui-même l'heure de départ.</p>
-    <h3 class="h3">Sharestrings à importer</h3>
+    <details class="madet" id="sharePanel"><summary>Sharestrings à importer (codes pour le jeu)</summary>
     <p class="note" style="margin-top:0">Un code par ville de départ et par heure d'arrivée, au format de ta Feuille 7 : coordonnées des cibles, 1 = réelle / 0 = fake, heure et date d'arrivée.</p>
     <div class="shares" id="shareList"></div>
+    </details>
     <details class="madet" id="msgPanel"><summary>Aperçu du message en jeu de ce joueur</summary>
       <p class="chint">Uniquement les envois de ce joueur : nom de l'opération, puis une ligne par envoi « ville de départ / ville d'arrivée / heure / réelle ou fake », classé par heure d'arrivée.</p>
       <textarea id="msgText" rows="14" readonly class="manote" style="font-family:var(--f-mono);font-size:12.5px"></textarea>
@@ -915,6 +933,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   <div class="view" id="view-carteatk" hidden>
   <section class="panel" aria-label="Carte d'attaque">
     <h2>Carte d'attaque</h2>
+    <div class="conttabs" id="ma-tabs" role="tablist" aria-label="Continents de l'opération" hidden></div>
     <div class="ctool">
       <label><span class="lbl">Opération</span><select id="ma-op"></select></label>
       <label><span class="lbl">Continent</span><select id="ma-cont"></select></label>
@@ -1245,7 +1264,6 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <div class="btns" style="margin-top:12px"><button type="button" class="primary" id="tsSave">Enregistrer les poids</button><button type="button" id="tsReset">Revenir aux valeurs par défaut</button></div>
   </details>
   </div>
-</div>
 
 <script src="src/firebase-shim.js"></script>
 <script>
@@ -1452,12 +1470,12 @@ $("cancelBtn").addEventListener("click", () => { resetForm(); render(); });
 let roleTab = "", viewAll = false;
 try { roleTab = localStorage.getItem("roleTab") || ""; viewAll = localStorage.getItem("villesTous") === "1"; } catch {}
 $("roleTabs").addEventListener("click", e => { const b = e.target.closest("[data-role]"); if (!b) return; roleTab = b.dataset.role; try { localStorage.setItem("roleTab", roleTab); } catch {} render(); });
-function setStatus(t){ $("status").textContent = t; toast(t); }
+function setStatus(t, undo){ $("status").textContent = t; toast(t, undo); }
 /* notification visible pour les actions : vert = fait, orange = à compléter, rouge = échec (reste affichée) */
 const TOAST_QUIET = /^(Chargement|Connexion au registre…|Enregistré automatiquement|Import : \d+\/)|enregistré automatiquement$|^\d+ villes?\b/;
 const TOAST_ERR = /impossible|non enregistr|non créée|perdue|indisponible|incomplet|refusée|en échec/i;
 const TOAST_WARN = /^(Choisis|Indique|Crée une première)/;
-function toast(t){
+function toast(t, undo){
   let ct = ""; try { ct = countTxt; } catch {}
   if (!t || TOAST_QUIET.test(t) || t === ct) return;
   let box = $("toasts"); if (!box){ box = document.createElement("div"); box.id = "toasts"; box.setAttribute("role", "status"); document.body.append(box); }
@@ -1466,8 +1484,11 @@ function toast(t){
   const el = document.createElement("div"); el.className = "toast " + kind; el.dataset.t = t;
   el.innerHTML = `<span class="ti">${kind === "ok" ? "✓" : "!"}</span><span></span><button type="button" aria-label="Fermer">×</button>`;
   el.children[1].textContent = t; el.querySelector("button").onclick = () => el.remove();
+  if (typeof undo === "function"){ const u = document.createElement("button"); u.type = "button"; u.className = "toastundo"; u.textContent = "Annuler";
+    u.onclick = async () => { u.disabled = true; el.remove(); try { await undo(); setStatus("Action annulée."); } catch(e){ setStatus("Annulation impossible : " + (e.message || e.code)); } };
+    el.insertBefore(u, el.lastElementChild); }
   box.append(el); while (box.children.length > 3) box.firstElementChild.remove();
-  if (kind !== "err") setTimeout(() => el.remove(), kind === "ok" ? 3500 : 6000);
+  if (kind !== "err") setTimeout(() => el.remove(), typeof undo === "function" ? 8000 : kind === "ok" ? 3500 : 6000);
 }
 
 const RECH_UNITS = [...TROOPS.def.filter(u => u !== "Guard"), ...TROOPS.off];
@@ -1896,12 +1917,16 @@ function opStats(){
 }
 
 /* ---- tuiles : un château par tuile, à glisser sur une case du plan ---- */
+var tileFocus = null, tileFocusT = 0;   /* cible survolée dans le plan : les tuiles sont triées par distance à elle */
+document.addEventListener("mouseover", e => { if (document.body.classList.contains("moving") || !e.target.closest) return; const tr = e.target.closest("#planTable tbody tr"); if (!tr) return;
+  const cell = tr.querySelector("[data-drop]"); if (!cell) return; const cid = cell.dataset.drop.split("__")[0]; if (cid === tileFocus) return;
+  clearTimeout(tileFocusT); tileFocusT = setTimeout(() => { if (document.querySelector(".dropok") ) return; tileFocus = cid; renderTiles(); }, 250); });
 function renderTiles(st){
   const box = $("tileList"); if (!box) return; st = st || opStats();
-  const conts = [...new Set(opCibles.map(c => contOf(+c.x, +c.y)).filter(n => !isNaN(n)))].sort((a, b) => a - b);
+  const conts = typeof pfCont === "number" ? [pfCont] : [...new Set(opCibles.map(c => contOf(+c.x, +c.y)).filter(n => !isNaN(n)))].sort((a, b) => a - b);
   const keep = (id, html) => { const el = $(id), v = el.value; if (el.dataset.h !== html){ const had = !!el.dataset.h; el.innerHTML = html; el.dataset.h = html; if (had && [...el.options].some(o => o.value === v)) el.value = v; } };
   keep("tl-fiche", `<option value="">Tous</option>` + fiches.map(f => `<option value="${esc(f.id)}">${esc(f.nom)}</option>`).join(""));
-  keep("tl-cont", `<option value="cibles">Continents des cibles${conts.length ? " (" + conts.map(n => "C" + String(n).padStart(2, "0")).join(", ") + ")" : ""}</option><option value="">Tous</option>` + [...Array(56).keys()].filter(n => n % 10 < 6).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join(""));
+  keep("tl-cont", `<option value="cibles">Cibles${conts.length ? " (" + conts.map(n => "C" + String(n).padStart(2, "0")).join(", ") + ")" : ""}</option><option value="">Tous</option>` + [...Array(56).keys()].filter(n => n % 10 < 6).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join(""));
   const fF = $("tl-fiche").value, fC = $("tl-cont").value;
   /* choix « Troupe » : toutes les troupes offensives présentes dans les villes off du continent choisi */
   const inPlace = x => !((fC === "cibles" && conts.length && hasXY(x) && !conts.includes(contOf(+x.x, +x.y))) || (fC !== "" && fC !== "cibles" && (!hasXY(x) || contOf(+x.x, +x.y) !== +fC)));
@@ -1917,26 +1942,36 @@ function renderTiles(st){
     if (fU && !has(x, fU)) return false;
     if (!["off", "mixte"].includes(effRole(x))) return false;   /* tuiles : villes off seulement (les def, hubs et villes vides ne servent pas à attaquer) */
     return x.units ? Object.entries(x.units).some(([t, u]) => t !== "Guard" && +((u || {}).total) > 0) : (x.troops || []).some(t => t !== "Guard"); });
-  const html = list.length ? list.map(({f, x}) => { const n = st.used[f.id + "/" + x.id] || 0;
-    return `<div class="tile${n ? " used" : ""}" draggable="true" data-tile="${esc(f.id)}|${esc(x.id)}" style="--tc:${pCol(f.id)}" title="${esc(x.name)} · ${esc(troopTxt(x, 6))}"><b>${esc(f.nom)}</b> <span class="tt">${hasXY(x) ? x.x + ":" + x.y : esc(x.name)}</span><br><span>${esc(troopTypes(x))}</span>${n ? `<br><span class="tu">déjà ${n}×</span>` : ""}</div>`; }).join("")
-    : `<p class="chint" style="margin:0">Aucun château ne correspond aux filtres.</p>`;
+  const ft = tileFocus && opCibles.find(c => c.id === tileFocus);
+  if (ft) list.sort((p, q) => (hasXY(p.x) ? dist(p.x, ft) : 1e6) - (hasXY(q.x) ? dist(q.x, ft) : 1e6));
+  const html = (ft ? `<p class="chint" style="margin:0 0 2px">Triés par distance à <b>${esc(ft.joueur)}</b> ${ft.x}:${ft.y}</p>` : "") + (list.length ? list.map(({f, x}) => { const n = st.used[f.id + "/" + x.id] || 0, dd = ft && hasXY(x) ? dist(x, ft) : null;
+    return `<div class="tile${n ? " used" : ""}" draggable="true" data-tile="${esc(f.id)}|${esc(x.id)}" style="--tc:${pCol(f.id)}" title="${esc(x.name)} · ${esc(troopTxt(x, 6))}"><b>${esc(f.nom)}</b> <span class="tt">${hasXY(x) ? x.x + ":" + x.y : esc(x.name)}</span><br><span>${esc(troopTypes(x))}</span>${dd != null ? `<br><span class="tt">${dd.toFixed(1)} cases</span>` : ""}${n ? `<br><span class="tu">déjà ${n}×</span>` : ""}</div>`; }).join("")
+    : `<p class="chint" style="margin:0">Aucun château ne correspond aux filtres.</p>`);
   if (box.dataset.h !== html){ box.innerHTML = html; box.dataset.h = html; }
+  $("tl-count").textContent = list.length ? `${list.length} château${list.length > 1 ? "x" : ""}` : "";
 }
 async function dropTile(cell, ref){
   if (!db || !curOp) return; const [cid, vid] = cell.split("__"), [fid, villeId] = ref.split("|"), c = opCibles.find(x => x.id === cid), v = opVagues.find(x => x.id === vid), city = cityByRef(fid, villeId); if (!c || !v || !city) return;
   if (affsAt(cid, vid).some(a => a.fiche === fid && a.villeId === villeId)){ setStatus("Ce château est déjà sur cette case."); return; }
   const k = affNewKey(cid, vid), g = atkUnitG(v.unite), parts = g ? unitParts(g) : [];
   const ok = !g || (city.units ? parts.some(t => +((city.units[t] || {}).total) > 0) : parts.some(t => (city.troops || []).includes(t)));
-  const fake = $("tl-fake").checked;
-  try { await db.doc(opPath("affectations", k)).set({cibleId:cid, vagueId:vid, fiche:fid, villeId, heure:"", statut:"prevu", fake, note:"", sen:false, senN:"", senH:"", maj:new Date().toISOString()});
+  const fake = $("tl-fake").checked, sen = !!v.sen && !fake;
+  try { await db.doc(opPath("affectations", k)).set({cibleId:cid, vagueId:vid, fiche:fid, villeId, heure:"", statut:"prevu", fake, note:"", sen, senN:"", senH:"", maj:new Date().toISOString()});
     const f = atkFeas(city, c, g, normT(v.heure));
-    setStatus(`${ficheNom(fid)} (${city.name}) → ${c.joueur} ${c.x}:${c.y}, ${VT_LABEL[v.type] || ""} ${hhmm(v.heure)}${fake ? " · FAKE" : ""}` + (ok ? "" : ` · attention : ce château n'a pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g}`) + (f.ok === false ? " · TROP TARD pour cette heure" : "")); }
+    const opAt = curOp;
+    setStatus(`${ficheNom(fid)} (${city.name}) → ${c.joueur} ${c.x}:${c.y}, ${VT_LABEL[v.type] || ""} ${hhmm(v.heure)}${fake ? " · FAKE" : ""}` + (ok ? "" : ` · attention : ce château n'a pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g}`) + (f.ok === false ? " · TROP TARD pour cette heure" : ""), () => db.doc(`operations/${opAt}/affectations/${k}`).delete()); }
   catch(err){ setStatus("Non attribué : " + (err.message || err.code)); }
 }
 document.addEventListener("dragstart", e => { if (!e.target.closest) return;
   const m = e.target.closest("[data-move]"); if (m){ e.dataTransfer.setData("text/plain", "move:" + m.dataset.move); e.dataTransfer.effectAllowed = "copyMove"; document.body.classList.add("moving"); return; }
-  const t = e.target.closest("[data-tile]"); if (!t) return; document.body.classList.remove("moving"); e.dataTransfer.setData("text/plain", "tile:" + t.dataset.tile); e.dataTransfer.effectAllowed = "copyMove"; });
-document.addEventListener("dragend", () => { document.body.classList.remove("moving"); document.querySelectorAll(".dropok").forEach(x => x.classList.remove("dropok")); });
+  const t = e.target.closest("[data-tile]"); if (!t) return; document.body.classList.remove("moving"); dzMark(t.dataset.tile); e.dataTransfer.setData("text/plain", "tile:" + t.dataset.tile); e.dataTransfer.effectAllowed = "copyMove"; });
+function dzMark(ref){ const [fid, vid0] = ref.split("|"), city = cityByRef(fid, vid0); if (!city) return;
+  document.querySelectorAll("td[data-drop]").forEach(td => { const [cid, wid] = td.dataset.drop.split("__"), c = opCibles.find(x => x.id === cid), v = opVagues.find(x => x.id === wid); if (!c || !v) return;
+    const g = atkUnitG(v.unite), parts = g ? unitParts(g) : [], has = !g || (city.units ? parts.some(t => +((city.units[t] || {}).total) > 0) : parts.some(t => (city.troops || []).includes(t)));
+    const f = atkFeas(city, c, g, normT(v.heure)), there = affsAt(cid, wid).some(a => a.fiche === fid && a.villeId === vid0);
+    td.classList.add(there || !has ? "dz-no" : f.ok === false || f.autreCont ? "dz-warn" : "dz-ok"); }); }
+const dzClear = () => document.querySelectorAll(".dz-ok,.dz-warn,.dz-no").forEach(x => x.classList.remove("dz-ok", "dz-warn", "dz-no"));
+document.addEventListener("dragend", () => { dzClear(); document.body.classList.remove("moving"); document.querySelectorAll(".dropok").forEach(x => x.classList.remove("dropok")); });
 async function moveAff(fromId, cell){
   const a = opAff[fromId]; if (!db || !a) return; const [cid, vid] = cell.split("__");
   if (fromId.split("__").slice(0, 2).join("__") === cell) return;   /* même case : rien à faire */
@@ -1946,17 +1981,19 @@ async function moveAff(fromId, cell){
   try { await db.doc(opPath("affectations", k)).set({...rest, cibleId:cid, vagueId:vid, heure:"", senH:"", maj:new Date().toISOString()});
     await db.doc(opPath("affectations", fromId)).delete();
     if (openCell === fromId) openCell = null;
-    setStatus(`Déplacé : ${ficheNom(a.fiche)} → ${c ? c.joueur + " " + c.x + ":" + c.y : "?"}, ${v ? (VT_LABEL[v.type] || "") + " " + hhmm(v.heure) : ""}.`); }
+    const opAt = curOp, old = {...rest};
+    setStatus(`Déplacé : ${ficheNom(a.fiche)} → ${c ? c.joueur + " " + c.x + ":" + c.y : "?"}, ${v ? (VT_LABEL[v.type] || "") + " " + hhmm(v.heure) : ""}.`,
+      async () => { await db.doc(`operations/${opAt}/affectations/${fromId}`).set(old); await db.doc(`operations/${opAt}/affectations/${k}`).delete(); }); }
   catch(err){ setStatus("Déplacement non enregistré : " + (err.message || err.code)); }
 }
-async function removeAff(id){ const a = opAff[id]; if (!db || !a) return;
-  try { await db.doc(opPath("affectations", id)).delete(); if (openCell === id) openCell = null; setStatus(`Retiré du plan : ${ficheNom(a.fiche)} (${(cityByRef(a.fiche, a.villeId) || {}).name || "?"}).`); }
+async function removeAff(id){ const a = opAff[id]; if (!db || !a) return; const {id:_rid, ...old} = a, opAt = curOp;
+  try { await db.doc(opPath("affectations", id)).delete(); if (openCell === id) openCell = null; setStatus(`Retiré du plan : ${ficheNom(a.fiche)} (${(cityByRef(a.fiche, a.villeId) || {}).name || "?"}).`, () => db.doc(`operations/${opAt}/affectations/${id}`).set(old)); }
   catch(err){ setStatus("Non retiré : " + (err.message || err.code)); } }
 document.addEventListener("dragover", e => { const tr = e.target.closest && e.target.closest("[data-trash]"); if (tr && document.body.classList.contains("moving")){ e.preventDefault(); tr.classList.add("dropok"); return; }
   const td = e.target.closest && e.target.closest("[data-drop]"); if (!td) return; e.preventDefault();
   document.querySelectorAll(".dropok").forEach(x => x !== td && x.classList.remove("dropok")); td.classList.add("dropok"); });
 document.addEventListener("dragleave", e => { const td = e.target.closest && e.target.closest("[data-drop]"); if (td && !td.contains(e.relatedTarget)) td.classList.remove("dropok"); });
-document.addEventListener("drop", e => { if (!e.target.closest) return; const td = e.target.closest("[data-drop]"), tr = e.target.closest("[data-trash]"); document.querySelectorAll(".dropok").forEach(x => x.classList.remove("dropok")); document.body.classList.remove("moving");
+document.addEventListener("drop", e => { if (!e.target.closest) return; const td = e.target.closest("[data-drop]"), tr = e.target.closest("[data-trash]"); document.querySelectorAll(".dropok").forEach(x => x.classList.remove("dropok")); document.body.classList.remove("moving"); dzClear();
   const d = e.dataTransfer.getData("text/plain");
   if (tr && d.startsWith("move:")){ e.preventDefault(); removeAff(d.slice(5)); return; }
   if (!td) return;
@@ -1993,10 +2030,17 @@ function renderAttaques(){
       const fPrio = $("pf-prio").checked, fMine = $("pf-mine").checked && moi;
       const mineAt = (c, v) => affsAt(c.id, v.id).some(a => a.fiche === moi);
       const vagues = opVagues.filter(v => (!fPrio || v.prio) && (!fMine || opCibles.some(c => mineAt(c, v))));
-      const cibles = fMine ? opCibles.filter(c => vagues.some(v => mineAt(c, v))) : opCibles;
-      $("pf-info").textContent = (fPrio || fMine) ? `${vagues.length} vague${vagues.length>1?"s":""} sur ${opVagues.length} · ${cibles.length} cible${cibles.length>1?"s":""} sur ${opCibles.length}` : "";
+      const ccs = [...new Set(opCibles.map(c => contOf(+c.x, +c.y)).filter(n => !isNaN(n)))].sort((a, b) => a - b);
+      if (pfCont != null && !ccs.includes(pfCont)) pfCont = null;
+      const tabs = $("pf-tabs"); tabs.hidden = ccs.length < 2;
+      const tH = [[null, `Tous · ${opCibles.length}`], ...ccs.map(n => [n, `C${String(n).padStart(2, "0")} · ${opCibles.filter(c => contOf(+c.x, +c.y) === n).length} cible${opCibles.filter(c => contOf(+c.x, +c.y) === n).length > 1 ? "s" : ""}`])]
+        .map(([n, l]) => `<button type="button" role="tab" class="ctab${pfCont === n ? " on" : ""}" aria-selected="${pfCont === n}" data-pfc="${n == null ? "" : n}">${l}</button>`).join("");
+      if (tabs.dataset.h !== tH){ tabs.innerHTML = tH; tabs.dataset.h = tH; }
+      const fCont = pfCont;
+      const cibles = (fMine ? opCibles.filter(c => vagues.some(v => mineAt(c, v))) : opCibles).filter(c => fCont == null || contOf(+c.x, +c.y) === fCont);
+      $("pf-info").textContent = (fPrio || fMine || fCont != null) ? `${vagues.length} vague${vagues.length>1?"s":""} sur ${opVagues.length} · ${cibles.length} cible${cibles.length>1?"s":""} sur ${opCibles.length}` : "";
       $("pf-mine").disabled = !moi; $("pf-mine").parentElement.title = moi ? "" : "Choisis d'abord « Je suis » en haut à droite";
-      let h = `<thead><tr><th class="tgt">Cible</th>` + vagues.map(v => `<th class="${v.prio?"prio":""}"><div class="wh"><span class="vt vt-${esc(v.type)}">${VT_LABEL[v.type]||esc(v.type)}</span><span class="wu">${unitLabel(v.unite)}</span><span class="wtime">${hhmm(v.heure)}</span><span class="mini"><button type="button" class="link" data-wedit="${esc(v.id)}">modifier</button><button type="button" class="link danger" data-wdel="${esc(v.id)}">suppr.</button></span></div></th>`).join("") + `</tr></thead><tbody>`;
+      let h = `<thead><tr><th class="tgt">Cible</th>` + vagues.map(v => `<th class="${v.prio?"prio":""}"><div class="wh"><span class="vt vt-${esc(v.type)}">${VT_LABEL[v.type]||esc(v.type)}</span><span class="wu">${unitLabel(v.unite)}</span><span class="wtime">${hhmm(v.heure)}${v.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur sur chaque envoi">+ sén.</span>' : ""}</span><span class="mini"><button type="button" class="link" data-wedit="${esc(v.id)}">modifier</button><button type="button" class="link danger" data-wdel="${esc(v.id)}">suppr.</button></span></div></th>`).join("") + `</tr></thead><tbody>`;
       cibles.forEach(c => {
         h += `<tr><td class="tgt"><div class="tgtname">${esc(c.joueur)}</div><div class="tgtsub"><span class="cont">C${continentOf(c.x,c.y) ?? "?"}</span><span class="mono">${c.x}:${c.y}</span>${c.def ? ` · ${esc(c.def)}` : ""}</div>${c.note ? `<div class="tgtsub">${esc(c.note)}</div>` : ""}<span class="mini"><button type="button" class="link" data-tedit="${esc(c.id)}">modifier</button><button type="button" class="link danger" data-tdel="${esc(c.id)}">suppr.</button></span></td>`;
         vagues.forEach(v => {
@@ -2057,7 +2101,7 @@ function renderEditor(st){
       <label class="chk" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="e-fake"${a.fake?" checked":""}> Fake (attaque leurre)</label>
     </div>
     <div class="row">
-      <label class="chk" style="align-self:end;padding-bottom:8px" title="Le sénateur part de la même ville et arrive juste après la frappe"><input type="checkbox" id="e-sen"${a.sen?" checked":""}> + Sénateur</label>
+      <label class="chk" style="align-self:end;padding-bottom:8px" title="Le sénateur part de la même ville et arrive juste après la frappe"><input type="checkbox" id="e-sen"${a.sen || (!a.villeId && v.sen) ? " checked" : ""}> + Sénateur</label>
       <label class="field w-num"><span class="lbl">Nombre</span><input id="e-senn" type="number" min="1" max="99" value="${esc(a.senN||"")}" placeholder="1"></label>
       <label class="field w-sel" style="flex:0 0 180px"><span class="lbl">Arrivée du sénateur</span><input id="e-senh" type="time" step="1" value="${esc(senH(a, v))}"></label>
       <span class="chint" style="align-self:end;padding-bottom:8px">Par défaut : 1 seconde après la frappe (10:00:00 → 10:00:01).</span>
@@ -2159,7 +2203,7 @@ $("tgtForm").addEventListener("submit", async e => {
 });
 $("wavForm").addEventListener("submit", async e => {
   e.preventDefault(); if (!db || !curOp) return;
-  const data = {type:$("w-type").value, unite:$("w-unite").value, heure:normT($("w-heure").value), prio:$("w-prio").checked};
+  const data = {type:$("w-type").value, unite:$("w-unite").value, heure:normT($("w-heure").value), prio:$("w-prio").checked, sen:$("w-sen").checked};
   try {
     if (editWav) await db.doc(opPath("vagues", editWav)).update(data);
     else { const last = opVagues.reduce((m,v) => Math.max(m, +v.ordre||0), 0); await db.collection(opPath("vagues")).add({...data, ordre:last + 1}); }
@@ -2173,7 +2217,7 @@ $("planTable").addEventListener("click", async e => {
     $("t-joueur").value = c.joueur||""; $("t-x").value = c.x; $("t-y").value = c.y; $("t-def").value = c.def||""; $("t-note").value = c.note||"";
     $("t-save").textContent = "Enregistrer la cible"; $("t-cancel").hidden = false; $("tgtTitle").textContent = "Modifier la cible"; $("tgtPanel").open = true; $("t-joueur").focus(); return; }
   if (b.dataset.wedit){ const v = opVagues.find(x => x.id === b.dataset.wedit); if (!v) return; editWav = v.id;
-    $("w-type").value = v.type; fillUnitSelect(v.unite||""); $("w-heure").value = normT(v.heure); $("w-prio").checked = !!v.prio;
+    $("w-type").value = v.type; fillUnitSelect(v.unite||""); $("w-heure").value = normT(v.heure); $("w-prio").checked = !!v.prio; $("w-sen").checked = !!v.sen;
     $("w-save").textContent = "Enregistrer la vague"; $("w-cancel").hidden = false; $("wavTitle").textContent = "Modifier la vague"; $("wavPanel").open = true; $("w-unite").focus(); return; }
   const delCol = b.dataset.tdel ? ["cibles", b.dataset.tdel, 0] : b.dataset.wdel ? ["vagues", b.dataset.wdel, 1] : null;
   if (delCol) armDelete(b, async () => {
@@ -2242,6 +2286,10 @@ function syncOpAll(){
 
 /* ---------- je suis ---------- */
 try { $("pf-prio").checked = localStorage.getItem("pfPrio") === "1"; $("pf-mine").checked = localStorage.getItem("pfMine") === "1"; } catch {}
+var pfCont = null;   /* onglet de continent du plan (null = tous) */
+$("pf-tabs").addEventListener("click", e => { const b = e.target.closest("[data-pfc]"); if (!b) return; pfCont = b.dataset.pfc === "" ? null : +b.dataset.pfc; if (pfCont != null && carteCont !== pfCont){ maSel = null; setCarteCont(pfCont); } renderAttaques(); });
+/* onglets de la Carte d'attaque : affichent le continent et règlent le même onglet dans le plan */
+$("ma-tabs").addEventListener("click", e => { const b = e.target.closest("[data-mac]"); if (!b) return; const n = +b.dataset.mac; pfCont = n; maSel = null; setCarteCont(n); });
 ["pf-prio","pf-mine"].forEach(id => $(id).addEventListener("change", e => { try { localStorage.setItem(id === "pf-prio" ? "pfPrio" : "pfMine", e.target.checked ? "1" : "0"); } catch {} renderAttaques(); }));
 let moi = ""; try { moi = localStorage.getItem("moi") || ""; } catch {}
 function renderMe(){
@@ -4177,6 +4225,10 @@ function renderAtkMap(){
   if (!maInit) maInitUI();
   if (carteCont == null){ let c = 33; try { const s = localStorage.getItem("carteCont"); if (s !== null) c = +s; else { const v = (allCities[moi] || Object.values(allCities).flat())[0]; if (v && v.x !== "" && v.x != null) c = contOf(+v.x, +v.y); } } catch {} setCarteCont(c); return; }
   $("ma-cont").value = carteCont;
+  { const ccs = [...new Set(opCibles.map(c => contOf(+c.x, +c.y)).filter(n => !isNaN(n)))].sort((a, b) => a - b), tb = $("ma-tabs");
+    tb.hidden = !curOp || ccs.length < 2;
+    const h = ccs.map(n => { const k = opCibles.filter(c => contOf(+c.x, +c.y) === n).length; return `<button type="button" role="tab" class="ctab${carteCont === n ? " on" : ""}" aria-selected="${carteCont === n}" data-mac="${n}">C${String(n).padStart(2, "0")} · ${k} cible${k > 1 ? "s" : ""}</button>`; }).join("");
+    if (tb.dataset.h !== h){ tb.innerHTML = h; tb.dataset.h = h; } }
   const opH = ops.length ? `<option value="">— aucune —</option>` + ops.map(o => `<option value="${esc(o.id)}"${o.id === curOp ? " selected" : ""}>${esc(o.nom)}</option>`).join("") : `<option value="">Aucune opération</option>`;
   if ($("ma-op").dataset.h !== opH){ $("ma-op").innerHTML = opH; $("ma-op").dataset.h = opH; } $("ma-op").value = curOp || "";
   const wv = $("ma-wave").value, wH = `<option value="">— aucune : je choisis l'unité —</option>` + opVagues.map(v => `<option value="${esc(v.id)}">${VT_LABEL[v.type] || esc(v.type)} · ${esc(UNIT_TEXT[unitGame(v.unite)] || v.unite || "?")} · ${hhmm(v.heure)}${v.prio ? " · prioritaire" : ""}</option>`).join("");

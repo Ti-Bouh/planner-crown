@@ -94,7 +94,15 @@ l'éditeur de case et dans la fenêtre « Attaquer ». Case « Toutes les villes
 Vague qui demande une troupe précise (Ram / Scorpion, Sorcerer, Vanquisher, Horseman…) : l'éditeur ne propose que les
 villes qui ont cette troupe ; « Toutes les
 villes » lève aussi ce filtre et indique combien de villes sont cachées.
-Tuiles à glisser (Attaques, au-dessus du plan) : une tuile par château (joueur, coordonnées, types de troupes, « déjà n× »),
+Confort du plan (051226 26) : bouton « Annuler » dans la notification après un dépôt de tuile, un déplacement ou un
+retrait ; en-têtes des vagues fixes au défilement ; liens modifier / suppr. visibles au survol (écrans avec souris) ;
+tuiles triées par distance à la cible survolée ; vague « + Sénateur sur chaque envoi » (champ `sen` de la vague, coche
+la case sénateur des envois de cette vague) ; format de date du jeu et sharestrings dans des volets repliés.
+Onglets de continent : quand les cibles d'une opération sont sur plusieurs continents, des onglets (« Tous », « C11 · 2
+cibles », « C34 · 1 cible »…) apparaissent au-dessus du plan et de la Carte d'attaque. Dans le plan, l'onglet filtre les
+cibles et règle le continent des tuiles ; sur la carte, il affiche ce continent. Les deux onglets restent synchronisés.
+L'opération reste une seule opération (mêmes vagues, envois et messages).
+Tuiles à glisser (Attaques, colonne collante à gauche du plan ; pendant le glisser, les cases compatibles sont colorées en vert, celles trop tard ou sur un autre continent en orange, les autres grisées) : une tuile par château (joueur, coordonnées, types de troupes, « déjà n× »),
 filtres joueur / continent (par défaut ceux des cibles) / troupe ; glisser-déposer sur une case du plan crée
 l'affectation, ou ajoute un joueur suivant si la case est prise. Avertit si le château n'a pas l'unité de la vague
 ou arrive trop tard. Glisser-déposer à la souris (ordinateur).
