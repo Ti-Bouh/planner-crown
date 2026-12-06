@@ -94,6 +94,10 @@ l'éditeur de case et dans la fenêtre « Attaquer ». Case « Toutes les villes
 Vague qui demande une troupe précise (Ram / Scorpion, Sorcerer, Vanquisher, Horseman…) : l'éditeur ne propose que les
 villes qui ont cette troupe ; « Toutes les
 villes » lève aussi ce filtre et indique combien de villes sont cachées.
+Confort du plan (051226 26) : bouton « Annuler » dans la notification après un dépôt de tuile, un déplacement ou un
+retrait ; en-têtes des vagues fixes au défilement ; liens modifier / suppr. visibles au survol (écrans avec souris) ;
+tuiles triées par distance à la cible survolée ; vague « + Sénateur sur chaque envoi » (champ `sen` de la vague, coche
+la case sénateur des envois de cette vague) ; format de date du jeu et sharestrings dans des volets repliés.
 Onglets de continent : quand les cibles d'une opération sont sur plusieurs continents, des onglets (« Tous », « C11 · 2
 cibles », « C34 · 1 cible »…) apparaissent au-dessus du plan et de la Carte d'attaque. Dans le plan, l'onglet filtre les
 cibles et règle le continent des tuiles ; sur la carte, il affiche ce continent. Les deux onglets restent synchronisés.
