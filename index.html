@@ -311,6 +311,16 @@ body.wide .wrap{max-width:1880px}
 .tcchip.def{border-color:color-mix(in srgb,var(--def,#2f6db3) 45%,transparent)}
 .tcchip.hl{background:color-mix(in srgb,var(--brass) 18%,transparent);border-color:var(--brass)}
 .kpis{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:16px}
+.oppanel{padding-top:12px;padding-bottom:12px}
+.opline{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px}
+.optitle{margin:0 6px 6px 0;font-size:1.05rem;white-space:nowrap}
+.opsel{flex:0 1 260px;margin:0}.opdate{flex:0 0 160px;margin:0}
+.kpis.compact{margin:0 0 4px;gap:4px 16px;flex:0 1 auto}
+.kpis.compact div{display:flex;align-items:baseline;gap:5px}
+.kpis.compact b{font-size:1.05rem}.kpis.compact .lbl{margin:0;font-size:10.5px}
+.opmore{position:relative;margin:0 0 4px auto}.opmore>summary{cursor:pointer;font-size:13px;white-space:nowrap}
+.opmorebox{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:grid;gap:10px;min-width:320px}
+#op-rule p{margin:8px 0 0}
 .kpis div{display:grid}
 .kpis b{font-size:1.4rem;font-variant-numeric:tabular-nums;line-height:1.15}
 .kpis b small{font-size:.8rem;color:var(--muted);font-weight:500}
@@ -802,27 +812,25 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
   </div>
 
   <div class="view" id="view-attaques" hidden>
-  <section class="panel" aria-label="Opération">
-    <div class="toolbar"><h2 style="margin:0"><span class="step">1</span>Opération</h2></div>
-    <div class="opbar">
-      <div class="row" style="flex:1 1 320px;max-width:440px">
-        <label class="field w-sel" style="flex:1 1 auto"><span class="lbl">Opération</span><select id="op-sel"></select></label>
-      </div>
-      <form class="row" id="op-new" autocomplete="off">
-        <label class="field w-name"><span class="lbl">ou en créer une</span><input id="op-nom" maxlength="40" placeholder="ex. Opé C20" required></label>
-        <button type="submit">Créer</button>
-      </form>
-    </div>
-    <div class="row" style="margin-top:12px;align-items:start">
-      <label class="field w-sel" style="flex:0 1 190px"><span class="lbl">Jour d'arrivée</span><input id="op-date" type="date"></label>
-      <details class="madet" style="margin:0;align-self:end"><summary>Réglage : format de date du jeu</summary>
-      <label class="field w-sel" style="flex:0 1 300px"><span class="lbl">Format de date du jeu</span><select id="op-dfmt"><option value="mdy">MM/JJ/AAAA</option><option value="dmy">JJ/MM/AAAA</option></select>
-        <span class="note" style="margin:0">Celui affiché dans ton jeu (MM/JJ/AAAA si le jeu est en anglais) : il sert aux sharestrings.</span></label>
+  <section class="panel oppanel" aria-label="Opération">
+    <div class="opline">
+      <h2 class="optitle"><span class="step">1</span>Opération</h2>
+      <label class="field opsel"><span class="lbl">Opération</span><select id="op-sel"></select></label>
+      <label class="field opdate"><span class="lbl">Jour d'arrivée</span><input id="op-date" type="date"></label>
+      <div class="kpis compact" id="op-kpis"></div>
+      <details class="opmore"><summary>Nouvelle opé · réglages</summary>
+        <div class="opmorebox">
+          <form class="row" id="op-new" autocomplete="off">
+            <label class="field w-name"><span class="lbl">Créer une opération</span><input id="op-nom" maxlength="40" placeholder="ex. Opé C20" required></label>
+            <button type="submit">Créer</button>
+          </form>
+          <label class="field w-sel"><span class="lbl">Format de date du jeu</span><select id="op-dfmt"><option value="mdy">MM/JJ/AAAA</option><option value="dmy">JJ/MM/AAAA</option></select>
+            <span class="note" style="margin:0">Celui affiché dans ton jeu (MM/JJ/AAAA si le jeu est en anglais) : il sert aux sharestrings.</span></label>
+          <button type="button" class="link danger" id="op-del" hidden>Supprimer l'opération</button>
+        </div>
       </details>
     </div>
-    <div class="kpis" id="op-kpis"></div>
     <div id="op-rule"></div>
-    <div style="display:flex;justify-content:flex-end"><button type="button" class="link danger" id="op-del" hidden>Supprimer l'opération</button></div>
   </section>
 
   <section class="panel" id="planPanel" aria-label="Plan de frappe">
@@ -2014,14 +2022,14 @@ function renderAttaques(){
   const st = opStats();
   $("op-kpis").innerHTML = !op ? "" : [
     ["Cibles", opCibles.length], ["Vagues", opVagues.length],
-    ["Prioritaires couvertes", `${st.pFill}<small> / ${st.pTot}</small>`],
-    ["Cases attribuées", `${st.filled}<small> / ${st.total}</small>`],
-    ["Villes off engagées", `${st.engaged}<small> · ${st.free} libres</small>`]
-  ].map(([l,v]) => `<div><span class="lbl">${l}</span><b>${v}</b></div>`).join("");
+    ["Prioritaires", `${st.pFill}<small> / ${st.pTot}</small>`],
+    ["Cases", `${st.filled}<small> / ${st.total}</small>`],
+    ["Villes off engagées", `${st.engaged}<small> (${st.free} libres)</small>`]
+  ].map(([l,v]) => `<div title="${l}"><b>${v}</b><span class="lbl">${l}</span></div>`).join("");
   $("op-rule").innerHTML = !op ? `<p class="ruleok">Crée une opération pour commencer : ajoute ensuite les cibles, puis les vagues.</p>`
     : (st.pFill < st.pTot && st.nonPrioFilled > 0) ? `<p class="rulewarn">${st.nonPrioFilled} case${st.nonPrioFilled>1?"s":""} non prioritaire${st.nonPrioFilled>1?"s":""} attribuée${st.nonPrioFilled>1?"s":""} alors que ${st.pTot - st.pFill} case${st.pTot-st.pFill>1?"s":""} verte${st.pTot-st.pFill>1?"s":""} reste${st.pTot-st.pFill>1?"nt":""} vide${st.pTot-st.pFill>1?"s":""}. Règle : couvrir toutes les vertes d'abord.</p>`
     : st.pTot && st.pFill === st.pTot ? `<p class="ruleok">Toutes les cases prioritaires sont couvertes : les autres vagues peuvent être attribuées.</p>`
-    : `<p class="ruleok">Règle : couvrir toutes les cases vertes avant d'attribuer les autres.</p>`;
+    : "";   /* règle par défaut retirée : seuls les avertissements restent */
   $("planPanel").hidden = !op;
   // grid
   $("pf-tabs").hidden = !op;
