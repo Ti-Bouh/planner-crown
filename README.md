@@ -60,6 +60,10 @@ Case « Relief du monde » (cochée par défaut) : fond `cartes/Cxx.webp` (une i
 des tuiles d'eau utilisée comme gabarit), lacs, forêts, collines et montagnes avec relief ombré ; graphismes originaux,
 sans ville, donjon ni boss (ce qui change dans le jeu reste dessiné par le site). Si le fichier du continent manque,
 la carte dessinée reprend le relais. Script de génération : `outils/relief_carte.py`.
+Fonds disponibles : C11, C34.
+Fluidité (051226 28) : les gros rendus (Attaques, Défense, Carte et barons, Plans, Troupes C33, Binôme, Carte d'attaque)
+sont regroupés à un par image affichée (requestAnimationFrame), sautés quand leur onglet est caché et refaits à son
+ouverture ; aucun rendu pendant un glisser-déposer. Mesure locale : 50 mises à jour reçues d'affilée, 7,4 s → 1,1 s.
 Import des villes ennemies (volet « Villes ennemies : importer ») : fichier CSV (virgule, point-virgule ou tabulation), JSON
 (export de la bibliothèque ou liste de villes) ou Google Sheet partagé par lien (lu via `gviz/tq?tqx=out:csv`, liens
 mémorisés dans `reglages/sourcesCarte` avec « Actualiser »). Colonnes reconnues automatiquement (coordonnées « x:y »,
