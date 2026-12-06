@@ -2286,6 +2286,9 @@ try { $("pf-prio").checked = localStorage.getItem("pfPrio") === "1"; $("pf-mine"
 /* barre d'onglets de continent du plan : affichée dès qu'une opération est choisie, même vide */
 function renderPfTabs(op){
   const ccs = opConts();
+  if (pfContOp !== curOp){ pfContOp = curOp; let v = ""; try { v = localStorage.getItem("pfCont_" + curOp) || ""; } catch {}
+    pfCont = v !== "" && ccs.includes(+v) ? +v : null;
+    if (pfCont != null && carteCont !== pfCont){ maSel = null; setCarteCont(pfCont); } }   /* on retrouve l'onglet choisi la dernière fois pour cette opé */
   if (pfCont != null && !ccs.includes(pfCont)) pfCont = null;
   const tabs = $("pf-tabs"); tabs.hidden = false;
   const nC = n => opCibles.filter(c => contOf(+c.x, +c.y) === n).length, manual = (op.conts || []).map(Number);
@@ -2296,18 +2299,19 @@ function renderPfTabs(op){
 }
 function opConts(){ const op = ops.find(o => o.id === curOp) || {};
   return [...new Set([...opCibles.map(c => contOf(+c.x, +c.y)), ...(op.conts || []).map(Number)].filter(n => !isNaN(n)))].sort((a, b) => a - b); }
-var pfCont = null;   /* onglet de continent du plan (null = tous) */
+var pfCont = null, pfContOp = undefined;   /* onglet de continent du plan (null = tous), mémorisé par opération */
+function setPfCont(n){ pfCont = n; try { localStorage.setItem("pfCont_" + curOp, n == null ? "" : String(n)); } catch {} }
 const addContTab = async e => { const sel = e.target.closest("[data-addc]"); if (!sel || sel.value === "" || !db || !curOp) return; const n = +sel.value, op = ops.find(o => o.id === curOp) || {};
-  try { await db.doc("operations/" + curOp).update({conts:[...new Set([...(op.conts || []).map(Number), n])]}); pfCont = n; if (carteCont !== n){ maSel = null; setCarteCont(n); } renderAttaques(); setStatus(`Onglet C${String(n).padStart(2, "0")} ajouté à l'opération.`); }
+  try { await db.doc("operations/" + curOp).update({conts:[...new Set([...(op.conts || []).map(Number), n])]}); setPfCont(n); if (carteCont !== n){ maSel = null; setCarteCont(n); } renderAttaques(); setStatus(`Onglet C${String(n).padStart(2, "0")} ajouté à l'opération.`); }
   catch(err){ setStatus("Onglet non ajouté : " + (err.message || err.code)); } };
 $("pf-tabs").addEventListener("change", addContTab);
 $("ma-tabs").addEventListener("change", e => { addContTab(e).then(() => renderAtkMap()); });
 $("pf-tabs").addEventListener("click", async e => { const x = e.target.closest("[data-delc]"); if (x){ e.stopPropagation(); const n = +x.dataset.delc, op = ops.find(o => o.id === curOp) || {};
-    try { await db.doc("operations/" + curOp).update({conts:(op.conts || []).map(Number).filter(v => v !== n)}); if (pfCont === n) pfCont = null; renderAttaques(); setStatus(`Onglet C${String(n).padStart(2, "0")} retiré.`); } catch(err){ setStatus("Onglet non retiré : " + (err.message || err.code)); }
+    try { await db.doc("operations/" + curOp).update({conts:(op.conts || []).map(Number).filter(v => v !== n)}); if (pfCont === n) setPfCont(null); renderAttaques(); setStatus(`Onglet C${String(n).padStart(2, "0")} retiré.`); } catch(err){ setStatus("Onglet non retiré : " + (err.message || err.code)); }
     return; } });
-$("pf-tabs").addEventListener("click", e => { if (e.target.closest("[data-delc]")) return; const b = e.target.closest("[data-pfc]"); if (!b) return; pfCont = b.dataset.pfc === "" ? null : +b.dataset.pfc; if (pfCont != null && carteCont !== pfCont){ maSel = null; setCarteCont(pfCont); } renderAttaques(); });
+$("pf-tabs").addEventListener("click", e => { if (e.target.closest("[data-delc]")) return; const b = e.target.closest("[data-pfc]"); if (!b) return; setPfCont(b.dataset.pfc === "" ? null : +b.dataset.pfc); if (pfCont != null && carteCont !== pfCont){ maSel = null; setCarteCont(pfCont); } renderAttaques(); });
 /* onglets de la Carte d'attaque : affichent le continent et règlent le même onglet dans le plan */
-$("ma-tabs").addEventListener("click", e => { const b = e.target.closest("[data-mac]"); if (!b) return; const n = +b.dataset.mac; pfCont = n; maSel = null; setCarteCont(n); });
+$("ma-tabs").addEventListener("click", e => { const b = e.target.closest("[data-mac]"); if (!b) return; const n = +b.dataset.mac; setPfCont(n); maSel = null; setCarteCont(n); });
 ["pf-prio","pf-mine"].forEach(id => $(id).addEventListener("change", e => { try { localStorage.setItem(id === "pf-prio" ? "pfPrio" : "pfMine", e.target.checked ? "1" : "0"); } catch {} renderAttaques(); }));
 let moi = ""; try { moi = localStorage.getItem("moi") || ""; } catch {}
 function renderMe(){
@@ -3592,6 +3596,7 @@ async function flushTerrain(){
 }
 function setCarteCont(c){
   if (c === carteCont) return; carteCont = c; $("cCont").value = c; try { localStorage.setItem("carteCont", c); } catch {}
+  try { if (curOp && pfCont !== c && opConts().includes(c)){ setPfCont(c); renderAttaques(); } } catch {}
   carteSubs.forEach(u => { try { u(); } catch {} }); carteSubs = []; fondImg = null; fondTiles = {}; terrain = {}; terrExists = false; autres = []; pendingTerr = {};
   if (db){
     carteSubs.push(db.doc(`carte/terrain_C${c}`).onSnapshot(d => { terrExists = d.exists; const cells = (d.exists && d.data().cells) || {}; terrain = {}; for (const k in cells) if (cells[k] && TERR[cells[k]]) terrain[k] = cells[k]; for (const k in pendingTerr){ if (pendingTerr[k]) terrain[k] = pendingTerr[k]; else delete terrain[k]; } renderCarte(); }, () => {}));
