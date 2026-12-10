@@ -1464,6 +1464,16 @@ $("cityForm").addEventListener("submit", async e => {
     postes: {ranger:{n:+$("f-rp-n").value||0, niv:Math.min(10, +$("f-rp-l").value||0)}, triari:{n:+$("f-tp-n").value||0, niv:Math.min(10, +$("f-tp-l").value||0)}}
   };
   if ($("f-wall").value !== "") data.wall = Math.max(0, Math.min(10, +$("f-wall").value||0));
+  /* troupes saisies à la main : elles remplacent les nombres importés (CSV de troupes, membres), sinon le plan d'attaque
+     continuerait d'afficher les anciennes troupes. Une seule troupe + TS : nombre d'unités recalculé ; plusieurs : types seuls. */
+  { const old = editingId ? (cities.find(c => c.id === editingId) || {}) : {};
+    const oldTypes = old.units ? Object.keys(old.units).filter(t => +((old.units[t] || {}).total) > 0 && t !== "Guard").sort().join() : (old.troops || []).slice().sort().join();
+    const changed = !editingId || oldTypes !== data.troops.slice().sort().join() || (+old.ts || 0) !== data.ts;
+    if (changed){
+      const off = data.troops.filter(t => t !== "Guard");
+      if (off.length === 1 && data.ts > 0){ const n = Math.round(data.ts / ((tsW && tsW[off[0]]) || TS_DEFAULT[off[0]] || 1)); data.units = {[off[0]]:{home:n, total:n}}; }
+      else data.units = null;
+      data.troopSource = "Saisie manuelle"; } }
   $("saveBtn").disabled = true;
   try {
     if (editingId) await col().doc(editingId).update(data);
@@ -1855,7 +1865,7 @@ function troopTxt(c, max = 3){
   if (!c) return "";
   if (c.units){ const l = Object.entries(c.units).map(([t, u]) => [t, +((u || {}).total) || 0]).filter(([t, n]) => n > 0 && t !== "Guard" && t !== "Senator").sort((a, b) => b[1] - a[1]), sen = +((c.units.Senator || {}).total) || 0;
     if (!l.length && !sen) return "aucune troupe"; return l.slice(0, max).map(([t, n]) => `${kTxt(n)} ${t}`).join(" · ") + (l.length > max ? ` · +${l.length - max}` : "") + (sen ? `${l.length ? " · " : ""}${sen} Senator` : ""); }
-  const t = (c.troops || []).filter(x => x !== "Guard"); return t.length ? t.slice(0, max).join(" · ") + (t.length > max ? ` · +${t.length - max}` : "") : "troupes inconnues";
+  const t = (c.troops || []).filter(x => x !== "Guard"); return t.length ? t.slice(0, max).join(" · ") + (t.length > max ? ` · +${t.length - max}` : "") + (+c.ts > 0 ? ` · ${kTxt(+c.ts)} TS` : "") : "troupes inconnues";
 }
 const unitParts = g => UNIT_COMBO[g] || [g];
 const unitCount = (city, g) => unitParts(g).reduce((n, t) => n + (+((city.units||{})[t]||{}).total||0), 0);
