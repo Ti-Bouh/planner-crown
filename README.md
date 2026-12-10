@@ -122,7 +122,7 @@ Sénateur (éditeur de case du plan) : case « + Sénateur », nombre et heure d
 Envois par joueur, dans le message en jeu (avec son heure de départ) et son propre code à importer. Champs `sen`, `senN`,
 `senH` de l'affectation ; « Attaquer » sur la carte coche la case quand un sénateur est envoyé.
 Contenu du message en jeu (depuis 051226 19) : nom de l'opération, puis une ligne par envoi « ville de départ (X:Y) /
-ville d'arrivée (X:Y) / HH:MM:SS / SIÈGE, ASSAUT, CATA ou SÉNATEUR / réelle ou fake », classée par heure d'arrivée ; le sénateur a sa ligne, marquée
+ville d'arrivée (X:Y) / HH:MM:SS / SIÈGE, ASSAUT, CATA ou SIÈGE + SÉNATEUR / réelle ou fake », classée par heure d'arrivée ; le sénateur a sa ligne, marquée
 « (sénateur) ». Nom de la ville d'arrivée : renseignements de la carte, sinon pseudo du joueur ciblé.
 Message en jeu (Attaques › Envois par joueur) : « Message en jeu (.txt) » pour le joueur choisi, « Un fichier par joueur
 (.zip) » (JSZip chargé à la demande depuis jsDelivr, sinon un téléchargement par joueur) et aperçu copiable. Chaque fichier

@@ -4648,7 +4648,7 @@ function msgRows(fid){ const out = [];
   return out.sort((p, q) => ((p.dep || p.arr || 0) - (q.dep || q.arr || 0)));
 }
 /* message en jeu : nom de l'opération, puis une ligne par envoi
-   « ville de départ (X:Y) / ville d'arrivée (X:Y) / 10:00:00 / SIÈGE, ASSAUT, CATA ou SÉNATEUR / réelle ou fake », classé par heure d'arrivée */
+   « ville de départ (X:Y) / ville d'arrivée (X:Y) / 10:00:00 / SIÈGE, ASSAUT, CATA ou SIÈGE + SÉNATEUR / réelle ou fake », classé par heure d'arrivée */
 function msgText(fid){
   const op = ops.find(o => o.id === curOp); if (!op) return "";
   const rows = msgRows(fid).sort((p, q) => p.t.localeCompare(q.t));
@@ -4656,7 +4656,7 @@ function msgText(fid){
   const arr = r => { const e = maEnemyAt(+r.c.x, +r.c.y), nm = (e && e.city) || r.c.joueur || ""; return `${nm} (${r.c.x}:${r.c.y})`; };
   let t = `${op.nom}\n`;
   if (!rows.length) return t;
-  const typ = r => r.isSen ? "SÉNATEUR" : ({siege:"SIÈGE", assaut:"ASSAUT", cata:"CATA"}[r.v.type] || (VT_LABEL[r.v.type] || "").toUpperCase());
+  const typ = r => { const w = {siege:"SIÈGE", assaut:"ASSAUT", cata:"CATA"}[r.v.type] || (VT_LABEL[r.v.type] || "").toUpperCase(); return r.isSen ? (w ? w + " + " : "") + "SÉNATEUR" : w; };
   rows.forEach(r => { t += `${dep(r)} / ${arr(r)} / ${normT(r.t)} / ${typ(r)} / ${r.a.fake ? "fake" : "réelle"}\n`; });
   return t;
 }
