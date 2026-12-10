@@ -1915,8 +1915,10 @@ function subscribeOp(id){
   try { localStorage.setItem("opActive", id || ""); } catch {}
   renderAttaques();
   if (!id || !db) return;
-  opUnsubs.push(db.collection(opPath("cibles")).orderBy("ordre").onSnapshot(s => { opCibles = s.docs.map(d => ({id:d.id, ...d.data()})); renderAttaques(); }, () => {}));
-  opUnsubs.push(db.collection(opPath("vagues")).orderBy("ordre").onSnapshot(s => { opVagues = s.docs.map(d => ({id:d.id, ...d.data()})); renderAttaques(); }, () => {}));
+  opUnsubs.push(db.collection(opPath("cibles")).orderBy("ordre").onSnapshot(s => { opCibles = s.docs.map(d => ({id:d.id, ...d.data()})); renderAttaques(); opSaveConts(id); }, () => {}));
+  opUnsubs.push(db.collection(opPath("vagues")).orderBy("ordre").onSnapshot(s => { opVagues = s.docs.map(d => ({id:d.id, ...d.data()}))
+    .sort((p, q) => normT(p.heure).localeCompare(normT(q.heure)) || (+p.ordre || 0) - (+q.ordre || 0));   /* vagues dans l'ordre horaire */
+    renderAttaques(); }, () => {}));
   opUnsubs.push(db.collection(opPath("affectations")).onSnapshot(s => { opAff = Object.fromEntries(s.docs.map(d => [d.id, {id:d.id, ...d.data()}])); renderAttaques(); }, () => {}));
 }
 
@@ -2023,7 +2025,8 @@ $("tl-fake").addEventListener("change", () => $("tilePanel").classList.toggle("f
 function renderAttaques(){
   if (!$("view-attaques")) return;
   // operation selector
-  $("op-sel").innerHTML = ops.length ? ops.map(o => `<option value="${esc(o.id)}"${o.id===curOp?" selected":""}>${esc(o.nom)}</option>`).join("") : `<option value="">Aucune opération</option>`;
+  $("op-sel").innerHTML = ops.length ? ops.map(o => { const cs = o.id === curOp ? opConts() : opContsOf(o);
+      return `<option value="${esc(o.id)}"${o.id===curOp?" selected":""}>${esc(o.nom)}${cs.length ? " · " + cs.map(n => "C" + String(n).padStart(2, "0")).join(", ") : ""}</option>`; }).join("") : `<option value="">Aucune opération</option>`;
   const op = ops.find(o => o.id === curOp);
   $("op-del").hidden = !op; $("op-date").disabled = !op;
   if (document.activeElement?.id !== "op-date") $("op-date").value = op?.date || "";
@@ -2281,7 +2284,7 @@ $("env-copy").addEventListener("click", async () => {
 });
 function startAttaques(){
   db.collection("operations").orderBy("creeLe").onSnapshot(s => {
-    ops = s.docs.map(d => ({id:d.id, ...d.data()}));
+    ops = s.docs.map(d => ({id:d.id, ...d.data()})); opFillMissingConts();
     let want = curOp; if (!want){ try { want = localStorage.getItem("opActive"); } catch {} }
     if (!ops.some(o => o.id === want)) want = ops[ops.length-1]?.id || null;
     if (want !== curOp) subscribeOp(want); else renderAttaques();
@@ -2300,6 +2303,17 @@ function syncOpAll(){
 
 /* ---------- je suis ---------- */
 try { $("pf-prio").checked = localStorage.getItem("pfPrio") === "1"; $("pf-mine").checked = localStorage.getItem("pfMine") === "1"; } catch {}
+/* continents d'une opé quelconque, pour le menu : onglets ajoutés (conts) + continents de ses cibles enregistrés (contsCibles) */
+function opContsOf(o){ return [...new Set([...(o.conts || []), ...(o.contsCibles || [])].map(Number).filter(n => !isNaN(n)))].sort((a, b) => a - b); }
+/* enregistre sur l'opé les continents de ses cibles (pour l'afficher dans le menu sans charger toutes les cibles) */
+function opSaveConts(id){ if (!db || id !== curOp) return; const o = ops.find(x => x.id === id); if (!o) return;
+  const cc = [...new Set(opCibles.map(c => contOf(+c.x, +c.y)).filter(n => !isNaN(n)))].sort((a, b) => a - b);
+  if ((o.contsCibles || []).join() !== cc.join()) db.doc("operations/" + id).update({contsCibles:cc}).catch(() => {}); }
+/* une fois par chargement : les opés qui n'ont pas encore ce champ le reçoivent */
+var opContsChecked = new Set();
+function opFillMissingConts(){ if (!db) return; ops.filter(o => !o.contsCibles && !opContsChecked.has(o.id)).forEach(o => { opContsChecked.add(o.id);
+  db.collection(`operations/${o.id}/cibles`).get().then(s => { const cc = [...new Set(s.docs.map(d => contOf(+d.data().x, +d.data().y)).filter(n => !isNaN(n)))].sort((a, b) => a - b);
+    return db.doc("operations/" + o.id).update({contsCibles:cc}); }).catch(() => {}); }); }
 /* continents de l'opération : ceux des cibles + ceux ajoutés à la main (champ conts de l'opération) */
 /* barre d'onglets de continent du plan : affichée dès qu'une opération est choisie, même vide */
 function renderPfTabs(op){
