@@ -4881,8 +4881,8 @@ var CL_MET = {
   "p:off":"Offense", "p:def":"Défense", "p:mil":"Militaire", "p:score":"Score",
   "p:orep":"Réputation offensive", "p:drep":"Réputation défensive", "p:rep":"Réputation totale", "p:kills":"Unités tuées", "p:plund":"Ressources pillées",
   "p:cav":"Cavernes : ressources pillées", "p:boss":"Boss touchés",
-  "a:sum_off":"Offense (somme des joueurs)", "a:sum_def":"Défense (somme des joueurs)", "a:sum_mil":"Militaire (somme des joueurs)",
-  "a:arep":"Réputation", "a:mil":"Militaire", "a:ascore":"Score", "a:aplayers":"Nombre de joueurs", "a:acities":"Villes"
+  "a:mil":"Militaire", "a:ascore":"Score", "a:arep":"Réputation", "a:aplayers":"Nombre de joueurs", "a:acities":"Villes",
+  "a:sum_off":"Offense (somme des joueurs nommés)", "a:sum_def":"Défense (somme des joueurs nommés)", "a:sum_mil":"Militaire (somme des joueurs nommés)"
 };
 var CL_SUMS = {sum_off:"off", sum_def:"def", sum_mil:"mil"};
 var CL_RANGES = {day:86400, week:7 * 86400, month:30 * 86400, year:365 * 86400, all:0};
@@ -4892,9 +4892,9 @@ var CL_WATCH = [["def", 1, "Défense en hausse : se renforce"], ["def", -1, "Dé
   ["mil", -1, "Militaire en baisse : pertes ?"], ["kills", 1, "Unités tuées en hausse : combat en cours"],
   ["orep", 1, "Réputation offensive en hausse : attaque en ce moment"]];
 var cl = {raw:[], meta:{}, loaded:false, loading:false, syncing:false, again:false, bridge:"",
-  sc:"p", world:"", cont:"", stat:{p:"def", a:"sum_mil"}, range:"week", q:"", ally:"", sortK:"val", sortD:-1, sel:{p:[], a:[]}, fiche:null, recs:{p:[], a:[]}};
-try { const u = JSON.parse(localStorage.getItem("clUi") || "{}"); ["sc", "world", "cont", "range"].forEach(k => { if (typeof u[k] === "string") cl[k] = u[k]; }); if (u.stat && typeof u.stat === "object") Object.assign(cl.stat, u.stat); } catch {}
-function clSaveUi(){ try { localStorage.setItem("clUi", JSON.stringify({sc:cl.sc, world:cl.world, cont:cl.cont, range:cl.range, stat:cl.stat})); } catch {} }
+  sc:"p", world:"", cont:"", stat:{p:"score", a:"mil"}, range:"week", q:"", ally:"", sortK:"val", sortD:-1, sel:{p:[], a:[]}, fiche:null, recs:{p:[], a:[]}};
+try { const u = JSON.parse(localStorage.getItem("clUi2") || "{}"); ["sc", "world", "cont", "range"].forEach(k => { if (typeof u[k] === "string") cl[k] = u[k]; }); if (u.stat && typeof u.stat === "object") Object.assign(cl.stat, u.stat); } catch {}
+function clSaveUi(){ try { localStorage.setItem("clUi2", JSON.stringify({sc:cl.sc, world:cl.world, cont:cl.cont, range:cl.range, stat:cl.stat})); } catch {} }
 const clNow = () => Math.floor(Date.now() / 1000);
 const clId = (w, c, sc, n) => encodeURIComponent([w, c, sc, n].join("~"));
 const clContTxt = c => c === "all" ? "Tous les continents" : "C" + c;
@@ -5049,7 +5049,7 @@ function renderClassements(){
   $("clWorld").innerHTML = (cl.worlds || []).map(w => `<option${w === cl.world ? " selected" : ""}>${esc(w)}</option>`).join("") || `<option value="">—</option>`;
   $("clCont").innerHTML = (cl.conts || []).map(c => `<option value="${esc(c)}"${c === cl.cont ? " selected" : ""}>${esc(clContTxt(c))}</option>`).join("") || `<option value="">—</option>`;
   const stats = clStatsList();
-  if (!stats.includes(cl.stat[sc])) cl.stat[sc] = stats.includes(sc === "p" ? "def" : "sum_mil") ? (sc === "p" ? "def" : "sum_mil") : (stats[0] || "");
+  if (!stats.includes(cl.stat[sc])){ const pref = sc === "p" ? "score" : "mil"; cl.stat[sc] = stats.includes(pref) ? pref : (stats[0] || ""); }
   const st = cl.stat[sc];
   $("clStat").innerHTML = stats.map(k => `<option value="${esc(k)}"${k === st ? " selected" : ""}>${esc(clLbl(sc, k))}</option>`).join("") || `<option value="">Aucune donnée</option>`;
   const alliances = [...new Set(cl.recs.a.map(r => r.n).concat(cl.recs.p.map(r => r.al).filter(Boolean)))].sort((x, y) => x.localeCompare(y));
@@ -5104,7 +5104,9 @@ function renderClassements(){
         + (sc === "p" ? `<td>${esc(r.al)}</td>` : "")
         + `<td class="n">${fmt(m.cur)}</td><td class="n ${cls}">${m.chg > 0 ? "+" : ""}${fmt(m.chg)}</td><td class="n ${cls}">${clPct(m.pct)}</td><td>${clSpark(r, st, R, now)}</td></tr>`; }).join("")
     + `</tbody>`;
-  const cache = sc === "p" && ["off", "def", "mil"].includes(st)
+  const cache = sc === "a" && /^sum_/.test(st)
+    ? ` Ces sommes n'additionnent que les joueurs dont le jeu donne le nom : en Offense, Défense et Militaire, il affiche « Unknown » pour les joueurs hors de votre alliance, donc les autres alliances n'y apparaissent pas. Pour comparer les alliances, prends le classement « Militaire » ou « Score » des alliances.`
+    : sc === "p" && ["off", "def", "mil"].includes(st)
     ? ` En Offense, Défense et Militaire, le jeu affiche « Unknown » à la place des joueurs hors de votre alliance : leurs chiffres ne peuvent pas être relevés. Leur Score, leurs réputations et leurs unités tuées le sont.` : "";
   $("clCount").innerHTML = list.length ? `${list.length} ${sc === "p" ? "joueur(s)" : "alliance(s)"}${list.length > shown.length ? `, les ${shown.length} premiers affichés : affine avec la recherche` : ""}. Clic sur une ligne : ajouter ou retirer de la courbe (8 au plus). Clic sur le nom : fiche.${cache}`
     : (cl.ally || q) ? `Aucun ${sc === "p" ? "joueur" : "nom"}${cl.ally ? ` de « ${esc(cl.ally)} »` : ""}${q ? ` correspondant à « ${esc(cl.q)} »` : ""} dans ce classement pour ${esc(clContTxt(cl.cont))}.${cache}`
