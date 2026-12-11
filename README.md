@@ -152,6 +152,11 @@ les mêmes règles que l'import du fichier, plus les quantités (`defN` : restan
 plus gros envoi vu), affichées dans la fiche de la ville sur Carte d'attaque. `reglages/bibliotheque.recu` : dernier
 envoi ; `localStorage.cbSince` : dernier rapport reçu dans ce navigateur.
 
+### Alliances ennemies
+Liste en lecture seule de toutes les villes ennemies connues (`renseignements`, nos villes exclues) : par alliance
+(avec la somme des troupes connues), par joueur ou toutes les villes. Filtres : recherche, alliance, continent, troupe
+vue (en défense, en attaque ou les deux), châteaux seulement. Quantités et dates des derniers rapports, notes.
+
 ### Carte et barons
 Terrain du continent, cases réservées, villes des autres joueurs, import du terrain depuis une capture. Panneau
 « Barons envoyés » (collection `barons`) au-dessus de la carte ; les barons en route apparaissent aussi sur la carte.

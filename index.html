@@ -550,6 +550,9 @@ table.cltable{min-width:0}
 .cltip{position:absolute;pointer-events:none;display:none;z-index:5;background:var(--panel);border:1px solid var(--brass);border-radius:6px;padding:6px 9px;font-size:12px;min-width:160px}
 .cltip b{display:block;margin-bottom:3px}
 .cltip div{display:flex;gap:10px;justify-content:space-between}
+.entable td{vertical-align:top}
+.endet summary{cursor:pointer}
+.endet{padding:6px 12px}
 .clfiche{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px;background:var(--panel)}
 .madet{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
 .madet summary{cursor:pointer;font-weight:600;color:var(--brass);font-variant:small-caps}
@@ -630,6 +633,7 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
       <button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button>
       <button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button>
       <button type="button" class="vbtn" role="tab" data-view="classements" aria-selected="false">Classements</button>
+      <button type="button" class="vbtn" role="tab" data-view="ennemis" aria-selected="false">Alliances ennemies</button>
     </div>
     <div class="vgrp"><button type="button" class="vbtn" role="tab" data-view="outils" aria-selected="false">⚙ Réglages</button></div>
   </div>
@@ -1267,6 +1271,26 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </section>
   </div>
 
+  <div class="view" id="view-ennemis" hidden>
+  <section class="panel" aria-label="Villes ennemies découvertes">
+    <div class="toolbar">
+      <h2 style="margin:0">Alliances ennemies</h2>
+      <div class="seg" id="enGroup" role="tablist" aria-label="Regrouper par"><button type="button" data-g="alliance" aria-selected="true">Par alliance</button><button type="button" data-g="player" aria-selected="false">Par joueur</button><button type="button" data-g="city" aria-selected="false">Toutes les villes</button></div>
+    </div>
+    <div class="clbar">
+      <label class="field" style="flex:1 1 220px"><span class="lbl">Chercher</span><input id="en-q" placeholder="joueur, ville ou coordonnées"></label>
+      <label class="field"><span class="lbl">Alliance</span><select id="en-al"></select></label>
+      <label class="field"><span class="lbl">Continent</span><select id="en-cont"></select></label>
+      <label class="field"><span class="lbl">Troupe vue</span><select id="en-unit"></select></label>
+      <label class="field"><span class="lbl">Côté</span><select id="en-side"><option value="def">en défense</option><option value="atk">en attaque</option><option value="both">les deux</option></select></label>
+      <label style="display:flex;gap:6px;align-items:center;align-self:center"><input type="checkbox" id="en-castle"><span class="chint" style="margin:0">Châteaux seulement</span></label>
+    </div>
+    <div class="kpis" id="en-kpis" style="margin:0 0 12px"></div>
+    <div id="enList"></div>
+    <p class="note">Toutes les villes ennemies connues du planner : rapports de combat (extension « CotG Battle Library » ou fichier importé), imports CSV / Google Sheet et notes ajoutées sur la Carte d'attaque. Quantités : défense restante après le dernier combat connu, attaque = plus gros envoi vu. Château : seulement quand l'information a été importée. Lecture seule : cet onglet ne modifie rien.</p>
+  </section>
+  </div>
+
   <div class="view" id="view-plans" hidden>
   <section class="panel" aria-label="Plans enregistrés">
     <div class="toolbar">
@@ -1736,7 +1760,7 @@ $("impApply").addEventListener("click", async () => {
 
 /* ---------- fiches ---------- */
 let fiches = [], currentFiche = null, unsubVilles = null, curView = "fiche", countTxt = "";
-const COMMON_VIEWS = ["maintenant","binome","attaques","carteatk","defense","carte","plans","c33","classements","outils"];
+const COMMON_VIEWS = ["maintenant","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"];
 const countStatus = () => COMMON_VIEWS.includes(curView) ? "Enregistré automatiquement" : (countTxt || "Enregistré automatiquement");
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
@@ -3573,12 +3597,12 @@ function startAcc(){
 
 /* ---------- vues ---------- */
 function showView(v){
-  if (!["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","outils"].includes(v)) v = "maintenant";
+  if (!["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
   const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
   curView = v; renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
   document.querySelectorAll(".vbtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v || ((v === "ravit" || v === "rech") && b.dataset.view === "fiche"))));
-  ["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","outils"].forEach(k => $("view-"+k).hidden = k !== v);
+  ["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
   if (v === "attaques") renderAttaques();
@@ -3588,6 +3612,7 @@ function showView(v){
   if (v === "plans") renderPlans();
   if (v === "c33") renderTc();
   if (v === "classements") renderClassements();
+  if (v === "ennemis") renderEnnemis();
   if (v === "maintenant") renderNow();
   if (v === "ravit") renderRavit();
   if (v === "rech") renderRech();
@@ -4393,7 +4418,7 @@ var maZ = {on:false, from:0, to:3, atk:true, off:{}};
 try { Object.assign(maZ, JSON.parse(localStorage.getItem("maZones") || "{}")); } catch {}
 function maZSave(){ try { localStorage.setItem("maZones", JSON.stringify(maZ)); } catch {} }
 function startIntel(){
-  db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); renderAtkMap();
+  db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); renderAtkMap(); renderEnnemis();
     if (!s.metadata || !s.metadata.fromCache){ if (!cbk.ready){ cbk.ready = true; cbAsk(); } } }, () => {});
   db.doc("reglages/bibliotheque").onSnapshot(d => { cbk.meta = (d.exists && d.data()) || {}; cbEtat(); }, () => {});
   window.postMessage({__CBQ__:"ping"}, location.origin);
@@ -5259,6 +5284,61 @@ $("view-classements").addEventListener("click", e => {
 });
 window.addEventListener("resize", () => { if (curView === "classements") renderClassements(); });
 
+/* ---------- Alliances ennemies : liste de toutes les villes ennemies connues (collection renseignements), en lecture seule ---------- */
+var en = {g:"alliance", q:"", al:"", cont:"", unit:"", side:"def", castle:false, open:new Set()};
+try { const u = JSON.parse(localStorage.getItem("enUi") || "{}"); ["g", "al", "cont", "unit", "side"].forEach(k => { if (typeof u[k] === "string") en[k] = u[k]; }); en.castle = !!u.castle; } catch {}
+function enSave(){ try { localStorage.setItem("enUi", JSON.stringify({g:en.g, al:en.al, cont:en.cont, unit:en.unit, side:en.side, castle:en.castle})); } catch {} }
+const enTroops = (l, m) => (l || []).length ? l.map(u => m && m[u] ? `${esc(u)} ×${fmt(m[u])}` : esc(u)).join(", ") : `<span class="lbl">—</span>`;
+const enCont = c => "C" + String(contOf(c.x, c.y)).padStart(2, "0");
+const enDate = d => d ? String(d).slice(0, 16) : "";
+function enSum(list, k){ const o = {}; list.forEach(c => Object.entries(c[k] || {}).forEach(([u, n]) => { o[u] = (o[u] || 0) + (+n || 0); })); return o; }
+const enSumTxt = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([u, n]) => `${esc(u)} ×${fmt(n)}`).join(", ");
+function renderEnnemis(){
+  if (curView !== "ennemis") return;
+  const nous = cityMap();
+  const all = Object.values(intel).filter(c => c && Number.isFinite(c.x) && Number.isFinite(c.y) && !nous[ck(c.x, c.y)] && (c.player || c.city || (c.def || []).length || (c.atk || []).length || c.note));
+  const alliances = [...new Set(all.map(c => c.alliance || ""))].sort((a, b) => (a === "" ? 1 : 0) - (b === "" ? 1 : 0) || a.localeCompare(b));
+  const conts = [...new Set(all.map(enCont))].sort();
+  const units = MA_TROOP_IDS.filter(u => all.some(c => (c.def || []).includes(u) || (c.atk || []).includes(u)));
+  if (en.al && en.al !== "__sans__" && !alliances.includes(en.al)) en.al = ""; if (en.cont && !conts.includes(en.cont)) en.cont = ""; if (en.unit && !units.includes(en.unit)) en.unit = "";
+  $("en-al").innerHTML = `<option value="">Toutes</option>` + alliances.map(a => { const v = a || "__sans__"; return `<option value="${esc(v)}"${v === en.al ? " selected" : ""}>${esc(a || "Sans alliance connue")}</option>`; }).join("");
+  $("en-cont").innerHTML = `<option value="">Tous</option>` + conts.map(c => `<option${c === en.cont ? " selected" : ""}>${c}</option>`).join("");
+  $("en-unit").innerHTML = `<option value="">Toutes</option>` + units.map(u => `<option${u === en.unit ? " selected" : ""}>${esc(u)}</option>`).join("");
+  $("en-side").value = en.side; $("en-castle").checked = en.castle;
+  document.querySelectorAll("#enGroup button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.g === en.g)));
+  const q = en.q.trim().toLowerCase();
+  const list = all.filter(c => {
+    if (en.al && (c.alliance || "__sans__") !== en.al) return false;
+    if (en.cont && enCont(c) !== en.cont) return false;
+    if (en.castle && c.castle !== true) return false;
+    if (en.unit){ const set = en.side === "atk" ? (c.atk || []) : en.side === "both" ? [...(c.def || []), ...(c.atk || [])] : (c.def || []); if (!set.includes(en.unit)) return false; }
+    if (q && ![c.player, c.city, c.alliance, `${c.x}:${c.y}`, c.note].some(t => String(t || "").toLowerCase().includes(q))) return false;
+    return true;
+  }).sort((a, b) => (a.alliance || "~").localeCompare(b.alliance || "~") || (a.player || "~").localeCompare(b.player || "~") || a.y - b.y || a.x - b.x);
+  const nP = new Set(list.map(c => c.player).filter(Boolean)).size, nA = new Set(list.map(c => c.alliance).filter(Boolean)).size;
+  const last = list.reduce((m, c) => [c.defDate, c.atkDate].reduce((x, d) => d && d > x ? d : x, m), "");
+  $("en-kpis").innerHTML = `<span><b>${list.length}</b> ville(s)</span><span><b>${list.filter(c => c.castle === true).length}</b> château(x) connu(s)</span><span><b>${nP}</b> joueur(s)</span><span><b>${nA}</b> alliance(s)</span>${last ? `<span class="lbl">Info la plus récente : ${esc(enDate(last))}</span>` : ""}`;
+  if (!list.length){ $("enList").innerHTML = `<p class="chint">${all.length ? "Aucune ville ne correspond aux filtres." : "Aucune ville ennemie connue pour l'instant : ouvre des rapports de combat dans le jeu avec l'extension « CotG Battle Library », ou importe un fichier dans Carte d'attaque."}</p>`; return; }
+  const row = c => `<tr><td>${esc(c.player || "?")}</td><td>${esc(c.city || "")}${c.castle === true ? ` <span class="clnous" style="color:var(--brass);border-color:var(--brass)">château</span>` : ""}</td><td class="mono">${c.x}:${c.y} <span class="lbl">${enCont(c)}</span></td>
+    <td>${enTroops(c.def, c.defN)}${c.defDate ? `<div class="lbl">${esc(enDate(c.defDate))}</div>` : ""}</td><td>${enTroops(c.atk, c.atkN)}${c.atkDate ? `<div class="lbl">${esc(enDate(c.atkDate))}</div>` : ""}</td><td>${esc(c.note || "")}</td></tr>`;
+  const head = `<thead><tr><th>Joueur</th><th>Ville</th><th>Coordonnées</th><th>Vues en défense</th><th>Vues en attaque</th><th>Note</th></tr></thead>`;
+  const table = l => `<div class="scroll"><table class="env cltable entable">${head}<tbody>${l.slice(0, 1500).map(row).join("")}</tbody></table></div>${l.length > 1500 ? `<p class="chint">1500 premières villes affichées : affine avec les filtres.</p>` : ""}`;
+  if (en.g === "city"){ $("enList").innerHTML = table(list); return; }
+  const key = c => en.g === "alliance" ? (c.alliance || "") : (c.player || "?");
+  const groups = new Map(); list.forEach(c => { const k = key(c); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
+  $("enList").innerHTML = [...groups.entries()].sort((a, b) => (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([k, l]) => {
+    const gid = en.g + ":" + k, players = new Set(l.map(c => c.player).filter(Boolean)).size, dsum = enSumTxt(enSum(l, "defN")), asum = enSumTxt(enSum(l, "atkN"));
+    const titre = en.g === "alliance" ? esc(k || "Sans alliance connue") : `${esc(k)}${l[0].alliance ? ` <span class="lbl">${esc(l[0].alliance)}</span>` : ""}`;
+    return `<details class="madet endet" data-eng="${esc(gid)}"${en.open.has(gid) ? " open" : ""}><summary><b>${titre}</b> <span class="lbl">${en.g === "alliance" ? `${players} joueur(s) · ` : ""}${l.length} ville(s)${l.some(c => c.castle === true) ? ` · ${l.filter(c => c.castle === true).length} château(x)` : ""}</span></summary>
+      ${dsum || asum ? `<p class="chint">${dsum ? `Défense connue (somme) : ${dsum}` : ""}${dsum && asum ? " · " : ""}${asum ? `Plus gros envois vus (somme) : ${asum}` : ""}</p>` : ""}${table(l)}</details>`;
+  }).join("");
+}
+$("enGroup").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (!b) return; en.g = b.dataset.g; enSave(); renderEnnemis(); });
+$("en-q").addEventListener("input", e => { en.q = e.target.value; renderEnnemis(); });
+[["en-al", "al"], ["en-cont", "cont"], ["en-unit", "unit"], ["en-side", "side"]].forEach(([id, k]) => $(id).addEventListener("change", e => { en[k] = e.target.value; enSave(); renderEnnemis(); }));
+$("en-castle").addEventListener("change", e => { en.castle = e.target.checked; enSave(); renderEnnemis(); });
+$("enList").addEventListener("toggle", e => { const d = e.target.closest && e.target.closest("[data-eng]"); if (!d) return; if (d.open) en.open.add(d.dataset.eng); else en.open.delete(d.dataset.eng); }, true);
+
 /* ---------- boot ---------- */
 buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); render(); renderTabs(); renderBinome(); renderAttaques(); renderDefense(); renderNow();
 (async () => {
@@ -5294,7 +5374,7 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
     window[name] = function(){ const v = viewId && $(viewId); if (v && v.hidden && !(name === "renderBarons" && !$("view-carte").hidden)) return; if (!pend) pend = requestAnimationFrame(run); };
     window[name].now = run; };
   [["renderAttaques","view-attaques"],["renderDefense","view-defense"],["renderBarons","view-carte"],["renderPlans","view-plans"],
-   ["renderTc","view-c33"],["renderBinome","view-binome"],["renderAtkMap","view-carteatk"],["renderClassements","view-classements"]].forEach(([n, v]) => lazy(n, v));
+   ["renderTc","view-c33"],["renderBinome","view-binome"],["renderAtkMap","view-carteatk"],["renderClassements","view-classements"],["renderEnnemis","view-ennemis"]].forEach(([n, v]) => lazy(n, v));
 })();
 </script>
 
