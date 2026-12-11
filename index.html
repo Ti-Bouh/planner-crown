@@ -522,6 +522,35 @@ td.dz-ok{background:rgba(60,150,80,.12);outline:2px dashed rgba(60,150,80,.6);ou
 .tile.used{opacity:.6}#tilePanel.fakemode .tile{border-style:dashed;background:repeating-linear-gradient(135deg,var(--panel) 0 8px,rgba(180,60,60,.08) 8px 16px)}#tilePanel.fakemode .tile::after{content:"fake";float:right;font-size:10px;color:#b3261e;font-weight:700;margin-left:6px}.cellbtn[draggable=true]{cursor:grab}body.moving .tiles{outline:2px dashed var(--line)}.dropok{outline:2px dashed var(--brass);outline-offset:-2px;background:rgba(200,160,60,.12)}
 .conttabs{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0 0;border-bottom:2px solid var(--line)}.ctab{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:transparent;padding:6px 14px;font-weight:600;cursor:pointer;margin-bottom:-2px}.ctab.on{background:var(--navy,#16213e);color:#fff;border-color:var(--navy,#16213e)}
 .shtag{display:inline-block;color:#fff;font-weight:700;font-size:11px;letter-spacing:.05em;border-radius:5px;padding:2px 7px;margin-right:6px;vertical-align:1px}
+.clbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 12px}
+.clgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+@media (max-width:1000px){.clgrid{grid-template-columns:1fr}}
+.cltab{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table.cltable{min-width:0}
+.cltab .cltable th{position:sticky;top:0;background:var(--panel);z-index:1}
+.cltable th[data-cls]{cursor:pointer;user-select:none}
+.cltable .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cltable tr[data-clk]{cursor:pointer}
+.cltable tr[data-clk]:hover td{background:var(--keep-soft)}
+.cltable tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--c)}
+.cltable td{padding:5px 8px}
+.clname{padding:0;font-size:13px;color:var(--ink);font-weight:600;text-align:left}
+.clup{color:var(--ref)}.cldown{color:var(--off)}
+.clnous{font-size:11px;font-weight:600;color:var(--ref);border:1px solid var(--ref);border-radius:6px;padding:0 5px}
+.clwatch{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:0 0 14px}
+.clw{display:grid;gap:2px;text-align:left;font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:0;padding:7px 10px;cursor:pointer}
+.clw:hover{border-color:var(--brass)}
+.clwt{color:var(--muted);font-size:12px}
+.cllegend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.clchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:2px 2px 2px 8px;font-size:12.5px}
+.clchip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.clchart{position:relative}
+.clchart svg{width:100%;height:auto;display:block}
+.clchart svg text{fill:var(--muted);font-size:11px}
+.cltip{position:absolute;pointer-events:none;display:none;z-index:5;background:var(--panel);border:1px solid var(--brass);border-radius:6px;padding:6px 9px;font-size:12px;min-width:160px}
+.cltip b{display:block;margin-bottom:3px}
+.cltip div{display:flex;gap:10px;justify-content:space-between}
+.clfiche{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px;background:var(--panel)}
 .madet{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
 .madet summary{cursor:pointer;font-weight:600;color:var(--brass);font-variant:small-caps}
 .marule{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
@@ -600,6 +629,7 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
       <button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et barons</button>
       <button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button>
       <button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button>
+      <button type="button" class="vbtn" role="tab" data-view="classements" aria-selected="false">Classements</button>
     </div>
     <div class="vgrp"><button type="button" class="vbtn" role="tab" data-view="outils" aria-selected="false">⚙ Réglages</button></div>
   </div>
@@ -1198,6 +1228,44 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </section>
   </div>
 
+  <div class="view" id="view-classements" hidden>
+  <section class="panel" aria-label="Classements du jeu">
+    <div class="toolbar">
+      <h2 style="margin:0">Classements</h2>
+      <div class="seg" id="clScope" role="tablist" aria-label="Joueurs ou alliances"><button type="button" data-sc="p" aria-selected="true">Joueurs</button><button type="button" data-sc="a" aria-selected="false">Alliances</button></div>
+      <div class="tright">
+        <span class="chint" id="clEtat" style="margin:0"></span>
+        <button type="button" id="clRefresh">Actualiser</button>
+      </div>
+    </div>
+    <div class="clbar">
+      <label class="field"><span class="lbl">Monde</span><select id="clWorld"></select></label>
+      <label class="field"><span class="lbl">Continent</span><select id="clCont"></select></label>
+      <label class="field"><span class="lbl">Classement</span><select id="clStat"></select></label>
+      <div class="field"><span class="lbl">Période</span><div class="seg" id="clRange"><button type="button" data-r="day" aria-selected="false">Jour</button><button type="button" data-r="week" aria-selected="true">Semaine</button><button type="button" data-r="month" aria-selected="false">Mois</button><button type="button" data-r="year" aria-selected="false">Année</button><button type="button" data-r="all" aria-selected="false">Toujours</button></div></div>
+      <label class="field"><span class="lbl">Notre alliance</span><select id="clNotre"></select></label>
+    </div>
+    <div id="clWatch"></div>
+    <div class="clgrid">
+      <div>
+        <div class="clbar" style="margin:0 0 6px">
+          <label class="field" style="flex:1"><span class="lbl">Chercher</span><input id="clQ" placeholder="joueur ou alliance"></label>
+          <label class="field" id="clAllyBox"><span class="lbl">Alliance</span><select id="clAlly"></select></label>
+        </div>
+        <div class="cltab"><table class="env cltable" id="clTable"></table></div>
+        <p class="chint" id="clCount"></p>
+      </div>
+      <div>
+        <div id="clChart"></div>
+        <div class="cllegend" id="clLegend"></div>
+        <div id="clFiche"></div>
+      </div>
+    </div>
+    <details class="madet" id="clFraisPanel"><summary>Fraîcheur des données</summary><div id="clFrais"></div></details>
+    <p class="note">Les chiffres viennent de l'extension « Base de données des unités » (version 2.3 ou plus) : dans le jeu, coche les continents puis clique « Tout relever ». Si le planner est ouvert dans le même navigateur, les relevés arrivent ici tout seuls et sont partagés avec l'alliance. Rien n'est lu dans le jeu par le site, et cet onglet ne touche ni aux attaques ni à la carte d'attaque.</p>
+  </section>
+  </div>
+
   <div class="view" id="view-plans" hidden>
   <section class="panel" aria-label="Plans enregistrés">
     <div class="toolbar">
@@ -1667,7 +1735,7 @@ $("impApply").addEventListener("click", async () => {
 
 /* ---------- fiches ---------- */
 let fiches = [], currentFiche = null, unsubVilles = null, curView = "fiche", countTxt = "";
-const COMMON_VIEWS = ["maintenant","binome","attaques","carteatk","defense","carte","plans","c33","outils"];
+const COMMON_VIEWS = ["maintenant","binome","attaques","carteatk","defense","carte","plans","c33","classements","outils"];
 const countStatus = () => COMMON_VIEWS.includes(curView) ? "Enregistré automatiquement" : (countTxt || "Enregistré automatiquement");
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
@@ -3504,12 +3572,12 @@ function startAcc(){
 
 /* ---------- vues ---------- */
 function showView(v){
-  if (!["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","outils"].includes(v)) v = "maintenant";
+  if (!["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
   const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
   curView = v; renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
   document.querySelectorAll(".vbtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v || ((v === "ravit" || v === "rech") && b.dataset.view === "fiche"))));
-  ["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","outils"].forEach(k => $("view-"+k).hidden = k !== v);
+  ["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","outils"].forEach(k => $("view-"+k).hidden = k !== v);
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
   if (v === "attaques") renderAttaques();
@@ -3518,6 +3586,7 @@ function showView(v){
   if (v === "carteatk") renderAtkMap();
   if (v === "plans") renderPlans();
   if (v === "c33") renderTc();
+  if (v === "classements") renderClassements();
   if (v === "maintenant") renderNow();
   if (v === "ravit") renderRavit();
   if (v === "rech") renderRech();
@@ -4800,6 +4869,322 @@ $("msgCopy").addEventListener("click", async () => { const txt = $("msgText").va
 
 setInterval(renderAge, 60000);
 
+/* ---------- Classements : relevés de l'extension « Base de données des unités » (2.3 et plus) ----------
+   L'extension relève les classements du jeu quand le joueur clique « Tout relever », pour les continents qu'il a cochés.
+   Si le planner est ouvert dans le même navigateur, sa passerelle (bridge.js) répond aux messages de cette page :
+   {__CUQ__:"ping"} → {__CU__:"hello"} ; {__CUQ__:"export", since:{monde:t}} → {__CU__:"data", res:{players, alliances, labels}} ;
+   {__CU__:"nouveau"} quand un relevé vient d'être fait. Rien n'est lu dans le jeu par le site.
+   Collection classements/{id} : {w monde, c continent ("11"… ou "all"), sc "p" joueur / "a" alliance, n nom, al alliance, s:{clé:{t:valeur}}, maj}.
+   reglages/classements : {labels:{clé:libellé}, frais:{monde:{"c|sc:clé":{t, par}}}, recu:{t, par, v}, notre:{monde:alliance}}.
+   Onglet autonome : ne lit ni n'écrit rien des attaques ni de la carte d'attaque. */
+var CL_MET = {
+  "p:off":"Offense", "p:def":"Défense", "p:mil":"Militaire", "p:score":"Score",
+  "p:orep":"Réputation offensive", "p:drep":"Réputation défensive", "p:rep":"Réputation totale", "p:kills":"Unités tuées", "p:plund":"Ressources pillées",
+  "p:cav":"Cavernes : ressources pillées", "p:boss":"Boss touchés",
+  "a:sum_off":"Offense (somme des joueurs)", "a:sum_def":"Défense (somme des joueurs)", "a:sum_mil":"Militaire (somme des joueurs)",
+  "a:arep":"Réputation", "a:mil":"Militaire", "a:ascore":"Score", "a:aplayers":"Nombre de joueurs", "a:acities":"Villes"
+};
+var CL_SUMS = {sum_off:"off", sum_def:"def", sum_mil:"mil"};
+var CL_RANGES = {day:86400, week:7 * 86400, month:30 * 86400, year:365 * 86400, all:0};
+var CL_COLS = ["#c62828", "#1e88e5", "#2e7d32", "#8e24aa", "#ef6c00", "#00897b", "#d81b60", "#6d4c41"];
+var CL_WATCH = [["def", 1, "Défense en hausse : se renforce"], ["def", -1, "Défense en baisse : pertes ou troupes déplacées ?"],
+  ["off", -1, "Offense en baisse : armée perdue ou en route ?"], ["off", 1, "Offense en hausse : recrute de l'offensif"],
+  ["mil", -1, "Militaire en baisse : pertes ?"], ["kills", 1, "Unités tuées en hausse : combat en cours"],
+  ["orep", 1, "Réputation offensive en hausse : attaque en ce moment"]];
+var cl = {raw:[], meta:{}, loaded:false, loading:false, syncing:false, again:false, bridge:"",
+  sc:"p", world:"", cont:"", stat:{p:"def", a:"sum_mil"}, range:"week", q:"", ally:"", sortK:"val", sortD:-1, sel:{p:[], a:[]}, fiche:null, recs:{p:[], a:[]}};
+try { const u = JSON.parse(localStorage.getItem("clUi") || "{}"); ["sc", "world", "cont", "range"].forEach(k => { if (typeof u[k] === "string") cl[k] = u[k]; }); if (u.stat && typeof u.stat === "object") Object.assign(cl.stat, u.stat); } catch {}
+function clSaveUi(){ try { localStorage.setItem("clUi", JSON.stringify({sc:cl.sc, world:cl.world, cont:cl.cont, range:cl.range, stat:cl.stat})); } catch {} }
+const clNow = () => Math.floor(Date.now() / 1000);
+const clId = (w, c, sc, n) => encodeURIComponent([w, c, sc, n].join("~"));
+const clContTxt = c => c === "all" ? "Tous les continents" : "C" + c;
+const clLbl = (sc, k) => CL_MET[sc + ":" + k] || ((cl.meta.labels || {})[k]) || k;
+const clCompact = n => { const a = Math.abs(n); return a >= 1e9 ? (n / 1e9).toFixed(1).replace(".", ",") + " Md" : a >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " M" : a >= 1e4 ? Math.round(n / 1e3) + " k" : fmt(n); };
+const clPct = p => (p > 0 ? "+" : "") + p.toFixed(1).replace(".", ",") + " %";
+function clValAt(pts, t){ let v; for (const p of pts){ if (p[0] <= t) v = p[1]; else break; } return v; }
+
+/* ---- lecture des données partagées ---- */
+function clRec(id, v){
+  if (!v || typeof v.n !== "string" || !v.w || !v.c) return null;
+  const s = {};
+  for (const k in (v.s || {})){ const m = v.s[k]; if (!m || typeof m !== "object") continue;
+    const pts = Object.keys(m).map(t => [+t, +m[t]]).filter(p => isFinite(p[0]) && isFinite(p[1])).sort((a, b) => a[0] - b[0]);
+    if (pts.length) s[k] = pts; }
+  return {id, w:String(v.w), c:String(v.c), sc:v.sc === "a" ? "a" : "p", n:v.n, al:String(v.al || ""), s};
+}
+async function clLoad(force){
+  if (!db || cl.loading || (cl.loaded && !force)) return;
+  cl.loading = true; renderClassements();
+  try { const q = await db.collection("classements").get(); cl.raw = q.docs.map(d => clRec(d.id, d.data())).filter(Boolean); cl.loaded = true; }
+  catch(err){ setStatus("Classements non lus : " + (err.message || err.code)); }
+  cl.loading = false; clBuild(); renderClassements();
+}
+/* enregistrements du monde et du continent choisis, plus les sommes par alliance calculées à partir des joueurs */
+function clBuild(){
+  const worlds = [...new Set(cl.raw.map(r => r.w))].sort();
+  if (!worlds.includes(cl.world)) cl.world = worlds[worlds.length - 1] || "";
+  const conts = [...new Set(cl.raw.filter(r => r.w === cl.world).map(r => r.c))].sort((a, b) => a === "all" ? -1 : b === "all" ? 1 : a.localeCompare(b));
+  if (!conts.includes(cl.cont)) cl.cont = conts.find(c => c !== "all") || conts[0] || "";
+  const here = cl.raw.filter(r => r.w === cl.world && r.c === cl.cont);
+  const p = here.filter(r => r.sc === "p"), a = here.filter(r => r.sc === "a").map(r => ({...r, s:{...r.s}}));
+  const byAl = {}; p.forEach(r => { if (r.al) (byAl[r.al] ||= []).push(r); });
+  Object.entries(byAl).forEach(([al, mem]) => {
+    let rec = a.find(r => r.n === al);
+    if (!rec){ rec = {id:"somme~" + al, w:cl.world, c:cl.cont, sc:"a", n:al, al:"", s:{}, somme:true}; a.push(rec); }
+    Object.entries(CL_SUMS).forEach(([sk, k]) => {
+      const ser = mem.map(r => r.s[k]).filter(Boolean); if (!ser.length) return;
+      const times = [...new Set(ser.flatMap(x => x.map(q => q[0])))].sort((x, y) => x - y);
+      rec.s[sk] = times.map(t => [t, ser.reduce((sum, x) => sum + (clValAt(x, t) ?? x[0][1]), 0)]);
+    });
+  });
+  cl.recs = {p, a};
+  cl.worlds = worlds; cl.conts = conts;
+}
+
+/* ---- réception des relevés envoyés par l'extension ---- */
+window.addEventListener("message", e => {
+  if (e.source !== window || e.origin !== location.origin || !e.data || typeof e.data !== "object" || !e.data.__CU__) return;
+  const m = e.data.__CU__;
+  if (m === "hello" || m === "nouveau"){ cl.bridge = String(e.data.v || "?").slice(0, 12); clAsk(); if (curView === "classements") renderClassements(); }
+  else if (m === "data") clReceive(e.data.res);
+});
+function clSince(){ try { const s = JSON.parse(localStorage.getItem("clSince") || "{}"); return s && typeof s === "object" ? s : {}; } catch { return {}; } }
+function clAsk(){
+  if (!db || !cl.bridge) return;
+  if (cl.syncing){ cl.again = true; return; }
+  cl.syncing = true; window.postMessage({__CUQ__:"export", since:clSince()}, location.origin);
+  setTimeout(() => { if (cl.syncing === true) cl.syncing = false; }, 60000);   /* pas de réponse : on pourra redemander */
+}
+async function clReceive(res){
+  if (!db){ cl.syncing = false; return; }
+  if (!res || res.ok !== true){ cl.syncing = false; if (res && res.error) setStatus("Extension Base unités : " + String(res.error).slice(0, 160)); return; }
+  cl.syncing = "write";
+  const now = clNow(), recs = [], frais = {}, maxW = {};
+  const okPt = p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && p[0] > 1.4e9 && p[0] < now + 2 * 86400 && Math.abs(p[1]) < 9e15;
+  for (const [sc, list] of [["p", res.players], ["a", res.alliances]]){
+    if (!Array.isArray(list)) continue;
+    for (const r of list){
+      if (!r || typeof r !== "object") continue;
+      const w = String(r.world || ""), c = String(r.cont || ""), n = String(r.name || "").trim().slice(0, 60), al = String(r.alliance || "").trim().slice(0, 60);
+      if (!/^[\w-]{1,20}$/.test(w) || !/^(all|[0-5][0-5])$/.test(c) || !n) continue;
+      const s = {};
+      for (const k in r){
+        if (["world", "cont", "name", "alliance"].includes(k) || !/^[a-z0-9_]{1,40}$/.test(k) || !Array.isArray(r[k])) continue;
+        const pts = r[k].filter(okPt).slice(-5000); if (!pts.length) continue;
+        s[k] = {}; pts.forEach(p => { s[k][String(Math.round(p[0]))] = p[1]; });
+        const t = Math.max(...pts.map(p => p[0])), fk = c + "|" + sc + ":" + k;
+        ((frais[w] ||= {})[fk] = Math.max(t, (frais[w][fk] || 0)));
+        maxW[w] = Math.max(t, maxW[w] || 0);
+      }
+      if (Object.keys(s).length) recs.push({w, c, sc, n, al, s});
+    }
+  }
+  const par = (moi && ficheNom(moi)) || db.email || "?";
+  let done = 0, fail = 0;
+  if (recs.length) setStatus(`Classements : réception de ${recs.length} relevé(s) de l'extension…`);
+  const queue = recs.slice();
+  const worker = async () => { for (let r; (r = queue.shift()); ){
+    const d = {w:r.w, c:r.c, sc:r.sc, n:r.n, s:r.s, maj:new Date().toISOString()}; if (r.al) d.al = r.al;
+    try { await db.doc("classements/" + clId(r.w, r.c, r.sc, r.n)).set(d, {merge:true}); done++; } catch(err){ fail++; if (fail === 1) setStatus("Classements non enregistrés : " + (err.message || err.code)); } } };
+  await Promise.all([...Array(Math.min(8, queue.length))].map(worker));
+  if (recs.length && !fail){
+    const meta = {recu:{t:now, par, v:cl.bridge}, frais:{}};
+    Object.entries(frais).forEach(([w, o]) => { meta.frais[w] = {}; Object.entries(o).forEach(([k, t]) => { meta.frais[w][k] = {t, par}; }); });
+    const lb = {}; Object.entries(res.labels || {}).forEach(([k, v]) => { if (/^[a-z0-9_]{1,40}$/.test(k) && typeof v === "string") lb[k] = v.slice(0, 60); });
+    if (Object.keys(lb).length) meta.labels = lb;
+    try { await db.doc("reglages/classements").set(meta, {merge:true}); } catch {}
+    const since = clSince(); Object.entries(maxW).forEach(([w, t]) => { since[w] = Math.max(t, +since[w] || 0); });
+    try { localStorage.setItem("clSince", JSON.stringify(since)); } catch {}
+    setStatus(`Classements : ${done} relevé(s) reçu(s) de l'extension et partagé(s).`);
+  }
+  cl.syncing = false;
+  if (recs.length && cl.loaded) clLoad(true);
+  if (cl.again){ cl.again = false; clAsk(); }
+}
+function startClassements(){
+  db.doc("reglages/classements").onSnapshot(d => { cl.meta = (d.exists && d.data()) || {}; if (curView === "classements") renderClassements(); }, () => {});
+  window.postMessage({__CUQ__:"ping"}, location.origin);
+  clAsk();
+}
+
+/* ---- calculs ---- */
+function clMetrics(rec, k, R, now){
+  const s = rec.s[k]; if (!s || !s.length) return null;
+  const cur = s[s.length - 1][1], t0 = R ? now - R : s[0][0];
+  let base = clValAt(s, t0); if (base === undefined) base = s[0][1];
+  return {cur, base, chg:cur - base, pct:base ? (cur - base) / Math.abs(base) * 100 : 0};
+}
+function clStatsList(){
+  const keys = new Set(); cl.recs[cl.sc].forEach(r => Object.keys(r.s).forEach(k => keys.add(k)));
+  const order = Object.keys(CL_MET);
+  return [...keys].sort((x, y) => { const i = order.indexOf(cl.sc + ":" + x), j = order.indexOf(cl.sc + ":" + y); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j) || x.localeCompare(y); });
+}
+function clNotre(){ return ((cl.meta.notre || {})[cl.world]) || ""; }
+function clSpark(rec, k, R, now){
+  const s = rec.s[k]; if (!s || s.length < 2) return "";
+  const t0 = R ? now - R : s[0][0], pts = [];
+  const v0 = clValAt(s, t0); if (v0 !== undefined) pts.push([t0, v0]);
+  s.forEach(p => { if (p[0] > t0) pts.push(p); }); pts.push([now, s[s.length - 1][1]]);
+  if (pts.length < 2) return "";
+  let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1])); if (lo === hi){ lo -= 1; hi += 1; }
+  const tA = pts[0][0], tB = Math.max(now, tA + 1);
+  const d = pts.map(p => `${((p[0] - tA) / (tB - tA) * 70).toFixed(1)},${(17 - (p[1] - lo) / (hi - lo) * 15).toFixed(1)}`).join(" ");
+  const up = pts[pts.length - 1][1] >= pts[0][1];
+  return `<svg width="72" height="18" viewBox="0 0 72 18" aria-hidden="true"><polyline points="${d}" fill="none" stroke="${up ? "var(--ref)" : "var(--off)"}" stroke-width="1.5"/></svg>`;
+}
+
+/* ---- affichage ---- */
+function renderClassements(){
+  if (curView !== "classements") return;
+  if (db && !cl.loaded && !cl.loading){ clLoad(); return; }
+  if (cl.loaded && (!cl.recs.p.length && !cl.recs.a.length) && cl.raw.length) clBuild();
+  const now = clNow(), R = CL_RANGES[cl.range] ?? CL_RANGES.week, sc = cl.sc;
+  /* état de la liaison */
+  const rc = cl.meta.recu;
+  $("clEtat").innerHTML = (cl.bridge ? `<span style="color:var(--ref)">Extension ${esc(cl.bridge)} reliée</span>` : `Extension non détectée dans ce navigateur`)
+    + (rc && rc.t ? ` · dernier envoi ${new Date(rc.t * 1000).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"})} par ${esc(rc.par || "?")}` : "")
+    + (cl.loading ? " · chargement…" : cl.syncing ? " · réception…" : "");
+  document.querySelectorAll("#clScope button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.sc === sc)));
+  document.querySelectorAll("#clRange button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.r === cl.range)));
+  $("clWorld").innerHTML = (cl.worlds || []).map(w => `<option${w === cl.world ? " selected" : ""}>${esc(w)}</option>`).join("") || `<option value="">—</option>`;
+  $("clCont").innerHTML = (cl.conts || []).map(c => `<option value="${esc(c)}"${c === cl.cont ? " selected" : ""}>${esc(clContTxt(c))}</option>`).join("") || `<option value="">—</option>`;
+  const stats = clStatsList();
+  if (!stats.includes(cl.stat[sc])) cl.stat[sc] = stats.includes(sc === "p" ? "def" : "sum_mil") ? (sc === "p" ? "def" : "sum_mil") : (stats[0] || "");
+  const st = cl.stat[sc];
+  $("clStat").innerHTML = stats.map(k => `<option value="${esc(k)}"${k === st ? " selected" : ""}>${esc(clLbl(sc, k))}</option>`).join("") || `<option value="">Aucune donnée</option>`;
+  const alliances = [...new Set(cl.recs.a.map(r => r.n).concat(cl.recs.p.map(r => r.al).filter(Boolean)))].sort((x, y) => x.localeCompare(y));
+  const notre = clNotre();
+  $("clNotre").innerHTML = `<option value="">—</option>` + alliances.map(a => `<option${a === notre ? " selected" : ""}>${esc(a)}</option>`).join("");
+  $("clAllyBox").hidden = sc !== "p";
+  if (cl.ally && !alliances.includes(cl.ally)) cl.ally = "";
+  $("clAlly").innerHTML = `<option value="">Toutes</option>` + alliances.map(a => `<option${a === cl.ally ? " selected" : ""}>${esc(a)}</option>`).join("");
+
+  if (!cl.raw.length){
+    $("clWatch").innerHTML = ""; $("clTable").innerHTML = ""; $("clChart").innerHTML = ""; $("clLegend").innerHTML = ""; $("clFiche").innerHTML = ""; $("clFrais").innerHTML = "";
+    $("clCount").innerHTML = cl.loading ? "Chargement…" : `Aucun relevé pour l'instant. Installe l'extension « Base de données des unités » 2.3, coche tes continents dans le jeu, clique « Tout relever » en gardant le planner ouvert dans le même navigateur.`;
+    return;
+  }
+
+  /* 1. à surveiller : plus fortes variations sur 24 h (joueurs) */
+  const w = [];
+  cl.recs.p.forEach(r => CL_WATCH.forEach(([k, sens, txt]) => {
+    const s = r.s[k]; if (!s || s.length < 2) return;
+    const base = clValAt(s, now - 86400); if (base === undefined || !base) return;
+    const cur = s[s.length - 1][1], pct = (cur - base) / Math.abs(base) * 100;
+    if (Math.sign(pct) === sens && Math.abs(pct) >= 5) w.push({r, k, txt, pct, cur, base});
+  }));
+  w.sort((x, y) => Math.abs(y.pct) - Math.abs(x.pct));
+  $("clWatch").innerHTML = `<h3 class="rch" style="margin:4px 0 6px">À surveiller <small>variations d'au moins 5 % sur 24 h · ${esc(clContTxt(cl.cont))} · ce sont des indices : le classement ne dit pas pourquoi les points bougent</small></h3>`
+    + (w.length ? `<div class="clwatch">${w.slice(0, 10).map(x => `<button type="button" class="clw" data-clf="${esc(x.r.id)}" style="border-left-color:${x.pct > 0 ? "var(--ref)" : "var(--off)"}">
+        <b>${esc(x.r.n)}</b>${x.r.al ? ` <span class="lbl">${esc(x.r.al)}</span>` : ""}${notre && x.r.al === notre ? ` <span class="clnous">nous</span>` : ""}
+        <span class="clwt">${esc(x.txt)}</span><span class="n ${x.pct > 0 ? "clup" : "cldown"}">${esc(clLbl("p", x.k))} ${clCompact(x.base)} → ${clCompact(x.cur)} (${clPct(x.pct)})</span></button>`).join("")}</div>`
+      : `<p class="chint">Rien de notable sur les dernières 24 h (il faut au moins deux relevés à un jour d'écart).</p>`);
+
+  /* tableau */
+  const q = cl.q.trim().toLowerCase();
+  let list = cl.recs[sc].map(r => ({r, m:clMetrics(r, st, R, now)})).filter(x => x.m);
+  if (sc === "p" && cl.ally) list = list.filter(x => x.r.al === cl.ally);
+  if (q) list = list.filter(x => x.r.n.toLowerCase().includes(q) || x.r.al.toLowerCase().includes(q));
+  const K = cl.sortK, D = cl.sortD;
+  list.sort((x, y) => { const g = o => K === "name" ? o.r.n.toLowerCase() : K === "ally" ? o.r.al.toLowerCase() : K === "chg" ? o.m.chg : K === "pct" ? o.m.pct : o.m.cur;
+    const u = g(x), v = g(y); return (u > v ? 1 : u < v ? -1 : 0) * D; });
+  const aucun = cl.sel[sc][0] === "__aucun__";   /* l'utilisateur a tout retiré : pas de sélection automatique */
+  let sel = aucun ? [] : cl.sel[sc].filter(id => cl.recs[sc].some(r => r.id === id));
+  if (!sel.length && !aucun && list.length){
+    sel = list.slice().sort((x, y) => y.m.cur - x.m.cur).slice(0, 3).map(x => x.r.id);
+    if (sc === "a" && notre){ const nr = cl.recs.a.find(r => r.n === notre); if (nr && !sel.includes(nr.id)) sel = [nr.id, ...sel.slice(0, 2)]; }
+  }
+  cl.sel[sc] = aucun ? ["__aucun__"] : sel;
+  const colOf = id => { const i = sel.indexOf(id); return i < 0 ? "" : CL_COLS[i % CL_COLS.length]; };
+  const th = (k, t, n) => `<th data-cls="${k}" class="${n ? "n" : ""}">${t}${K === k ? (D > 0 ? " ▲" : " ▼") : ""}</th>`;
+  const shown = list.slice(0, 250);
+  $("clTable").innerHTML = `<thead><tr>${th("name", "Nom")}${sc === "p" ? th("ally", "Alliance") : ""}${th("val", "Actuel", 1)}${th("chg", "Évolution", 1)}${th("pct", "%", 1)}<th>Courbe</th></tr></thead><tbody>`
+    + shown.map(({r, m}) => { const c = colOf(r.id), cls = m.chg > 0 ? "clup" : m.chg < 0 ? "cldown" : "";
+      return `<tr data-clk="${esc(r.id)}" class="${c ? "sel" : ""}" style="${c ? `--c:${c}` : ""}"><td><button type="button" class="link clname" data-clf="${esc(r.id)}" title="Voir la fiche">${esc(r.n)}</button>${notre && (r.n === notre || r.al === notre) ? ` <span class="clnous">nous</span>` : ""}${r.somme ? ` <span class="lbl" title="Alliance absente des classements d'alliance : seules les sommes des joueurs sont connues">somme</span>` : ""}</td>`
+        + (sc === "p" ? `<td>${esc(r.al)}</td>` : "")
+        + `<td class="n">${fmt(m.cur)}</td><td class="n ${cls}">${m.chg > 0 ? "+" : ""}${fmt(m.chg)}</td><td class="n ${cls}">${clPct(m.pct)}</td><td>${clSpark(r, st, R, now)}</td></tr>`; }).join("")
+    + `</tbody>`;
+  $("clCount").textContent = list.length ? `${list.length} ${sc === "p" ? "joueur(s)" : "alliance(s)"}${list.length > shown.length ? `, les ${shown.length} premiers affichés : affine avec la recherche` : ""}. Clic sur une ligne : ajouter ou retirer de la courbe (8 au plus). Clic sur le nom : fiche.` : "Aucune donnée pour ce classement.";
+
+  clDrawChart(sel, st, R, now, notre);
+  clRenderFiche(R, now);
+  clRenderFrais(now);
+}
+function clDrawChart(sel, st, R, now, notre){
+  const sc = cl.sc, box = $("clChart");
+  const recs = sel.map(id => cl.recs[sc].find(r => r.id === id)).filter(r => r && r.s[st] && r.s[st].length);
+  $("clLegend").innerHTML = recs.map(r => `<span class="clchip"><i style="background:${CL_COLS[sel.indexOf(r.id) % CL_COLS.length]}"></i>${esc(r.n)}<button type="button" class="link" data-clrm="${esc(r.id)}" aria-label="Retirer ${esc(r.n)}">✕</button></span>`).join("");
+  if (!recs.length){ box.innerHTML = `<p class="chint">Clique une ligne du tableau pour voir son évolution.</p>`; return; }
+  let t0 = R ? now - R : Math.min(...recs.map(r => r.s[st][0][0])); if (now - t0 < 3600) t0 = now - 3600;
+  const series = recs.map(r => { const s = r.s[st], pts = []; const v0 = clValAt(s, t0); if (v0 !== undefined) pts.push([t0, v0]);
+    s.forEach(p => { if (p[0] > t0) pts.push(p); }); pts.push([now, s[s.length - 1][1]]);
+    return {r, s, c:CL_COLS[sel.indexOf(r.id) % CL_COLS.length], pts, big:sc === "a" && r.n === notre}; });
+  let lo = Infinity, hi = -Infinity; series.forEach(x => x.pts.forEach(p => { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }));
+  if (lo === hi){ lo -= Math.abs(lo) * 0.01 + 1; hi += Math.abs(hi) * 0.01 + 1; }
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const W = Math.max(box.clientWidth || 520, 420), H = 300, m = {l:62, r:12, t:10, b:26};
+  const X = t => m.l + (t - t0) / (now - t0) * (W - m.l - m.r), Y = v => H - m.b - (v - lo) / (hi - lo) * (H - m.t - m.b);
+  const dF = t => { const d = new Date(t * 1000); return (now - t0 <= 2 * 86400) ? d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}) : d.toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit"}); };
+  let g = "";
+  for (let i = 0; i <= 4; i++){ const v = lo + (hi - lo) * i / 4, y = Y(v); g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end">${clCompact(v)}</text>`; }
+  for (let i = 0; i <= 4; i++){ const t = t0 + (now - t0) * i / 4; g += `<text x="${X(t).toFixed(1)}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === 4 ? "end" : "middle"}">${dF(t)}</text>`; }
+  const lines = series.map(x => `<polyline points="${x.pts.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${x.c}" stroke-width="${x.big ? 3.5 : 2}" stroke-linejoin="round"/>`
+    + (x.pts.length <= 40 ? x.pts.slice(0, -1).map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.5" fill="${x.c}"/>`).join("") : "")).join("");
+  box.innerHTML = `<div class="clchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution : ${esc(clLbl(sc, st))}">${g}${lines}<line id="clVl" y1="${m.t}" y2="${H - m.b}" stroke="var(--brass)" style="display:none"/><rect id="clOv" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg><div class="cltip" id="clTip"></div></div>`;
+  const svg = box.querySelector("svg"), vl = $("clVl"), tip = $("clTip");
+  $("clOv").addEventListener("mousemove", e => {
+    const b = svg.getBoundingClientRect(), px = (e.clientX - b.left) * (W / b.width), t = t0 + (px - m.l) / (W - m.l - m.r) * (now - t0);
+    vl.setAttribute("x1", px); vl.setAttribute("x2", px); vl.style.display = "";
+    tip.innerHTML = `<b>${new Date(t * 1000).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"})}</b>` + series.map(x => { const v = clValAt(x.s, t); return `<div><span style="color:${x.c}">${esc(x.r.n)}</span><span>${v === undefined ? "—" : fmt(v)}</span></div>`; }).join("");
+    tip.style.display = "block"; const pb = box.getBoundingClientRect();
+    let left = e.clientX - pb.left + 14; if (left + 220 > pb.width) left = e.clientX - pb.left - 230;
+    tip.style.left = left + "px"; tip.style.top = (e.clientY - pb.top + 10) + "px";
+  });
+  $("clOv").addEventListener("mouseleave", () => { vl.style.display = "none"; tip.style.display = "none"; });
+}
+function clRenderFiche(R, now){
+  const box = $("clFiche"), r = cl.fiche && cl.recs[cl.sc].find(x => x.id === cl.fiche);
+  if (!r){ box.innerHTML = ""; return; }
+  const rows = clStatsList().filter(k => r.s[k]).map(k => { const d1 = clMetrics(r, k, 86400, now), d7 = clMetrics(r, k, 7 * 86400, now), c = v => v > 0 ? "clup" : v < 0 ? "cldown" : "";
+    return `<tr><td>${esc(clLbl(cl.sc, k))}</td><td class="n">${fmt(d1.cur)}</td><td class="n ${c(d1.chg)}">${d1.chg ? clPct(d1.pct) : "="}</td><td class="n ${c(d7.chg)}">${d7.chg ? clPct(d7.pct) : "="}</td></tr>`; }).join("");
+  let prof = "";
+  const off = r.s.off || r.s.sum_off, def = r.s.def || r.s.sum_def;
+  if (off && def){ const o = off[off.length - 1][1], d = def[def.length - 1][1];
+    if (o + d > 0){ const x = o / (o + d); prof = `<p class="chint">Profil d'après les points Offense / Défense du classement : <b>${x >= 0.65 ? "plutôt offensif" : x <= 0.35 ? "plutôt défensif" : "équilibré"}</b> (${Math.round(x * 100)} % d'offense).</p>`; } }
+  const last = Math.max(...Object.values(r.s).map(s => s[s.length - 1][0]));
+  box.innerHTML = `<div class="clfiche"><div class="toolbar" style="margin:0 0 6px"><h3 style="margin:0">${esc(r.n)} ${r.al ? `<span class="lbl">${esc(r.al)}</span>` : ""}</h3><button type="button" class="link" data-clclose="1">Fermer</button></div>
+    <p class="chint">${esc(clContTxt(r.c))} · dernier relevé ${new Date(last * 1000).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"})}</p>${prof}
+    <table class="env cltable"><thead><tr><th>Classement</th><th class="n">Actuel</th><th class="n">24 h</th><th class="n">7 jours</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function clRenderFrais(now){
+  const f = ((cl.meta.frais || {})[cl.world]) || {};
+  const rows = Object.entries(f).map(([k, v]) => { const [c, sk] = k.split("|"), [sc, mk] = (sk || "").split(":"); return {c, sc, mk, t:+(v && v.t) || 0, par:(v && v.par) || "?"}; })
+    .filter(x => x.mk).sort((a, b) => (a.c === b.c ? 0 : a.c === "all" ? -1 : b.c === "all" ? 1 : a.c.localeCompare(b.c)) || a.sc.localeCompare(b.sc) || clLbl(a.sc, a.mk).localeCompare(clLbl(b.sc, b.mk)));
+  $("clFrais").innerHTML = rows.length ? `<div class="scroll"><table class="env cltable"><thead><tr><th>Continent</th><th>Classement</th><th>Dernier relevé</th><th>Par</th></tr></thead><tbody>`
+    + rows.map(x => { const old = now - x.t > 2 * 86400; return `<tr><td>${esc(clContTxt(x.c))}</td><td>${x.sc === "a" ? "Alliances · " : ""}${esc(clLbl(x.sc, x.mk))}</td><td style="${old ? "color:var(--off)" : ""}">${x.t ? new Date(x.t * 1000).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"}) : "?"}${old ? " (plus de 2 jours)" : ""}</td><td>${esc(x.par)}</td></tr>`; }).join("")
+    + `</tbody></table></div>` : `<p class="chint">Aucun relevé reçu pour ce monde.</p>`;
+}
+/* ---- événements ---- */
+$("clScope").addEventListener("click", e => { const b = e.target.closest("[data-sc]"); if (!b) return; cl.sc = b.dataset.sc; cl.fiche = null; clSaveUi(); renderClassements(); });
+$("clRange").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (!b) return; cl.range = b.dataset.r; clSaveUi(); renderClassements(); });
+$("clWorld").addEventListener("change", e => { cl.world = e.target.value; cl.sel = {p:[], a:[]}; cl.fiche = null; clBuild(); clSaveUi(); renderClassements(); });
+$("clCont").addEventListener("change", e => { cl.cont = e.target.value; cl.sel = {p:[], a:[]}; cl.fiche = null; clBuild(); clSaveUi(); renderClassements(); });
+$("clStat").addEventListener("change", e => { cl.stat[cl.sc] = e.target.value; cl.sel[cl.sc] = []; clSaveUi(); renderClassements(); });
+$("clQ").addEventListener("input", e => { cl.q = e.target.value; renderClassements(); });
+$("clAlly").addEventListener("change", e => { cl.ally = e.target.value; renderClassements(); });
+$("clNotre").addEventListener("change", async e => { if (!db || !cl.world) return;
+  try { await db.doc("reglages/classements").set({notre:{[cl.world]:e.target.value}}, {merge:true}); setStatus(e.target.value ? `Notre alliance : ${e.target.value}.` : "Notre alliance retirée."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } });
+$("clRefresh").addEventListener("click", () => { window.postMessage({__CUQ__:"ping"}, location.origin); clLoad(true); });
+$("view-classements").addEventListener("click", e => {
+  const f = e.target.closest("[data-clf]"); if (f){ cl.fiche = f.dataset.clf; renderClassements(); requestAnimationFrame(() => $("clFiche").scrollIntoView({block:"nearest", behavior:"smooth"})); return; }
+  if (e.target.closest("[data-clclose]")){ cl.fiche = null; renderClassements(); return; }
+  const rm = e.target.closest("[data-clrm]"); if (rm){ cl.sel[cl.sc] = cl.sel[cl.sc].filter(id => id !== rm.dataset.clrm); if (!cl.sel[cl.sc].length) cl.sel[cl.sc] = ["__aucun__"]; renderClassements(); return; }
+  const h = e.target.closest("th[data-cls]"); if (h){ const k = h.dataset.cls; if (cl.sortK === k) cl.sortD *= -1; else { cl.sortK = k; cl.sortD = (k === "name" || k === "ally") ? 1 : -1; } renderClassements(); return; }
+  const tr = e.target.closest("tr[data-clk]"); if (tr){ const s = cl.sel[cl.sc].filter(id => id !== "__aucun__"), k = tr.dataset.clk;
+    cl.sel[cl.sc] = s.includes(k) ? s.filter(x => x !== k) : s.length < 8 ? [...s, k] : s; if (!cl.sel[cl.sc].length) cl.sel[cl.sc] = ["__aucun__"]; renderClassements(); }
+});
+window.addEventListener("resize", () => { if (curView === "classements") renderClassements(); });
+
 /* ---------- boot ---------- */
 buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); render(); renderTabs(); renderBinome(); renderAttaques(); renderDefense(); renderNow();
 (async () => {
@@ -4809,7 +5194,7 @@ buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); rende
   db.doc("reglages/foi").onSnapshot(d => { foiAlliance = (d.exists && d.data().foi) || {}; renderRech(); renderDefense(); }, () => {});
   db.doc("reglages/objectif").onSnapshot(d => { if (d.exists){ objectif = {pct:+d.data().pct||50, ts:+d.data().ts||null};
     if (document.activeElement?.id !== "obj-pct") $("obj-pct").value = objectif.pct; if (document.activeElement?.id !== "obj-ts") $("obj-ts").value = objectif.ts || ""; renderBinome(); } }, () => {});
-  startAttaques(); startDefense(); startBarons(); startCarte(); startSuggestions(); startPlans(); startTc(); startAcc();
+  startAttaques(); startDefense(); startBarons(); startCarte(); startSuggestions(); startPlans(); startTc(); startAcc(); startClassements();
   db.collection("fiches").orderBy("creeLe").onSnapshot(snap => {
     fiches = snap.docs.map(d => ({id:d.id, nom:d.data().nom || d.id, importVilles:d.data().importVilles || "", importTroupes:d.data().importTroupes || "", recherches:d.data().recherches || {}, durabilite:d.data().durabilite || {}, membre:!!d.data().membre}));
     renderMembres();
@@ -4835,7 +5220,7 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
     window[name] = function(){ const v = viewId && $(viewId); if (v && v.hidden && !(name === "renderBarons" && !$("view-carte").hidden)) return; if (!pend) pend = requestAnimationFrame(run); };
     window[name].now = run; };
   [["renderAttaques","view-attaques"],["renderDefense","view-defense"],["renderBarons","view-carte"],["renderPlans","view-plans"],
-   ["renderTc","view-c33"],["renderBinome","view-binome"],["renderAtkMap","view-carteatk"]].forEach(([n, v]) => lazy(n, v));
+   ["renderTc","view-c33"],["renderBinome","view-binome"],["renderAtkMap","view-carteatk"],["renderClassements","view-classements"]].forEach(([n, v]) => lazy(n, v));
 })();
 </script>
 
