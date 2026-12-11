@@ -521,6 +521,7 @@ td.dz-ok{background:rgba(60,150,80,.12);outline:2px dashed rgba(60,150,80,.6);ou
 .tile:active{cursor:grabbing}.tile b{font-size:12px}.tile .tt{color:var(--muted)}.tile .tu{font-size:10.5px;color:var(--brass)}
 .tile.used{opacity:.6}#tilePanel.fakemode .tile{border-style:dashed;background:repeating-linear-gradient(135deg,var(--panel) 0 8px,rgba(180,60,60,.08) 8px 16px)}#tilePanel.fakemode .tile::after{content:"fake";float:right;font-size:10px;color:#b3261e;font-weight:700;margin-left:6px}.cellbtn[draggable=true]{cursor:grab}body.moving .tiles{outline:2px dashed var(--line)}.dropok{outline:2px dashed var(--brass);outline-offset:-2px;background:rgba(200,160,60,.12)}
 .conttabs{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0 0;border-bottom:2px solid var(--line)}.ctab{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:transparent;padding:6px 14px;font-weight:600;cursor:pointer;margin-bottom:-2px}.ctab.on{background:var(--navy,#16213e);color:#fff;border-color:var(--navy,#16213e)}
+.shtag{display:inline-block;color:#fff;font-weight:700;font-size:11px;letter-spacing:.05em;border-radius:5px;padding:2px 7px;margin-right:6px;vertical-align:1px}
 .madet{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
 .madet summary{cursor:pointer;font-weight:600;color:var(--brass);font-variant:small-caps}
 .marule{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
@@ -2182,10 +2183,15 @@ function renderShares(rows){
   const op = ops.find(o => o.id === curOp); const el = $("shareList");
   const live = rows.filter(r => r.a.statut !== "annule" && r.city);
   if (!op || !live.length){ el.innerHTML = `<p class="note" style="margin:0">Aucun envoi à convertir pour ce joueur.</p>`; return; }
-  const groups = {}; live.forEach(r => { const k = r.a.villeId + "|" + r.t; (groups[k] ||= []).push(r); });
+  /* le code du jeu ne dit que réelle / fake : on fait donc un code par type d'envoi (siège, assaut, cata),
+     chacun étiqueté, pour que le joueur choisisse le bon type d'attaque en l'important */
+  const SH_T = r => (r.isSen ? "sen-" : "") + (r.v.type || "assaut");
+  const groups = {}; live.forEach(r => { const k = r.a.villeId + "|" + r.t + "|" + SH_T(r); (groups[k] ||= []).push(r); });
+  const SH_LBL = {siege:["SIÈGE","#7a4fb0"], assaut:["ASSAUT","#b3402e"], cata:["CATA","#a8741a"]};
+  const shTag = r => { const [l, col] = SH_LBL[r.v.type] || [(VT_LABEL[r.v.type] || "").toUpperCase(), "#666"]; return `<span class="shtag" style="background:${col}">${l}${r.isSen ? " + SÉNATEUR" : ""}</span>`; };
   const date = shareDate(op.date, op.dfmt || "mdy");
   el.innerHTML = Object.values(groups).map((g, i) => { const code = buildShare(g, g[0].t, date); const nf = g.filter(r => r.a.fake).length;
-    return `<div class="share"><div class="sh"><span><b>${esc(g[0].city.name)}</b> <span class="mono">${xyTxt(g[0].city)}</span> · arrivée <span class="mono">${hhmm(g[0].t)}</span> · ${g.length - nf} réelle${g.length-nf>1?"s":""}, ${nf} fake${nf>1?"s":""}</span><button type="button" data-share="${i}">Copier le code</button></div><code>${esc(code)}</code>${date ? "" : `<p class="warn">Renseigne la date de l'opération en haut : sans elle, le code est incomplet.</p>`}</div>`; }).join("");
+    return `<div class="share"><div class="sh"><span>${shTag(g[0])} <b>${esc(g[0].city.name)}</b> <span class="mono">${xyTxt(g[0].city)}</span> · arrivée <span class="mono">${hhmm(g[0].t)}</span> · ${g.length - nf} réelle${g.length-nf>1?"s":""}, ${nf} fake${nf>1?"s":""}</span><button type="button" data-share="${i}">Copier le code</button></div><code>${esc(code)}</code>${date ? "" : `<p class="warn">Renseigne la date de l'opération en haut : sans elle, le code est incomplet.</p>`}</div>`; }).join("");
   el._codes = Object.values(groups).map(g => buildShare(g, g[0].t, date));
 }
 
