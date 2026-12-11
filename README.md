@@ -5,7 +5,7 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 ## Organisation du planner (`index.html`)
 
 - **Moi** : Maintenant, Mes villes, Début de serveur (`calculs.html`).
-- **Ensemble** : Binôme, Attaques, Carte d'attaque, Défense, Carte et barons, Plans.
+- **Ensemble** : Binôme, Attaques, Carte d'attaque, Défense, Carte et barons, Plans, Troupes C33, Classements.
 - **⚙ Réglages** : joueurs, import des exports du jeu, poids TS.
 - `index.html#vue` ouvre directement une vue (utilisé par la barre de `calculs.html`).
 - Toutes les listes suivent le même en-tête : titre, case « Voir les terminé(e)s », bouton « + … » qui ouvre le
@@ -152,6 +152,22 @@ On colle un sharestring de plan de ville (`[ShareString.1.3]`, celui du jeu et d
 note. Une ligne par plan (nom, auteur, principaux bâtiments, bouton Copier) ; en dépliant, le dessin (grille 19 × 19,
 lettres) et le nombre de chaque bâtiment. Modifier, supprimer, filtrer par auteur ou chercher par nom. Collection
 `plans` (nom, note, texte, fiche, creeLe, maj). Codes des bâtiments repris de CotG Optimizer (theladystar, GitHub).
+
+### Classements
+Classements du jeu (Offense, Défense, Militaire, Score, réputations, unités tuées, pillage, cavernes, boss ; côté
+alliances : réputation, militaire, score, joueurs, villes, plus Offense / Défense / Militaire en somme des joueurs),
+par monde et par continent, avec leur évolution. Les chiffres viennent de l'extension « Base de données des unités »
+(2.3 et plus) : le joueur coche ses continents dans le jeu et clique « Tout relever » (aucun relevé automatique).
+Si le planner est ouvert dans le même navigateur, la passerelle `bridge.js` de l'extension lui passe les nouveaux
+points (messages de page `__CUQ__` / `__CU__`, même origine uniquement) ; la page les enregistre avec la connexion
+de la personne. Dernier point envoyé : `localStorage.clSince` (par monde).
+- Bloc « À surveiller » : variations d'au moins 5 % sur 24 h (défense, offense, militaire, unités tuées, réputation
+  offensive), présentées comme des indices.
+- Tableau trié, mini-courbe par ligne, courbe jusqu'à 8 noms, fiche (tous les classements, 24 h et 7 jours, profil
+  offensif / défensif / équilibré d'après Offense et Défense), « Notre alliance » mise en avant, fraîcheur des données.
+- Collection `classements/{monde~continent~p|a~nom}` : `{w, c, sc, n, al, s:{clé:{t:valeur}}, maj}` (écrite en
+  fusion, `set(…, {merge:true})`) ; `reglages/classements` : `labels`, `frais`, `recu`, `notre`.
+- Onglet autonome : ne lit ni ne modifie Attaques et Carte d'attaque.
 
 ## Début de serveur (`calculs.html`)
 

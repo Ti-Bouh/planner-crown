@@ -97,7 +97,7 @@
       return {
         id: r.id, path,
         get: async () => { try { return wrapDoc(await F.getDoc(r)); } catch(e){ throw mapErr(e); } },
-        set: async d => { try { await F.setDoc(r, d); } catch(e){ throw mapErr(e); } },
+        set: async (d, o) => { try { if (o && o.merge) await F.setDoc(r, d, {merge:true}); else await F.setDoc(r, d); } catch(e){ throw mapErr(e); } },   /* {merge:true} : fusionne champs et sous-objets */
         update: async d => { try {
           const pairs = flatten(d, []); if (!pairs.length) return;
           const args = []; pairs.forEach(([p, v]) => args.push(new F.FieldPath(...p), v));
