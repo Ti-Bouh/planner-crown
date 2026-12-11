@@ -143,6 +143,15 @@ cible, arrivée, trajet, fake, note, puis ses sharestrings.
 - Données (`DEF_STATS`, `OFF_ATK` dans `index.html`) : wiki Crown of the Gods, valeurs de base. Ranger d'après sa
   fiche (déf. 40 / 10 / 25 / 15).
 
+### Liaison avec la bibliothèque de rapports
+L'extension « CotG Battle Library » (0.3 et plus) range les rapports de combat que le joueur ouvre dans le jeu (lecture
+des seules réponses de rapports, aucune requête envoyée au serveur). Si le planner est ouvert dans le même navigateur, sa
+passerelle `bridge.js` donne les rapports déchiffrés (messages de page `__CBQ__` / `__CB__`, même origine uniquement,
+jamais de contenu brut). Le site n'enregistre pas les rapports : il met à jour les villes ennemies (`renseignements`) avec
+les mêmes règles que l'import du fichier, plus les quantités (`defN` : restants après le dernier combat connu, `atkN` :
+plus gros envoi vu), affichées dans la fiche de la ville sur Carte d'attaque. `reglages/bibliotheque.recu` : dernier
+envoi ; `localStorage.cbSince` : dernier rapport reçu dans ce navigateur.
+
 ### Carte et barons
 Terrain du continent, cases réservées, villes des autres joueurs, import du terrain depuis une capture. Panneau
 « Barons envoyés » (collection `barons`) au-dessus de la carte ; les barons en route apparaissent aussi sur la carte.
