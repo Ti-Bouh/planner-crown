@@ -307,3 +307,10 @@ Quand plusieurs joueurs sont sur la même case (même cible, même vague), la ca
 Alertes de l'opé (même version) : `opProblems()` repère les châteaux sans l'unité de la vague (hors fakes), les villes engagées sur plusieurs cases, les départs d'un même joueur à moins de 2 min et les villes supprimées. Chaque envoi en tort est encadré en rouge avec sa raison ; une case résumée affiche « ⚠ N problèmes » ; la barre « ⚠ problèmes » (trois vues) liste tout et un clic amène à la case. Les départs passés sans statut « parti » ne sont qu’un rappel gris groupé dans la barre (jamais en rouge dans les cases, plus rien une fois l’attaque arrivée). Rien n’est envoyé hors du site.
 
 Ménage (même version) : l'onglet **Hubs et ressources** est retiré (non relié au jeu) avec son code, la colonne « Hub » du registre et le choix du hub dans la fiche ville ; les données déjà saisies restent dans la base. Le rôle de ville « Hub » est conservé. **Barons** : un seul statut, « Réussi » (« En route » et « Raté » retirés ; un ancien « raté » se range avec les réussis). **Accueil** : le fil « Depuis ta dernière visite » montre 5 lignes (« Voir plus »), et les blocs du bas prennent toute la largeur quand une colonne est vide.
+
+## Section Alliance (121226 20)
+
+Nouvelle entrée **Alliance** dans la barre, après Continent :
+- **Vue d'ensemble** : une ligne par pseudo, qui regroupe les membres ajoutés à la main et les joueurs de Troupes C33 (badges AJOUTÉ / C33). Villes, continents, TS off / déf, troupes principales, date de mise à jour ; filtres continent, troupe, source ; fiche à droite avec ses villes et son relevé C33. Les comptes du site n'y figurent pas (ils restent dans Mes villes).
+- **Toutes les villes** : chaque ville des membres ajoutés avec ses troupes ; les joueurs C33 sans villes saisies y figurent avec leurs châteaux relevés.
+- **Membres ajoutés** (ancien Mes villes → Alliance) et **Troupes C33** (ancien Continent → Troupes C33) y sont déplacés, inchangés.
