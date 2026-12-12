@@ -290,3 +290,12 @@ Fichiers : `src/calc-engine.js` (moteurs, portage formule par formule des classe
 
 Firestore : `fiches/{fiche}/calculs/reglages` (réglages), `fiches/{fiche}/raids/{id}` (journal),
 `fiches/{fiche}/recrutement/{ville}` et `…/rapports/{id}` (Recrutement).
+
+## Finitions de design (121226 17)
+
+- **Icônes de troupe** : petits dessins originaux (épée, arc, magie, fer à cheval, siège, bateau, œil, couronne) devant chaque troupe — planner, tuiles, Mes villes, Alliance, fiche. Aucune image du jeu.
+- **Couleurs unifiées** : une seule palette par type (off, déf, mixte, hub ; siège, assaut, cata, fake), en clair et en sombre (`--off-bg/fg/bd`, etc.).
+- **En-têtes de tableau fixes** : ils restent visibles sous la barre du haut, ou en haut du cadre quand un long tableau défile.
+- **Pages vides** : encart pointillé avec une icône et la marche à suivre.
+- **Glisser-déposer** : même repère pendant le glisser, éclair sur l'élément déposé, « Annuler » partout (y compris le suivi en Renseignement).
+- **Nombres** : un seul format compact (`nC` : 5 432 · 12 k · 1,5 M · 2,1 Md), chiffres de même largeur, colonnes de nombres à droite.
