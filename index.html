@@ -4094,9 +4094,9 @@ function drawCarte(){
     for (const k in terrain){ if (terrain[k] === "mer") continue; const [x, y] = k.split("_").map(Number); if (!inC(x, y)) continue; g.fillStyle = TERR[terrain[k]].c; g.fillRect(px(x), py(y), cCell, cCell); }
     g.globalAlpha = 1; }
   /* 121226 23 : mêmes repères que la carte d'attaque — châteaux dessinés sur le relief / la carte dessinée, sinon cases colorées */
-  const icon = (rel || styl) && cCell >= 9, lw = Math.max(1.5, cCell / 9);
+  const icon = (rel || styl) && cCell >= 9, lw = Math.max(1.5, cCell / 9), icoQ = [];
   if (cLay.enn) maEnemies().forEach(a => { const col = maEnemyCol(a);
-    if (icon){ if (a.castle) maCastle(g, px(a.x), py(a.y), cCell, col, true, true); else maTown(g, px(a.x), py(a.y), cCell, col); return; }
+    if (icon){ icoQ.push({X:px(a.x), Y:py(a.y), C:cCell, col, chateau:!!a.castle, plein:true, donjon:true}); return; }
     if (!fond){ g.globalAlpha = .38; g.fillStyle = col; g.fillRect(px(a.x), py(a.y), cCell, cCell); g.globalAlpha = 1; }
     g.strokeStyle = col; g.lineWidth = Math.max(1.5, cCell / 8); g.strokeRect(px(a.x) + 1, py(a.y) + 1, cCell - 2, cCell - 2); });
   for (const k in resa){ if (!cLay.resa) break; const r = resa[k]; if (!inC(r.x, r.y)) continue; const fd = resaStatut(r, cm) === "fondee";
@@ -4111,13 +4111,14 @@ function drawCarte(){
   const roleLet = {off:"O", mixte:"M", def:"D", hub:"H", none:""}, cityAtXY = (fid, x, y) => (allCities[fid] || []).find(c => +c.x === x && +c.y === y);
   for (const k in cm){ if (resa[k]) continue; const [x, y] = k.split("_").map(Number); if (!inC(x, y)) continue;
     if (icon){ const c = cityAtXY(cm[k].fid, x, y), r = c ? effRole(c) : "none", L = cCell >= 16 ? roleLet[r] || "" : "";
-      if (c && c.castle) maCastle(g, px(x), py(y), cCell, pVar(cm[k].fid), r === "off" || r === "mixte", false, L); else maTown(g, px(x), py(y), cCell, pVar(cm[k].fid), L); continue; }
+      icoQ.push({X:px(x), Y:py(y), C:cCell, col:pVar(cm[k].fid), chateau:!!(c && c.castle), plein:r === "off" || r === "mixte", lettre:L}); continue; }
     g.strokeStyle = pVar(cm[k].fid); g.lineWidth = lw; g.strokeRect(px(x) + lw / 2, py(y) + lw / 2, cCell - lw, cCell - lw);
     if (!fond){ g.fillStyle = pVar(cm[k].fid); g.beginPath(); g.arc(px(x) + cCell / 2, py(y) + cCell / 2, Math.max(1.5, cCell / 6), 0, 7); g.fill(); } }
   g.strokeStyle = fond ? "rgba(255,255,255,.35)" : cvar("--line");
   for (let i = 0; i <= N; i++){ const w = i % 10 === 0 ? (fond ? 1 : 1.4) : (cCell >= (fond ? 14 : 9) ? .5 : 0); if (!w) continue; g.lineWidth = w;
     g.beginPath(); g.moveTo(lab + i * cCell + .5, lab); g.lineTo(lab + i * cCell + .5, W); g.stroke();
     g.beginPath(); g.moveTo(lab, lab + i * cCell + .5); g.lineTo(W, lab + i * cCell + .5); g.stroke(); }
+  maIcoFlush(g, icoQ);
   barons.filter(bnLive).forEach(bn => { if (!cLay.bar || !inC(+bn.x, +bn.y)) return; const cx = px(+bn.x) + cCell / 2, cy = py(+bn.y) + cCell / 2, rr = Math.max(3, cCell * .42);
     g.beginPath(); g.moveTo(cx, cy - rr); g.lineTo(cx + rr, cy); g.lineTo(cx, cy + rr); g.lineTo(cx - rr, cy); g.closePath();
     g.fillStyle = pVar(bn.fiche); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = Math.max(1, cCell / 14); g.stroke();
@@ -4537,19 +4538,20 @@ function maDraw(){
     g.beginPath(); g.moveTo(lab, lab + i * C + .5); g.lineTo(W, lab + i * C + .5); g.stroke(); }
   maDrawZones(g, px, py, C, lab, N);
   const lw = Math.max(1.5, C / 9);
-  const icon = styl && C >= 9;
-  maEnemies().forEach(a => { const col = maEnemyCol(a); if (icon){ if (a.castle) maCastle(g, px(a.x), py(a.y), C, col, true, true); else maTown(g, px(a.x), py(a.y), C, col); return; } g.globalAlpha = .38; g.fillStyle = col; g.fillRect(px(a.x), py(a.y), C, C); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(a.x) + lw / 2, py(a.y) + lw / 2, C - lw, C - lw); });
+  const icon = styl && C >= 9, icoQ = [];
+  maEnemies().forEach(a => { const col = maEnemyCol(a); if (icon){ icoQ.push({X:px(a.x), Y:py(a.y), C, col, chateau:!!a.castle, plein:true, donjon:true}); return; } g.globalAlpha = .38; g.fillStyle = col; g.fillRect(px(a.x), py(a.y), C, C); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(a.x) + lw / 2, py(a.y) + lw / 2, C - lw, C - lw); });
   const prop = maSel && inC(maSel.x, maSel.y) ? maProposals(maSel) : null;
   if (prop){ const cx = px(maSel.x) + C / 2, cy = py(maSel.y) + C / 2; g.lineWidth = Math.max(1.5, C / 8); g.setLineDash([Math.max(4, C / 2), Math.max(3, C / 3)]);
     (prop.avec.length ? prop.avec : prop.inconnues).slice(0, 5).forEach(o => { g.strokeStyle = pVar(o.fid); g.beginPath(); g.moveTo(px(o.x) + C / 2, py(o.y) + C / 2); g.lineTo(cx, cy); g.stroke(); });
     g.setLineDash([]); }
   const letter = {off:"O", mixte:"M", def:"D", hub:"H", none:""};
   maOurCities().forEach(o => { if (!inC(o.x, o.y)) return; const r = effRole(o.c), col = pVar(o.fid), plein = r === "off" || r === "mixte";
-    if (icon){ if (o.c && o.c.castle) maCastle(g, px(o.x), py(o.y), C, col, plein, false, C >= 16 ? letter[r] : ""); else maTown(g, px(o.x), py(o.y), C, col, C >= 16 ? letter[r] : ""); return; }
+    if (icon){ icoQ.push({X:px(o.x), Y:py(o.y), C, col, chateau:!!(o.c && o.c.castle), plein, lettre:C >= 16 ? letter[r] : ""}); return; }
     if (plein){ g.fillStyle = col; g.fillRect(px(o.x), py(o.y), C, C); }
     else { g.fillStyle = fond ? "rgba(255,255,255,.75)" : cvar("--panel"); g.fillRect(px(o.x) + lw, py(o.y) + lw, C - 2 * lw, C - 2 * lw); }
     g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(o.x) + lw / 2, py(o.y) + lw / 2, C - lw, C - lw);
     if (C >= 14 && letter[r]){ g.fillStyle = plein ? "#fff" : col; g.font = `700 ${Math.floor(C * .5)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(letter[r], px(o.x) + C / 2, py(o.y) + C / 2 + 1); } });
+  maIcoFlush(g, icoQ);
   opCibles.forEach((t, i) => { const x = +t.x, y = +t.y; if (!inC(x, y)) return; const cx = px(x) + C / 2, cy = py(y) + C / 2, rr = Math.max(6, C * .62);
     g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fillStyle = "#c62828"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = Math.max(1.5, C / 10); g.stroke();
     g.fillStyle = "#fff"; g.font = `700 ${Math.max(9, Math.floor(rr * 1.05))}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(i + 1), cx, cy + 1); });
@@ -4631,6 +4633,23 @@ function maCastle(g, X, Y, C, col, plein, donjon, lettre){
   if (lettre){ g.fillStyle = plein ? "#fff" : col; g.font = `700 ${Math.floor(C * .26)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lettre, X + C / 2, b - h * .42); }
   else { g.fillStyle = "rgba(30,20,10,.85)"; g.beginPath(); g.arc(X + C / 2, b - h * .28, tw * .28, Math.PI, 0); g.lineTo(X + C / 2 + tw * .28, b); g.lineTo(X + C / 2 - tw * .28, b); g.closePath(); g.fill(); }
 }
+/* 121226 24 : illustrations d'Emeline (cartes/ville.webp, cartes/chateau.webp) — un peu plus grandes qu'une case, sur un socle
+   à la couleur du joueur (plein = off / mixte, anneau = déf / hub) avec un fanion ; dessinées de haut en bas pour que les plus proches passent devant.
+   Tant que les images ne sont pas chargées : dessins A1 (maCastle / maTown). */
+var maSpr = {};
+function maSprImg(k){ if (!(k in maSpr)){ maSpr[k] = null; const im = new Image(); im.onload = () => { maSpr[k] = im; try { maDraw(); if (curView === "carte") drawCarte(); } catch {} }; im.onerror = () => { maSpr[k] = false; }; im.src = `cartes/${k}.webp`; } return maSpr[k] || null; }
+function maIcoDraw(g, it){ const {X, Y, C, col, chateau, plein, lettre} = it, im = maSprImg(chateau ? "chateau" : "ville");
+  if (!im){ if (chateau) maCastle(g, X, Y, C, col, plein, it.donjon, lettre); else maTown(g, X, Y, C, col, lettre); return; }
+  const w = C * 1.35, h = w * im.height / im.width, cx = X + C / 2, b = Y + C * .95, lw = Math.max(1, C / 14);
+  g.beginPath(); g.ellipse(cx, b - h * .12, w * .5, h * .3, 0, 0, 7);
+  if (plein){ g.globalAlpha = .88; g.fillStyle = col; g.fill(); g.globalAlpha = 1; g.strokeStyle = "#fff"; g.lineWidth = lw; g.stroke(); }
+  else { g.strokeStyle = col; g.lineWidth = Math.max(2, C / 7); g.stroke(); g.strokeStyle = "#fff"; g.lineWidth = Math.max(.8, C / 24); g.stroke(); }
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(im, cx - w / 2, b - h, w, h);
+  if (C >= 14){ const fx = cx + w * .36, fy = b - h * .95; g.strokeStyle = "rgba(30,20,10,.9)"; g.lineWidth = Math.max(1, C / 16); g.beginPath(); g.moveTo(fx, fy + C * .3); g.lineTo(fx, fy - C * .1); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.moveTo(fx, fy - C * .1); g.lineTo(fx + C * .32, fy - C * .02); g.lineTo(fx, fy + C * .08); g.closePath(); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1; g.stroke(); }
+  if (lettre){ const r = Math.max(5, C * .2), lx = X + r * 1.05, ly = b - r * .9; g.beginPath(); g.arc(lx, ly, r, 0, 7); g.fillStyle = col; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1; g.stroke();
+    g.fillStyle = "#fff"; g.font = `700 ${Math.floor(r * 1.2)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lettre, lx, ly + 1); } }
+const maIcoFlush = (g, q) => { q.sort((a, b) => a.Y - b.Y || a.X - b.X).forEach(it => maIcoDraw(g, it)); q.length = 0; };
 /* 121226 23 : ville sans château (choix A1) — petit bourg de maisons, toits à la couleur du joueur ; dessin original */
 function maTown(g, X, Y, C, col, lettre){
   const b = Y + C * .9, dkc = "rgba(30,20,10,.85)", lw = Math.max(.8, C / 22);
