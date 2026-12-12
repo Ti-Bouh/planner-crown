@@ -299,3 +299,7 @@ Firestore : `fiches/{fiche}/calculs/reglages` (réglages), `fiches/{fiche}/raids
 - **Pages vides** : encart pointillé avec une icône et la marche à suivre.
 - **Glisser-déposer** : même repère pendant le glisser, éclair sur l'élément déposé, « Annuler » partout (y compris le suivi en Renseignement).
 - **Nombres** : un seul format compact (`nC` : 5 432 · 12 k · 1,5 M · 2,1 Md), chiffres de même largeur, colonnes de nombres à droite.
+
+## Grosses opés (121226 19)
+
+Quand plusieurs joueurs sont sur la même case (même cible, même vague), la case se résume : nombre d'envois, fakes, envoyés (✓), villes en double (⚠) et une pastille par joueur (couleur du joueur, toi en gras, fake en pointillés). Un clic déplie la case pour déplacer ou modifier un envoi ; « Replier » la referme. Réglage « Cases chargées » à côté de « Sens » : résumées dès 3 envois (par défaut), dès 2, ou toujours détaillées. Le dépôt d'une tuile sur une case résumée fonctionne toujours.

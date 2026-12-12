@@ -1020,6 +1020,15 @@ td.empty{border-radius:0;white-space:normal}p.empty{margin:8px 0}.empty b{color:
 /* 6. nombres : chiffres de même largeur, colonnes de nombres à droite */
 table,.kpi,.kpis,.mono,.vsum,.vts,.vtr,.n,.acc-grid{font-variant-numeric:tabular-nums}
 th.num,td.num{text-align:right;white-space:nowrap}
+/* 121226 19 : cases résumées des grosses opés */
+#planTable .cellsum{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:5px;width:100%;cursor:pointer;border-radius:8px;padding:6px 8px;border-left:3px solid var(--mix-bd);background:var(--mix-bg);color:var(--mix-fg)}
+#planTable .cellsum.ty-assaut{border-left-color:var(--off-bd);background:var(--off-bg);color:var(--off-fg)}#planTable .cellsum.ty-cata{border-left-color:var(--hub-bd);background:var(--hub-bg);color:var(--hub-fg)}
+#planTable .cellsum:hover,#planTable .cellsum:focus-visible{box-shadow:0 0 0 2px var(--teal)}
+.csh{font-size:12.5px;display:flex;align-items:baseline;gap:3px;flex-wrap:wrap}.csh .csopen{margin-left:auto;opacity:.6}.cswarn{color:#b3261e;font-weight:600}[data-theme="dark"] .cswarn{color:#f08a7a}
+.cschips{display:flex;flex-wrap:wrap;gap:3px}
+.csc{font-style:normal;font-size:11.5px;line-height:1.5;padding:0 6px;border-radius:5px;background:var(--panel);color:var(--ink);box-shadow:inset 3px 0 0 var(--tc);white-space:nowrap}
+.csc.fk{background:transparent;border:1px dashed var(--fk-bd);font-style:italic}.csc.mine{font-weight:700;outline:1px solid var(--teal)}.csc.st-envoye,.csc.st-arrive{text-decoration:underline;text-decoration-color:var(--ref,#2f7d55);text-decoration-thickness:2px}.csc.st-annule{opacity:.5;text-decoration:line-through}
+.cellfold{font-size:11px;align-self:flex-end;padding:0 2px}
 </style>
 
 <div class="navbar">
@@ -1383,6 +1392,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <div class="vmode pvmode" role="tablist" aria-label="Vue du plan"><button type="button" role="tab" data-pv="table">Tableau</button><button type="button" role="tab" data-pv="chrono">Chronologie</button><button type="button" role="tab" data-pv="joueurs">Par joueur</button></div>
       <div class="filt pvtab">
         <label class="field pvsens"><span class="lbl">Sens</span><select id="pv-sens"><option value="vagues">Vagues en lignes</option><option value="cibles">Cibles en lignes</option></select></label>
+        <label class="field pvsens"><span class="lbl">Cases chargées</span><select id="pv-case" title="Quand plusieurs joueurs sont sur la même case"><option value="auto">Résumées dès 3 envois</option><option value="resume">Résumées dès 2 envois</option><option value="plein">Toujours détaillées</option></select></label>
         <label class="chk"><input type="checkbox" id="pf-prio"> Vagues prioritaires seulement</label>
         <label class="chk"><input type="checkbox" id="pf-mine"> Mes cases seulement</label>
         <span class="note" id="pf-info" style="margin:0"></span>
@@ -2719,7 +2729,18 @@ function renderAttaques(){
       const cellHtml = (c, v) => {
           const k = affKey(c.id, v.id), list = affsAt(c.id, v.id), open = (openCell || "").startsWith(k);
           if (!list.length){ const nd = atkDispo(c, v, st); return `<td data-drop="${k}"><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "+ attribuer · prioritaire" : "+ attribuer"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; }
-          return `<td data-drop="${k}"><div class="cellstack">` + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
+          /* 121226 19 : grosses opés — au-delà de quelques envois, la case se résume (nombre, fakes, joueurs en pastilles) ; un clic la déplie */
+          const seuil = pvCase === "plein" ? Infinity : pvCase === "resume" ? 2 : 3;
+          if (list.length >= seuil && !pvOpenSum[k]){
+            const nF = list.filter(a => a.fake).length, nE = list.filter(a => a.statut === "envoye" || a.statut === "arrive").length, nX = list.filter(a => a.statut === "annule").length,
+              nD = list.filter(a => (st.used[a.fiche + "/" + a.villeId] || 0) > 1 && a.statut !== "annule").length, nR = list.length - nF - nX;
+            const court = t => t.length > 8 ? t.slice(0, 7) + "…" : t;
+            return `<td data-drop="${k}"><button type="button" class="cellsum ty-${esc(v.type || "assaut")}" data-cellsum="${k}" title="Cliquer pour voir le détail et déplacer un envoi">`
+              + `<span class="csh"><b>${nR} envoi${nR > 1 ? "s" : ""}</b>${nF ? ` + ${nF} fake${nF > 1 ? "s" : ""}` : ""}${nE ? ` · ✓ ${nE}` : ""}${nX ? ` · ${nX} annulé${nX > 1 ? "s" : ""}` : ""}${nD ? ` · <span class="cswarn" title="Villes engagées sur plusieurs cases">⚠ ${nD}</span>` : ""}<span class="csopen">▾</span></span>`
+              + `<span class="cschips">${list.map(a => { const city = cityByRef(a.fiche, a.villeId); return `<i class="csc${a.fake ? " fk" : ""}${a.fiche === moi ? " mine" : ""} st-${esc(a.statut || "prevu")}" style="--tc:${pCol(a.fiche)}" title="${esc(ficheNom(a.fiche))} · ${city ? esc(city.name) : "ville supprimée"}${a.fake ? " · fake" : ""}">${esc(court(ficheNom(a.fiche)))}</i>`; }).join("")}</span></button></td>`;
+          }
+          const fold = list.length >= seuil ? `<button type="button" class="link cellfold" data-cellsum="${k}">▴ Replier</button>` : "";
+          return `<td data-drop="${k}"><div class="cellstack">` + fold + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
             return `<button type="button" draggable="true" data-move="${esc(a.id)}" class="cellbtn ty-${esc(v.type || "assaut")}${a.fake ? " fk" : ""} st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + `<span class="xy"> ${xyTxt(city)}</span>` : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm${a.heure && a.heure !== v.heure ? " dec" : ""}">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""}</span></button>`; }).join("")
             + `<button type="button" class="link celladd" data-celladd="${k}" title="Ajouter un autre joueur sur cette cible, même vague">+ joueur</button></div></td>`;
       };
@@ -6195,6 +6216,8 @@ $("vAdd").addEventListener("click", () => {
 
 /* ---------- Guerre → Attaques : vues Tableau (G), Chronologie (H), Par joueur (I) ---------- */
 let pvMode = "table", pvSens = "vagues", pvPick = "";
+var pvCase = "auto", pvOpenSum = {};
+try { pvCase = localStorage.getItem("planCase") || "auto"; } catch {}
 try { pvMode = localStorage.getItem("planVue") || "table"; pvSens = localStorage.getItem("planSens") || "vagues"; } catch {}
 const PV_COL = {siege:"siege", assaut:"assaut", cata:"cata"};
 let pvRef = null;   /* jour de l'impact : une heure d'un autre jour est précédée du jour (ex. « mar. 21:40 ») */
@@ -6288,6 +6311,9 @@ document.addEventListener("click", e => {
   const pa = e.target.closest("[data-pvaff]"); if (pa){ pvPick = pvPick === pa.dataset.pvaff ? "" : pa.dataset.pvaff; renderPv(opStats()); if (pvPick) setStatus("Envoi choisi : clique une ville libre d'un autre joueur pour le lui confier."); return; }
   const pc = e.target.closest("[data-pvcity]"); if (pc && pvPick){ pvReassign(pvPick, pc.dataset.pvcity); }
 });
+$("pv-case").value = pvCase;
+$("pv-case").addEventListener("change", e => { pvCase = e.target.value; pvOpenSum = {}; try { localStorage.setItem("planCase", pvCase); } catch {} renderAttaques(); });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-cellsum]"); if (!b) return; const k = b.dataset.cellsum; if (pvOpenSum[k]) delete pvOpenSum[k]; else pvOpenSum[k] = 1; renderAttaques(); });
 $("pv-sens").addEventListener("change", e => { pvSens = e.target.value; try { localStorage.setItem("planSens", pvSens); } catch {} renderAttaques(); });
 $("pvJoueurs").addEventListener("dragstart", e => { const a = e.target.closest("[data-pvaff]"); if (!a) return; e.dataTransfer.setData("text/pvaff", a.dataset.pvaff); e.dataTransfer.effectAllowed = "move"; e.stopPropagation(); });
 $("pvJoueurs").addEventListener("dragover", e => { const c = e.target.closest("[data-pvcity]"); if (c && [...e.dataTransfer.types].includes("text/pvaff")){ e.preventDefault(); c.classList.add("over"); } });
