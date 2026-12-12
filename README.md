@@ -2,6 +2,11 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Guerre : Défense, Binôme, Carte d'attaque (12/12/26)
+- **Défense** en trois colonnes à bandeaux : Menaces, Défense à organiser, Mes renforts en cours.
+- **Binôme** en cartes : Équilibre off / def, Conseil, Par type de troupe, Résumé par joueur.
+- **Carte d'attaque** : la case choisie et les panneaux passent à droite de la carte, comme Carte et réservations.
+
 ## Continent, option 1 (12/12/26)
 - Sous-onglets **Carte et réservations** et **Barons** (les barons ont leur propre page ; Actions rapides → Noter un baron y mène).
 - Carte : titre du continent, calques Réservations / Terrain / Villes ennemies / Barons en route (localStorage.carteCalques), grande carte à gauche, **case sélectionnée à droite** avec ses actions et « Noter un baron envoyé ici », réservations du continent et autres villes repliables.
