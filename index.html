@@ -942,6 +942,36 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 #view-carteatk .macase{background:var(--panel);border:1px solid var(--line);border-radius:14px}
 #view-carteatk .macase>div{padding:12px 16px 14px;margin:0 !important}
 @media (max-width:960px){#view-carteatk .clayout{grid-template-columns:1fr}}
+/* Reste du site : bandeaux rouge sombre sur les panneaux, Recherches et Hubs en cartes, Réglages en grille */
+.bands .panel{overflow:hidden}
+.bands .panel>h2:first-child,.bands .panel>.toolbar:first-child{margin:-16px -16px 12px;padding:9px 16px;background:#4c1516;border-bottom:2px solid #8a6a2f;color:#f0c674}
+.bands .panel>h2:first-child{font-size:16px}
+.bands .panel>.toolbar:first-child h2{color:#f0c674;border:none;padding:0;margin:0;font-size:16px}
+.bands .panel>h2:first-child::after,.bands .panel>.toolbar:first-child h2::after{display:none}
+.bands .panel>.toolbar:first-child .lbl,.bands .panel>.toolbar:first-child label,.bands .panel>.toolbar:first-child .chint,.bands .panel>.toolbar:first-child .note{color:#f1e7d0}
+.bands .panel>.toolbar:first-child button:not(.primary):not([aria-selected]){background:transparent;color:#f0c674;border-color:#8a6a2f}
+.bands .panel>.toolbar:first-child .seg{background:rgba(255,255,255,.08)}
+.bands .panel>.toolbar:first-child .seg button:not([aria-selected="true"]){color:#f1e7d0}
+#plList{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}#plList>*{margin:0}#plList>.empty{grid-column:1/-1}
+#ficheTabs [data-fiche="__ravit"],#ficheTabs [data-fiche="__rech"],#ficheTabs .tabsep{display:none}
+.rechwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#rechJoueur{display:contents}
+.rcard{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px}
+.rcard.rcwide{grid-column:1/-1}
+.rcard .rgh{margin:0 0 8px;color:#5a1719;font-size:15px}.rcard .msub{display:block;margin:-4px 0 8px;color:var(--muted);font-size:12.5px}
+[data-theme="dark"] .rcard .rgh{color:#f0c674}
+@media (max-width:900px){.rechwrap{grid-template-columns:1fr}}
+#rvSummary .cbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:none;padding:0;color:var(--ink)}
+.rvres{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.rvres b{font-size:19px;display:flex;align-items:center;gap:8px;color:var(--ink)}.rvres b i{width:12px;height:12px;border-radius:3px;background:var(--rc)}
+.rvres .rvl{margin:0;font-size:13px;color:var(--muted)}
+.rvbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.rvbar span{display:block;height:100%;background:var(--rc)}
+.rv-bois{--rc:#8a6a3c}.rv-pierre{--rc:#7c7a74}.rv-fer{--rc:#59677e}.rv-nourriture,.rv-nour{--rc:#5f8a3a}
+@media (max-width:900px){#rvSummary .cbox{grid-template-columns:1fr 1fr}}
+#view-outils{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+#view-outils>*{margin:0 !important;min-width:0}
+#view-outils>:not(.panel){grid-column:1/-1}
+@media (max-width:900px){#view-outils{grid-template-columns:1fr}}
 </style>
 
 <div class="navbar">
@@ -1145,25 +1175,27 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 
   </div>
 
-  <div class="view" id="view-rech" hidden>
+  <div class="view bands" id="view-rech" hidden>
   <section class="panel" id="rechPanel">
     <h2 id="rechTitle">Recherches</h2>
     <p class="note" id="rechNote"></p>
+    <div class="rechwrap">
     <div id="rechJoueur">
-      <h3 class="rgh">Recherches de combat par troupe</h3>
-      <div class="wgrid" id="rechGrid"></div>
-      <h3 class="rgh">Durabilité <span class="msub">(résistance au siège, pas comptée dans la def conseillée)</span></h3>
-      <div class="wgrid" id="durGrid"></div>
+      <div class="rcard rcwide"><h3 class="rgh">Combat, par troupe</h3>
+      <div class="wgrid" id="rechGrid"></div></div>
+      <div class="rcard"><h3 class="rgh">Durabilité</h3><p class="msub">Résistance au siège, pas comptée dans la défense conseillée.</p>
+      <div class="wgrid" id="durGrid"></div></div>
     </div>
-    <div id="rechTous">
-      <h3 class="rgh">Foi des dieux <span class="msub">(commune à vous deux)</span></h3>
+    <div id="rechTous" class="rcard">
+      <h3 class="rgh">Foi des dieux</h3><p class="msub">Commune à toi et à ton binôme.</p>
       <div class="wgrid" id="foiGrid"></div>
+    </div>
     </div>
     <div class="btns" style="margin-top:12px"><button type="button" class="primary" id="rechSave">Enregistrer</button></div>
   </section>
   </div>
 
-  <div class="view" id="view-ravit" hidden>
+  <div class="view bands" id="view-ravit" hidden>
     <section class="panel" aria-label="Bilan du hub par ressource">
       <h2 id="rvTitle">Bilan des hubs</h2>
       <div id="rvSummary"></div>
@@ -1579,7 +1611,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </section>
   </div>
 
-  <div class="view" id="view-c33" hidden>
+  <div class="view bands" id="view-c33" hidden>
   <section class="panel" aria-label="Troupes des membres du C33">
     <div class="toolbar">
       <h2 style="margin:0">Troupes des membres du C33</h2>
@@ -1618,7 +1650,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </section>
   </div>
 
-  <div class="view" id="view-classements" hidden>
+  <div class="view bands" id="view-classements" hidden>
   <section class="panel" aria-label="Classements du jeu">
     <div class="toolbar">
       <h2 style="margin:0">Classements</h2>
@@ -1710,7 +1742,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </section>
   </div>
 
-  <div class="view" id="view-plans" hidden>
+  <div class="view bands" id="view-plans" hidden>
   <section class="panel" aria-label="Plans enregistrés">
     <div class="toolbar">
       <h2 style="margin:0">Plans enregistrés</h2>
@@ -1739,7 +1771,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </section>
   </div>
 
-  <div class="view" id="view-outils" hidden>
+  <div class="view bands" id="view-outils" hidden>
     <p class="note ficheNote" id="outilsFiche"></p>
   <section class="panel" aria-label="Apparence">
     <h2>Apparence</h2>
@@ -3568,7 +3600,10 @@ function renderRavit(){
     const up = D.list.filter(c => (c.res||{})[k] === "hub"), rf = D.list.filter(c => (c.res||{})[k] === "raffiner"), dn = D.list.filter(c => (c.recoit||{})[k]);
     const per = new Map(); up.forEach(c => { const h = rvHubFor(D, c, c.surplusVers, k), n = h ? h.name : "hub non choisi"; per.set(n, (per.get(n)||0) + 1); });
     const det = D.hubs.length > 1 && per.size ? ` (${[...per].map(([n,x]) => esc(n) + " : " + x).join(", ")})` : "";
-    return `<div><b>${l}</b><p>Envoient au hub : ${up.length}${det}</p><p>Raffinent : ${rf.length}</p><p>Demandent : ${dn.length ? dn.map(nm).join(", ") : "aucune"}</p>${dn.length && !up.length ? `<p class="w">⚠ Personne n'alimente ${D.hubs.length > 1 ? "les hubs" : "le hub"}</p>` : ""}</div>`; }).join("")}</div>`
+    const pr = up.length + rf.length ? Math.round(rf.length / (up.length + rf.length) * 100) : 0;
+    return `<div class="rvres rv-${k}"><b><i></i>${l}</b><p class="rvl">${D.hubs.length} hub${D.hubs.length > 1 ? "s" : ""} · ${up.length} envoie${up.length > 1 ? "nt" : ""}${det} · ${rf.length} raffine${rf.length > 1 ? "nt" : ""}</p>
+      <div class="rvbar"><span style="width:${pr}%"></span></div><p class="rvl">${up.length + rf.length ? pr + " % des surplus raffinés" : "aucun surplus réglé"}</p>
+      <p class="rvl">Demandent : ${dn.length ? dn.map(nm).join(", ") : "aucune"}</p>${dn.length && !up.length ? `<p class="w">⚠ Personne n'alimente ${D.hubs.length > 1 ? "les hubs" : "le hub"}</p>` : ""}</div>`; }).join("")}</div>`
     : `<p class="note">Aucune ville dans ta fiche pour l'instant : importe tes CSV d'abord.</p>`;
   note.textContent = !D.list.length ? "" : !D.hubs.length ? "Aucune de tes villes n'a le rôle Hub : choisis-le dans Mes villes (Modifier) pour pouvoir la choisir comme hub."
     : "Clic sur une ville pour ouvrir sa fiche, régler comme dans le jeu et coller son screen." + (D.hubs.length ? " Flèche d'un hub : ses envois vers les autres hubs." : "") + " Date en rouge : plus de 14 jours ou aucun screen.";

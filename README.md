@@ -2,6 +2,12 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Reste du site selon les maquettes (12/12/26)
+- Bandeaux rouge sombre en tête des panneaux de Recherches, Hubs et ressources, Plans, Troupes C33, Classements et Réglages.
+- **Recherches** en trois cartes (Combat par troupe, Durabilité, Foi des dieux) ; les onglets en double « Hubs et ressources / Recherches » sous le titre sont masqués (ils sont dans la barre des sous-onglets).
+- **Hubs et ressources** : une carte par ressource (hubs, villes qui envoient / raffinent, part des surplus raffinés).
+- **Plans** en grille de cartes ; **Réglages** en grille de deux colonnes.
+
 ## Guerre : Défense, Binôme, Carte d'attaque (12/12/26)
 - **Défense** en trois colonnes à bandeaux : Menaces, Défense à organiser, Mes renforts en cours.
 - **Binôme** en cartes : Équilibre off / def, Conseil, Par type de troupe, Résumé par joueur.
