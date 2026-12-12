@@ -790,6 +790,54 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .pjmore{font-size:12px;color:var(--muted);align-self:center}
 .pjtip{margin:4px 0 0;font-size:13px;color:#7a2318}.pjtip.ko{font-weight:600}
 [data-theme="dark"] .pjtip{color:#f4c4ba}
+/* Guerre : tableau d'opé façon maquette G (pastilles compactes, en-têtes nuit) */
+.pvleg{display:inline-flex;gap:6px;align-items:center}
+.pvleg .lg{font-size:12.5px;padding:3px 10px;border-radius:99px}
+.pvleg .primary{padding:5px 12px;min-height:0}
+.lg.ty-siege,#planTable .cellbtn.ty-siege{background:#e8dcef;color:#4a2a70}
+.lg.ty-assaut,#planTable .cellbtn.ty-assaut{background:#f3dcd6;color:#7a2318}
+.lg.ty-cata,#planTable .cellbtn.ty-cata{background:#f3e5c4;color:#6b4c12}
+.lg.fk,#planTable .cellbtn.fk{background:#ebe5d8;color:#5b4b33}
+[data-theme="dark"] .lg.ty-siege,[data-theme="dark"] #planTable .cellbtn.ty-siege{background:#3b2a4a;color:#dcc8ec}
+[data-theme="dark"] .lg.ty-assaut,[data-theme="dark"] #planTable .cellbtn.ty-assaut{background:#4a2420;color:#f4c4ba}
+[data-theme="dark"] .lg.ty-cata,[data-theme="dark"] #planTable .cellbtn.ty-cata{background:#4a3c1a;color:#f0dca8}
+[data-theme="dark"] .lg.fk,[data-theme="dark"] #planTable .cellbtn.fk{background:#2a3246;color:#c8bfa8}
+#planTable{display:table;padding:0;margin:0;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);width:100%}
+#planTable thead th{background:#1d2a44;color:#f1e7d0;border-right:1px solid #34476b;padding:9px 12px}
+#planTable thead th .tgtsub,#planTable thead th .mono{color:#c9bfa6}
+#planTable thead th .cont{background:#34476b;color:#f0c674}
+#planTable thead th .link{color:#f0c674}
+#planTable thead th .wu,#planTable thead th .wtime{color:#e8dfc8}
+#planTable thead th .tgtname{font-weight:600;font-size:14px}
+#planTable th.wrow{background:#1d2a44;color:#f1e7d0;min-width:150px;padding:10px 12px;border-bottom:1px solid #34476b}
+#planTable th.wrow .wtime{font-family:var(--f-mono);font-size:14px;font-weight:700;color:#f1e7d0;order:-1}
+#planTable th.wrow .wu{color:#c9bfa6}#planTable th.wrow .link{color:#f0c674}
+#planTable th.wrow .wh{display:flex;flex-direction:column;gap:2px}
+#planTable td{border-right:1px solid var(--line);padding:6px 8px;min-width:170px}
+#planTable tbody tr:nth-child(even) td{background:rgba(180,157,116,.12)}
+#planTable .cellbtn:not(.vide){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;min-height:0;padding:4px 9px;border:none;border-radius:7px;font-size:13px}
+#planTable .cellbtn:not(.vide) .who{font-weight:400}
+#planTable .cellbtn:not(.vide) .who::after{content:" ·"}
+#planTable .cellbtn:not(.vide) .from{color:inherit;font-size:13px}
+#planTable .cellbtn .xy,#planTable .cellbtn:not(.vide) .trp,#planTable .cellbtn:not(.vide) .tm:not(.dec){display:none}
+#planTable .cellbtn .tm.dec{flex-basis:100%;font-size:11px}
+#planTable .cellbtn.fk .from::after{content:" fake";font-style:italic}
+#planTable .cellbtn .who .fake{display:none}
+#planTable .cellbtn .who .fake[title]{display:inline}
+#planTable .cellbtn .fake{background:none;color:inherit;font-style:italic;text-transform:none;letter-spacing:0;padding:0;font-size:12.5px;font-weight:400}
+#planTable .cellbtn.mine{box-shadow:inset 0 0 0 2px #d6a95f}
+#planTable .cellbtn.dup{box-shadow:inset 3px 0 #b3402e}
+#planTable .cellbtn.vide{min-height:0;padding:5px 9px;border:1px dashed #b49d74;background:none;color:#5a1719;text-align:center;font-size:13px}
+#planTable .cellbtn.vide.prio{border-color:#2d6a3e;color:#2d6a3e}
+#planTable .cellbtn.vide .dispo{font-size:10.5px}
+[data-theme="dark"] #planTable .cellbtn.vide{color:#f0c674}
+.tilehead{background:#4c1516;color:#f0c674;margin:-8px -8px 0;padding:8px 12px;border-radius:10px 10px 0 0;border-bottom:2px solid #8a6a2f}
+.tilehead .chint{color:#d6a95f}
+.tile{border-left-width:3px;display:grid;grid-template-columns:1fr auto;gap:0 6px;padding:6px 10px;border-radius:8px}
+.tile .tt{font-family:var(--f-mono);font-size:12px;text-align:right}
+.tile>:not(b):not(.tt){grid-column:1/-1}.tile br{display:none}
+.fakechk{border:1px dashed #b49d74;border-radius:8px;padding:6px 10px;justify-content:center;color:#5a1719}
+[data-theme="dark"] .fakechk{color:#f0c674}
 </style>
 
 <div class="navbar">
@@ -1137,6 +1185,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <div class="toolbar">
       <h2 style="margin:0"><span class="step">2</span>Cibles et vagues</h2>
       <span class="pvsum" id="pv-sum"></span>
+      <span class="pvleg pvtab" aria-label="Légende"><span class="lg ty-siege">Siège</span><span class="lg ty-assaut">Assaut</span><span class="lg ty-cata">Cata</span><span class="lg fk">Fake</span><button type="button" class="primary" id="pv-addt">+ Cible</button></span>
       <div class="vmode pvmode" role="tablist" aria-label="Vue du plan"><button type="button" role="tab" data-pv="table">Tableau</button><button type="button" role="tab" data-pv="chrono">Chronologie</button><button type="button" role="tab" data-pv="joueurs">Par joueur</button></div>
       <div class="filt pvtab">
         <label class="field pvsens"><span class="lbl">Sens</span><select id="pv-sens"><option value="vagues">Vagues en lignes</option><option value="cibles">Cibles en lignes</option></select></label>
@@ -1173,12 +1222,12 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     </div>
     <div class="planlayout pvtab">
     <aside class="tilecol" id="tilePanel" aria-label="Châteaux off à glisser">
-      <div class="tilehead"><b>Châteaux off</b><span class="chint" id="tl-count"></span></div>
+      <div class="tilehead"><b>Tuiles des châteaux</b><span class="chint" id="tl-count"></span></div>
       <div class="tilefilt">
         <label class="field"><span class="lbl">Joueur</span><select id="tl-fiche"></select></label>
         <label class="field"><span class="lbl">Continent</span><select id="tl-cont"></select></label>
         <label class="field"><span class="lbl">Troupe</span><select id="tl-unit"></select></label>
-        <label class="chk fakechk" title="Les tuiles déposées sont enregistrées comme attaques leurres"><input type="checkbox" id="tl-fake"> Déposer en <b>fake</b></label>
+        <label class="chk fakechk" title="Les tuiles déposées sont enregistrées comme attaques leurres"><input type="checkbox" id="tl-fake"> Déposer ici en <b>fake</b></label>
       </div>
       <div class="tiles" id="tileList" data-trash="1"></div>
       <p class="chint tilehelp">Glisse une tuile sur une case. Pour corriger, glisse une case vers une autre case, ou ramène-la ici pour la retirer.</p>
@@ -2423,9 +2472,9 @@ function renderAttaques(){
       const tgtHead = c => `<td class="tgt"><div class="tgtname">${esc(c.joueur)}</div><div class="tgtsub"><span class="cont">C${continentOf(c.x,c.y) ?? "?"}</span><span class="mono">${c.x}:${c.y}</span>${c.def ? ` · ${esc(c.def)}` : ""}</div>${c.note ? `<div class="tgtsub">${esc(c.note)}</div>` : ""}<span class="mini"><button type="button" class="link" data-tedit="${esc(c.id)}">modifier</button><button type="button" class="link danger" data-tdel="${esc(c.id)}">suppr.</button></span></td>`;
       const cellHtml = (c, v) => {
           const k = affKey(c.id, v.id), list = affsAt(c.id, v.id), open = (openCell || "").startsWith(k);
-          if (!list.length){ const nd = atkDispo(c, v, st); return `<td data-drop="${k}"><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "Prioritaire" : "Libre"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; }
+          if (!list.length){ const nd = atkDispo(c, v, st); return `<td data-drop="${k}"><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "+ attribuer · prioritaire" : "+ attribuer"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; }
           return `<td data-drop="${k}"><div class="cellstack">` + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
-            return `<button type="button" draggable="true" data-move="${esc(a.id)}" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + xyTxt(city) : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""}</span></button>`; }).join("")
+            return `<button type="button" draggable="true" data-move="${esc(a.id)}" class="cellbtn ty-${esc(v.type || "assaut")}${a.fake ? " fk" : ""} st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + `<span class="xy"> ${xyTxt(city)}</span>` : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm${a.heure && a.heure !== v.heure ? " dec" : ""}">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""}</span></button>`; }).join("")
             + `<button type="button" class="link celladd" data-celladd="${k}" title="Ajouter un autre joueur sur cette cible, même vague">+ joueur</button></div></td>`;
       };
       let h;
@@ -5986,6 +6035,7 @@ $("pvJoueurs").addEventListener("dragover", e => { const c = e.target.closest("[
 $("pvJoueurs").addEventListener("dragleave", e => { const c = e.target.closest("[data-pvcity]"); if (c) c.classList.remove("over"); });
 $("pvJoueurs").addEventListener("drop", e => { const c = e.target.closest("[data-pvcity]"); if (!c) return; e.preventDefault(); e.stopPropagation(); c.classList.remove("over"); const id = e.dataTransfer.getData("text/pvaff"); if (id) pvReassign(id, c.dataset.pvcity); });
 
+$("pv-addt").addEventListener("click", () => { const d = $("tgtPanel"); d.open = true; d.scrollIntoView({block:"nearest"}); const i = $("t-joueur"); if (i) i.focus({preventScroll:true}); });
 /* ---------- boot ---------- */
 buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); render(); renderTabs(); renderBinome(); renderAttaques(); renderDefense(); renderNow();
 (async () => {
