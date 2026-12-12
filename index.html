@@ -1036,6 +1036,7 @@ th.num,td.num{text-align:right;white-space:nowrap}
 [data-theme="dark"] .pvprob{background:#4a2420;border-color:#7a3a30;color:#f4c4ba}
 .pvprob summary{cursor:pointer;font-weight:700}.pvprob summary span{font-weight:400;opacity:.8}
 .pvprob ul{margin:8px 0 2px;padding-left:18px;max-height:240px;overflow:auto;font-size:13px}.pvprob li{margin:2px 0}.pvprob li.sev1{opacity:.85}.pvprob .link{color:inherit;text-decoration:underline}
+.pvprob.doux{background:var(--keep-soft);border-color:var(--line);color:var(--muted)}.pvprob li.sev0{color:var(--muted);list-style:circle}
 </style>
 
 <div class="navbar">
@@ -2698,13 +2699,14 @@ document.addEventListener("drop", e => { if (!e.target.closest) return; const td
 $("tl-fake").addEventListener("change", () => $("tilePanel").classList.toggle("fakemode", $("tl-fake").checked));
 
 /* 121226 19 : problèmes de l'opé — un seul calcul, affiché dans les cases, les cases résumées et la barre « ⚠ problèmes » des trois vues */
-var pvProbs = {byAff:{}, list:[]};
+var pvProbs = {byAff:{}, list:[], passe:[]};
 function opProblems(){
-  const R = pvRows(), byAff = {}, list = [], now = Date.now(), add = (r, txt, sev) => { (byAff[r.a.id] ||= []).push(txt); list.push({r, txt, sev}); };
+  const R = pvRows(), byAff = {}, list = [], passe = [], now = Date.now(), add = (r, txt, sev) => { (byAff[r.a.id] ||= []).push(txt); list.push({r, txt, sev}); };
   const nb = {}; R.forEach(r => { const u = r.a.fiche + "/" + r.a.villeId; nb[u] = (nb[u] || 0) + 1; });
   R.forEach(r => { const a = r.a, g = atkUnitG(r.v.unite);
     if (!r.city){ add(r, "ville supprimée", 2); return; }
-    if (r.dep && r.dep < now && (a.statut || "prevu") === "prevu") add(r, `départ ${hm5(r.dep)} dépassé de ${(m => m < 90 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0"))(Math.round((now - r.dep) / 6e4))}, pas marqué parti`, 2);
+    /* départ passé sans statut : simple rappel groupé (beaucoup ne marquent pas « parti »), jamais en rouge dans les cases ; rien une fois arrivé */
+    if (r.dep && r.dep < now && r.arr && r.arr > now && (a.statut || "prevu") === "prevu") passe.push(r);
     if (!a.fake && g){ const parts = unitParts(g), c = r.city;
       const has = c.units ? parts.some(t => +((c.units[t] || {}).total) > 0) : (c.troops || []).length ? parts.some(t => c.troops.includes(t)) : true;
       if (!has) add(r, `pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g} dans ${c.name}`, 2); }
@@ -2714,7 +2716,7 @@ function opProblems(){
   Object.values(by).forEach(l => { l.sort((p, q) => p.dep - q.dep); for (let i = 1; i < l.length; i++) if (l[i].dep - l[i - 1].dep < 120e3)
     add(l[i], `${ficheNom(l[i].a.fiche)} a 2 départs à moins de 2 min (${hm5(l[i - 1].dep)} et ${hm5(l[i].dep)})`, 1); });
   list.sort((p, q) => q.sev - p.sev || (p.r.dep || p.r.arr) - (q.r.dep || q.r.arr));
-  return {byAff, list};
+  return {byAff, list, passe};
 }
 function renderAttaques(){
   if (!$("view-attaques")) return;
@@ -6268,8 +6270,9 @@ function renderPv(st){
   const imp = opVagues.map(v => normT(v.heure)).filter(Boolean).sort()[0];
   const n = Object.values(opAff).filter(a => a && a.villeId && a.statut !== "annule").length, vides = st ? Math.max(0, st.total - st.filled) : 0;
   $("pv-sum").innerHTML = op ? `${imp ? "impact " + esc(imp) + " · " : ""}${n} envoi${n > 1 ? "s" : ""}${vides ? ` · <b class="pvvide">${vides} case${vides > 1 ? "s" : ""} vide${vides > 1 ? "s" : ""}</b>` : ""}` : "";
-  { const L = pvProbs.list, nE = new Set(L.map(x => x.r.a.id)).size, box = $("pvProb"), was = box.querySelector("details[open]");
-    box.innerHTML = !op || !L.length ? "" : `<details class="pvprob"${was ? " open" : ""}><summary>⚠ ${L.length} problème${L.length > 1 ? "s" : ""} dans l'opé <span>(${nE} envoi${nE > 1 ? "s" : ""} concerné${nE > 1 ? "s" : ""}) · cliquer pour la liste</span></summary><ul>`
+  { const L = pvProbs.list, P = pvProbs.passe, nE = new Set(L.map(x => x.r.a.id)).size, box = $("pvProb"), was = box.querySelector("details[open]");
+    const pl = P.length ? `<li class="sev0">${P.length} départ${P.length > 1 ? "s" : ""} déjà passé${P.length > 1 ? "s" : ""} sans être marqué${P.length > 1 ? "s" : ""} « parti » (en route ou oublié${P.length > 1 ? "s" : ""} ?) : ${P.slice().sort((p, q) => p.dep - q.dep).slice(0, 8).map(r => esc(ficheNom(r.a.fiche)) + " " + hm5(r.dep)).join(", ")}${P.length > 8 ? "…" : ""}</li>` : "";
+    box.innerHTML = !op || (!L.length && !P.length) ? "" : `<details class="pvprob${L.length ? "" : " doux"}"${was ? " open" : ""}><summary>${L.length ? `⚠ ${L.length} problème${L.length > 1 ? "s" : ""} dans l'opé <span>(${nE} envoi${nE > 1 ? "s" : ""} concerné${nE > 1 ? "s" : ""})${P.length ? ` · ${P.length} départ${P.length > 1 ? "s" : ""} passé${P.length > 1 ? "s" : ""} non marqué${P.length > 1 ? "s" : ""}` : ""} · cliquer pour la liste</span>` : `${P.length} départ${P.length > 1 ? "s" : ""} déjà passé${P.length > 1 ? "s" : ""} sans être marqué${P.length > 1 ? "s" : ""} « parti » <span>· cliquer pour voir</span>`}</summary><ul>` + pl
       + L.slice(0, 80).map(x => `<li class="sev${x.sev}"><button type="button" class="link" data-pvgo="${esc(affKey(x.r.c.id, x.r.v.id))}"><b>${esc(ficheNom(x.r.a.fiche))}</b> → ${esc(x.r.c.joueur)} ${x.r.c.x}:${x.r.c.y}, ${esc(VT_LABEL[x.r.v.type] || "")} ${hhmm(x.r.v.heure)}${x.r.a.fake ? " (fake)" : ""}</button> : ${esc(x.txt)}</li>`).join("")
       + (L.length > 80 ? `<li>… et ${L.length - 80} autres</li>` : "") + `</ul></details>`; }
   $("pvChrono").hidden = pvMode !== "chrono"; $("pvJoueurs").hidden = pvMode !== "joueurs";
