@@ -745,6 +745,7 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 #planPanel:not(.pv-table) .pvtab{display:none}
 .pvsens{flex-direction:row;align-items:center;gap:6px}.pvsens select{min-height:0;padding:4px 8px}
 table.plan th.tgth{min-width:180px}
+td.plvide{padding:22px !important;font-size:14.5px;text-align:center}td.plvide .primary{margin-left:10px}
 table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .pvchart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px 12px;overflow-x:auto}
 .pvaxis,.pvrow,.pvgrid{display:grid;grid-template-columns:120px minmax(640px,1fr)}
@@ -2428,7 +2429,11 @@ function renderAttaques(){
             + `<button type="button" class="link celladd" data-celladd="${k}" title="Ajouter un autre joueur sur cette cible, même vague">+ joueur</button></div></td>`;
       };
       let h;
-      if (pvSens === "vagues"){   /* maquette G : cibles en colonnes, vagues en lignes */
+      if (pvSens === "vagues" && !cibles.length){   /* aucune cible visible (filtre de continent, Mes cases…) : on le dit clairement au lieu d'un tableau vide */
+        const autre = fCont != null && opCibles.length;
+        h = `<tbody><tr><td class="empty plvide">${autre ? `<b>Aucune cible sur le C${String(fCont).padStart(2, "0")}.</b> Les ${opCibles.length} cible${opCibles.length > 1 ? "s" : ""} de l'opé sont sur d'autres continents. <button type="button" class="primary" data-pfall>Voir toutes les cibles</button>`
+          : opCibles.length ? `<b>Aucune case ne correspond aux filtres.</b> Décoche « Vagues prioritaires seulement » ou « Mes cases seulement ».` : `<b>Aucune cible pour l'instant.</b> Ajoute-en une avec « Ajouter une cible ».`}</td></tr>`;
+      } else if (pvSens === "vagues"){   /* maquette G : cibles en colonnes, vagues en lignes */
         h = `<thead><tr><th class="tgt">Vague</th>` + cibles.map(c => tgtHead(c).replace(/^<td class="tgt">/, '<th class="tgt tgth">').replace(/<\/td>$/, "</th>")).join("") + `</tr></thead><tbody>`;
         vagues.forEach(v => { h += `<tr>` + wavHead(v).replace(/^<th class="/, '<th class="wrow ') + cibles.map(c => cellHtml(c, v)).join("") + `</tr>`; });
         if (!cibles.length) h += `<tr><td class="tgt empty">${fCont != null && !opCibles.some(c => contOf(+c.x, +c.y) === fCont) ? `Aucune cible sur le C${String(fCont).padStart(2, "0")} : ajoute-en une avec « Ajouter une cible »` : opCibles.length ? "Aucune case ne correspond aux filtres" : "Aucune cible : ajoute-en une avec « Ajouter une cible »"}</td></tr>`;
@@ -2715,6 +2720,7 @@ $("ma-tabs").addEventListener("change", e => { addContTab(e).then(() => renderAt
 $("pf-tabs").addEventListener("click", async e => { const x = e.target.closest("[data-delc]"); if (x){ e.stopPropagation(); const n = +x.dataset.delc, op = ops.find(o => o.id === curOp) || {};
     try { await db.doc("operations/" + curOp).update({conts:(op.conts || []).map(Number).filter(v => v !== n)}); if (pfCont === n) setPfCont(null); renderAttaques(); setStatus(`Onglet C${String(n).padStart(2, "0")} retiré.`); } catch(err){ setStatus("Onglet non retiré : " + (err.message || err.code)); }
     return; } });
+document.addEventListener("click", e => { const b = e.target.closest("[data-pfall]"); if (!b) return; const t = document.querySelector('#pf-tabs [data-pfc=""]'); if (t) t.click(); });
 $("pf-tabs").addEventListener("click", e => { if (e.target.closest("[data-delc]")) return; const b = e.target.closest("[data-pfc]"); if (!b) return; setPfCont(b.dataset.pfc === "" ? null : +b.dataset.pfc); if (pfCont != null && carteCont !== pfCont){ maSel = null; setCarteCont(pfCont); } renderAttaques(); });
 /* onglets de la Carte d'attaque : affichent le continent et règlent le même onglet dans le plan */
 $("ma-tabs").addEventListener("click", e => { const b = e.target.closest("[data-mac]"); if (!b) return; const n = +b.dataset.mac; setPfCont(n); maSel = null; setCarteCont(n); });
