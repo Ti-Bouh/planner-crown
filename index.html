@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Planner des villes</title>
+<title>Planner Crown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;if(localStorage.getItem("densite")==="compact")document.documentElement.classList.add("compact")}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=MedievalSharp&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Layout: salle de guerre — bandeau synthèse (off/def, ressources), formulaire repliable, registre des villes en tableau */
 :root{
@@ -590,14 +591,86 @@ h1,h2,.tab,details.panel summary{font-variant:small-caps}
 .panel{box-shadow:0 1px 0 rgba(43,33,19,.08)}
 button.primary,.field button.primary{background:var(--navy);border-color:#6b5a3a;color:var(--gold);font-family:var(--f-display);font-variant:small-caps;font-size:1.02em;letter-spacing:.03em}
 button.primary:hover{filter:brightness(1.15)}
-select:not(.csel){appearance:none;-webkit-appearance:none;background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f1d98a' fill='none' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center!important;color:var(--gold)!important;border:1px solid #6b5a3a!important;border-radius:8px;padding-right:28px!important;font-family:var(--f-display);font-variant:small-caps;font-size:15px}
+select:not(.csel){appearance:none;-webkit-appearance:none;background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f1d98a' fill='none' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center!important;color:var(--gold)!important;border:1px solid #6b5a3a!important;border-radius:8px;padding-right:28px!important;font-family:var(--f-body);font-variant:normal;font-size:14px}
 select:not(.csel) option{background:#14233d;color:#f1d98a}
 .field input,.field textarea,input[type="text"],input[type="number"],input[type="search"],input:not([type]){background:#fffdf7;color:#1a1a1a;border-color:#8a7a5a}
 .vbtn[aria-selected="true"]{background:var(--navy);color:var(--gold);box-shadow:none;font-family:var(--f-display);font-variant:small-caps;font-size:1.05em}
 .tab[aria-selected="true"]{box-shadow:inset 0 -3px #8a5a0c}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .field input,:root:not([data-theme="light"]) input[type="text"],:root:not([data-theme="light"]) input[type="number"]{background:#0b1424;color:#f1e6c6;border-color:#2e4062}}
 :root[data-theme="dark"] .field input,:root[data-theme="dark"] input[type="text"],:root[data-theme="dark"] input[type="number"]{background:#0b1424;color:#f1e6c6;border-color:#2e4062}
+/* ---------- refonte (12/12/26) : couleurs de l'interface du jeu, barre de sections, thème et densité ---------- */
+:root{
+  --f-nav:"MedievalSharp",Georgia,serif;
+  --f-display:var(--f-body);   /* la police décorative ne reste que dans la barre du haut */
+  --bg:#e2d3b3; --panel:#efe5cd; --ink:#2a2116; --muted:#5b4b33; --line:#b49d74;
+  --brass:#5a1719; --brass-soft:#e9dcbd; --gold:#f0c674; --navy:#162233; --night:#0b0f1c; --teal:#3f7576; --link:#2a55c0;
+  --keep-soft:#e3d5b8;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111624; --panel:#1a2131; --ink:#e8dfc8; --muted:#b3a585; --line:#3a4662;
+  --brass:#f0c674; --brass-soft:#232b3e; --navy:#162233; --link:#8fb2ff; --keep-soft:#1f2639}}
+:root[data-theme="dark"]{
+  --bg:#111624; --panel:#1a2131; --ink:#e8dfc8; --muted:#b3a585; --line:#3a4662;
+  --brass:#f0c674; --brass-soft:#232b3e; --navy:#162233; --link:#8fb2ff; --keep-soft:#1f2639}
+a{color:var(--link)}
+h1,h2,h3,details.panel summary,.tab{font-family:var(--f-body);font-variant:normal;letter-spacing:0;font-weight:600}
+h1{font-size:1.75rem} h2,details.panel summary{font-size:1.15rem}
+.panel>h2:first-child,.panel>.toolbar:first-child h2{padding-bottom:6px;border-bottom:2px solid #8a6a2f}
+button.primary,.field button.primary{background:var(--teal);border-color:#2c5657;color:#f6efdd;font-family:var(--f-body);font-variant:normal;font-size:1em;letter-spacing:0}
+table.env tbody tr:nth-child(even){background:rgba(120,90,40,.07)}
+.navbar{position:sticky;top:0;z-index:45}
+.topbar{background:var(--night);border-bottom:2px solid #8a6a2f;color:#f1e7d0}
+.topin,.subin{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap}
+body.wide .topin,body.wide .subin{max-width:1880px}
+.topin{min-height:56px}
+.logo{font-family:var(--f-nav);font-size:24px;color:var(--gold);white-space:nowrap}
+.secs{display:flex;flex-wrap:wrap;align-self:stretch}
+.sec{background:none;border:0;border-radius:0;color:#d6a95f;font-family:var(--f-nav);font-size:16px;font-weight:400;padding:0 14px;min-height:56px;display:flex;align-items:center;gap:7px;cursor:pointer}
+.sec:hover{color:var(--gold)}
+.sec[aria-selected="true"]{color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
+.fresh{width:8px;height:8px;border-radius:50%;display:inline-block}
+.topbar .hright{margin-left:auto;display:flex;align-items:center;gap:10px;justify-items:unset}
+.topbar .me .lbl{color:#d6a95f}
+.topbar .vbtn.gear{background:var(--navy);color:var(--gold);border:1px solid #34476b;border-radius:50%;width:36px;height:36px;padding:0;font-size:17px;font-family:var(--f-body);display:flex;align-items:center;justify-content:center;box-shadow:none}
+.topbar .vbtn.gear[aria-selected="true"]{background:var(--gold);color:var(--night)}
+.subbar{background:var(--navy);border-bottom:1px solid #8a6a2f}
+.subin .vgrp{background:none;padding:6px 0 0;border-radius:0;gap:2px}
+.subin .vgrp[hidden]{display:none}
+.subin .vbtn{background:none;color:#d6a95f;font-family:var(--f-nav);font-size:15px;font-weight:400;border-radius:8px 8px 0 0;padding:8px 14px;box-shadow:none}
+.subin .vbtn:hover{color:var(--gold)}
+.subin .vbtn[aria-selected="true"]{background:var(--bg);color:var(--ink);font-family:var(--f-nav);font-size:15px;font-variant:normal}
+.wrap>header .hright{display:grid;justify-items:end;gap:4px}
+.cbtn,.cbox b,.cbt,.cbn,.h3,.editor h3,.cg,.tab{font-variant:normal;letter-spacing:0}
+/* densité compacte (Réglages › Apparence) */
+.compact .wrap{gap:12px;padding-top:12px}
+.compact .panel{padding:10px 12px}
+.compact table.env td,.compact table.env th{padding-top:3px;padding-bottom:3px}
+@media (max-width:760px){.topbar .hright{margin-left:0}.sec{min-height:44px;padding:0 10px}}
 </style>
+
+<div class="navbar">
+  <div class="topbar"><div class="topin">
+    <div class="logo">Planner Crown</div>
+    <nav class="secs" aria-label="Sections">
+      <button type="button" class="sec" data-sec="accueil" aria-selected="true">Accueil</button>
+      <button type="button" class="sec" data-sec="villes" aria-selected="false">Mes villes<i class="fresh" id="fr-villes" hidden></i></button>
+      <button type="button" class="sec" data-sec="guerre" aria-selected="false">Guerre</button>
+      <button type="button" class="sec" data-sec="rens" aria-selected="false">Renseignement<i class="fresh" id="fr-rens" hidden></i></button>
+      <button type="button" class="sec" data-sec="cont" aria-selected="false">Continent</button>
+    </nav>
+    <div class="hright">
+      <div class="me"><label class="me"><span class="lbl">Je suis</span><select id="meSel"><option value="">— choisir —</option></select></label><button type="button" class="primary" id="quickImport">Importer mes CSV</button></div>
+      <button type="button" class="vbtn gear" data-view="outils" aria-selected="false" aria-label="Réglages" title="Réglages">⚙</button>
+    </div>
+  </div></div>
+  <div class="subbar"><div class="subin views" role="tablist" aria-label="Pages">
+    <div class="vgrp" data-sec="accueil"><button type="button" class="vbtn" role="tab" data-view="maintenant" aria-selected="false">Maintenant</button></div>
+    <div class="vgrp" data-sec="villes" hidden><button type="button" class="vbtn" role="tab" data-view="fiche" aria-selected="false">Registre</button><button type="button" class="vbtn" role="tab" data-view="rech" aria-selected="false">Recherches</button><button type="button" class="vbtn" role="tab" data-view="ravit" aria-selected="false">Hubs et ressources</button><a class="vbtn" href="calculs.html" style="text-decoration:none">Début de serveur</a></div>
+    <div class="vgrp" data-sec="guerre" hidden><button type="button" class="vbtn" role="tab" data-view="attaques" aria-selected="false">Attaques</button><button type="button" class="vbtn" role="tab" data-view="carteatk" aria-selected="false">Carte d'attaque</button><button type="button" class="vbtn" role="tab" data-view="defense" aria-selected="false">Défense</button><button type="button" class="vbtn" role="tab" data-view="binome" aria-selected="false">Binôme</button></div>
+    <div class="vgrp" data-sec="rens" hidden><button type="button" class="vbtn" role="tab" data-view="ennemis" aria-selected="false">Alliances ennemies</button><button type="button" class="vbtn" role="tab" data-view="classements" aria-selected="false">Classements</button></div>
+    <div class="vgrp" data-sec="cont" hidden><button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et barons</button><button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button><button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button></div>
+  </div></div>
+</div>
 
 <div class="wrap">
   <header>
@@ -606,7 +679,6 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
       <p class="sub" id="subTitle">Coordonnées, troupes, rôle off/def et destination des ressources, ville par ville.</p>
     </div>
     <div class="hright">
-      <div class="me"><label class="me"><span class="lbl">Je suis</span><select id="meSel"><option value="">— choisir —</option></select></label><button type="button" class="primary" id="quickImport">Importer mes CSV</button></div>
       <span class="status" id="status">Connexion au registre…</span>
       <span class="age" id="dataAge" hidden></span>
     </div>
@@ -617,26 +689,6 @@ select:not(.csel) option{background:#14233d;color:#f1d98a}
     <ol id="welcomeSteps"></ol>
     <div class="btns"><button type="button" id="welcomeClose">J'ai compris, masquer</button></div>
   </section>
-
-  <div class="views" role="tablist" aria-label="Vues">
-    <div class="vgrp"><span class="glbl">Moi</span>
-      <button type="button" class="vbtn" role="tab" data-view="maintenant" aria-selected="true">Maintenant</button>
-      <button type="button" class="vbtn" role="tab" data-view="fiche" aria-selected="false">Mes villes</button>
-      <a class="vbtn" href="calculs.html" style="text-decoration:none">Début de serveur</a>
-    </div>
-    <div class="vgrp"><span class="glbl">Ensemble</span>
-      <button type="button" class="vbtn" role="tab" data-view="binome" aria-selected="false">Binôme</button>
-      <button type="button" class="vbtn" role="tab" data-view="attaques" aria-selected="false">Attaques</button>
-      <button type="button" class="vbtn" role="tab" data-view="carteatk" aria-selected="false">Carte d'attaque</button>
-      <button type="button" class="vbtn" role="tab" data-view="defense" aria-selected="false">Défense</button>
-      <button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et barons</button>
-      <button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button>
-      <button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button>
-      <button type="button" class="vbtn" role="tab" data-view="classements" aria-selected="false">Classements</button>
-      <button type="button" class="vbtn" role="tab" data-view="ennemis" aria-selected="false">Alliances ennemies</button>
-    </div>
-    <div class="vgrp"><button type="button" class="vbtn" role="tab" data-view="outils" aria-selected="false">⚙ Réglages</button></div>
-  </div>
 
   <nav class="fiches" id="ficheNav" aria-label="Fiches joueurs">
     <div class="tabs"><span class="lbl" style="align-self:center;margin-right:4px">Voir la fiche de</span><span class="tabs" id="ficheTabs" role="tablist"></span></div>
@@ -1322,6 +1374,14 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
 
   <div class="view" id="view-outils" hidden>
     <p class="note ficheNote" id="outilsFiche"></p>
+  <section class="panel" aria-label="Apparence">
+    <h2>Apparence</h2>
+    <div class="clbar" style="margin:0">
+      <label class="field"><span class="lbl">Thème</span><select id="set-theme"><option value="">Automatique (comme l'ordinateur)</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
+      <label class="field"><span class="lbl">Densité</span><select id="set-dens"><option value="">Aérée</option><option value="compact">Compacte</option></select></label>
+    </div>
+    <p class="note">Gardés dans ce navigateur.</p>
+  </section>
   <section class="panel" aria-label="Joueurs">
     <h2>Joueurs</h2>
     <form class="newfiche" id="newFiche" autocomplete="off" style="margin-top:0">
@@ -1453,7 +1513,7 @@ function bar(el, parts){
   el.innerHTML = total ? parts.filter(p=>p.v).map(p => `<span title="${p.l} : ${p.v}" style="width:${p.v/total*100}%;background:var(${p.c})"></span>`).join("") : "";
 }
 function render(){
-  const roles = {off:0,def:0,mixte:0,hub:0,none:0}, ts = {off:0,def:0,mixte:0,hub:0,none:0};
+  const roles = {off:0,def:0,mixte:0,hub:0,none:0};
   const cls = {off:0,def:0,neu:0}; let unitsHome = 0, unitsTot = 0;
   const L = regList();
   L.forEach(c => { const r = effRole(c); roles[r]++;
@@ -1760,17 +1820,22 @@ $("impApply").addEventListener("click", async () => {
 
 /* ---------- fiches ---------- */
 let fiches = [], currentFiche = null, unsubVilles = null, curView = "fiche", countTxt = "";
+/* pages regroupées en 5 sections (barre du haut) ; Réglages est à part (roue dentée) */
+const VIEW_SEC = {maintenant:"accueil", fiche:"villes", rech:"villes", ravit:"villes", attaques:"guerre", carteatk:"guerre", defense:"guerre", binome:"guerre",
+  ennemis:"rens", classements:"rens", carte:"cont", plans:"cont", c33:"cont"};
+const SEC_FIRST = {accueil:"maintenant", villes:"fiche", guerre:"attaques", rens:"ennemis", cont:"carte"};
+let secLast = {}; try { secLast = JSON.parse(localStorage.getItem("secLast") || "{}") || {}; } catch {}
 const COMMON_VIEWS = ["maintenant","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"];
 const countStatus = () => COMMON_VIEWS.includes(curView) ? "Enregistré automatiquement" : (countTxt || "Enregistré automatiquement");
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
   const rv = curView === "ravit", sub = rv || curView === "rech";
   $("ficheTabs").innerHTML = (fiches.length > 1 ? `<button type="button" class="tab" role="tab" aria-selected="${sub ? false : isAll()}" data-fiche="__all">Tous</button>` : "") + fiches.map(f => `<button type="button" class="tab" role="tab" aria-selected="${!sub && !isAll() && f.id===currentFiche}" data-fiche="${esc(f.id)}"><i class="pdot" style="background:${pCol(f.id)}"></i>${esc(f.nom)}${f.id===moi ? " (moi)" : ""}</button>`).join("")
-    + (fiches.length ? `<span class="tabsep" aria-hidden="true"></span><button type="button" class="tab" role="tab" aria-selected="${rv}" data-fiche="__ravit">Ravitaillement</button><button type="button" class="tab" role="tab" aria-selected="${curView === "rech"}" data-fiche="__rech">Recherches</button>` : "")
+    + (fiches.length ? `<span class="tabsep" aria-hidden="true"></span><button type="button" class="tab" role="tab" aria-selected="${rv}" data-fiche="__ravit">Hubs et ressources</button><button type="button" class="tab" role="tab" aria-selected="${curView === "rech"}" data-fiche="__rech">Recherches</button>` : "")
     || `<span class="note">Aucune fiche : crée la tienne dans Réglages.</span>`;
   const f = fiches.find(x => x.id === currentFiche);
   const common = COMMON_VIEWS.includes(curView);
-  document.querySelector("h1").textContent = common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages"})[curView] : rv ? "Ravitaillement" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
+  document.querySelector("h1").textContent = common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies"})[curView] : rv ? "Hubs et ressources" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
   $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce que tu as à faire, en un coup d'œil." : "Choisis qui tu es en haut à droite pour voir tes ordres.")
     : curView === "binome" ? "Vue commune : équilibre off / def et troupes de tous les joueurs."
     : curView === "attaques" ? "Vue commune : opérations, plan de frappe et envois de chaque joueur."
@@ -1782,7 +1847,7 @@ function renderTabs(){
     : curView === "outils" ? "Joueurs, import des exports du jeu et poids TS."
     : curView === "rech" ? "Tes recherches de combat et de durabilité, et la foi des dieux commune à vous deux."
     : rv ? "Tes villes uniquement : ce qui part au hub, ce qui est raffiné et qui reçoit du hub."
-    : "Coordonnées, troupes et rôle off/def, ville par ville. Les ressources sont dans Ravitaillement.";
+    : "Coordonnées, troupes et rôle off/def, ville par ville. Les ressources sont dans Hubs et ressources.";
   $("ficheNav").hidden = common;
   renderPlayers(); try { renderImpFor(); } catch {}
   $("outilsFiche").textContent = f ? "Import : fiche « " + f.nom + " »" + (f.id === moi ? " (la tienne)." : ".") : "Crée ta fiche ci-dessous, puis choisis-la dans « Je suis ».";
@@ -2184,7 +2249,6 @@ function atkFeas(city, tgt, g, heure){
   return {ok:marge >= 0, d, trajet, dep, marge};
 }
 function atkDepTxt(f){ if (!f.dep) return ""; const op = ops.find(o => o.id === curOp); return (op && op.date) || f.dep.toDateString() !== new Date().toDateString() ? hm(f.dep) : hhmm(f.dep.toTimeString().slice(0, 8)); }
-function atkMargeTxt(f){ if (f.ok == null || !f.dep) return ""; return f.ok ? `partir dans ${dureeTxt(f.marge)}` : `trop tard de ${dureeTxt(-f.marge)}`; }
 /* villes capables d'une case : unité présente (ou ville off si troupes inconnues), même continent, encore à temps, pas déjà engagée dans l'opé */
 function atkDispo(c, v, st){ const g = atkUnitG(v.unite); let n = 0;
   for (const f of fiches) for (const x of (allCities[f.id] || [])){
@@ -2594,7 +2658,7 @@ function buildCompo(){
 }
 function readCompo(){ const o = {}; document.querySelectorAll("[data-compo]").forEach(i => { o[i.dataset.compo] = Math.max(0, +i.value||0); }); return o; }   /* zéros compris : la base fusionne les mises à jour */
 function fillCompo(c){ document.querySelectorAll("[data-compo]").forEach(i => { i.value = (c||{})[i.dataset.compo] || ""; }); $("m-compoBox").open = !!c && Object.values(c).some(v => +v > 0); }
-const dDate = d => { if (!d) return ""; const [y,m,j] = d.split("-"); return `${j}/${m}`; };
+const dDate = d => { if (!d) return ""; const [, m, j] = d.split("-"); return `${j}/${m}`; };
 const impactKey = m => (m.date||"") + "T" + normT(m.heure||"");
 function menCity(m){ return m.fiche ? cityByRef(m.fiche, m.villeId) : null; }
 function menPos(m){ const c = menCity(m); return c ? {x:+c.x, y:+c.y} : {x:+m.x, y:+m.y}; }
@@ -3460,7 +3524,7 @@ const TC_PL = {Guard:"Guards",Ranger:"Rangers",Triari:"Triari",Priestess:"Priest
 function tcFromFiches(){
   return fiches.map(f => {
     const vs = (allCities[f.id] || []).filter(c => c.units && continentOf(c.x, c.y) === 33);
-    const troupes = {}, chateaux = {}; let n = 0, last = "";
+    const troupes = {}, chateaux = {}; let n = 0;
     vs.forEach(c => { const u = {}; let tot = 0;
       for (const t in c.units){ const k = +c.units[t].total || 0; if (!k || t === "Senator") continue; u[t] = k; tot += k; troupes[t] = (troupes[t]||0) + k; }
       if (c.units.Senator) troupes.Senator = (troupes.Senator||0) + (+c.units.Senator.total||0);
@@ -3567,7 +3631,7 @@ function startTc(){
 
 /* ---------- accès au planner (reglages/acces.emails, lu par les règles Firestore) ---------- */
 const ACC_FIXES = ["ti.bouh.55@gmail.com", "charles.d.qc@gmail.com"];   /* recopiés des règles Firestore */
-let accMails = [], accLoaded = false;
+let accMails = [];
 const accNorm = m => String(m || "").trim().toLowerCase();
 function renderAcc(){
   if (!$("accList")) return;
@@ -3592,7 +3656,7 @@ $("accList").addEventListener("click", e => {
   armDelete(d, () => accSave(accMails.filter(m => m !== d.dataset.accdel), d.dataset.accdel + " n'a plus accès."));
 });
 function startAcc(){
-  db.doc("reglages/acces").onSnapshot(d => { accMails = ((d.exists && d.data().emails) || []).map(accNorm); accLoaded = true; renderAcc(); }, () => renderAcc());
+  db.doc("reglages/acces").onSnapshot(d => { accMails = ((d.exists && d.data().emails) || []).map(accNorm); renderAcc(); }, () => renderAcc());
 }
 
 /* ---------- vues ---------- */
@@ -3601,7 +3665,12 @@ function showView(v){
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
   const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
   curView = v; renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
-  document.querySelectorAll(".vbtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v || ((v === "ravit" || v === "rech") && b.dataset.view === "fiche"))));
+  document.querySelectorAll(".vbtn[data-view]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
+  const sec = VIEW_SEC[v] || "";
+  document.querySelectorAll(".sec").forEach(b => b.setAttribute("aria-selected", String(b.dataset.sec === sec)));
+  document.querySelectorAll(".subin .vgrp").forEach(g => { g.hidden = g.dataset.sec !== sec; });
+  document.querySelector(".subbar").hidden = !sec;
+  if (sec){ secLast[sec] = v; try { localStorage.setItem("secLast", JSON.stringify(secLast)); } catch {} }
   ["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
@@ -3625,7 +3694,22 @@ document.querySelector(".qbar").addEventListener("click", e => {
   else if (q === "baron") go("carte", "bnPanel", "bn-x");
   else go("attaques", null, "op-nom");
 });
-document.querySelector(".views").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (b) showView(b.dataset.view); });
+document.querySelector(".navbar").addEventListener("click", e => {
+  const b = e.target.closest("[data-view]"); if (b){ showView(b.dataset.view); return; }
+  const s = e.target.closest("[data-sec]"); if (!s) return;
+  const sec = s.dataset.sec;   /* Guerre ouvre toujours le planner d'attaque ; les autres reprennent la dernière page vue */
+  showView(sec === "guerre" ? "attaques" : (secLast[sec] && VIEW_SEC[secLast[sec]] === sec ? secLast[sec] : SEC_FIRST[sec]));
+});
+/* pastilles de fraîcheur dans la barre : troupes de ma fiche, derniers relevés de classements ou de rapports */
+function updFresh(){
+  const dot = (id, col, tip) => { const el = $(id); if (!el) return; el.hidden = !col; if (col){ el.style.background = col; el.title = tip; el.parentElement.title = tip; } else el.parentElement.removeAttribute("title"); };
+  const age = $("dataAge"); dot("fr-villes", age && !age.hidden && age.classList.contains("vieux") ? "#e0a040" : "", age ? age.textContent : "");
+  const t = Math.max(((cl.meta || {}).recu || {}).t * 1000 || 0, (((cbk.meta || {}).recu || {}).t) || 0);
+  if (!t){ dot("fr-rens", "", ""); return; }
+  const h = (Date.now() - t) / 36e5, when = new Date(t).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"});
+  dot("fr-rens", h < 24 ? "#5fbf8a" : h < 72 ? "#e0a040" : "#d65f5f", `Dernier relevé de classements ou de rapports : ${when}`);
+}
+setInterval(updFresh, 30000); setTimeout(updFresh, 3000);
 showView("maintenant");
 if (location.hash.length > 1) setTimeout(() => showView(location.hash.slice(1)), 0);   /* liens depuis Début de serveur */
 document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g){ if (g.dataset.goto === "fiche" && moi){ viewAll = false; if (currentFiche !== moi) selectFiche(moi); render(); } showView(g.dataset.goto); window.scrollTo({top:0}); } });
@@ -3639,7 +3723,7 @@ $("quickImport").addEventListener("click", () => {
 const TERR = {foret:{n:"Forêt",c:"#3f6b35"}, montagne:{n:"Montagne",c:"#8c8c8c"}, colline:{n:"Colline",c:"#b39a5a"}, eau:{n:"Eau",c:"#3a7db8"}, mer:{n:"Maritime",c:"#9fd0ef",ok:true}};
 const RTYPES = ["Off","Def","Hub","Mixte","Maritime"];
 let resa = {}, terrain = {}, terrExists = false, autres = [], carteSel = null, carteMode = "resa", brush = "foret";
-let carteCont = null, carteSubs = [], painting = false, pendingTerr = {}, cCell = 9, rectSel = null, fondImg = null, fondP = 0, fondTiles = {};
+let carteCont = null, carteSubs = [], painting = false, pendingTerr = {}, cCell = 9, rectSel = null, fondImg = null, fondTiles = {};
 const hasFond = () => !!(fondImg || Object.keys(fondTiles).length);
 const loadImg = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
 const ck = (x, y) => x + "_" + y;
@@ -3689,7 +3773,7 @@ function resaStatut(r, cm){ return cm[ck(r.x, r.y)] ? "fondee" : (r.statut || "r
   wrap.addEventListener("scroll", () => requestAnimationFrame(drawRulers), {passive:true}); window.addEventListener("resize", () => drawRulers());
   $("cZoomIn").onclick = () => zoomStep(1); $("cZoomOut").onclick = () => zoomStep(-1);
   $("cAutoMer").onclick = () => { if (carteCont == null) return;
-    const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100, cm = cityMap(); let n = 0;
+    const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100; let n = 0;
     for (let x = x0; x < x0 + 100; x++) for (let y = y0; y < y0 + 100; y++){ const k = ck(x, y); if (terrain[k]) continue;
       let wet = false; for (let dx = -1; dx <= 1 && !wet; dx++) for (let dy = -1; dy <= 1; dy++) if ((dx || dy) && terrain[ck(x + dx, y + dy)] === "eau"){ wet = true; break; }
       if (wet){ terrain[k] = "mer"; pendingTerr[k] = "mer"; n++; } }
@@ -3712,8 +3796,7 @@ function fillArea(a, b){
   if (carteCont == null) return;
   const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
   const xa = Math.max(x0, Math.min(a.x, b.x)), xb = Math.min(x0 + 99, Math.max(a.x, b.x)), ya = Math.max(y0, Math.min(a.y, b.y)), yb = Math.min(y0 + 99, Math.max(a.y, b.y));
-  let n = 0;
-  for (let x = xa; x <= xb; x++) for (let y = ya; y <= yb; y++){ const k = ck(x, y), v = brush || null; if ((terrain[k] || null) === v) continue; if (v) terrain[k] = v; else delete terrain[k]; pendingTerr[k] = v; n++; }
+  for (let x = xa; x <= xb; x++) for (let y = ya; y <= yb; y++){ const k = ck(x, y), v = brush || null; if ((terrain[k] || null) === v) continue; if (v) terrain[k] = v; else delete terrain[k]; pendingTerr[k] = v; }
   drawCarte(); flushTerrain();
   setStatus(`${(xb - xa + 1) * (yb - ya + 1)} cases (${xa}:${ya} à ${xb}:${yb}) : ${brush ? TERR[brush].n.toLowerCase() : "effacées"}.`);
 }
@@ -3736,7 +3819,7 @@ function setCarteCont(c){
   if (db){
     carteSubs.push(db.doc(`carte/terrain_C${c}`).onSnapshot(d => { terrExists = d.exists; const cells = (d.exists && d.data().cells) || {}; terrain = {}; for (const k in cells) if (cells[k] && TERR[cells[k]]) terrain[k] = cells[k]; for (const k in pendingTerr){ if (pendingTerr[k]) terrain[k] = pendingTerr[k]; else delete terrain[k]; } renderCarte(); }, () => {}));
     carteSubs.push(db.doc(`carte/fond_C${c}`).onSnapshot(d => { const v = d.exists && d.data(); if (!v || !v.img){ fondImg = null; renderCarte(); return; }
-      const im = new Image(); im.onload = () => { if (carteCont === c){ fondImg = im; fondP = v.p || 12; renderCarte(); } }; im.src = v.img; }, () => {}));
+      const im = new Image(); im.onload = () => { if (carteCont === c){ fondImg = im; renderCarte(); } }; im.src = v.img; }, () => {}));
     carteSubs.push(db.collection(`carte/fond_C${c}/tuiles`).onSnapshot(async sn => { const next = {};
       for (const d of sn.docs){ const v = d.data(); if (!v || !v.img) continue; const old = fondTiles[d.id]; next[d.id] = old && old.src === v.img ? old : {src:v.img, img:await loadImg(v.img), p:v.p}; }
       if (carteCont === c){ fondTiles = next; renderCarte(); } }, () => {}));
@@ -3821,8 +3904,7 @@ function renderCarte(){
   if (carteCont == null){ let c = 33; try { const s = localStorage.getItem("carteCont"); if (s !== null) c = +s; else { const v = (allCities[moi] || Object.values(allCities).flat())[0]; if (v && v.x !== "" && v.x != null) c = contOf(+v.x, +v.y); } } catch {} setCarteCont(c); return; }
   drawCarte();
   const cm = cityMap(), x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
-  const fl = hasFond() && $("cShowFond").checked;
-  $("cLegend").innerHTML = fiches.map(f => true ? `<span><i class="csw" style="border:2px solid ${pCol(f.id)}"></i>${esc(f.nom)} : ville</span><span><i class="csw" style="border:2px dashed ${pCol(f.id)}"></i>${esc(f.nom)} : réservée</span>` : `<span><i class="csw" style="background:${pCol(f.id)}"></i>${esc(f.nom)} : ville</span><span><i class="csw" style="background:${pSoft(f.id)};border:2px solid ${pCol(f.id)}"></i>${esc(f.nom)} : réservée</span>`).join("")
+  $("cLegend").innerHTML = fiches.map(f => `<span><i class="csw" style="border:2px solid ${pCol(f.id)}"></i>${esc(f.nom)} : ville</span><span><i class="csw" style="border:2px dashed ${pCol(f.id)}"></i>${esc(f.nom)} : réservée</span>`).join("")
     + Object.entries(TERR).filter(([k]) => k !== "mer").map(([, t]) => `<span><i class="csw" style="background:${t.c}"></i>${t.n}</span>`).join("") + `<span><i class="csw" style="background:var(--keep)"></i>Autre joueur</span><span><i class="csw" style="background:var(--brass);transform:rotate(45deg) scale(.8)"></i>Baron en route (couleur du joueur)</span>`
 ;
   const rs = Object.values(resa).filter(r => r.x >= x0 && r.x < x0 + 100 && r.y >= y0 && r.y < y0 + 100).sort((a, b) => ficheNom(a.fiche).localeCompare(ficheNom(b.fiche)) || a.x - b.x || a.y - b.y);
@@ -4056,11 +4138,11 @@ async function impApply(){
     const c = carteCont, lbl = "C" + String(c).padStart(2, "0");
     armDelete(btn, async () => {
       btn.disabled = true; btn.textContent = "Effacement…";
-      let nt = 0, nv = 0;
+      let nv = 0;
       try {
         if (db){
           const t = await db.collection(`carte/fond_C${c}/tuiles`).get();
-          for (const d of t.docs){ await db.doc(`carte/fond_C${c}/tuiles/${d.id}`).delete(); nt++; }
+          for (const d of t.docs){ await db.doc(`carte/fond_C${c}/tuiles/${d.id}`).delete(); }
           try { await db.doc(`carte/fond_C${c}`).delete(); } catch {}
           await db.doc(`carte/terrain_C${c}`).set({cells:{}});
           const ad = await db.doc(`carte/autres_C${c}`).get(), all = (ad.exists && ad.data().list) || [];
@@ -4396,7 +4478,6 @@ function renderAtkMap(){
   $("ma-wave").disabled = !opVagues.length;
   $("maLegend").innerHTML = fiches.map(f => `<span><i class="csw" style="background:${pCol(f.id)}"></i>${esc(f.nom)} : off / mixte</span><span><i class="csw" style="border:2px solid ${pCol(f.id)}"></i>${esc(f.nom)} : def / hub</span>`).join("")
     + maRules.filter(r => r.on !== false).map((r, i) => `<span><i class="csw" style="background:${esc(r.color)}"></i>${esc(r.name || "Règle " + (i + 1))}</span>`).join("") + `<span><i class="csw" style="background:rgba(198,40,40,.38);border:2px solid #c62828"></i>Autre joueur${maRules.length ? " (sans règle)" : ""}</span><span><i class="csw" style="background:#c62828;border-radius:50%"></i>Cible (numéro)</span><span>- - - Trajets des villes proposées</span>`;
-  const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
   $("maList").innerHTML = !curOp ? `<li class="chint" style="cursor:default">Aucune opération choisie.</li>`
     : !opCibles.length ? `<li class="chint" style="cursor:default">Aucune cible : clique une ville ennemie sur la carte.</li>`
     : opCibles.map((t, i) => { const loin = contOf(+t.x, +t.y) !== carteCont; return `<li data-x="${+t.x}" data-y="${+t.y}"><span><b>${i + 1}.</b> ${esc(t.joueur)} <span class="mono">${t.x}:${t.y}</span></span><span class="lbl">C${String(contOf(+t.x, +t.y)).padStart(2, "0")}${loin ? " · autre continent" : ""}</span></li>`; }).join("");
@@ -5339,6 +5420,15 @@ $("en-q").addEventListener("input", e => { en.q = e.target.value; renderEnnemis(
 $("en-castle").addEventListener("change", e => { en.castle = e.target.checked; enSave(); renderEnnemis(); });
 $("enList").addEventListener("toggle", e => { const d = e.target.closest && e.target.closest("[data-eng]"); if (!d) return; if (d.open) en.open.add(d.dataset.eng); else en.open.delete(d.dataset.eng); }, true);
 
+/* ---------- Apparence : thème et densité, gardés dans ce navigateur ---------- */
+(() => {
+  const th = $("set-theme"), dn = $("set-dens");
+  try { th.value = localStorage.getItem("theme") || ""; dn.value = localStorage.getItem("densite") || ""; } catch {}
+  th.addEventListener("change", () => { const v = th.value; if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
+    try { if (v) localStorage.setItem("theme", v); else localStorage.removeItem("theme"); } catch {} });
+  dn.addEventListener("change", () => { const v = dn.value; document.documentElement.classList.toggle("compact", v === "compact");
+    try { if (v) localStorage.setItem("densite", v); else localStorage.removeItem("densite"); } catch {} });
+})();
 /* ---------- boot ---------- */
 buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); render(); renderTabs(); renderBinome(); renderAttaques(); renderDefense(); renderNow();
 (async () => {

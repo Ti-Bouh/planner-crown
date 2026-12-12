@@ -2,6 +2,21 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Navigation (refonte 12/12/26)
+Barre du haut bleu nuit et or (police MedievalSharp, seulement dans la barre) avec 5 sections ; chaque section a ses
+sous-onglets dans la barre en dessous :
+- **Accueil** : Maintenant.
+- **Mes villes** : Registre, Recherches, Hubs et ressources, Début de serveur.
+- **Guerre** : Attaques (toujours ouverte en premier), Carte d'attaque, Défense, Binôme.
+- **Renseignement** : Alliances ennemies, Classements.
+- **Continent** : Carte et barons, Plans, Troupes C33.
+- **Réglages** : roue dentée à droite ; on y choisit le thème (automatique, clair, sombre) et la densité (aérée,
+  compacte), gardés dans le navigateur (`localStorage.theme`, `localStorage.densite`).
+Les sections reprennent la dernière page vue (`localStorage.secLast`). Pastilles de fraîcheur : Mes villes (orange si
+les troupes de ma fiche sont anciennes), Renseignement (vert < 24 h, orange < 72 h, rouge au-delà, d'après le dernier
+relevé de classements ou de rapports). Couleurs reprises de l'interface du jeu : parchemin, bleu nuit, or, titres
+rouge sombre, liens bleus, boutons sarcelle.
+
 ## Organisation du planner (`index.html`)
 
 - **Moi** : Maintenant, Mes villes, Début de serveur (`calculs.html`).
@@ -23,7 +38,7 @@ Ligne « Voir la fiche de » : Tous, une fiche par joueur, puis deux sous-onglet
   `fiches/{fiche}.importVilles` et `.importTroupes`, délai d'alerte dans Réglages.
 - **Fortifications** (fiche d'une ville) : niveau du mur (repris de l'import des troupes) et postes de Rangers / Triaires
   (nombre et niveau, `villes/{id}.postes`).
-- **Ravitaillement** : reprend l'écran d'échange du jeu (style du jeu). Liste des villes sur deux lignes
+- **Hubs et ressources** (anciennement Ravitaillement) : reprend l'écran d'échange du jeu (style du jeu). Liste des villes sur deux lignes
   (« Reçoit du hub » / « Surplus ») et bilan par ressource ; clic sur une ville pour sa fiche : « Demander au hub »
   (`recoit.{ressource}` + `recoitDe.{ressource}`) et « Envoyer le surplus vers » (`res.{ressource}` = `hub` /
   `raffiner` / `garder` + `surplusVers.{ressource}`). Le dernier screen de l'écran d'échange est collé sur la ville
