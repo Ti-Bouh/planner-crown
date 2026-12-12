@@ -649,6 +649,7 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 /* Mes villes : Registre (joueurs du site) et Alliance (membres ajoutés) */
 .regcomptes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:14px}
 .regcomptes:empty{display:none}
+.regtous{justify-content:center}
 .regc{font:inherit;text-align:left;cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:none;min-height:0}
 #regComptes .regc{align-items:stretch;justify-content:flex-start;text-align:left}
 .regc.sel{border-color:#68acf8;box-shadow:0 0 0 1px #68acf8}
@@ -684,6 +685,59 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 .alsg{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:13px}.alsg span{flex:1}
 .acc-nofiche{color:#9a3b1b}
 @media (max-width:1000px){.algrid{grid-template-columns:minmax(0,1fr)}.alside{position:static;max-height:none}}
+/* barre du haut : opé, continent, avatar (maquettes de la refonte) */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hsel select{font:inherit;font-size:13px;background:var(--navy);color:var(--gold);border:1px solid #34476b;border-radius:8px;padding:6px 10px;max-width:220px;min-height:0}
+.hsel select.mono{font-family:var(--f-mono)}
+.avw{position:relative}
+.avatar{width:36px;height:36px;border-radius:50%;background:#d6a95f;color:#0b0f1c;border:none;font:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;min-height:0;box-shadow:none}
+.avatar.vide{background:#34476b;color:#f0c674;outline:2px solid #f0c674;outline-offset:2px}
+.avmenu{position:absolute;right:0;top:44px;z-index:60;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(11,15,28,.35);padding:12px;display:flex;flex-direction:column;gap:10px;min-width:240px}
+.avmenu .me{flex-direction:column;align-items:stretch;gap:4px}.avmenu .me .lbl{color:var(--muted)}
+.avmenu .vbtn.gear{all:unset;cursor:pointer;font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;text-align:center;color:var(--ink)}
+.avmenu .vbtn.gear[aria-selected="true"]{background:var(--gold);color:#0b0f1c}
+/* Mes villes : vignettes compactes, continents repliables, Compact / Détaillé / Tableau */
+.vtool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.vcount{font-size:14px;color:var(--muted)}.vcount b{color:var(--ink)}
+.vmode{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
+.vmode button{font:inherit;font-size:13px;border:none;background:none;color:var(--ink);padding:6px 13px;cursor:pointer;box-shadow:none;min-height:0;border-radius:0}
+.vmode button[aria-selected="true"]{background:#162233;color:#f0c674;font-weight:600}
+#view-fiche:not(.vm-table) .vtab{display:none}
+#view-fiche.vm-table .vgrid{display:none}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.vgrid:has(.vside[hidden]){grid-template-columns:minmax(0,1fr)}
+.vmain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.vchips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer;box-shadow:none;min-height:0}
+.chip.on{background:#162233;color:#f0c674;border-color:#162233;font-weight:600}
+.vcont{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.vcont.open{padding-bottom:14px}
+.vch{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;width:100%;padding:10px 0;box-sizing:border-box;flex-wrap:wrap}
+.vch b{font-size:19px}.vchev{color:var(--muted);width:12px}.vsum{color:var(--muted);font-size:14.5px}.vmaj{margin-left:auto;color:#a8641c;font-size:13px}
+.vch:focus-visible{outline:2px solid #68acf8;border-radius:6px}
+.vtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.vtiles.det{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+#vConts .vt{all:unset;box-sizing:border-box;font-family:var(--f-body);text-transform:none;letter-spacing:normal;position:relative;text-align:left;cursor:pointer;border:2px solid transparent;border-radius:8px;padding:4px 7px;display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.3;box-shadow:none;min-height:0;min-width:0;color:var(--ink);background:#e9e2d2}
+#vConts .vt b{font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt .vtr{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtiles.det .vt .vtr{white-space:normal}
+.vt .vxy,.vt .vts{color:var(--muted);font-size:11.5px}
+#vConts .vt.r-off{background:#f3dcd6;color:#7a2318}#vConts .vt.r-def{background:#dbe6f4;color:#1b3f78}#vConts .vt.r-mixte{background:#e8dcef;color:#56306f}#vConts .vt.r-hub{background:#f1e3bf;color:#6b4c12}
+#vConts .vt.stale{border-color:#e0a13b}
+#vConts .vt.sel{outline:2px solid #68acf8;outline-offset:1px}
+#vConts .vt:focus-visible{outline:2px solid #68acf8}
+.vt:hover{filter:brightness(.97)}
+.vown{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%}
+[data-theme="dark"] #vConts .vt{background:#243049;color:#e8dfc8}
+[data-theme="dark"] #vConts .vt.r-off{background:#4a2420;color:#f4c4ba}[data-theme="dark"] #vConts .vt.r-def{background:#1f3352;color:#c3d6f6}
+[data-theme="dark"] #vConts .vt.r-mixte{background:#3b2a4a;color:#dcc8ec}[data-theme="dark"] #vConts .vt.r-hub{background:#4a3c1a;color:#f0dca8}
+[data-theme="dark"] .vmode button[aria-selected="true"],[data-theme="dark"] .chip.on{background:#f0c674;color:#0b0f1c}
+.vempty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:4px;text-align:center}
+.vleg{margin:0;font-size:12.5px}
+.vside{position:sticky;top:120px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 140px);overflow:auto}
+.compact .vtiles{gap:4px}.compact #vConts .vt{padding:2px 6px}
+@media (max-width:1000px){.vgrid{grid-template-columns:minmax(0,1fr)}.vside{position:static;max-height:none}}
+@media (max-width:760px){.hsel select{max-width:120px}}
 </style>
 
 <div class="navbar">
@@ -697,8 +751,16 @@ body.wide .topin,body.wide .subin{max-width:1880px}
       <button type="button" class="sec" data-sec="cont" aria-selected="false">Continent</button>
     </nav>
     <div class="hright">
-      <div class="me"><label class="me"><span class="lbl">Je suis</span><select id="meSel"><option value="">— choisir —</option></select></label><button type="button" class="primary" id="quickImport">Importer mes CSV</button></div>
-      <button type="button" class="vbtn gear" data-view="outils" aria-selected="false" aria-label="Réglages" title="Réglages">⚙</button>
+      <label class="hsel"><span class="sr">Opération</span><select id="hOp" title="Opération suivie par toutes les pages"><option value="">Aucune opé</option></select></label>
+      <label class="hsel"><span class="sr">Continent</span><select id="hCont" class="mono" title="Continent suivi par toutes les pages"><option value="">Tous</option></select></label>
+      <div class="avw">
+        <button type="button" class="avatar" id="avBtn" aria-haspopup="true" aria-expanded="false" aria-controls="avMenu" title="Je suis, import, réglages">?</button>
+        <div class="avmenu" id="avMenu" hidden>
+          <label class="me"><span class="lbl">Je suis</span><select id="meSel"><option value="">— choisir —</option></select></label>
+          <button type="button" class="primary" id="quickImport">Importer mes CSV</button>
+          <button type="button" class="vbtn gear" data-view="outils" aria-selected="false">Réglages</button>
+        </div>
+      </div>
     </div>
   </div></div>
   <div class="subbar"><div class="subin views" role="tablist" aria-label="Pages">
@@ -770,8 +832,21 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 
   <div class="view" id="view-fiche" hidden>
   <div class="regcomptes" id="regComptes" aria-label="Joueurs du site"></div>
+  <div class="vtool">
+    <span class="vcount" id="vCount"></span>
+    <div class="vmode" role="tablist" aria-label="Affichage des villes"><button type="button" role="tab" data-vmode="compact">Compact</button><button type="button" role="tab" data-vmode="detail">Détaillé</button><button type="button" role="tab" data-vmode="table">Tableau</button></div>
+    <button type="button" class="primary" id="vAdd">+ Ville</button>
+  </div>
+  <div class="vgrid" id="vGridWrap">
+    <div class="vmain">
+      <div class="vchips" id="vChips" role="toolbar" aria-label="Filtrer les villes"></div>
+      <div id="vConts"></div>
+      <p class="note vleg">Rouge = off, bleu = déf, violet = mixte, or = hub. Liseré orange = troupes à mettre à jour (aucune troupe enregistrée, ou dernier import trop ancien). Chaque continent se replie ; clic sur une vignette : la fiche de la ville s'ouvre sur le côté.</p>
+    </div>
+    <aside class="panel vside" id="vSide" hidden aria-label="Fiche de la ville"></aside>
+  </div>
 
-  <section class="grid" aria-label="Synthèse">
+  <section class="grid vtab" aria-label="Synthèse">
     <div class="panel">
       <h2>Répartition off / def</h2>
       <div class="big">
@@ -789,7 +864,7 @@ body.wide .topin,body.wide .subin{max-width:1880px}
     </div>
   </section>
 
-  <section class="panel" aria-label="Registre des villes">
+  <section class="panel vtab" aria-label="Registre des villes">
     <div class="toolbar">
       <div class="regh"><h2 style="margin:0">Registre</h2><div class="seg" id="roleTabs" role="tablist" aria-label="Filtrer par rôle"></div><button type="button" class="addbtn" data-open="formPanel">+ Ajouter une ville</button></div>
       <div class="row regf">
@@ -1637,6 +1712,7 @@ function render(){
   if (editingId && etr){ const tr = document.createElement("tr"); tr.className = "editrow"; const td = document.createElement("td");
     td.colSpan = etr.children.length; td.append($("formPanel")); tr.append(td); etr.after(tr);
     if (actIn && document.contains(actIn)){ actIn.focus({preventScroll:true}); if (selS) try { actIn.setSelectionRange(...selS); } catch {} } }
+  renderVilles();
   if (curView === "fiche" && countTxt) setStatus(isAll() ? `${L.length} villes (tous les joueurs) · enregistré automatiquement` : countTxt);
   $("emptyState").hidden = rows.length > 0;
   $("emptyState").textContent = L.length ? "Aucune ville ne correspond à ce filtre." : (isAll() ? "Aucune ville importée pour l'instant." : "Aucune ville pour l'instant. Clique « Importer mes CSV » en haut à droite, ou « + Ajouter une ville ».");
@@ -1912,7 +1988,7 @@ function renderTabs(){
     : curView === "rech" ? "Tes recherches de combat et de durabilité, et la foi des dieux commune à vous deux."
     : rv ? "Tes villes uniquement : ce qui part au hub, ce qui est raffiné et qui reçoit du hub."
     : "Coordonnées, troupes et rôle off/def, ville par ville. Les ressources sont dans Hubs et ressources.";
-  $("ficheNav").hidden = common; renderRegComptes();
+  $("ficheNav").hidden = common || curView === "fiche"; renderRegComptes();   /* dans Registre, les cartes de joueurs servent de sélecteur (maquette) */
   renderPlayers(); try { renderImpFor(); } catch {}
   $("outilsFiche").textContent = f ? "Import : fiche « " + f.nom + " »" + (f.id === moi ? " (la tienne)." : ".") : "Crée ta fiche ci-dessous, puis choisis-la dans « Je suis ».";
 }
@@ -2140,7 +2216,7 @@ function subscribeOp(id){
   opUnsubs.forEach(u => { try { u(); } catch {} }); opUnsubs = [];
   curOp = id; opCibles = []; opVagues = []; opAff = {}; openCell = null; resetTgt(); resetWav();
   try { localStorage.setItem("opActive", id || ""); } catch {}
-  renderAttaques();
+  fillHeadSel(); renderAttaques();
   if (!id || !db) return;
   opUnsubs.push(db.collection(opPath("cibles")).orderBy("ordre").onSnapshot(s => { opCibles = s.docs.map(d => ({id:d.id, ...d.data()})); renderAttaques(); opSaveConts(id); }, () => {}));
   opUnsubs.push(db.collection(opPath("vagues")).orderBy("ordre").onSnapshot(s => { opVagues = s.docs.map(d => ({id:d.id, ...d.data()}))
@@ -2517,7 +2593,7 @@ $("env-copy").addEventListener("click", async () => {
 });
 function startAttaques(){
   db.collection("operations").orderBy("creeLe").onSnapshot(s => {
-    ops = s.docs.map(d => ({id:d.id, ...d.data()})); opFillMissingConts();
+    ops = s.docs.map(d => ({id:d.id, ...d.data()})); opFillMissingConts(); fillHeadSel();
     let want = curOp; if (!want){ try { want = localStorage.getItem("opActive"); } catch {} }
     if (!ops.some(o => o.id === want)) want = ops[ops.length-1]?.id || null;
     if (want !== curOp) subscribeOp(want); else renderAttaques();
@@ -3795,7 +3871,8 @@ showView("maintenant");
 if (location.hash.length > 1) setTimeout(() => showView(location.hash.slice(1)), 0);   /* liens depuis Début de serveur */
 document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g){ if (g.dataset.goto === "fiche" && moi){ viewAll = false; if (currentFiche !== moi) selectFiche(moi); render(); } showView(g.dataset.goto); window.scrollTo({top:0}); } });
 $("quickImport").addEventListener("click", () => {
-  if (!moi){ setStatus("Choisis d'abord qui tu es dans « Je suis »."); $("meSel").focus(); return; }
+  if (!moi){ setStatus("Choisis d'abord qui tu es dans « Je suis »."); avOpen(true); $("meSel").focus(); return; }
+  avOpen(false);
   if (currentFiche !== moi) selectFiche(moi);
   showView("outils"); $("csvInput").click();
 });
@@ -5588,13 +5665,16 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-govi
 /* ---------- Registre : joueurs du site, reliés à leur adresse Gmail ---------- */
 function renderRegComptes(){
   const box = $("regComptes"); if (!box) return;
-  const list = siteFiches();
-  box.innerHTML = list.map(f => { const vs = allCities[f.id] || [], st = statsOf(vs), t = f.importTroupes, vieux = !t || (Date.now() - new Date(t)) / 36e5 > ageMax;
-    return `<button type="button" class="regc${!isAll() && f.id === currentFiche ? " sel" : ""}" data-regc="${esc(f.id)}"><span class="regh"><b>${esc(f.nom)}${f.id === moi ? " (moi)" : ""}</b><small class="mono">${f.email ? "✉ " + esc(f.email) : "pas encore reliée à une adresse"}</small></span>`
+  const cur = fiches.find(f => f.id === currentFiche && f.membre);
+  const list = siteFiches().concat(cur ? [cur] : []);
+  box.innerHTML = (siteFiches().length > 1 ? `<button type="button" class="regc regtous${isAll() ? " sel" : ""}" data-regc="__all"><span class="regh"><b>Tous les joueurs</b><small>${siteFiches().length} joueurs du site</small></span><span class="regs"><span><b>${siteFiches().reduce((n, f) => n + (allCities[f.id] || []).length, 0)}</b> villes</span></span></button>` : "") + list.map(f => { const vs = allCities[f.id] || [], st = statsOf(vs), t = f.importTroupes, vieux = !t || (Date.now() - new Date(t)) / 36e5 > ageMax;
+    return `<button type="button" class="regc${!isAll() && f.id === currentFiche ? " sel" : ""}" data-regc="${esc(f.id)}"><span class="regh"><b>${esc(f.nom)}${f.id === moi ? " (moi)" : ""}</b><small class="mono">${f.membre ? "membre de l'alliance, sans compte" : f.email ? "✉ " + esc(f.email) : "pas encore reliée à une adresse"}</small></span>`
       + `<span class="regs"><span><b>${vs.length}</b> villes</span><span class="off">off ${alTs(st.tsOff)}</span><span class="def">déf ${alTs(st.tsDef)}</span><span class="regd">${t ? "troupes " + depuis(t) : "pas d'import daté"}</span></span>`
       + (vieux && vs.length ? `<span class="alwarn">⚠ troupes de plus de ${ageMax} h</span>` : "") + `</button>`; }).join("");
 }
-$("regComptes").addEventListener("click", e => { const b = e.target.closest("[data-regc]"); if (!b) return; const t = document.querySelector(`#ficheTabs [data-fiche="${CSS.escape(b.dataset.regc)}"]`); if (t) t.click(); });
+$("regComptes").addEventListener("click", e => { const b = e.target.closest("[data-regc]"); if (!b) return;
+  const id = b.dataset.regc; viewAll = id === "__all"; try { localStorage.setItem("villesTous", viewAll ? "1" : "0"); } catch {}
+  if (!viewAll) selectFiche(id); render(); renderTabs(); renderRech(); });
 /* « Je suis » relie la fiche choisie à l'adresse Gmail connectée (une adresse = une fiche) */
 let linkBusy = false;
 async function ficheLink(){
@@ -5606,6 +5686,135 @@ async function ficheLink(){
   catch(err){ setStatus("Fiche non reliée à ton adresse : " + (err.message || err.code)); }
   linkBusy = false;
 }
+
+/* ---------- barre du haut : opération et continent suivis par toutes les pages, avatar (Je suis, import, réglages) ---------- */
+let gCont = null;
+try { const v = localStorage.getItem("contGlobal"); gCont = v !== null && v !== "" && !isNaN(+v) ? +v : null; } catch {}
+const c2 = n => "C" + String(n).padStart(2, "0");
+function fillHeadSel(){
+  const ho = $("hOp"); if (!ho) return;
+  const oh = ops.length ? ops.map(o => `<option value="${esc(o.id)}">Opé ${esc(o.nom)}</option>`).join("") : `<option value="">Aucune opé</option>`;
+  if (ho.dataset.h !== oh){ ho.innerHTML = oh; ho.dataset.h = oh; }
+  ho.value = curOp || ""; if (ops.length && !curOp) ho.selectedIndex = -1;
+  const cs = new Set(); Object.values(allCities).forEach(l => (l || []).forEach(c => { const n = continentOf(c.x, c.y); if (n != null) cs.add(n); }));
+  (typeof opConts === "function" ? opConts() : []).forEach(n => cs.add(n)); if (carteCont != null) cs.add(carteCont); if (gCont != null) cs.add(gCont);
+  const ch = `<option value="">Tous</option>` + [...cs].sort((a, b) => a - b).map(n => `<option value="${n}">${c2(n)}</option>`).join("");
+  const hc = $("hCont"); if (hc.dataset.h !== ch){ hc.innerHTML = ch; hc.dataset.h = ch; } hc.value = gCont == null ? "" : String(gCont);
+}
+$("hOp").addEventListener("change", e => { if (e.target.value && e.target.value !== curOp) subscribeOp(e.target.value); });
+$("hCont").addEventListener("change", e => {
+  gCont = e.target.value === "" ? null : +e.target.value; try { localStorage.setItem("contGlobal", gCont == null ? "" : String(gCont)); } catch {}
+  if (gCont != null){
+    setCarteCont(gCont);   /* Carte et barons, Carte d'attaque */
+    if (curOp && opConts().includes(gCont)){ pfCont = gCont; try { localStorage.setItem("pfCont_" + curOp, String(gCont)); } catch {} }   /* onglet du planner */
+  } else if (curOp){ pfCont = null; try { localStorage.setItem("pfCont_" + curOp, ""); } catch {} }
+  const fc = $("fl-cont"); if (fc){ fc.value = gCont == null ? "" : String(gCont); if (fc.value !== (gCont == null ? "" : String(gCont))) fc.value = ""; }   /* registre en tableau */
+  render(); renderAttaques(); if (curView === "carte" || curView === "carteatk") renderCarte();
+});
+function avOpen(on){ const m = $("avMenu"); m.hidden = !on; $("avBtn").setAttribute("aria-expanded", on ? "true" : "false"); }
+function updAvatar(){
+  const f = fiches.find(x => x.id === moi), b = $("avBtn"); if (!b) return;
+  const n = f ? f.nom.replace(/[^\p{L}\p{N}]/gu, "") : "";
+  b.textContent = n ? n.slice(0, 2).toUpperCase() : "?"; b.classList.toggle("vide", !f);
+  b.title = f ? `Je suis ${f.nom} · import, réglages` : "Choisis qui tu es";
+}
+$("avBtn").addEventListener("click", e => { e.stopPropagation(); avOpen($("avMenu").hidden); });
+document.addEventListener("click", e => { if (!$("avMenu").hidden && !e.target.closest(".avw")) avOpen(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("avMenu").hidden){ avOpen(false); $("avBtn").focus(); } });
+$("avMenu").addEventListener("click", e => { if (e.target.closest(".vbtn")) avOpen(false); });
+$("meSel").addEventListener("change", () => { updAvatar(); });
+
+/* ---------- Mes villes : vignettes compactes par continent (Compact / Détaillé / Tableau) ---------- */
+let vMode = "compact", vChip = "", vSel = "", vOpenMap = {};
+try { vMode = localStorage.getItem("villesMode") || "compact"; vOpenMap = JSON.parse(localStorage.getItem("villesOuverts") || "{}") || {}; } catch {}
+const vKey = c => c._fid + "/" + c.id;
+const V_ABR = {Vanquisher:"Vanq", Scorpion:"Scorp", Horseman:"Horse", Arbalist:"Arba", Praetor:"Praet", Sorcerer:"Sorc", Senator:"Séna", Ballista:"Balli", Priestess:"Prêt", Warship:"Warsh", Stinger:"Sting"};
+const vAbr = t => V_ABR[t] || (t.length > 7 ? t.slice(0, 6) : t);   /* noms courts dans les vignettes compactes ; nom complet dans la bulle et la fiche */
+const vQty = n => n >= 1e6 ? (n / 1e6).toLocaleString("fr-FR", {maximumFractionDigits:1}) + " M" : n >= 1e3 ? Math.round(n / 1e3) + " k" : String(n);
+function vMain(c){ if (c.units){ const e = Object.entries(c.units).filter(([, u]) => +u.total > 0).sort((a, b) => b[1].total - a[1].total)[0]; if (e) return [e[0], +e[1].total]; }
+  const t = (c.troops || [])[0]; return t ? [t, 0] : null; }
+function vStale(c){
+  const f = fiches.find(x => x.id === c._fid);
+  if (!c.units || !Object.values(c.units).some(u => +u.total > 0)) return !(c.troops || []).length;
+  const t = Date.parse((f && f.membre && c.majMembre) || (f && f.importTroupes) || "") || 0;
+  return !t || (Date.now() - t) / 36e5 > (f && f.membre ? 168 : ageMax);
+}
+function vPass(c){
+  if (!vChip) return true; const r = effRole(c);
+  if (vChip === "maj") return vStale(c);
+  if (vChip.startsWith("t:")) return cityTroops(c).includes(vChip.slice(2));
+  return vChip === "off" ? r === "off" || r === "mixte" : vChip === "def" ? r === "def" || r === "mixte" : r === vChip;
+}
+function renderVilles(){
+  const view = $("view-fiche"); if (!view) return;
+  ["compact","detail","table"].forEach(m => view.classList.toggle("vm-" + m, vMode === m));
+  document.querySelectorAll("[data-vmode]").forEach(b => b.setAttribute("aria-selected", b.dataset.vmode === vMode));
+  const L = regList(), conts = [...new Set(L.map(c => continentOf(c.x, c.y)))].sort((a, b) => (a ?? 999) - (b ?? 999));
+  $("vCount").innerHTML = `<b>${L.length}</b> ville${L.length > 1 ? "s" : ""} sur ${conts.filter(n => n != null).length} continent${conts.length > 1 ? "s" : ""}${isAll() ? " · tous les joueurs" : ""}`;
+  if (vMode === "table"){ $("vSide").hidden = true; return; }
+  const types = {}; L.forEach(c => cityTroops(c).forEach(t => types[t] = (types[t] || 0) + 1));
+  const topT = Object.keys(types).sort((a, b) => types[b] - types[a]).slice(0, 5);
+  const nMaj = L.filter(vStale).length;
+  const chips = [["", "Toutes"], ["off", "Off"], ["def", "Déf"], ["mixte", "Mixte"], ["hub", "Hub"], ...topT.map(t => ["t:" + t, t]), ["maj", `À mettre à jour (${nMaj})`]];
+  if (!chips.some(([k]) => k === vChip)) vChip = "";
+  $("vChips").innerHTML = chips.map(([k, l]) => `<button type="button" class="chip${vChip === k ? " on" : ""}" data-vchip="${esc(k)}" aria-pressed="${vChip === k}">${esc(l)}</button>`).join("");
+  const shown = gCont == null ? conts : conts.filter(n => n === gCont);
+  const many = L.length > 40;
+  const blocks = shown.map((n, i) => {
+    const all = L.filter(c => continentOf(c.x, c.y) === n), list = all.filter(vPass);
+    const roles = {off:0, def:0}; let tsOff = 0; all.forEach(c => { const r = effRole(c); if (r === "off" || r === "mixte") roles.off++; if (r === "def" || r === "mixte") roles.def++; tsOff += c.units ? classTs(c).off : (r === "off" ? +c.ts || 0 : 0); });
+    const maj = all.filter(vStale).length, key = n == null ? "x" : String(n);
+    const open = key in vOpenMap ? vOpenMap[key] : (!many || i === 0 || gCont != null);
+    const tiles = list.sort((a, b) => String(a.name).localeCompare(String(b.name), "fr", {numeric:true})).map(c => {
+      const r = effRole(c), m = vMain(c), st = vStale(c);
+      const own = isAll() ? `<i class="vown" style="background:${pCol(c._fid)}" title="${esc(ficheNom(c._fid))}"></i>` : "";
+      const det = vMode === "detail"
+        ? `<span class="vxy mono">${c.x}:${c.y}</span><span class="vtr">${(c.units ? Object.entries(c.units).filter(([, u]) => +u.total > 0).sort((a, b) => b[1].total - a[1].total).map(([t, u]) => `${esc(t)} ${vQty(+u.total)}`) : (c.troops || []).map(esc)).join(" · ") || "aucune troupe"}</span><span class="vts">${ROLE_LABEL[r]} · ${vQty(cityTs(c))} TS</span>`
+        : `<span class="vtr">${m ? `${esc(vAbr(m[0]))}${m[1] ? " " + vQty(m[1]) : ""}` : "à saisir"}</span>`;
+      return `<button type="button" class="vt r-${r}${st ? " stale" : ""}${vSel === vKey(c) ? " sel" : ""}" data-vcity="${esc(vKey(c))}" title="${esc(c.name)} · ${c.x}:${c.y}${st ? " · troupes à mettre à jour" : ""}">${own}<b>${esc(c.name)}</b>${det}</button>`;
+    }).join("");
+    return `<section class="vcont${open ? " open" : ""}"><button type="button" class="vch" data-vfold="${key}" aria-expanded="${open}"><span class="vchev">${open ? "▾" : "▸"}</span><b>${n == null ? "Sans coordonnées" : c2(n)}</b>`
+      + `<span class="vsum">${all.length} ville${all.length > 1 ? "s" : ""} · ${roles.off} off · ${roles.def} déf · TS off ${vQty(Math.round(tsOff))}</span>${maj ? `<span class="vmaj">${maj} à mettre à jour</span>` : ""}</button>`
+      + (open ? `<div class="vtiles${vMode === "detail" ? " det" : ""}">${tiles || `<p class="note">Aucune ville de ce continent ne correspond au filtre.</p>`}</div>` : "") + `</section>`;
+  }).join("");
+  $("vConts").innerHTML = L.length ? (gCont != null && !shown.length ? `<p class="note">Aucune ville sur ${c2(gCont)}. <button type="button" class="link" data-vallc>Voir tous les continents</button></p>` : blocks)
+    + (gCont != null && shown.length && conts.length > 1 ? `<p class="note">Continent choisi en haut : ${c2(gCont)}. <button type="button" class="link" data-vallc>Voir tous les continents</button></p>` : "")
+    : `<div class="vempty"><b>Aucune ville pour l'instant.</b><span>Importe tes CSV du jeu (avatar en haut à droite → « Importer mes CSV ») ou ajoute une ville avec « + Ville ».</span></div>`;
+  renderVSide(L);
+}
+function renderVSide(L){
+  const box = $("vSide"), c = (L || regList()).find(x => vKey(x) === vSel);
+  if (!c){ box.hidden = true; box.innerHTML = ""; return; }
+  const r = effRole(c), byId = Object.fromEntries((allCities[c._fid] || []).map(x => [x.id, x])), hub = c.hubId && byId[c.hubId];
+  const tr = c.units ? Object.entries(c.units).filter(([, u]) => +u.total > 0).sort((a, b) => b[1].total - a[1].total) : [];
+  box.hidden = false;
+  box.innerHTML = `<div class="alsh"><b>${esc(c.name)}</b><small>${esc(ficheNom(c._fid))} · ${c.x}:${c.y} · ${continentOf(c.x, c.y) == null ? "" : c2(continentOf(c.x, c.y))}</small><button type="button" class="alx" data-vside="close" aria-label="Fermer">×</button></div>
+    <div class="alkpi"><div><b>${ROLE_LABEL[r]}</b><span>rôle</span></div><div><b>${vQty(cityTs(c))}</b><span>TS</span></div><div><b>${milieuOf(c) === "mer" ? "Mer" : "Terre"}</b><span>milieu</span></div></div>
+    ${vStale(c) ? `<p class="alwarn">⚠ troupes à mettre à jour</p>` : ""}
+    <table class="altab"><thead><tr><th>Troupe</th><th class="num">En ville</th><th class="num">Total</th></tr></thead><tbody>${tr.length ? tr.map(([t, u]) => `<tr><td><span class="t ${TROOP_CLASS[t] || "neu"}">${esc(t)}</span></td><td class="num">${fmt(+u.home || 0)}</td><td class="num">${fmt(+u.total || 0)}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">${(c.troops || []).length ? "Types connus : " + c.troops.map(esc).join(", ") + " (sans quantités)" : "Aucune troupe enregistrée."}</td></tr>`}</tbody></table>
+    <p class="note" style="margin:0">Hub : ${hub ? esc(hub.name) : "—"}${c.wall ? ` · muraille niv. ${esc(c.wall)}` : ""}</p>
+    <div class="alacts"><button type="button" class="primary" data-vside="edit">Modifier la ville</button></div>`;
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-vmode]");
+  if (m){ vMode = m.dataset.vmode; try { localStorage.setItem("villesMode", vMode); } catch {} renderVilles(); return; }
+  const ch = e.target.closest("[data-vchip]"); if (ch){ vChip = ch.dataset.vchip; renderVilles(); return; }
+  const fo = e.target.closest("[data-vfold]");
+  if (fo){ const k = fo.dataset.vfold; vOpenMap[k] = fo.getAttribute("aria-expanded") !== "true"; try { localStorage.setItem("villesOuverts", JSON.stringify(vOpenMap)); } catch {} renderVilles(); return; }
+  const t = e.target.closest("[data-vcity]"); if (t){ vSel = vSel === t.dataset.vcity ? "" : t.dataset.vcity; renderVilles(); return; }
+  if (e.target.closest("[data-vallc]")){ $("hCont").value = ""; $("hCont").dispatchEvent(new Event("change")); return; }
+  const sd = e.target.closest("[data-vside]");
+  if (sd){ const [fid, id] = vSel.split("/");
+    if (sd.dataset.vside === "close"){ vSel = ""; renderVilles(); return; }
+    vMode = "table"; try { localStorage.setItem("villesMode", vMode); } catch {}
+    if (fid !== currentFiche && !isAll()){ viewAll = false; selectFiche(fid); }
+    render(); requestAnimationFrame(() => { const b = document.querySelector(`#regBody [data-edit="${CSS.escape(id)}"][data-fid="${CSS.escape(fid)}"]`); if (b){ b.click(); b.scrollIntoView({block:"center"}); } });
+  }
+});
+$("vAdd").addEventListener("click", () => {
+  vMode = "table"; try { localStorage.setItem("villesMode", vMode); } catch {} render();
+  requestAnimationFrame(() => { const b = document.querySelector('.addbtn[data-open="formPanel"]'); if (b && !$("formPanel").open) b.click(); });
+});
 
 /* ---------- boot ---------- */
 buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); render(); renderTabs(); renderBinome(); renderAttaques(); renderDefense(); renderNow();
@@ -5619,7 +5828,7 @@ buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); rende
   startAttaques(); startDefense(); startCarte(); startSuggestions(); startClassements(); lazyStart(curView);
   db.collection("fiches").orderBy("creeLe").onSnapshot(snap => {
     fiches = snap.docs.map(d => ({id:d.id, nom:d.data().nom || d.id, importVilles:d.data().importVilles || "", importTroupes:d.data().importTroupes || "", recherches:d.data().recherches || {}, durabilite:d.data().durabilite || {}, membre:!!d.data().membre, email:String(d.data().email || ""), creeLe:d.data().creeLe || ""}));
-    renderMembres(); renderAcc(); ficheLink();
+    renderMembres(); renderAcc(); ficheLink(); updAvatar(); fillHeadSel();
     renderAge(); renderRech(); renderDefense();
     let want = currentFiche; if (!want){ try { want = moi || localStorage.getItem("ficheActive"); } catch {} }
     renderMe();
