@@ -1453,7 +1453,7 @@ function bar(el, parts){
   el.innerHTML = total ? parts.filter(p=>p.v).map(p => `<span title="${p.l} : ${p.v}" style="width:${p.v/total*100}%;background:var(${p.c})"></span>`).join("") : "";
 }
 function render(){
-  const roles = {off:0,def:0,mixte:0,hub:0,none:0}, ts = {off:0,def:0,mixte:0,hub:0,none:0};
+  const roles = {off:0,def:0,mixte:0,hub:0,none:0};
   const cls = {off:0,def:0,neu:0}; let unitsHome = 0, unitsTot = 0;
   const L = regList();
   L.forEach(c => { const r = effRole(c); roles[r]++;
@@ -2184,7 +2184,6 @@ function atkFeas(city, tgt, g, heure){
   return {ok:marge >= 0, d, trajet, dep, marge};
 }
 function atkDepTxt(f){ if (!f.dep) return ""; const op = ops.find(o => o.id === curOp); return (op && op.date) || f.dep.toDateString() !== new Date().toDateString() ? hm(f.dep) : hhmm(f.dep.toTimeString().slice(0, 8)); }
-function atkMargeTxt(f){ if (f.ok == null || !f.dep) return ""; return f.ok ? `partir dans ${dureeTxt(f.marge)}` : `trop tard de ${dureeTxt(-f.marge)}`; }
 /* villes capables d'une case : unité présente (ou ville off si troupes inconnues), même continent, encore à temps, pas déjà engagée dans l'opé */
 function atkDispo(c, v, st){ const g = atkUnitG(v.unite); let n = 0;
   for (const f of fiches) for (const x of (allCities[f.id] || [])){
@@ -2594,7 +2593,7 @@ function buildCompo(){
 }
 function readCompo(){ const o = {}; document.querySelectorAll("[data-compo]").forEach(i => { o[i.dataset.compo] = Math.max(0, +i.value||0); }); return o; }   /* zéros compris : la base fusionne les mises à jour */
 function fillCompo(c){ document.querySelectorAll("[data-compo]").forEach(i => { i.value = (c||{})[i.dataset.compo] || ""; }); $("m-compoBox").open = !!c && Object.values(c).some(v => +v > 0); }
-const dDate = d => { if (!d) return ""; const [y,m,j] = d.split("-"); return `${j}/${m}`; };
+const dDate = d => { if (!d) return ""; const [, m, j] = d.split("-"); return `${j}/${m}`; };
 const impactKey = m => (m.date||"") + "T" + normT(m.heure||"");
 function menCity(m){ return m.fiche ? cityByRef(m.fiche, m.villeId) : null; }
 function menPos(m){ const c = menCity(m); return c ? {x:+c.x, y:+c.y} : {x:+m.x, y:+m.y}; }
@@ -3460,7 +3459,7 @@ const TC_PL = {Guard:"Guards",Ranger:"Rangers",Triari:"Triari",Priestess:"Priest
 function tcFromFiches(){
   return fiches.map(f => {
     const vs = (allCities[f.id] || []).filter(c => c.units && continentOf(c.x, c.y) === 33);
-    const troupes = {}, chateaux = {}; let n = 0, last = "";
+    const troupes = {}, chateaux = {}; let n = 0;
     vs.forEach(c => { const u = {}; let tot = 0;
       for (const t in c.units){ const k = +c.units[t].total || 0; if (!k || t === "Senator") continue; u[t] = k; tot += k; troupes[t] = (troupes[t]||0) + k; }
       if (c.units.Senator) troupes.Senator = (troupes.Senator||0) + (+c.units.Senator.total||0);
@@ -3567,7 +3566,7 @@ function startTc(){
 
 /* ---------- accès au planner (reglages/acces.emails, lu par les règles Firestore) ---------- */
 const ACC_FIXES = ["ti.bouh.55@gmail.com", "charles.d.qc@gmail.com"];   /* recopiés des règles Firestore */
-let accMails = [], accLoaded = false;
+let accMails = [];
 const accNorm = m => String(m || "").trim().toLowerCase();
 function renderAcc(){
   if (!$("accList")) return;
@@ -3592,7 +3591,7 @@ $("accList").addEventListener("click", e => {
   armDelete(d, () => accSave(accMails.filter(m => m !== d.dataset.accdel), d.dataset.accdel + " n'a plus accès."));
 });
 function startAcc(){
-  db.doc("reglages/acces").onSnapshot(d => { accMails = ((d.exists && d.data().emails) || []).map(accNorm); accLoaded = true; renderAcc(); }, () => renderAcc());
+  db.doc("reglages/acces").onSnapshot(d => { accMails = ((d.exists && d.data().emails) || []).map(accNorm); renderAcc(); }, () => renderAcc());
 }
 
 /* ---------- vues ---------- */
@@ -3639,7 +3638,7 @@ $("quickImport").addEventListener("click", () => {
 const TERR = {foret:{n:"Forêt",c:"#3f6b35"}, montagne:{n:"Montagne",c:"#8c8c8c"}, colline:{n:"Colline",c:"#b39a5a"}, eau:{n:"Eau",c:"#3a7db8"}, mer:{n:"Maritime",c:"#9fd0ef",ok:true}};
 const RTYPES = ["Off","Def","Hub","Mixte","Maritime"];
 let resa = {}, terrain = {}, terrExists = false, autres = [], carteSel = null, carteMode = "resa", brush = "foret";
-let carteCont = null, carteSubs = [], painting = false, pendingTerr = {}, cCell = 9, rectSel = null, fondImg = null, fondP = 0, fondTiles = {};
+let carteCont = null, carteSubs = [], painting = false, pendingTerr = {}, cCell = 9, rectSel = null, fondImg = null, fondTiles = {};
 const hasFond = () => !!(fondImg || Object.keys(fondTiles).length);
 const loadImg = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
 const ck = (x, y) => x + "_" + y;
@@ -3689,7 +3688,7 @@ function resaStatut(r, cm){ return cm[ck(r.x, r.y)] ? "fondee" : (r.statut || "r
   wrap.addEventListener("scroll", () => requestAnimationFrame(drawRulers), {passive:true}); window.addEventListener("resize", () => drawRulers());
   $("cZoomIn").onclick = () => zoomStep(1); $("cZoomOut").onclick = () => zoomStep(-1);
   $("cAutoMer").onclick = () => { if (carteCont == null) return;
-    const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100, cm = cityMap(); let n = 0;
+    const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100; let n = 0;
     for (let x = x0; x < x0 + 100; x++) for (let y = y0; y < y0 + 100; y++){ const k = ck(x, y); if (terrain[k]) continue;
       let wet = false; for (let dx = -1; dx <= 1 && !wet; dx++) for (let dy = -1; dy <= 1; dy++) if ((dx || dy) && terrain[ck(x + dx, y + dy)] === "eau"){ wet = true; break; }
       if (wet){ terrain[k] = "mer"; pendingTerr[k] = "mer"; n++; } }
@@ -3712,8 +3711,7 @@ function fillArea(a, b){
   if (carteCont == null) return;
   const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
   const xa = Math.max(x0, Math.min(a.x, b.x)), xb = Math.min(x0 + 99, Math.max(a.x, b.x)), ya = Math.max(y0, Math.min(a.y, b.y)), yb = Math.min(y0 + 99, Math.max(a.y, b.y));
-  let n = 0;
-  for (let x = xa; x <= xb; x++) for (let y = ya; y <= yb; y++){ const k = ck(x, y), v = brush || null; if ((terrain[k] || null) === v) continue; if (v) terrain[k] = v; else delete terrain[k]; pendingTerr[k] = v; n++; }
+  for (let x = xa; x <= xb; x++) for (let y = ya; y <= yb; y++){ const k = ck(x, y), v = brush || null; if ((terrain[k] || null) === v) continue; if (v) terrain[k] = v; else delete terrain[k]; pendingTerr[k] = v; }
   drawCarte(); flushTerrain();
   setStatus(`${(xb - xa + 1) * (yb - ya + 1)} cases (${xa}:${ya} à ${xb}:${yb}) : ${brush ? TERR[brush].n.toLowerCase() : "effacées"}.`);
 }
@@ -3736,7 +3734,7 @@ function setCarteCont(c){
   if (db){
     carteSubs.push(db.doc(`carte/terrain_C${c}`).onSnapshot(d => { terrExists = d.exists; const cells = (d.exists && d.data().cells) || {}; terrain = {}; for (const k in cells) if (cells[k] && TERR[cells[k]]) terrain[k] = cells[k]; for (const k in pendingTerr){ if (pendingTerr[k]) terrain[k] = pendingTerr[k]; else delete terrain[k]; } renderCarte(); }, () => {}));
     carteSubs.push(db.doc(`carte/fond_C${c}`).onSnapshot(d => { const v = d.exists && d.data(); if (!v || !v.img){ fondImg = null; renderCarte(); return; }
-      const im = new Image(); im.onload = () => { if (carteCont === c){ fondImg = im; fondP = v.p || 12; renderCarte(); } }; im.src = v.img; }, () => {}));
+      const im = new Image(); im.onload = () => { if (carteCont === c){ fondImg = im; renderCarte(); } }; im.src = v.img; }, () => {}));
     carteSubs.push(db.collection(`carte/fond_C${c}/tuiles`).onSnapshot(async sn => { const next = {};
       for (const d of sn.docs){ const v = d.data(); if (!v || !v.img) continue; const old = fondTiles[d.id]; next[d.id] = old && old.src === v.img ? old : {src:v.img, img:await loadImg(v.img), p:v.p}; }
       if (carteCont === c){ fondTiles = next; renderCarte(); } }, () => {}));
@@ -3821,8 +3819,7 @@ function renderCarte(){
   if (carteCont == null){ let c = 33; try { const s = localStorage.getItem("carteCont"); if (s !== null) c = +s; else { const v = (allCities[moi] || Object.values(allCities).flat())[0]; if (v && v.x !== "" && v.x != null) c = contOf(+v.x, +v.y); } } catch {} setCarteCont(c); return; }
   drawCarte();
   const cm = cityMap(), x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
-  const fl = hasFond() && $("cShowFond").checked;
-  $("cLegend").innerHTML = fiches.map(f => true ? `<span><i class="csw" style="border:2px solid ${pCol(f.id)}"></i>${esc(f.nom)} : ville</span><span><i class="csw" style="border:2px dashed ${pCol(f.id)}"></i>${esc(f.nom)} : réservée</span>` : `<span><i class="csw" style="background:${pCol(f.id)}"></i>${esc(f.nom)} : ville</span><span><i class="csw" style="background:${pSoft(f.id)};border:2px solid ${pCol(f.id)}"></i>${esc(f.nom)} : réservée</span>`).join("")
+  $("cLegend").innerHTML = fiches.map(f => `<span><i class="csw" style="border:2px solid ${pCol(f.id)}"></i>${esc(f.nom)} : ville</span><span><i class="csw" style="border:2px dashed ${pCol(f.id)}"></i>${esc(f.nom)} : réservée</span>`).join("")
     + Object.entries(TERR).filter(([k]) => k !== "mer").map(([, t]) => `<span><i class="csw" style="background:${t.c}"></i>${t.n}</span>`).join("") + `<span><i class="csw" style="background:var(--keep)"></i>Autre joueur</span><span><i class="csw" style="background:var(--brass);transform:rotate(45deg) scale(.8)"></i>Baron en route (couleur du joueur)</span>`
 ;
   const rs = Object.values(resa).filter(r => r.x >= x0 && r.x < x0 + 100 && r.y >= y0 && r.y < y0 + 100).sort((a, b) => ficheNom(a.fiche).localeCompare(ficheNom(b.fiche)) || a.x - b.x || a.y - b.y);
@@ -4056,11 +4053,11 @@ async function impApply(){
     const c = carteCont, lbl = "C" + String(c).padStart(2, "0");
     armDelete(btn, async () => {
       btn.disabled = true; btn.textContent = "Effacement…";
-      let nt = 0, nv = 0;
+      let nv = 0;
       try {
         if (db){
           const t = await db.collection(`carte/fond_C${c}/tuiles`).get();
-          for (const d of t.docs){ await db.doc(`carte/fond_C${c}/tuiles/${d.id}`).delete(); nt++; }
+          for (const d of t.docs){ await db.doc(`carte/fond_C${c}/tuiles/${d.id}`).delete(); }
           try { await db.doc(`carte/fond_C${c}`).delete(); } catch {}
           await db.doc(`carte/terrain_C${c}`).set({cells:{}});
           const ad = await db.doc(`carte/autres_C${c}`).get(), all = (ad.exists && ad.data().list) || [];
@@ -4396,7 +4393,6 @@ function renderAtkMap(){
   $("ma-wave").disabled = !opVagues.length;
   $("maLegend").innerHTML = fiches.map(f => `<span><i class="csw" style="background:${pCol(f.id)}"></i>${esc(f.nom)} : off / mixte</span><span><i class="csw" style="border:2px solid ${pCol(f.id)}"></i>${esc(f.nom)} : def / hub</span>`).join("")
     + maRules.filter(r => r.on !== false).map((r, i) => `<span><i class="csw" style="background:${esc(r.color)}"></i>${esc(r.name || "Règle " + (i + 1))}</span>`).join("") + `<span><i class="csw" style="background:rgba(198,40,40,.38);border:2px solid #c62828"></i>Autre joueur${maRules.length ? " (sans règle)" : ""}</span><span><i class="csw" style="background:#c62828;border-radius:50%"></i>Cible (numéro)</span><span>- - - Trajets des villes proposées</span>`;
-  const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
   $("maList").innerHTML = !curOp ? `<li class="chint" style="cursor:default">Aucune opération choisie.</li>`
     : !opCibles.length ? `<li class="chint" style="cursor:default">Aucune cible : clique une ville ennemie sur la carte.</li>`
     : opCibles.map((t, i) => { const loin = contOf(+t.x, +t.y) !== carteCont; return `<li data-x="${+t.x}" data-y="${+t.y}"><span><b>${i + 1}.</b> ${esc(t.joueur)} <span class="mono">${t.x}:${t.y}</span></span><span class="lbl">C${String(contOf(+t.x, +t.y)).padStart(2, "0")}${loin ? " · autre continent" : ""}</span></li>`; }).join("");
