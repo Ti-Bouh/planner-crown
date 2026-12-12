@@ -4649,6 +4649,15 @@ function maIcoDraw(g, it){ const {X, Y, C, col, chateau, plein, lettre} = it, im
       g.fillStyle = "#fff"; g.font = `700 ${Math.floor(r * 1.2)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lettre, X + r * 1.1, Y + r * 1.1 + 1); }
     return; }
   if (!im){ if (chateau) maCastle(g, X, Y, C, col, plein, it.donjon, lettre); else maTown(g, X, Y, C, col, lettre); return; }
+  /* une ou deux voisines : tout tient dans la case (socle, image, lettre), pas de fanion — plus aucun chevauchement */
+  if (it.voisine){ const w = C * .96, h = w * im.height / im.width, cx = X + C / 2, b = Y + C * .97;
+    g.beginPath(); g.ellipse(cx, b - C * .14, C * .46, C * .13, 0, 0, 7);
+    if (plein){ g.globalAlpha = .88; g.fillStyle = col; g.fill(); g.globalAlpha = 1; g.strokeStyle = "#fff"; g.lineWidth = Math.max(.8, C / 18); g.stroke(); }
+    else { g.strokeStyle = col; g.lineWidth = Math.max(1.6, C / 9); g.stroke(); }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(im, cx - w / 2, b - h - C * .04, w, h);
+    if (lettre && C >= 16){ const r = Math.max(4, C * .15); g.beginPath(); g.arc(X + r * 1.05, Y + r * 1.05, r, 0, 7); g.fillStyle = col; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1; g.stroke();
+      g.fillStyle = "#fff"; g.font = `700 ${Math.floor(r * 1.2)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lettre, X + r * 1.05, Y + r * 1.05 + 1); }
+    return; }
   const w = C * 1.35, h = w * im.height / im.width, cx = X + C / 2, b = Y + C * .95, lw = Math.max(1, C / 14);
   g.beginPath(); g.ellipse(cx, b - h * .12, w * .5, h * .3, 0, 0, 7);
   if (plein){ g.globalAlpha = .88; g.fillStyle = col; g.fill(); g.globalAlpha = 1; g.strokeStyle = "#fff"; g.lineWidth = lw; g.stroke(); }
@@ -4659,7 +4668,7 @@ function maIcoDraw(g, it){ const {X, Y, C, col, chateau, plein, lettre} = it, im
   if (lettre){ const r = Math.max(5, C * .2), lx = X + r * 1.05, ly = b - r * .9; g.beginPath(); g.arc(lx, ly, r, 0, 7); g.fillStyle = col; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1; g.stroke();
     g.fillStyle = "#fff"; g.font = `700 ${Math.floor(r * 1.2)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lettre, lx, ly + 1); } }
 const maIcoFlush = (g, q) => { if (!q.length) return; const C = q[0].C, occ = new Set(q.map(it => Math.round(it.X / C) + "_" + Math.round(it.Y / C)));
-  q.forEach(it => { const i = Math.round(it.X / C), j = Math.round(it.Y / C); let n = 0; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if ((dx || dy) && occ.has((i + dx) + "_" + (j + dy))) n++; it.dense = n >= 3; });
+  q.forEach(it => { const i = Math.round(it.X / C), j = Math.round(it.Y / C); let n = 0; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if ((dx || dy) && occ.has((i + dx) + "_" + (j + dy))) n++; it.dense = n >= 3; it.voisine = n >= 1 && n < 3; });
   q.sort((a, b) => a.Y - b.Y || a.X - b.X).forEach(it => maIcoDraw(g, it)); q.length = 0; };
 /* 121226 23 : ville sans château (choix A1) — petit bourg de maisons, toits à la couleur du joueur ; dessin original */
 function maTown(g, X, Y, C, col, lettre){
