@@ -722,15 +722,12 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 .vt .vtr{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vtiles.det .vt .vtr{white-space:normal}
 .vt .vxy,.vt .vts{color:var(--muted);font-size:11.5px}
-#vConts .vt.r-off{background:#f3dcd6;color:#7a2318}#vConts .vt.r-def{background:#dbe6f4;color:#1b3f78}#vConts .vt.r-mixte{background:#e8dcef;color:#56306f}#vConts .vt.r-hub{background:#f1e3bf;color:#6b4c12}
 #vConts .vt.stale{border-color:#e0a13b}
 #vConts .vt.sel{outline:2px solid #68acf8;outline-offset:1px}
 #vConts .vt:focus-visible{outline:2px solid #68acf8}
 .vt:hover{filter:brightness(.97)}
 .vown{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%}
 [data-theme="dark"] #vConts .vt{background:#243049;color:#e8dfc8}
-[data-theme="dark"] #vConts .vt.r-off{background:#4a2420;color:#f4c4ba}[data-theme="dark"] #vConts .vt.r-def{background:#1f3352;color:#c3d6f6}
-[data-theme="dark"] #vConts .vt.r-mixte{background:#3b2a4a;color:#dcc8ec}[data-theme="dark"] #vConts .vt.r-hub{background:#4a3c1a;color:#f0dca8}
 [data-theme="dark"] .vmode button[aria-selected="true"],[data-theme="dark"] .chip.on{background:#f0c674;color:#0b0f1c}
 .vempty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:4px;text-align:center}
 .vleg{margin:0;font-size:12.5px}
@@ -763,11 +760,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .pvbar{position:absolute;height:24px;border-radius:6px;border:1px solid;display:flex;align-items:center;gap:6px;padding:0 6px 0 0;font-size:12px;overflow:hidden;white-space:nowrap;min-width:6px;box-sizing:border-box}
 .pvbar i{width:10px;height:10px;border-radius:50%;margin-left:-5px;flex:none;background:currentColor}
 .pvbar span{overflow:hidden;text-overflow:ellipsis}
-.pvbar.siege{background:#e8dcef;border-color:#7a4fb0;color:#4a2a70}.pvbar.assaut{background:#f3dcd6;border-color:#b3402e;color:#7a2318}
-.pvbar.cata{background:#f3e5c4;border-color:#a8741a;color:#6b4c12}.pvbar.pvf{background:#e9e2d2;border-color:#9a8a6a;color:#5b4b33}
 .pvbar.risque{outline:2px dashed #b3402e;outline-offset:3px}.pvbar.nodep{border-style:dashed}
-[data-theme="dark"] .pvbar.siege{background:#3b2a4a;color:#dcc8ec}[data-theme="dark"] .pvbar.assaut{background:#4a2420;color:#f4c4ba}
-[data-theme="dark"] .pvbar.cata{background:#4a3c1a;color:#f0dca8}[data-theme="dark"] .pvbar.pvf{background:#2a3246;color:#c8bfa8}
 .pvalerts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pvalert{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px}
 .pvalert.ko{background:#f8e1dc;border-color:#d9a79c;color:#7a2318}
@@ -780,8 +773,6 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .pjbar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:2px 0 4px}.pjbar i{display:block;height:100%;background:#2d6a3e}.pjbar i.ko{background:#b3402e}
 .pje{all:unset;box-sizing:border-box;cursor:grab;font-size:13px;padding:4px 8px;border-radius:6px;display:block}
 .pje .mono{font-family:var(--f-mono);margin-right:4px}
-.pje.siege{background:#ece2f3;color:#4a2a70}.pje.assaut{background:#f6e0db;color:#7a2318}.pje.cata{background:#f5ead0;color:#6b4c12}.pje.pvf{background:#ebe5d8;color:#5b4b33}
-[data-theme="dark"] .pje.siege{background:#3b2a4a;color:#dcc8ec}[data-theme="dark"] .pje.assaut{background:#4a2420;color:#f4c4ba}[data-theme="dark"] .pje.cata{background:#4a3c1a;color:#f0dca8}[data-theme="dark"] .pje.pvf{background:#2a3246;color:#c8bfa8}
 .pje.pick{outline:2px solid #68acf8}
 .pjlbl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}
 .pjchips{display:flex;flex-wrap:wrap;gap:5px}
@@ -794,14 +785,6 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .pvleg{display:inline-flex;gap:6px;align-items:center}
 .pvleg .lg{font-size:12.5px;padding:3px 10px;border-radius:99px}
 .pvleg .primary{padding:5px 12px;min-height:0}
-.lg.ty-siege,#planTable .cellbtn.ty-siege{background:#e8dcef;color:#4a2a70}
-.lg.ty-assaut,#planTable .cellbtn.ty-assaut{background:#f3dcd6;color:#7a2318}
-.lg.ty-cata,#planTable .cellbtn.ty-cata{background:#f3e5c4;color:#6b4c12}
-.lg.fk,#planTable .cellbtn.fk{background:#ebe5d8;color:#5b4b33}
-[data-theme="dark"] .lg.ty-siege,[data-theme="dark"] #planTable .cellbtn.ty-siege{background:#3b2a4a;color:#dcc8ec}
-[data-theme="dark"] .lg.ty-assaut,[data-theme="dark"] #planTable .cellbtn.ty-assaut{background:#4a2420;color:#f4c4ba}
-[data-theme="dark"] .lg.ty-cata,[data-theme="dark"] #planTable .cellbtn.ty-cata{background:#4a3c1a;color:#f0dca8}
-[data-theme="dark"] .lg.fk,[data-theme="dark"] #planTable .cellbtn.fk{background:#2a3246;color:#c8bfa8}
 #planTable{display:table;padding:0;margin:0;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);width:100%}
 #planTable thead th{background:#1d2a44;color:#f1e7d0;border-right:1px solid #34476b;padding:9px 12px}
 #planTable thead th .tgtsub,#planTable thead th .mono{color:#c9bfa6}
@@ -998,6 +981,42 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .helpq{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;padding:0;min-height:0;font-size:12px;font-weight:700;background:#162233;color:#f0c674;border:none;cursor:pointer;margin-left:8px;vertical-align:middle;box-shadow:none;flex:none}
 .bands .panel>:first-child .helpq,.dgrid>.panel>:first-child .helpq,.acc-card>h2 .helpq,#planTable .helpq{background:#f0c674;color:#4c1516}
 .helpq[aria-expanded="true"]{outline:2px solid #d6a95f}
+/* finitions (12/12/26) — 1. icônes de troupe : dessins originaux (pas d'images du jeu), teinte = couleur du texte */
+.ui{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:3px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex:none}
+.ui-epee{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M14.8 1.2l-.4 3L7.6 11 5 8.4l6.8-6.8z' fill='%23000'/%3E%3Cpath d='M2.6 8.3l5.1 5.1-1.3 1.3-1.4-1.4-2.2 2.2-1.3-1.3 2.2-2.2-1.4-1.4z' fill='%23000'/%3E%3C/svg%3E")}
+.ui-arc{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 1.5c6 1 10.5 5.5 11.5 11.5' stroke='%23000' stroke-width='1.8' fill='none'/%3E%3Cpath d='M3 1.5L14.5 13M1.5 14.5L10 6' stroke='%23000' stroke-width='1.2'/%3E%3Cpath d='M11.5 3.5L13 3l-.5 1.5z' fill='%23000'/%3E%3C/svg%3E")}
+.ui-magie{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 .8l1.9 5.3 5.3 1.9-5.3 1.9L8 15.2l-1.9-5.3L.8 8l5.3-1.9z' fill='%23000'/%3E%3C/svg%3E")}
+.ui-cheval{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 14.5V7.5a4 4 0 0 1 8 0v7' stroke='%23000' stroke-width='3' fill='none'/%3E%3C/svg%3E")}
+.ui-siege{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='4' cy='12.5' r='2.2' fill='%23000'/%3E%3Ccircle cx='12' cy='12.5' r='2.2' fill='%23000'/%3E%3Cpath d='M1.5 9.5h13M6.5 9.5L13 2.5' stroke='%23000' stroke-width='1.8'/%3E%3Ccircle cx='13' cy='2.5' r='1.6' fill='%23000'/%3E%3C/svg%3E")}
+.ui-bateau{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 10h14l-2.8 4.2H3.8z' fill='%23000'/%3E%3Cpath d='M7.5 1v9' stroke='%23000' stroke-width='1.4'/%3E%3Cpath d='M8.3 2l5 6.5h-5z' fill='%23000'/%3E%3C/svg%3E")}
+.ui-oeil{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 8c2.4-4.6 11.6-4.6 14 0-2.4 4.6-11.6 4.6-14 0z' stroke='%23000' stroke-width='1.6' fill='none'/%3E%3Ccircle cx='8' cy='8' r='2.3' fill='%23000'/%3E%3C/svg%3E")}
+.ui-couronne{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 13l1-8.5 3.2 3.5L8 2.5l2.3 5.5 3.2-3.5 1 8.5z' fill='%23000'/%3E%3C/svg%3E")}
+/* 2. couleurs unifiées : une seule palette par type (off / déf / mixte / hub ; siège = mixte, assaut = off, cata = hub, fake), partout */
+:root{--off-bg:#f3dcd6;--off-fg:#7a2318;--off-bd:#b3402e;--def-bg:#dbe6f4;--def-fg:#1b3f78;--def-bd:#3a64a8;--mix-bg:#e8dcef;--mix-fg:#4a2a70;--mix-bd:#7a4fb0;--hub-bg:#f1e3bf;--hub-fg:#6b4c12;--hub-bd:#a8741a;--fk-bg:#ebe5d8;--fk-fg:#5b4b33;--fk-bd:#9a8a6a;--off:var(--off-fg);--off-soft:var(--off-bg);--def:var(--def-fg);--def-soft:var(--def-bg);--mix:var(--mix-fg);--mix-soft:var(--mix-bg);--hub:var(--hub-fg);--hub-soft:var(--hub-bg);--c-off:var(--off-bd);--c-def:var(--def-bd)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--off-bg:#4a2420;--off-fg:#f4c4ba;--off-bd:#c9604d;--def-bg:#1f3352;--def-fg:#c3d6f6;--def-bd:#5b8ad6;--mix-bg:#3b2a4a;--mix-fg:#dcc8ec;--mix-bd:#a07ad0;--hub-bg:#4a3c1a;--hub-fg:#f0dca8;--hub-bd:#d0a040;--fk-bg:#2a3246;--fk-fg:#c8bfa8;--fk-bd:#7a7a8a;--off:var(--off-fg);--off-soft:var(--off-bg);--def:var(--def-fg);--def-soft:var(--def-bg);--mix:var(--mix-fg);--mix-soft:var(--mix-bg);--hub:var(--hub-fg);--hub-soft:var(--hub-bg);--c-off:var(--off-bd);--c-def:var(--def-bd)}}
+:root[data-theme="dark"]{--off-bg:#4a2420;--off-fg:#f4c4ba;--off-bd:#c9604d;--def-bg:#1f3352;--def-fg:#c3d6f6;--def-bd:#5b8ad6;--mix-bg:#3b2a4a;--mix-fg:#dcc8ec;--mix-bd:#a07ad0;--hub-bg:#4a3c1a;--hub-fg:#f0dca8;--hub-bd:#d0a040;--fk-bg:#2a3246;--fk-fg:#c8bfa8;--fk-bd:#7a7a8a;--off:var(--off-fg);--off-soft:var(--off-bg);--def:var(--def-fg);--def-soft:var(--def-bg);--mix:var(--mix-fg);--mix-soft:var(--mix-bg);--hub:var(--hub-fg);--hub-soft:var(--hub-bg);--c-off:var(--off-bd);--c-def:var(--def-bd)}
+#vConts .vt.r-off,.pje.assaut,.lg.ty-assaut,#planTable .cellbtn.ty-assaut,.pvbar.assaut{background:var(--off-bg);color:var(--off-fg)}
+#vConts .vt.r-def{background:var(--def-bg);color:var(--def-fg)}
+#vConts .vt.r-mixte,.pje.siege,.lg.ty-siege,#planTable .cellbtn.ty-siege,.pvbar.siege{background:var(--mix-bg);color:var(--mix-fg)}
+#vConts .vt.r-hub,.pje.cata,.lg.ty-cata,#planTable .cellbtn.ty-cata,.pvbar.cata{background:var(--hub-bg);color:var(--hub-fg)}
+.pje.pvf,.lg.fk,#planTable .cellbtn.fk,.pvbar.pvf{background:var(--fk-bg);color:var(--fk-fg)}
+.pvbar.assaut{border-color:var(--off-bd)}.pvbar.siege{border-color:var(--mix-bd)}.pvbar.cata{border-color:var(--hub-bd)}.pvbar.pvf{border-color:var(--fk-bd)}
+/* 3. en-têtes de tableau fixes partout : sous la barre du haut, ou en haut du cadre qui défile */
+:where(.panel,.vside,.alside,.fpd,.dlgbody) thead th{position:sticky;top:var(--navh,0px);z-index:2;background:var(--panel)}
+:where(.scroll,.planscroll,.atkscroll,.cltab,.altabw,.alcw,.vside,.alside,.fpd,.cside) thead th{top:0}
+.scroll{max-height:calc(100vh - var(--navh,0px) - 32px);overflow:auto}
+/* 4. pages vides : un encart clair qui dit quoi faire */
+.empty{padding:22px 16px !important;text-align:center;color:var(--muted);background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(120,90,40,.045) 10px 20px);border:1px dashed var(--line);border-radius:12px;line-height:1.55}
+td.empty{border-radius:0;white-space:normal}p.empty{margin:8px 0}.empty b{color:var(--ink)}
+.empty::before{content:"";display:block;width:26px;height:26px;margin:0 auto 6px;background:var(--line);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h11a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V5h2v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H5z' fill='%23000'/%3E%3Cpath d='M8 9h7M8 12.5h7M8 16h4' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h11a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V5h2v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H5z' fill='%23000'/%3E%3Cpath d='M8 9h7M8 12.5h7M8 16h4' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+/* 5. glisser-déposer : même repère partout pendant le glisser, et un éclair là où ça atterrit */
+.dropok,.encol.over,.pjc.over,.cdrop.over,#rvDrop.over,.drop.over{outline:2px dashed var(--gold,#f0c674);outline-offset:-2px;background-color:rgba(240,198,116,.2) !important}
+@keyframes landed{0%{box-shadow:0 0 0 3px rgba(63,117,118,.95);background-color:rgba(63,117,118,.28)}100%{box-shadow:0 0 0 0 rgba(63,117,118,0)}}
+.landed{animation:landed 1.4s ease-out}
+@media (prefers-reduced-motion:reduce){.landed{animation:none;outline:2px solid var(--teal)}}
+/* 6. nombres : chiffres de même largeur, colonnes de nombres à droite */
+table,.kpi,.kpis,.mono,.vsum,.vts,.vtr,.n,.acc-grid{font-variant-numeric:tabular-nums}
+th.num,td.num{text-align:right;white-space:nowrap}
 </style>
 
 <div class="navbar">
@@ -1191,7 +1210,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
     <div class="scroll">
       <table class="reg">
         <thead><tr>
-          <th>Ville</th><th>Coordonnées</th><th>Rôle</th><th>Troupes</th><th>TS</th>
+          <th>Ville</th><th>Coordonnées</th><th>Rôle</th><th>Troupes</th><th class="num">TS</th>
           <th>Hub</th><th></th>
         </tr></thead>
         <tbody id="regBody"></tbody>
@@ -1978,11 +1997,11 @@ function render(){
   const parts = k => [{l:"Off",v:k.off,c:"--off"},{l:"Def",v:k.def,c:"--def"},{l:"Mixte",v:k.mixte,c:"--mix"},{l:"Hub",v:k.hub,c:"--brass"}];
   bar($("barCities"), parts(roles)); bar($("barTs"), [{l:"Off",v:cls.off,c:"--off"},{l:"Def",v:cls.def,c:"--def"},{l:"Utilitaire",v:cls.neu,c:"--keep"}]);
   const tsTot = cls.off+cls.def+cls.neu;
-  $("tsTotal").textContent = tsTot ? "· total " + tsTot.toLocaleString("fr-FR") : "";
+  $("tsTotal").textContent = tsTot ? "· total " + fmt(tsTot) : "";
   const pct = v => tsTot ? Math.round(v/tsTot*100) + " %" : "0 %";
   $("legendTs").innerHTML = [["Off","--off",cls.off],["Def","--def",cls.def],["Utilitaire","--keep",cls.neu]]
-    .map(([l,c,v]) => `<span><i class="dot" style="background:var(${c})"></i>${l} ${v.toLocaleString("fr-FR")} TS (${pct(v)})</span>`).join("")
-    + (unitsTot ? `<span>Troupes en ville : ${Math.round(unitsHome/unitsTot*100)} % (${unitsHome.toLocaleString("fr-FR")} / ${unitsTot.toLocaleString("fr-FR")} unités)</span>` : "");
+    .map(([l,c,v]) => `<span><i class="dot" style="background:var(${c})"></i>${l} ${fmt(v)} TS (${pct(v)})</span>`).join("")
+    + (unitsTot ? `<span>Troupes en ville : ${Math.round(unitsHome/unitsTot*100)} % (${fmt(unitsHome)} / ${fmt(unitsTot)} unités)</span>` : "");
 
 
   const conts = [...new Set(L.map(c => continentOf(c.x,c.y)).filter(v => v!==null))].sort((a,b)=>a-b);
@@ -2010,16 +2029,16 @@ function render(){
     const r = effRole(c), cont = continentOf(c.x,c.y);
     const troops = (c.units
       ? Object.entries(c.units).filter(([,u]) => +u.total>0).sort((a,b)=>b[1].total-a[1].total)
-          .map(([t,u]) => `<span class="t ${TROOP_CLASS[t]||"neu"}" title="${(+u.home).toLocaleString("fr-FR")} en ville / ${(+u.total).toLocaleString("fr-FR")} au total">${esc(t)} ${(+u.total).toLocaleString("fr-FR")}</span>`).join("")
-      : (c.troops||[]).map(t => `<span class="t ${TROOP_CLASS[t]||"neu"}">${esc(t)}</span>`).join("")) || `<span class="t neu">aucune</span>`;
+          .map(([t,u]) => tChip(t, `${esc(t)} ${fmt(+u.total || 0)}`, `${fmt(+u.home || 0)} en ville / ${fmt(+u.total || 0)} au total`)).join("")
+      : (c.troops||[]).map(t => tChip(t)).join("")) || `<span class="t neu">aucune</span>`;
     const hub = c.hubId && byId[c._fid + "/" + c.hubId] ? esc(byId[c._fid + "/" + c.hubId].name) : `<span style="color:var(--muted)">—</span>`;
     const F = `data-fid="${esc(c._fid)}"`;
     return `<tr class="c-${r}${editingId === c.id && c._fid === currentFiche ? " editing" : ""}">
-      <td><div class="namecell"><b>${esc(c.name)}</b>${isAll() ? `<span class="owner" style="color:${pCol(c._fid)};background:${pSoft(c._fid)}">${esc(ficheNom(c._fid))}</span>` : ""}<button class="milieu m-${milieuOf(c)}" data-milieu="${esc(c.id)}" ${F} aria-label="Type de ville : ${milieuOf(c)==="mer"?"maritime":"terrestre"}, cliquer pour changer">${milieuOf(c)==="mer"?"⚓ Maritime":"⛰ Terrestre"}</button><button class="milieu ${c.castle ? "k-oui" : "k-non"}" data-castle="${esc(c.id)}" ${F} aria-label="${c.castle ? "Château" : "Pas de château"}, cliquer pour changer">${c.castle ? "♜ Château" : "♜ Sans château"}</button></div>${c.reference ? `<div class="refnote">${esc(c.reference)}${c.score ? " · score " + (+c.score).toLocaleString("fr-FR") : ""}${c.wall!=null ? " · mur " + c.wall : ""}</div>` : ""}</td>
+      <td><div class="namecell"><b>${esc(c.name)}</b>${isAll() ? `<span class="owner" style="color:${pCol(c._fid)};background:${pSoft(c._fid)}">${esc(ficheNom(c._fid))}</span>` : ""}<button class="milieu m-${milieuOf(c)}" data-milieu="${esc(c.id)}" ${F} aria-label="Type de ville : ${milieuOf(c)==="mer"?"maritime":"terrestre"}, cliquer pour changer">${milieuOf(c)==="mer"?"⚓ Maritime":"⛰ Terrestre"}</button><button class="milieu ${c.castle ? "k-oui" : "k-non"}" data-castle="${esc(c.id)}" ${F} aria-label="${c.castle ? "Château" : "Pas de château"}, cliquer pour changer">${c.castle ? "♜ Château" : "♜ Sans château"}</button></div>${c.reference ? `<div class="refnote">${esc(c.reference)}${c.score ? " · score " + fmt(+c.score) : ""}${c.wall!=null ? " · mur " + c.wall : ""}</div>` : ""}</td>
       <td class="mono"><span class="cont">C${String(cont).padStart(2,"0")}</span>${c.x}:${c.y}</td>
       <td><span class="pill p-${r}">${ROLE_LABEL[r]}${c.role==="auto"||!c.role ? "" : ""}</span></td>
       <td><div class="troops">${troops}</div></td>
-      <td class="mono">${cityTs(c).toLocaleString("fr-FR")}</td>
+      <td class="mono num">${fmt(cityTs(c))}</td>
       <td style="white-space:nowrap">${hub}</td>
       <td style="white-space:nowrap"><button class="link" data-edit="${esc(c.id)}" ${F}>Modifier</button></td>
     </tr>`;
@@ -2098,6 +2117,9 @@ let roleTab = "", viewAll = false;
 try { roleTab = localStorage.getItem("roleTab") || ""; viewAll = localStorage.getItem("villesTous") === "1"; } catch {}
 $("roleTabs").addEventListener("click", e => { const b = e.target.closest("[data-role]"); if (!b) return; roleTab = b.dataset.role; try { localStorage.setItem("roleTab", roleTab); } catch {} render(); });
 function setStatus(t, undo){ $("status").textContent = t; toast(t, undo); }
+/* finitions : éclair sur l'élément déposé (cherché ~1,5 s, le temps que le tableau se redessine) */
+function landFx(sel){ const t0 = Date.now(); let last = null; (function f(){ const el = document.querySelector(sel); if (el && el !== last){ last = el; el.classList.remove("landed"); void el.offsetWidth; el.classList.add("landed"); } if (Date.now() - t0 < 1500) setTimeout(f, 120); })(); }
+{ const nb = document.querySelector(".navbar"); if (nb && window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty("--navh", nb.offsetHeight + "px")).observe(nb); }
 /* notification visible pour les actions : vert = fait, orange = à compléter, rouge = échec (reste affichée) */
 const TOAST_QUIET = /^(Chargement|Connexion au registre…|Enregistré automatiquement|Import : \d+\/)|enregistré automatiquement$|^\d+ villes?\b/;
 const TOAST_ERR = /impossible|non enregistr|non créée|perdue|indisponible|incomplet|refusée|en échec/i;
@@ -2380,6 +2402,9 @@ function statsOf(list){
   return st;
 }
 const fmt = n => Math.round(n).toLocaleString("fr-FR");
+/* finitions (12/12/26) : un seul format compact pour tout le site — 5 432 · 12 k · 1,5 M · 2,1 Md (espace insécable fine) */
+const nC = n => { if (n == null || n === "" || isNaN(n)) return "—"; n = +n; const a = Math.abs(n), d = (x, u) => (Math.round(x * 10) / 10).toLocaleString("fr-FR") + "\u202f" + u;
+  return a >= 9.9995e8 ? d(n / 1e9, "Md") : a >= 9.995e5 ? d(n / 1e6, "M") : a >= 1e4 ? Math.round(n / 1e3).toLocaleString("fr-FR") + "\u202fk" : fmt(n); };
 const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
 function gapTo(st, t){
   const T = st.tsOff + st.tsDef; if (!T) return null;
@@ -2479,7 +2504,7 @@ const UNIT_ALIAS = {cava:"Horseman", mage:"Sorcerer", druide:"Druid", druid:"Dru
 const UNIT_COMBO = {"Ram+Scorpion":["Ram","Scorpion"]};
 const UNIT_TEXT = {"Ram+Scorpion":"Ram + Scorpion (cata)"};
 /* types de troupes d'une ville, du plus gros au plus petit : « 120k Vanquisher · 3k Ram » */
-const kTxt = n => n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace(".", ",") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n >= 1e3 ? (Math.round(n / 100) / 10).toString().replace(".", ",") + "k" : String(n);
+const kTxt = nC;
 /* types de troupes seuls, sans les nombres : « Vanquisher · Ram · Scorpion · Senator » */
 function troopTypes(c){ if (!c) return ""; const l = c.units ? Object.entries(c.units).filter(([t, u]) => t !== "Guard" && (+((u || {}).total) || 0) > 0).sort((a, b) => (t => t === "Senator")(a[0]) - (t => t === "Senator")(b[0]) || (+b[1].total) - (+a[1].total)).map(([t]) => t) : (c.troops || []).filter(t => t !== "Guard");
   return l.length ? l.join(" · ") : (c.units ? "aucune troupe" : "troupes inconnues"); }
@@ -2492,7 +2517,11 @@ function troopTxt(c, max = 3){
 const unitParts = g => UNIT_COMBO[g] || [g];
 const unitCount = (city, g) => unitParts(g).reduce((n, t) => n + (+((city.units||{})[t]||{}).total||0), 0);
 function unitGame(u){ if (!u) return ""; if (TROOP_CLASS[u] || UNIT_COMBO[u]) return u; return UNIT_ALIAS[String(u).toLowerCase()] || ""; }
-function unitLabel(u){ if (!u) return "—"; const g = unitGame(u); return g ? esc(UNIT_TEXT[g]||g) : `${esc(u)}<span class="unk" title="Unité à préciser : choisis le nom du jeu dans « modifier »">?</span>`; }
+const UICON = {Vanquisher:"epee", Guard:"epee", Triari:"epee", Ranger:"arc", Sorcerer:"magie", Druid:"magie", Priestess:"magie", Horseman:"cheval", Arbalist:"cheval", Praetor:"cheval",
+  Ram:"siege", Scorpion:"siege", Ballista:"siege", "Ram+Scorpion":"siege", Warship:"bateau", Galley:"bateau", Stinger:"bateau", Scout:"oeil", Senator:"couronne"};
+function uIco(t){ const k = UICON[t] || UICON[unitGame(t)]; return k ? `<i class="ui ui-${k}" aria-hidden="true"></i>` : ""; }
+function tChip(t, txt, title){ return `<span class="t ${TROOP_CLASS[t] || "neu"}"${title ? ` title="${title}"` : ""}>${uIco(t)}${txt == null ? esc(t) : txt}</span>`; }
+function unitLabel(u){ if (!u) return "—"; const g = unitGame(u); return g ? uIco(g) + esc(UNIT_TEXT[g]||g) : `${esc(u)}<span class="unk" title="Unité à préciser : choisis le nom du jeu dans « modifier »">?</span>`; }
 function fillUnitSelect(cur){
   const known = !cur || unitGame(cur);
   $("w-unite").innerHTML = `<option value="">—</option>` + (known ? "" : `<option value="${esc(cur)}">${esc(cur)} (à préciser)</option>`)
@@ -2590,7 +2619,7 @@ function renderTiles(st){
   const ft = tileFocus && opCibles.find(c => c.id === tileFocus);
   if (ft) list.sort((p, q) => (hasXY(p.x) ? dist(p.x, ft) : 1e6) - (hasXY(q.x) ? dist(q.x, ft) : 1e6));
   const html = (ft ? `<p class="chint" style="margin:0 0 2px">Triés par distance à <b>${esc(ft.joueur)}</b> ${ft.x}:${ft.y}</p>` : "") + (list.length ? list.map(({f, x}) => { const n = st.used[f.id + "/" + x.id] || 0, dd = ft && hasXY(x) ? dist(x, ft) : null;
-    return `<div class="tile${n ? " used" : ""}" draggable="true" data-tile="${esc(f.id)}|${esc(x.id)}" style="--tc:${pCol(f.id)}" title="${esc(x.name)} · ${esc(troopTxt(x, 6))}"><b>${esc(f.nom)}</b> <span class="tt">${hasXY(x) ? x.x + ":" + x.y : esc(x.name)}</span><br><span>${esc(troopTypes(x))}</span>${dd != null ? `<br><span class="tt">${dd.toFixed(1)} cases</span>` : ""}${n ? `<br><span class="tu">déjà ${n}×</span>` : ""}</div>`; }).join("")
+    return `<div class="tile${n ? " used" : ""}" draggable="true" data-tile="${esc(f.id)}|${esc(x.id)}" style="--tc:${pCol(f.id)}" title="${esc(x.name)} · ${esc(troopTxt(x, 6))}"><b>${esc(f.nom)}</b> <span class="tt">${hasXY(x) ? x.x + ":" + x.y : esc(x.name)}</span><br><span>${troopTypes(x).split(" · ").map(t => uIco(t) + esc(t)).join(" · ")}</span>${dd != null ? `<br><span class="tt">${dd.toFixed(1)} cases</span>` : ""}${n ? `<br><span class="tu">déjà ${n}×</span>` : ""}</div>`; }).join("")
     : `<p class="chint" style="margin:0">Aucun château ne correspond aux filtres.</p>`);
   if (box.dataset.h !== html){ box.innerHTML = html; box.dataset.h = html; }
   $("tl-count").textContent = list.length ? `${list.length} château${list.length > 1 ? "x" : ""}` : "";
@@ -2604,7 +2633,7 @@ async function dropTile(cell, ref){
   try { await db.doc(opPath("affectations", k)).set({cibleId:cid, vagueId:vid, fiche:fid, villeId, heure:"", statut:"prevu", fake, note:"", sen, senN:"", senH:"", maj:new Date().toISOString()});
     const f = atkFeas(city, c, g, normT(v.heure));
     const opAt = curOp;
-    setStatus(`${ficheNom(fid)} (${city.name}) → ${c.joueur} ${c.x}:${c.y}, ${VT_LABEL[v.type] || ""} ${hhmm(v.heure)}${fake ? " · FAKE" : ""}` + (ok ? "" : ` · attention : ce château n'a pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g}`) + (f.ok === false ? " · TROP TARD pour cette heure" : ""), () => db.doc(`operations/${opAt}/affectations/${k}`).delete()); }
+    setStatus(`${ficheNom(fid)} (${city.name}) → ${c.joueur} ${c.x}:${c.y}, ${VT_LABEL[v.type] || ""} ${hhmm(v.heure)}${fake ? " · FAKE" : ""}` + (ok ? "" : ` · attention : ce château n'a pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g}`) + (f.ok === false ? " · TROP TARD pour cette heure" : ""), () => db.doc(`operations/${opAt}/affectations/${k}`).delete()); landFx(`[data-drop="${CSS.escape(cell)}"]`); }
   catch(err){ setStatus("Non attribué : " + (err.message || err.code)); }
 }
 document.addEventListener("dragstart", e => { if (!e.target.closest) return;
@@ -2626,7 +2655,7 @@ async function moveAff(fromId, cell){
   try { await db.doc(opPath("affectations", k)).set({...rest, cibleId:cid, vagueId:vid, heure:"", senH:"", maj:new Date().toISOString()});
     await db.doc(opPath("affectations", fromId)).delete();
     if (openCell === fromId) openCell = null;
-    const opAt = curOp, old = {...rest};
+    const opAt = curOp, old = {...rest}; landFx(`[data-drop="${CSS.escape(cell)}"]`);
     setStatus(`Déplacé : ${ficheNom(a.fiche)} → ${c ? c.joueur + " " + c.x + ":" + c.y : "?"}, ${v ? (VT_LABEL[v.type] || "") + " " + hhmm(v.heure) : ""}.`,
       async () => { await db.doc(`operations/${opAt}/affectations/${fromId}`).set(old); await db.doc(`operations/${opAt}/affectations/${k}`).delete(); }); }
   catch(err){ setStatus("Déplacement non enregistré : " + (err.message || err.code)); }
@@ -5576,7 +5605,7 @@ const clNow = () => Math.floor(Date.now() / 1000);
 const clId = (w, c, sc, n) => encodeURIComponent([w, c, sc, n].join("~"));
 const clContTxt = c => c === "all" ? "Tous les continents" : "C" + c;
 const clLbl = (sc, k) => CL_MET[sc + ":" + k] || ((cl.meta.labels || {})[k]) || k;
-const clCompact = n => { const a = Math.abs(n); return a >= 1e9 ? (n / 1e9).toFixed(1).replace(".", ",") + " Md" : a >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " M" : a >= 1e4 ? Math.round(n / 1e3) + " k" : fmt(n); };
+const clCompact = nC;
 const clPct = p => (p > 0 ? "+" : "") + p.toFixed(1).replace(".", ",") + " %";
 function clValAt(pts, t){ let v; for (const p of pts){ if (p[0] <= t) v = p[1]; else break; } return v; }
 
@@ -5968,7 +5997,7 @@ function renderAlSide(){
   const box = $("alSide"), f = fiches.find(x => x.id === alSel && x.membre);
   if (!f){ box.hidden = true; box.innerHTML = ""; return; }
   const {vs, st, alerts} = alInfo(f);
-  const tr = c => cityTroops(c).map(t => `${esc(t)} ${fmt(+(c.units && c.units[t] && c.units[t].total) || 0)}`).join(", ") || "—";
+  const tr = c => cityTroops(c).map(t => `${uIco(t)}${esc(t)} ${fmt(+(c.units && c.units[t] && c.units[t].total) || 0)}`).join(", ") || "—";
   box.hidden = false;
   box.innerHTML = `<div class="alsh"><b>${esc(f.nom)}</b><small>membre ajouté${f.creeLe ? " le " + new Date(f.creeLe).toLocaleDateString("fr-FR") : ""}</small><button type="button" class="alx" data-alact="close" aria-label="Fermer">×</button></div>
     <div class="alkpi"><div><b>${vs.length}</b><span>châteaux</span></div><div><b class="off">${alTs(st.tsOff)}</b><span>TS off</span></div><div><b class="def">${alTs(st.tsDef)}</b><span>TS déf</span></div></div>
@@ -6075,7 +6104,7 @@ try { vMode = localStorage.getItem("villesMode") || "compact"; vOpenMap = JSON.p
 const vKey = c => c._fid + "/" + c.id;
 const V_ABR = {Vanquisher:"Vanq", Scorpion:"Scorp", Horseman:"Horse", Arbalist:"Arba", Praetor:"Praet", Sorcerer:"Sorc", Senator:"Séna", Ballista:"Balli", Priestess:"Prêt", Warship:"Warsh", Stinger:"Sting"};
 const vAbr = t => V_ABR[t] || (t.length > 7 ? t.slice(0, 6) : t);   /* noms courts dans les vignettes compactes ; nom complet dans la bulle et la fiche */
-const vQty = n => n >= 1e6 ? (n / 1e6).toLocaleString("fr-FR", {maximumFractionDigits:1}) + " M" : n >= 1e3 ? Math.round(n / 1e3) + " k" : String(n);
+const vQty = nC;
 function vMain(c){ if (c.units){ const e = Object.entries(c.units).filter(([, u]) => +u.total > 0).sort((a, b) => b[1].total - a[1].total)[0]; if (e) return [e[0], +e[1].total]; }
   const t = (c.troops || [])[0]; return t ? [t, 0] : null; }
 function vStale(c){
@@ -6114,8 +6143,8 @@ function renderVilles(){
       const r = effRole(c), m = vMain(c), st = vStale(c);
       const own = isAll() ? `<i class="vown" style="background:${pCol(c._fid)}" title="${esc(ficheNom(c._fid))}"></i>` : "";
       const det = vMode === "detail"
-        ? `<span class="vxy mono">${c.x}:${c.y}</span><span class="vtr">${(c.units ? Object.entries(c.units).filter(([, u]) => +u.total > 0).sort((a, b) => b[1].total - a[1].total).map(([t, u]) => `${esc(t)} ${vQty(+u.total)}`) : (c.troops || []).map(esc)).join(" · ") || "aucune troupe"}</span><span class="vts">${ROLE_LABEL[r]} · ${vQty(cityTs(c))} TS</span>`
-        : `<span class="vtr">${m ? `${esc(vAbr(m[0]))}${m[1] ? " " + vQty(m[1]) : ""}` : "à saisir"}</span>`;
+        ? `<span class="vxy mono">${c.x}:${c.y}</span><span class="vtr">${(c.units ? Object.entries(c.units).filter(([, u]) => +u.total > 0).sort((a, b) => b[1].total - a[1].total).map(([t, u]) => `${uIco(t)}${esc(t)} ${vQty(+u.total)}`) : (c.troops || []).map(t => uIco(t) + esc(t))).join(" · ") || "aucune troupe"}</span><span class="vts">${ROLE_LABEL[r]} · ${vQty(cityTs(c))} TS</span>`
+        : `<span class="vtr">${m ? `${uIco(m[0])}${esc(vAbr(m[0]))}${m[1] ? " " + vQty(m[1]) : ""}` : "à saisir"}</span>`;
       return `<button type="button" class="vt r-${r}${st ? " stale" : ""}${vSel === vKey(c) ? " sel" : ""}" data-vcity="${esc(vKey(c))}" title="${esc(c.name)} · ${c.x}:${c.y}${st ? " · troupes à mettre à jour" : ""}">${own}<b>${esc(c.name)}</b>${det}</button>`;
     }).join("");
     return `<section class="vcont${open ? " open" : ""}"><button type="button" class="vch" data-vfold="${key}" aria-expanded="${open}"><span class="vchev">${open ? "▾" : "▸"}</span><b>${n == null ? "Sans coordonnées" : c2(n)}</b>`
@@ -6136,7 +6165,7 @@ function renderVSide(L){
   box.innerHTML = `<div class="alsh"><b>${esc(c.name)}</b><small>${esc(ficheNom(c._fid))} · ${c.x}:${c.y} · ${continentOf(c.x, c.y) == null ? "" : c2(continentOf(c.x, c.y))}</small><button type="button" class="alx" data-vside="close" aria-label="Fermer">×</button></div>
     <div class="alkpi"><div><b>${ROLE_LABEL[r]}</b><span>rôle</span></div><div><b>${vQty(cityTs(c))}</b><span>TS</span></div><div><b>${milieuOf(c) === "mer" ? "Mer" : "Terre"}</b><span>milieu</span></div></div>
     ${vStale(c) ? `<p class="alwarn">⚠ troupes à mettre à jour</p>` : ""}
-    <table class="altab"><thead><tr><th>Troupe</th><th class="num">En ville</th><th class="num">Total</th></tr></thead><tbody>${tr.length ? tr.map(([t, u]) => `<tr><td><span class="t ${TROOP_CLASS[t] || "neu"}">${esc(t)}</span></td><td class="num">${fmt(+u.home || 0)}</td><td class="num">${fmt(+u.total || 0)}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">${(c.troops || []).length ? "Types connus : " + c.troops.map(esc).join(", ") + " (sans quantités)" : "Aucune troupe enregistrée."}</td></tr>`}</tbody></table>
+    <table class="altab"><thead><tr><th>Troupe</th><th class="num">En ville</th><th class="num">Total</th></tr></thead><tbody>${tr.length ? tr.map(([t, u]) => `<tr><td>${tChip(t)}</td><td class="num">${fmt(+u.home || 0)}</td><td class="num">${fmt(+u.total || 0)}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">${(c.troops || []).length ? "Types connus : " + c.troops.map(esc).join(", ") + " (sans quantités)" : "Aucune troupe enregistrée."}</td></tr>`}</tbody></table>
     <p class="note" style="margin:0">Hub : ${hub ? esc(hub.name) : "—"}${c.wall ? ` · muraille niv. ${esc(c.wall)}` : ""}</p>
     <div class="alacts"><button type="button" class="primary" data-vside="edit">Modifier la ville</button></div>`;
 }
@@ -6240,7 +6269,7 @@ function renderJoueurs(st){
     return `<div class="pjcard" data-pjf="${esc(f.id)}"><div class="pjh"><span class="pjav" style="background:${pSoft(f.id)};color:${pCol(f.id)}">${esc(ini)}</span><b>${esc(f.nom)}</b>${f.membre ? `<small>membre</small>` : ""}<span class="pjn${lourd ? " ko" : ""}">${env.length} envoi${env.length > 1 ? "s" : ""}</span></div>`
       + `<div class="pjbar"><i class="${lourd ? "ko" : ""}" style="width:${Math.round(env.length / max * 100)}%"></i></div>`
       + env.map(r => `<button type="button" class="pje ${r.a.fake ? "pvf" : PV_COL[r.v.type] || "assaut"}${pvPick === r.a.id ? " pick" : ""}" draggable="true" data-pvaff="${esc(r.a.id)}" title="Départ ${hm5(r.dep)} · arrivée ${hm5(r.arr)} · depuis ${r.city ? esc(r.city.name) : "?"}"><span class="mono">${hm5(r.dep || r.arr)}</span> ${esc(r.c.joueur)} · ${r.a.fake ? "fake" : (VT_LABEL[r.v.type] || "").toLowerCase()}</button>`).join("")
-      + (libres.length ? `<div class="pjlbl">Villes off libres</div><div class="pjchips">${libres.slice(0, 10).map(c => { const m = vMain(c); return `<button type="button" class="pjc" data-pvcity="${esc(f.id)}|${esc(c.id)}" title="${esc(c.name)} ${hasXY(c) ? c.x + ":" + c.y : ""}">${esc(c.name)}${m ? " · " + esc(vAbr(m[0])) : ""}</button>`; }).join("")}${libres.length > 10 ? `<span class="pjmore">+ ${libres.length - 10}</span>` : ""}</div>` : `<div class="pjlbl">Aucune ville off libre</div>`)
+      + (libres.length ? `<div class="pjlbl">Villes off libres</div><div class="pjchips">${libres.slice(0, 10).map(c => { const m = vMain(c); return `<button type="button" class="pjc" data-pvcity="${esc(f.id)}|${esc(c.id)}" title="${esc(c.name)} ${hasXY(c) ? c.x + ":" + c.y : ""}">${esc(c.name)}${m ? " · " + uIco(m[0]) + esc(vAbr(m[0])) : ""}</button>`; }).join("")}${libres.length > 10 ? `<span class="pjmore">+ ${libres.length - 10}</span>` : ""}</div>` : `<div class="pjlbl">Aucune ville off libre</div>`)
       + conseil + `</div>`; }).join("") + `</div>`;
 }
 async function pvReassign(affId, ref){
@@ -6248,7 +6277,7 @@ async function pvReassign(affId, ref){
   if (a.fiche === fid && a.villeId === villeId) return;
   const city = cityByRef(fid, villeId), old = {fiche:a.fiche, villeId:a.villeId, statut:a.statut || "prevu"}, opAt = curOp;
   try { await db.doc(opPath("affectations", affId)).update({fiche:fid, villeId, statut:"prevu", maj:new Date().toISOString()});
-    pvPick = ""; setStatus(`Envoi confié à ${ficheNom(fid)} (${city ? city.name : "?"}) au lieu de ${ficheNom(old.fiche)}.`, () => db.doc(`operations/${opAt}/affectations/${affId}`).update(old)); }
+    pvPick = ""; landFx(`[data-pvaff="${CSS.escape(affId)}"]`); setStatus(`Envoi confié à ${ficheNom(fid)} (${city ? city.name : "?"}) au lieu de ${ficheNom(old.fiche)}.`, () => db.doc(`operations/${opAt}/affectations/${affId}`).update(old)); }
   catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); }
 }
 document.addEventListener("click", e => {
@@ -6364,7 +6393,7 @@ const enLast = (r, k) => { const p = accSerie(r && r.s && r.s[k]); return p.leng
 function enEvo(r, k, h){ const p = accSerie(r && r.s && r.s[k]); if (p.length < 2) return null; const last = p[p.length - 1], base = [...p].reverse().find(x => x[0] <= last[0] - h * 3600) || p[0];
   return base[1] ? {pct:(last[1] - base[1]) / base[1] * 100, d:last[1] - base[1], h:Math.round((last[0] - base[0]) / 3600)} : null; }
 const enPctTxt = (e, lbl) => !e ? "" : Math.abs(e.pct) < 0.5 ? `${lbl} stable` : `${lbl} ${e.pct > 0 ? "+" : "−"}${Math.abs(e.pct).toLocaleString("fr-FR", {maximumFractionDigits:1})} % sur ${e.h >= 30 ? Math.round(e.h / 24) + " j" : e.h + " h"}`;
-const enM = n => n == null ? "—" : n >= 1e6 ? (n / 1e6).toLocaleString("fr-FR", {maximumFractionDigits:1}) + " M" : n >= 1e3 ? Math.round(n / 1e3) + " k" : String(n);
+const enM = nC;
 function enSpark(r, k, col){ const p = accSerie(r && r.s && r.s[k]); if (p.length < 2) return `<div class="ensp vide">un seul relevé</div>`;
   const t0 = p[0][0], t1 = p[p.length - 1][0] || t0 + 1, lo = Math.min(...p.map(x => x[1])), hi = Math.max(...p.map(x => x[1])) || 1, W = 300, H = 46;
   const pts = p.map(([t, v]) => `${((t - t0) / ((t1 - t0) || 1) * W).toFixed(1)},${(H - 4 - (hi === lo ? 0.5 : (v - lo) / (hi - lo)) * (H - 8)).toFixed(1)}`).join(" ");
@@ -6410,7 +6439,7 @@ function renderEnJoueur(c){
   const box = $("enJoueur"), names = enPlayers();
   const head = `<div class="enq"><span aria-hidden="true">🔍</span><input id="enjq" list="enjlist" placeholder="Chercher un joueur ennemi" value="${esc(enJ)}" autocomplete="off"><datalist id="enjlist">${names.slice(0, 2000).map(n => `<option value="${esc(n)}">`).join("")}</datalist></div>`;
   if (!enJ){ box.innerHTML = head + `<p class="note">Tape un nom : tout ce que le planner sait sur ce joueur s'affiche (classements et villes vues dans les rapports).</p>`; return; }
-  const w = enWorld(), mine = enIntel().filter(x => (x.player || "").toLowerCase() === enJ.toLowerCase());
+  const mine = enIntel().filter(x => (x.player || "").toLowerCase() === enJ.toLowerCase());
   const rc = enRec("p", enJ, c === "all" ? "all" : c) || enRec("p", enJ, "all"), ra = enRec("p", enJ, "all") || rc;
   const al = (rc && rc.al) || (mine[0] && mine[0].alliance) || "";
   const last = mine.reduce((m, x) => [x.defDate, x.atkDate].reduce((y, d) => d && d > y ? d : y, m), "");
@@ -6474,7 +6503,9 @@ document.addEventListener("keydown", e => { if (e.target.id === "enjq" && e.key 
 document.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest("[data-ensn]"); if (!c) return; e.dataTransfer.setData("text/ensn", c.dataset.ensn); });
 document.addEventListener("dragover", e => { const c = e.target.closest && e.target.closest("[data-encol]"); if (c && [...e.dataTransfer.types].includes("text/ensn")){ e.preventDefault(); c.classList.add("over"); } });
 document.addEventListener("dragleave", e => { const c = e.target.closest && e.target.closest("[data-encol]"); if (c && !c.contains(e.relatedTarget)) c.classList.remove("over"); });
-document.addEventListener("drop", e => { const c = e.target.closest && e.target.closest("[data-encol]"); if (!c) return; const n = e.dataTransfer.getData("text/ensn"); if (!n) return; e.preventDefault(); c.classList.remove("over"); enSet(n, {col:c.dataset.encol}); });
+document.addEventListener("drop", e => { const c = e.target.closest && e.target.closest("[data-encol]"); if (!c) return; const n = e.dataTransfer.getData("text/ensn"); if (!n) return; e.preventDefault(); c.classList.remove("over"); const to = c.dataset.encol, from = (suivi[n] || {}).col || "surveiller"; if (to === from) return;
+  const lbl = k => (EN_COLS.find(x => x[0] === k) || [k, k])[1];
+  enSet(n, {col:to}).then(() => { landFx(`[data-ensn="${CSS.escape(n)}"]`); setStatus(`${n} : ${lbl(from)} → ${lbl(to)}.`, () => enSet(n, {col:from})); }); });
 
 /* ---------- Continent, option 1 : calques de la carte et titre de la case ---------- */
 document.addEventListener("click", e => { const b = e.target.closest("[data-clay]"); if (!b) return; const k = b.dataset.clay;
