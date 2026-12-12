@@ -2961,6 +2961,9 @@ $("ma-tabs").addEventListener("click", e => { const b = e.target.closest("[data-
 let moi = ""; try { moi = localStorage.getItem("moi") || ""; } catch {}
 function renderMe(){
   if (moi && fiches.length && !fiches.some(f => f.id === moi)) moi = "";
+  /* 121226 21 : « Je suis » retrouvé tout seul quand la fiche est reliée à l'adresse Gmail connectée
+     (nouveau navigateur, données du site effacées) — sinon « Importer mes CSV » restait bloqué */
+  if (!moi && db && db.email){ const f = fiches.find(x => !x.membre && x.email === db.email); if (f){ moi = f.id; try { localStorage.setItem("moi", moi); } catch {} setTimeout(() => { try { renderWelcome(); updAvatar(); renderTabs(); } catch {} }, 0); } }
   try { renderPlayers(); } catch {}
   $("meSel").innerHTML = `<option value="">— choisir —</option>` + fiches.filter(f => !f.membre || f.id === moi).map(f => `<option value="${esc(f.id)}"${f.id===moi?" selected":""}>${esc(f.nom)}</option>`).join("");
   try { renderAge(); } catch {}
