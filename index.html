@@ -98,72 +98,8 @@ table.reg{border-collapse:collapse;width:100%;min-width:980px;font-size:13px}
 .t{font-size:11.5px;padding:1px 7px;border-radius:4px;white-space:nowrap}
 .t.off{background:var(--off-soft);color:var(--off)}.t.def{background:var(--def-soft);color:var(--def)}.t.neu{background:var(--keep-soft);color:var(--muted)}
 .tabsep{width:1px;height:22px;background:var(--line);align-self:center;margin:0 6px}
-.rvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.rvcard{background:var(--bg);border-radius:8px;padding:10px 12px}
-.rvcard b{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
-.rvcard span{font-size:13px}
-.rvtab td,.rvtab th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-.rvset{display:inline-flex;align-items:center;gap:3px}
-.rvb{font:inherit;font-size:12px;font-weight:700;min-height:0;width:30px;height:26px;padding:0;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;box-shadow:none}
-.rvb.on-up{background:var(--hub-soft);border-color:var(--hub);color:var(--hub)}
-.rvb.on-r{background:var(--ref-soft);border-color:var(--ref);color:var(--ref)}
-.rvb.on-dn{background:var(--def-soft);border-color:var(--def);color:var(--def)}
-.rvsep{width:1px;height:16px;background:var(--line);margin:0 4px}
-.rvleg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:8px;align-items:center}
-.rvleg .rvb{width:22px;height:20px;font-size:11px;cursor:default;margin-right:4px}
-.cg{background:#c9b48c;color:#2b2113;border-radius:12px;padding:14px 16px;font-family:var(--f-display)}
-.cg .sc{font-variant:small-caps;letter-spacing:.03em;font-size:15px}
-.cg .k,.cg .dt,.cg .no,.cg .hint{font-family:var(--f-body);font-size:12px;color:#4a3b22}
-.cg .no{color:#8a7650}
-.cg .old{color:#7a1f1f}
-.cgrow{display:grid;grid-template-columns:110px 112px repeat(4,minmax(96px,1fr)) 70px;column-gap:6px;align-items:center}
-.cghd>div{padding:0 0 6px;font-variant:small-caps;font-size:15px}
-.cgcity{border-top:1px solid #a8946a;padding:6px 0;cursor:pointer;border-radius:6px}
-.cgcity:hover,.cgcity:focus-visible{background:#d8c69f;outline:none}
-.cch{display:inline-block;border-radius:6px;font-family:var(--f-body);font-size:12px;font-weight:600;padding:2px 8px;white-space:nowrap}
-.cch.up{background:#B5D4F4;color:#0C447C}.cch.r{background:#FAC775;color:#633806}.cch.dn{background:#C0DD97;color:#27500A}
-.cgcity>.cgrow .nm{grid-row:span 2;padding-left:6px}
-.cgcity>.cgrow .dt{grid-row:span 2;text-align:right;padding-right:6px}
-.cgcity>.cgrow .c{padding:3px 0}
-.ctg{border:1px solid #6b5a3a;background:#14233d;color:#f1d98a;border-radius:6px;width:24px;height:22px;min-height:0;padding:0;font-size:12px;cursor:pointer;margin-right:6px;vertical-align:middle;box-shadow:none}
-.ctgsp{display:inline-block;width:30px}
-.ctgin{padding-left:30px}
-.csub{background:#e4d6b6;border:1px solid #a8946a;border-radius:10px;padding:10px 12px;margin:6px 6px 4px;cursor:default}
-.cgs{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:8px}
-.cgs .sc{font-size:13px}
-.cread{background:#e4d6b6;border:1px solid #a8946a;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-family:var(--f-body);font-size:13px}
-.cread b{font-weight:600;color:#14233d}
-.cgf{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr));gap:8px;align-items:center;margin-bottom:10px}
 .csel{appearance:none;-webkit-appearance:none;width:100%;min-height:34px;border-radius:8px;border:1px solid #6b5a3a;background:#14233d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f1d98a' fill='none' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center;color:#f1d98a;font-family:var(--f-display);font-variant:small-caps;font-size:15px;padding:0 26px 0 10px;cursor:pointer;box-shadow:none}
 .csel option{background:#14233d;color:#f1d98a}
-.cbtn{display:inline-block;position:relative;font-family:var(--f-display);font-variant:small-caps;font-size:15px;background:#14233d;color:#f1d98a;border:1px solid #6b5a3a;border-radius:8px;padding:6px 14px;cursor:pointer;box-shadow:none}
-.cdrop{position:relative;border:1.5px dashed #6b5a3a;border-radius:10px;background:#e4d6b6;display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:14px}
-.cdrop.over{background:#d8c69f}
-.cthumb{width:120px;height:76px;border-radius:6px;background:#14233d;display:grid;place-items:center;color:#f1d98a;font-size:12px;flex-shrink:0;overflow:hidden;cursor:zoom-in;border:0;padding:0}
-.cthumb img{width:100%;height:100%;object-fit:cover;display:block}
-.cbox{background:#14233d;color:#f1d98a;border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.cbox b{font-family:var(--f-display);font-variant:small-caps;font-weight:600;font-size:16px;display:block;margin-bottom:4px}
-.cbox p{font-size:12.5px;color:#d9cfb0;margin:0 0 3px;line-height:1.4}
-.cbox .w{color:#FAC775;font-weight:600}
-.cbal{background:#14233d;color:#f1d98a;border-radius:12px;padding:12px 16px;margin-bottom:12px}
-.cbt{font-family:var(--f-display);font-variant:small-caps;font-weight:600;font-size:18px}
-.cbal>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.cbal>summary::-webkit-details-marker{display:none}
-.cbal>summary::before{content:"▸";color:#f1d98a;font-size:13px}
-.cbal[open]>summary::before{content:"▾"}
-.cbal[open]>summary{margin-bottom:10px}
-.cbs{font-size:12px;color:#d9cfb0}
-.cbs .w{color:#FAC775;font-weight:600}
-.cbr{display:grid;grid-template-columns:100px minmax(0,1fr) 230px;gap:10px;align-items:center;margin-bottom:8px}
-.cbn{font-family:var(--f-display);font-variant:small-caps;font-size:16px}
-.cbb{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#2a3a57}
-.cbb span{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden}
-.cbb .h{background:#B5D4F4;color:#0C447C}.cbb .f{background:#FAC775;color:#633806}.cbb .z{color:#9aa2b4;font-weight:400;padding-left:8px}
-.cbv{font-size:12px;color:#d9cfb0;line-height:1.4}
-.cbp{color:#9aa2b4;font-size:11px}
-.cbv .w{color:#FAC775;font-weight:600}
-#rvZoom{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:20px;cursor:zoom-out}
-#rvZoom img{max-width:100%;max-height:100%;border-radius:8px}
 .refnote{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
 #rechPanel{margin-bottom:16px}
@@ -239,10 +175,6 @@ tr.editing>td{background:var(--keep-soft)}
 .toast button{flex:none;background:none;border:none;color:#fff;opacity:.7;font-size:18px;padding:0 2px;min-height:0;box-shadow:none;cursor:pointer}
 .step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brass);color:var(--panel);font-size:13px;font-weight:600;margin-right:8px;vertical-align:3px}
 #planPanel .adds{margin-bottom:12px}
-.qbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
-.qbar button{font-weight:600;display:flex;gap:7px;align-items:center}
-.qbar .q-men{border-color:var(--off);color:var(--off)}
-.glbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 6px 0 8px;white-space:nowrap}
 .adds .field{grid-template-columns:minmax(0,1fr)}
 .adds .field input,.adds .field select{width:100%;min-width:0;box-sizing:border-box}
 .vbtn{border:none;background:transparent;padding:7px 18px;border-radius:7px;font-weight:600;color:var(--muted)}
@@ -286,8 +218,7 @@ body.wide .wrap{max-width:1880px}
 .empty{padding:28px 12px;text-align:center;color:var(--muted)}
 .note{font-size:12px;color:var(--muted);margin:8px 0 0}
 /* ---------- vue attaques ---------- */
-.opbar{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end;justify-content:space-between}
-.opbar form,.opbar .row{align-items:end}
+
 #tcGrid h3{margin:12px 0 6px;font-size:13px;color:var(--muted);font-weight:600}
 #tcGrid .wgrid input{width:100%;min-width:0;box-sizing:border-box}
 #tcTable td.n,#tcTable th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -640,7 +571,7 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 .subin .vbtn:hover{color:var(--gold)}
 .subin .vbtn[aria-selected="true"]{background:var(--bg);color:var(--ink);font-family:var(--f-nav);font-size:15px;font-variant:normal}
 .wrap>header .hright{display:grid;justify-items:end;gap:4px}
-.cbtn,.cbox b,.cbt,.cbn,.h3,.editor h3,.cg,.tab{font-variant:normal;letter-spacing:0}
+.h3,.editor h3,.tab{font-variant:normal;letter-spacing:0}
 /* densité compacte (Réglages › Apparence) */
 .compact .wrap{gap:12px;padding-top:12px}
 .compact .panel{padding:10px 12px}
@@ -856,7 +787,9 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .acc-quick{display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .acc-quick .lbl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .acc-quick .q-men{color:#b3402e}
-.acc-more{margin-top:14px}
+.acc-more{margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}   /* 121226 19 : une colonne vide ne laisse plus de trou */
+.accmore{font-size:13px;margin-top:6px}
+#sugList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;align-items:start}#sugList>*{margin:0}#sugList>.empty{grid-column:1/-1}
 @media (max-width:1000px){.acc-grid{grid-template-columns:1fr}.acc-top{flex-direction:column}.acc-clock{align-items:flex-start}}
 /* Renseignement : cartes par alliance, fiche joueur, suivi */
 #enMode{margin-left:0}#enContSel{margin-left:auto}
@@ -928,7 +861,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 #view-carteatk .macase{background:var(--panel);border:1px solid var(--line);border-radius:14px}
 #view-carteatk .macase>div{padding:12px 16px 14px;margin:0 !important}
 @media (max-width:960px){#view-carteatk .clayout{grid-template-columns:1fr}}
-/* Reste du site : bandeaux rouge sombre sur les panneaux, Recherches et Hubs en cartes, Réglages en grille */
+/* Reste du site : bandeaux rouge sombre sur les panneaux, Recherches en cartes, Réglages en grille */
 .bands .panel{overflow:hidden}
 .bands .panel>h2:first-child,.bands .panel>.toolbar:first-child{margin:-16px -16px 12px;padding:9px 16px;background:#4c1516;border-bottom:2px solid #8a6a2f;color:#f0c674}
 .bands .panel>h2:first-child{font-size:16px}
@@ -939,7 +872,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .bands .panel>.toolbar:first-child .seg{background:rgba(255,255,255,.08)}
 .bands .panel>.toolbar:first-child .seg button:not([aria-selected="true"]){color:#f1e7d0}
 #plList{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}#plList>*{margin:0}#plList>.empty{grid-column:1/-1}
-#ficheTabs [data-fiche="__ravit"],#ficheTabs [data-fiche="__rech"],#ficheTabs .tabsep{display:none}
+#ficheTabs [data-fiche="__rech"],#ficheTabs .tabsep{display:none}
 .rechwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 #rechJoueur{display:contents}
 .rcard{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px}
@@ -947,13 +880,6 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .rcard .rgh{margin:0 0 8px;color:#5a1719;font-size:15px}.rcard .msub{display:block;margin:-4px 0 8px;color:var(--muted);font-size:12.5px}
 [data-theme="dark"] .rcard .rgh{color:#f0c674}
 @media (max-width:900px){.rechwrap{grid-template-columns:1fr}}
-#rvSummary .cbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:none;padding:0;color:var(--ink)}
-.rvres{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-.rvres b{font-size:19px;display:flex;align-items:center;gap:8px;color:var(--ink)}.rvres b i{width:12px;height:12px;border-radius:3px;background:var(--rc)}
-.rvres .rvl{margin:0;font-size:13px;color:var(--muted)}
-.rvbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.rvbar span{display:block;height:100%;background:var(--rc)}
-.rv-bois{--rc:#8a6a3c}.rv-pierre{--rc:#7c7a74}.rv-fer{--rc:#59677e}.rv-nourriture,.rv-nour{--rc:#5f8a3a}
-@media (max-width:900px){#rvSummary .cbox{grid-template-columns:1fr 1fr}}
 #view-outils{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 #view-outils>*{margin:0 !important;min-width:0}
 #view-outils>:not(.panel){grid-column:1/-1}
@@ -1005,7 +931,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .pje.pvf,.lg.fk,#planTable .cellbtn.fk,.pvbar.pvf{background:var(--fk-bg);color:var(--fk-fg)}
 .pvbar.assaut{border-color:var(--off-bd)}.pvbar.siege{border-color:var(--mix-bd)}.pvbar.cata{border-color:var(--hub-bd)}.pvbar.pvf{border-color:var(--fk-bd)}
 /* 3. en-têtes de tableau fixes partout : sous la barre du haut, ou en haut du cadre qui défile */
-:where(.panel,.vside,.alside,.fpd,.dlgbody) thead th{position:sticky;top:var(--navh,0px);z-index:2;background:var(--panel)}
+:where(.panel,.vside,.alside,.fpd) thead th{position:sticky;top:var(--navh,0px);z-index:2;background:var(--panel)}
 :where(.scroll,.planscroll,.atkscroll,.cltab,.altabw,.alcw,.vside,.alside,.fpd,.cside) thead th{top:0}
 .scroll{max-height:calc(100vh - var(--navh,0px) - 32px);overflow:auto}
 /* 4. pages vides : un encart clair qui dit quoi faire */
@@ -1013,13 +939,30 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 td.empty{border-radius:0;white-space:normal}p.empty{margin:8px 0}.empty b{color:var(--ink)}
 .empty::before{content:"";display:block;width:26px;height:26px;margin:0 auto 6px;background:var(--line);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h11a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V5h2v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H5z' fill='%23000'/%3E%3Cpath d='M8 9h7M8 12.5h7M8 16h4' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h11a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V5h2v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H5z' fill='%23000'/%3E%3Cpath d='M8 9h7M8 12.5h7M8 16h4' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
 /* 5. glisser-déposer : même repère partout pendant le glisser, et un éclair là où ça atterrit */
-.dropok,.encol.over,.pjc.over,.cdrop.over,#rvDrop.over,.drop.over{outline:2px dashed var(--gold,#f0c674);outline-offset:-2px;background-color:rgba(240,198,116,.2) !important}
+.dropok,.encol.over,.pjc.over,.drop.over{outline:2px dashed var(--gold,#f0c674);outline-offset:-2px;background-color:rgba(240,198,116,.2) !important}
 @keyframes landed{0%{box-shadow:0 0 0 3px rgba(63,117,118,.95);background-color:rgba(63,117,118,.28)}100%{box-shadow:0 0 0 0 rgba(63,117,118,0)}}
 .landed{animation:landed 1.4s ease-out}
 @media (prefers-reduced-motion:reduce){.landed{animation:none;outline:2px solid var(--teal)}}
 /* 6. nombres : chiffres de même largeur, colonnes de nombres à droite */
 table,.kpi,.kpis,.mono,.vsum,.vts,.vtr,.n,.acc-grid{font-variant-numeric:tabular-nums}
 th.num,td.num{text-align:right;white-space:nowrap}
+/* 121226 19 : cases résumées des grosses opés */
+#planTable .cellsum{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:5px;width:100%;cursor:pointer;border-radius:8px;padding:6px 8px;border-left:3px solid var(--mix-bd);background:var(--mix-bg);color:var(--mix-fg)}
+#planTable .cellsum.ty-assaut{border-left-color:var(--off-bd);background:var(--off-bg);color:var(--off-fg)}#planTable .cellsum.ty-cata{border-left-color:var(--hub-bd);background:var(--hub-bg);color:var(--hub-fg)}
+#planTable .cellsum:hover,#planTable .cellsum:focus-visible{box-shadow:0 0 0 2px var(--teal)}
+.csh{font-size:12.5px;display:flex;align-items:baseline;gap:3px;flex-wrap:wrap}.csh .csopen{margin-left:auto;opacity:.6}.cswarn{color:#b3261e;font-weight:600}[data-theme="dark"] .cswarn{color:#f08a7a}
+.cschips{display:flex;flex-wrap:wrap;gap:3px}
+.csc{font-style:normal;font-size:11.5px;line-height:1.5;padding:0 6px;border-radius:5px;background:var(--panel);color:var(--ink);box-shadow:inset 3px 0 0 var(--tc);white-space:nowrap}
+.csc.fk{background:transparent;border:1px dashed var(--fk-bd);font-style:italic}.csc.mine{font-weight:700;outline:1px solid var(--teal)}.csc.st-envoye,.csc.st-arrive{text-decoration:underline;text-decoration-color:var(--ref,#2f7d55);text-decoration-thickness:2px}.csc.st-annule{opacity:.5;text-decoration:line-through}
+.cellfold{font-size:11px;align-self:flex-end;padding:0 2px}
+/* 121226 19 : problèmes de l'opé */
+#planTable .cellbtn.ko{box-shadow:inset 0 0 0 2px #c0392b}.cko{display:block;font-size:11px;font-weight:600;color:#b3261e;white-space:normal;line-height:1.3;margin-top:2px}[data-theme="dark"] .cko{color:#f08a7a}
+.csc.ko{box-shadow:inset 3px 0 0 var(--tc),0 0 0 1.5px #c0392b;color:#8a1c12}[data-theme="dark"] .csc.ko{color:#f4c4ba}
+.pvprob{margin:10px 0 4px;border:1px solid #d9a79c;background:#f8e1dc;color:#7a2318;border-radius:10px;padding:8px 12px}
+[data-theme="dark"] .pvprob{background:#4a2420;border-color:#7a3a30;color:#f4c4ba}
+.pvprob summary{cursor:pointer;font-weight:700}.pvprob summary span{font-weight:400;opacity:.8}
+.pvprob ul{margin:8px 0 2px;padding-left:18px;max-height:240px;overflow:auto;font-size:13px}.pvprob li{margin:2px 0}.pvprob li.sev1{opacity:.85}.pvprob .link{color:inherit;text-decoration:underline}
+.pvprob.doux{background:var(--keep-soft);border-color:var(--line);color:var(--muted)}.pvprob li.sev0{color:var(--muted);list-style:circle}
 </style>
 
 <div class="navbar">
@@ -1047,7 +990,7 @@ th.num,td.num{text-align:right;white-space:nowrap}
   </div></div>
   <div class="subbar"><div class="subin views" role="tablist" aria-label="Pages">
     <div class="vgrp" data-sec="accueil"><button type="button" class="vbtn" role="tab" data-view="maintenant" aria-selected="false">Maintenant</button></div>
-    <div class="vgrp" data-sec="villes" hidden><button type="button" class="vbtn" role="tab" data-view="fiche" aria-selected="false">Registre</button><button type="button" class="vbtn" role="tab" data-view="alliance" aria-selected="false">Alliance</button><button type="button" class="vbtn" role="tab" data-view="rech" aria-selected="false">Recherches</button><button type="button" class="vbtn" role="tab" data-view="ravit" aria-selected="false">Hubs et ressources</button><a class="vbtn" href="calculs.html" style="text-decoration:none">Début de serveur</a></div>
+    <div class="vgrp" data-sec="villes" hidden><button type="button" class="vbtn" role="tab" data-view="fiche" aria-selected="false">Registre</button><button type="button" class="vbtn" role="tab" data-view="alliance" aria-selected="false">Alliance</button><button type="button" class="vbtn" role="tab" data-view="rech" aria-selected="false">Recherches</button><a class="vbtn" href="calculs.html" style="text-decoration:none">Début de serveur</a></div>
     <div class="vgrp" data-sec="guerre" hidden><button type="button" class="vbtn" role="tab" data-view="attaques" aria-selected="false">Attaques</button><button type="button" class="vbtn" role="tab" data-view="carteatk" aria-selected="false">Carte d'attaque</button><button type="button" class="vbtn" role="tab" data-view="defense" aria-selected="false">Défense</button><button type="button" class="vbtn" role="tab" data-view="binome" aria-selected="false">Binôme</button></div>
     <div class="vgrp" data-sec="rens" hidden><button type="button" class="vbtn" role="tab" data-view="ennemis" aria-selected="false">Alliances ennemies</button><button type="button" class="vbtn" role="tab" data-view="classements" aria-selected="false">Classements</button></div>
     <div class="vgrp" data-sec="cont" hidden><button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et réservations</button><button type="button" class="vbtn" role="tab" data-view="barons" aria-selected="false">Barons</button><button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button><button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button></div>
@@ -1059,7 +1002,7 @@ th.num,td.num{text-align:right;white-space:nowrap}
   <header>
     <div>
       <div class="h1row"><h1>Planner des villes</h1><button type="button" class="pinbtn" id="pinBtn" aria-pressed="false" title="Épingler cette page dans Mes raccourcis (Accueil)">☆</button></div>
-      <p class="sub" id="subTitle">Coordonnées, troupes, rôle off/def et destination des ressources, ville par ville.</p>
+      <p class="sub" id="subTitle">Coordonnées, troupes et rôle off/def, ville par ville.</p>
     </div>
     <div class="hright">
       <span class="status" id="status">Connexion au registre…</span>
@@ -1194,11 +1137,6 @@ th.num,td.num{text-align:right;white-space:nowrap}
           </div>
           <p class="note" style="margin:6px 0 0">Le niveau du mur est repris de l'export des troupes à chaque import. Les postes sont à saisir ici : si plusieurs postes n'ont pas le même niveau, mets le niveau le plus courant.</p>
         </fieldset>
-        <fieldset><legend>Ressources</legend>
-          <div class="row">
-            <label class="field w-sel"><span class="lbl">Hub de destination</span><select id="f-hub"></select></label>
-          </div>
-        </fieldset>
         <div class="btns">
           <button type="submit" class="primary" id="saveBtn">Enregistrer la ville</button>
           <button type="button" id="cancelBtn" hidden>Annuler la modification</button>
@@ -1214,7 +1152,7 @@ th.num,td.num{text-align:right;white-space:nowrap}
       <table class="reg">
         <thead><tr>
           <th>Ville</th><th>Coordonnées</th><th>Rôle</th><th>Troupes</th><th class="num">TS</th>
-          <th>Hub</th><th></th>
+          <th></th>
         </tr></thead>
         <tbody id="regBody"></tbody>
       </table>
@@ -1244,27 +1182,6 @@ th.num,td.num{text-align:right;white-space:nowrap}
   </section>
   </div>
 
-  <div class="view bands" id="view-ravit" hidden>
-    <section class="panel" aria-label="Bilan du hub par ressource">
-      <h2 id="rvTitle">Bilan des hubs</h2>
-      <div id="rvSummary"></div>
-    </section>
-    <section class="panel" aria-label="Équilibre par hub" id="rvBalPanel">
-      <h2>Équilibre hub / raffinage, par hub</h2>
-      <p class="note" style="margin-top:0">En nombre de villes, par ressource : celles qui envoient leur surplus à ce hub, et celles qui le raffinent. La production par heure du CSV est donnée à titre indicatif : elle ne compte pas le butin des raids.</p>
-      <div id="rvBal"></div>
-    </section>
-    <section class="panel" aria-label="Réglages par ville" id="rvListPanel">
-      <h2>Réglages par ville</h2>
-      <p class="note" id="rvNote" style="margin-top:0"></p>
-      <div class="cg" id="rvList"></div>
-    </section>
-    <section class="panel" aria-label="Fiche d'une ville" id="rvFichePanel" hidden>
-      <div class="btns" style="margin:0 0 10px"><button type="button" id="rvBack">← Toutes les villes</button></div>
-      <div class="cg" id="rvFiche"></div>
-    </section>
-    <div id="rvZoom" hidden><img alt="Screen de l'écran d'échange"></div>
-  </div>
   </div>
 
   <div class="view" id="view-alliance" hidden>
@@ -1383,11 +1300,13 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <div class="vmode pvmode" role="tablist" aria-label="Vue du plan"><button type="button" role="tab" data-pv="table">Tableau</button><button type="button" role="tab" data-pv="chrono">Chronologie</button><button type="button" role="tab" data-pv="joueurs">Par joueur</button></div>
       <div class="filt pvtab">
         <label class="field pvsens"><span class="lbl">Sens</span><select id="pv-sens"><option value="vagues">Vagues en lignes</option><option value="cibles">Cibles en lignes</option></select></label>
+        <label class="field pvsens"><span class="lbl">Cases chargées</span><select id="pv-case" title="Quand plusieurs joueurs sont sur la même case"><option value="auto">Résumées dès 3 envois</option><option value="resume">Résumées dès 2 envois</option><option value="plein">Toujours détaillées</option></select></label>
         <label class="chk"><input type="checkbox" id="pf-prio"> Vagues prioritaires seulement</label>
         <label class="chk"><input type="checkbox" id="pf-mine"> Mes cases seulement</label>
         <span class="note" id="pf-info" style="margin:0"></span>
       </div>
     </div>
+    <div id="pvProb"></div>
     <div class="conttabs pvtab" id="pf-tabs" role="tablist" aria-label="Continents de l'opération" hidden></div>
     <p class="note pvtab" style="margin:6px 0 8px" id="pv-help">Glisse un château depuis la colonne de gauche sur une case, ou clique la case pour l'attribuer.</p>
     <div class="adds pvtab">
@@ -1793,7 +1712,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   <section class="panel" aria-label="Barons envoyés">
     <div class="toolbar">
       <h2 style="margin:0">Barons envoyés</h2>
-      <div class="tright"><label class="chk"><input type="checkbox" id="bn-done"> Voir les terminés</label><button type="button" class="addbtn" data-open="bnPanel">+ Noter un baron</button></div>
+      <div class="tright"><label class="chk"><input type="checkbox" id="bn-done"> Voir les réussis</label><button type="button" class="addbtn" data-open="bnPanel">+ Noter un baron</button></div>
     </div>
     <div class="kpis" id="bn-kpis" style="margin-top:0"></div>
     <details id="bnPanel" class="mform addp">
@@ -1812,7 +1731,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       </form>
     </details>
     <div class="scroll" style="margin-top:14px"><table class="env" id="bnTable"></table></div>
-    <p class="note">Clique le statut pour le faire avancer : en route → réussi → raté. Un spot visé deux fois est signalé.</p>
+    <p class="note">« Marquer réussi » quand le baron a pris la ville (un second clic l'enlève). Un spot visé deux fois est signalé.</p>
   </section>
   </div>
 
@@ -1910,7 +1829,6 @@ const TROOPS = {
   neu: ["Scout","Galley","Senator"]
 };
 const TROOP_CLASS = {}; for (const k in TROOPS) TROOPS[k].forEach(t => TROOP_CLASS[t] = k);
-const RES = [["bois","Bois"],["pierre","Pierre"],["fer","Fer"],["nourriture","Nourriture"]];
 const ROLE_LABEL = {off:"Off",def:"Def",mixte:"Mixte",hub:"Hub",none:"—"};
 
 let db = null, cities = [], editingId = null;
@@ -1950,11 +1868,6 @@ function regList(){
   return isAll() ? siteFiches().flatMap(f => (allCities[f.id]||[]).map(c => ({...c, _fid:f.id}))) : cities.map(c => ({...c, _fid:currentFiche}));
 }
 const ROLE_TABS = [["","Toutes",r => true],["off","Off",r => r==="off"||r==="mixte"],["def","Def",r => r==="def"||r==="mixte"],["hub","Hub",r => r==="hub"]];
-function fillHubSelect(selected){
-  const hubs = (allCities[currentFiche] || cities).filter(c => effRole(c)==="hub" && c.id !== editingId);
-  $("f-hub").innerHTML = `<option value="">— aucun —</option>` + hubs.map(h => `<option value="${esc(h.id)}">${esc(h.name)} (${h.x}:${h.y})</option>`).join("");
-  $("f-hub").value = selected || "";
-}
 function homeForm(){
   const fp = $("formPanel"), home = $("formHome");
   if (fp.parentElement !== home.parentElement || fp.previousElementSibling !== home) home.after(fp);
@@ -1963,7 +1876,6 @@ function resetForm(){
   editingId = null; $("cityForm").reset(); homeForm(); $("delZone").hidden = true; pendingCityDel = false; $("delCityBtn").textContent = "Supprimer cette ville du planner";
   $("formPanel").open = false; const fN = fiches.find(x => x.id === currentFiche);
   $("formTitle").textContent = fN ? "Ajouter une ville à la fiche de " + fN.nom : "Ajouter une ville"; $("saveBtn").textContent = "Enregistrer la ville"; $("cancelBtn").hidden = true;
-  fillHubSelect("");
 }
 function startEdit(id, fid){
   fid = fid || currentFiche;
@@ -1975,7 +1887,6 @@ function startEdit(id, fid){
   document.querySelectorAll("#troopChips input").forEach(i => i.checked = (c.troops||[]).includes(i.value));
   const po = c.postes || {};
   $("f-wall").value = c.wall ?? ""; $("f-rp-n").value = po.ranger?.n || ""; $("f-rp-l").value = po.ranger?.niv || ""; $("f-tp-n").value = po.triari?.n || ""; $("f-tp-l").value = po.triari?.niv || "";
-  fillHubSelect(c.hubId);
   $("formTitle").textContent = "Modifier : " + c.name; $("saveBtn").textContent = "Enregistrer les modifications"; $("cancelBtn").hidden = false;
   $("delZone").hidden = false;
   if (curView !== "fiche") showView("fiche"); else render();
@@ -2024,7 +1935,6 @@ function render(){
   rows.sort((a,b) => sort==="name" ? a.name.localeCompare(b.name,"fr") : sort==="ts" ? cityTs(b)-cityTs(a)
     : sort==="joueur" ? ficheNom(a._fid).localeCompare(ficheNom(b._fid),"fr") || a.name.localeCompare(b.name,"fr")
     : (continentOf(a.x,a.y)-continentOf(b.x,b.y)) || a.name.localeCompare(b.name,"fr"));
-  const byId = Object.fromEntries(L.map(c => [c._fid + "/" + c.id, c]));
   const act = document.activeElement, actIn = $("formPanel").contains(act) ? act : null;
   const selS = actIn && "selectionStart" in actIn ? [actIn.selectionStart, actIn.selectionEnd] : null;
   homeForm();
@@ -2034,7 +1944,6 @@ function render(){
       ? Object.entries(c.units).filter(([,u]) => +u.total>0).sort((a,b)=>b[1].total-a[1].total)
           .map(([t,u]) => tChip(t, `${esc(t)} ${fmt(+u.total || 0)}`, `${fmt(+u.home || 0)} en ville / ${fmt(+u.total || 0)} au total`)).join("")
       : (c.troops||[]).map(t => tChip(t)).join("")) || `<span class="t neu">aucune</span>`;
-    const hub = c.hubId && byId[c._fid + "/" + c.hubId] ? esc(byId[c._fid + "/" + c.hubId].name) : `<span style="color:var(--muted)">—</span>`;
     const F = `data-fid="${esc(c._fid)}"`;
     return `<tr class="c-${r}${editingId === c.id && c._fid === currentFiche ? " editing" : ""}">
       <td><div class="namecell"><b>${esc(c.name)}</b>${isAll() ? `<span class="owner" style="color:${pCol(c._fid)};background:${pSoft(c._fid)}">${esc(ficheNom(c._fid))}</span>` : ""}<button class="milieu m-${milieuOf(c)}" data-milieu="${esc(c.id)}" ${F} aria-label="Type de ville : ${milieuOf(c)==="mer"?"maritime":"terrestre"}, cliquer pour changer">${milieuOf(c)==="mer"?"⚓ Maritime":"⛰ Terrestre"}</button><button class="milieu ${c.castle ? "k-oui" : "k-non"}" data-castle="${esc(c.id)}" ${F} aria-label="${c.castle ? "Château" : "Pas de château"}, cliquer pour changer">${c.castle ? "♜ Château" : "♜ Sans château"}</button></div>${c.reference ? `<div class="refnote">${esc(c.reference)}${c.score ? " · score " + fmt(+c.score) : ""}${c.wall!=null ? " · mur " + c.wall : ""}</div>` : ""}</td>
@@ -2042,7 +1951,6 @@ function render(){
       <td><span class="pill p-${r}">${ROLE_LABEL[r]}${c.role==="auto"||!c.role ? "" : ""}</span></td>
       <td><div class="troops">${troops}</div></td>
       <td class="mono num">${fmt(cityTs(c))}</td>
-      <td style="white-space:nowrap">${hub}</td>
       <td style="white-space:nowrap"><button class="link" data-edit="${esc(c.id)}" ${F}>Modifier</button></td>
     </tr>`;
   }).join("");
@@ -2054,7 +1962,6 @@ function render(){
   if (curView === "fiche" && countTxt) setStatus(isAll() ? `${L.length} villes (tous les joueurs) · enregistré automatiquement` : countTxt);
   $("emptyState").hidden = rows.length > 0;
   $("emptyState").textContent = L.length ? "Aucune ville ne correspond à ce filtre." : (isAll() ? "Aucune ville importée pour l'instant." : "Aucune ville pour l'instant. Clique « Importer mes CSV » en haut à droite, ou « + Ajouter une ville ».");
-  if (!editingId) fillHubSelect($("f-hub").value);
 }
 
 /* ---------- actions ---------- */
@@ -2091,7 +1998,7 @@ $("cityForm").addEventListener("submit", async e => {
     name: $("f-name").value.trim(), x: +$("f-x").value, y: +$("f-y").value, ts: +$("f-ts").value || 0,
     castle: $("f-castle").value === "1", milieu: $("f-milieu").value, role: $("f-role").value,
     troops: [...document.querySelectorAll("#troopChips input:checked")].map(i => i.value),
-    hubId: $("f-hub").value || "", updatedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
     postes: {ranger:{n:+$("f-rp-n").value||0, niv:Math.min(10, +$("f-rp-l").value||0)}, triari:{n:+$("f-tp-n").value||0, niv:Math.min(10, +$("f-tp-l").value||0)}}
   };
   if ($("f-wall").value !== "") data.wall = Math.max(0, Math.min(10, +$("f-wall").value||0));
@@ -2301,7 +2208,7 @@ $("impApply").addEventListener("click", async () => {
 /* ---------- fiches ---------- */
 let fiches = [], currentFiche = null, unsubVilles = null, curView = "fiche", countTxt = "";
 /* pages regroupées en 5 sections (barre du haut) ; Réglages est à part (roue dentée) */
-const VIEW_SEC = {maintenant:"accueil", fiche:"villes", alliance:"villes", rech:"villes", ravit:"villes", attaques:"guerre", carteatk:"guerre", defense:"guerre", binome:"guerre",
+const VIEW_SEC = {maintenant:"accueil", fiche:"villes", alliance:"villes", rech:"villes", attaques:"guerre", carteatk:"guerre", defense:"guerre", binome:"guerre",
   ennemis:"rens", classements:"rens", carte:"cont", barons:"cont", plans:"cont", c33:"cont"};
 const SEC_FIRST = {accueil:"maintenant", villes:"fiche", guerre:"attaques", rens:"ennemis", cont:"carte"};
 let secLast = {}; try { secLast = JSON.parse(localStorage.getItem("secLast") || "{}") || {}; } catch {}
@@ -2309,13 +2216,13 @@ const COMMON_VIEWS = ["maintenant","alliance","binome","attaques","carteatk","de
 const countStatus = () => COMMON_VIEWS.includes(curView) ? "Enregistré automatiquement" : (countTxt || "Enregistré automatiquement");
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
-  const rv = curView === "ravit", sub = rv || curView === "rech";
+  const sub = curView === "rech";
   $("ficheTabs").innerHTML = (siteFiches().length > 1 ? `<button type="button" class="tab" role="tab" aria-selected="${sub ? false : isAll()}" data-fiche="__all">Tous</button>` : "") + fiches.filter(f => !f.membre || f.id === currentFiche).map(f => `<button type="button" class="tab" role="tab" aria-selected="${!sub && !isAll() && f.id===currentFiche}" data-fiche="${esc(f.id)}"><i class="pdot" style="background:${pCol(f.id)}"></i>${esc(f.nom)}${f.id===moi ? " (moi)" : ""}${f.membre ? " · membre" : ""}</button>`).join("")
-    + (fiches.length ? `<span class="tabsep" aria-hidden="true"></span><button type="button" class="tab" role="tab" aria-selected="${rv}" data-fiche="__ravit">Hubs et ressources</button><button type="button" class="tab" role="tab" aria-selected="${curView === "rech"}" data-fiche="__rech">Recherches</button>` : "")
+    + (fiches.length ? `<span class="tabsep" aria-hidden="true"></span><button type="button" class="tab" role="tab" aria-selected="${curView === "rech"}" data-fiche="__rech">Recherches</button>` : "")
     || `<span class="note">Aucune fiche : crée la tienne dans Réglages.</span>`;
   const f = fiches.find(x => x.id === currentFiche);
   const common = COMMON_VIEWS.includes(curView);
-  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et réservations", barons:"Barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Alliance"})[curView] : rv ? "Hubs et ressources" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
+  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et réservations", barons:"Barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Alliance"})[curView] : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
   $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce qui a bougé depuis ta dernière visite, l'alliance et tes raccourcis." : "Choisis qui tu es avec l'avatar en haut à droite.")
     : curView === "alliance" ? "Membres de l'alliance sans compte sur le site, avec leurs châteaux."
     : curView === "ennemis" ? "Ce qu'on sait des autres alliances : leur force, chaque joueur, et ceux qu'on suit."
@@ -2324,14 +2231,13 @@ function renderTabs(){
     : curView === "attaques" ? "Vue commune : opérations, plan de frappe et envois de chaque joueur."
     : curView === "carteatk" ? "Vue commune : nos villes et les cibles sur la carte, villes de départ proposées et ajout de cibles au clic."
     : curView === "defense" ? "Vue commune : villes menacées, renforts engagés et ce que chacun doit envoyer."
-    : curView === "carte" ? "Vue commune : la carte du continent, ses réservations, les villes des autres joueurs et les barons en route."
-    : curView === "barons" ? "Vue commune : barons envoyés, en route, réussis ou ratés."
+    : curView === "carte" ? "Vue commune : la carte du continent, ses réservations, les villes des autres joueurs et les barons envoyés."
+    : curView === "barons" ? "Vue commune : barons envoyés et spots réussis."
     : curView === "plans" ? "Vue commune : vos plans de ville, à coller et recopier dans le jeu."
     : curView === "c33" ? "Vue commune : les troupes que les membres du continent C33 vous ont données, plus vos propres villes du C33 (ajoutées automatiquement depuis vos fiches)."
     : curView === "outils" ? "Joueurs, import des exports du jeu et poids TS."
     : curView === "rech" ? "Tes recherches de combat et de durabilité, et la foi des dieux commune à vous deux."
-    : rv ? "Tes villes uniquement : ce qui part au hub, ce qui est raffiné et qui reçoit du hub."
-    : "Coordonnées, troupes et rôle off/def, ville par ville. Les ressources sont dans Hubs et ressources.";
+    : "Coordonnées, troupes et rôle off/def, ville par ville.";
   $("ficheNav").hidden = common || curView === "fiche"; renderRegComptes();   /* dans Registre, les cartes de joueurs servent de sélecteur (maquette) */
   renderPlayers(); try { renderImpFor(); } catch {}
   $("outilsFiche").textContent = f ? "Import : fiche « " + f.nom + " »" + (f.id === moi ? " (la tienne)." : ".") : "Crée ta fiche ci-dessous, puis choisis-la dans « Je suis ».";
@@ -2350,8 +2256,8 @@ function selectFiche(id){
   }, err => setStatus("Connexion au registre perdue (" + (err.code||"erreur") + "). Recharge la page."));
 }
 $("ficheTabs").addEventListener("click", e => { const b = e.target.closest("[data-fiche]"); if (!b) return;
-  if (b.dataset.fiche === "__ravit" || b.dataset.fiche === "__rech"){ showView(b.dataset.fiche.slice(2)); return; }
-  if (curView === "ravit" || curView === "rech") showView("fiche");
+  if (b.dataset.fiche === "__rech"){ showView(b.dataset.fiche.slice(2)); return; }
+  if (curView === "rech") showView("fiche");
   viewAll = b.dataset.fiche === "__all"; try { localStorage.setItem("villesTous", viewAll ? "1" : "0"); } catch {}
   if (!viewAll) selectFiche(b.dataset.fiche); render(); renderTabs(); renderRech(); });
 function nfMsg(t, ok){ $("nf-msg").textContent = t; $("nf-msg").className = "fmsg " + (ok ? "ok" : "ko"); }
@@ -2497,7 +2403,7 @@ let objTimer = null;
 }));
 function syncFicheSubs(){
   fiches.forEach(f => { if (subsFiche[f.id]) return;
-    subsFiche[f.id] = db.collection(`fiches/${f.id}/villes`).onSnapshot(snap => { allCities[f.id] = snap.docs.map(d => ({id:d.id, ...d.data()})); fillHeadSel(); renderBinome(); renderAttaques(); renderDefense(); renderWelcome(); if (isAll()) render(); renderCarte(); if (curView === "ravit") renderRavit(); if (curView === "c33") renderTc(); renderMembres(); }, () => {}); });
+    subsFiche[f.id] = db.collection(`fiches/${f.id}/villes`).onSnapshot(snap => { allCities[f.id] = snap.docs.map(d => ({id:d.id, ...d.data()})); fillHeadSel(); renderBinome(); renderAttaques(); renderDefense(); renderWelcome(); if (isAll()) render(); renderCarte(); if (curView === "c33") renderTc(); renderMembres(); }, () => {}); });
   renderBinome();
 }
 
@@ -2679,8 +2585,29 @@ document.addEventListener("drop", e => { if (!e.target.closest) return; const td
 ["tl-fiche","tl-cont","tl-unit"].forEach(id => $(id).addEventListener("change", () => renderTiles()));
 $("tl-fake").addEventListener("change", () => $("tilePanel").classList.toggle("fakemode", $("tl-fake").checked));
 
+/* 121226 19 : problèmes de l'opé — un seul calcul, affiché dans les cases, les cases résumées et la barre « ⚠ problèmes » des trois vues */
+var pvProbs = {byAff:{}, list:[], passe:[]};
+function opProblems(){
+  const R = pvRows(), byAff = {}, list = [], passe = [], now = Date.now(), add = (r, txt, sev) => { (byAff[r.a.id] ||= []).push(txt); list.push({r, txt, sev}); };
+  const nb = {}; R.forEach(r => { const u = r.a.fiche + "/" + r.a.villeId; nb[u] = (nb[u] || 0) + 1; });
+  R.forEach(r => { const a = r.a, g = atkUnitG(r.v.unite);
+    if (!r.city){ add(r, "ville supprimée", 2); return; }
+    /* départ passé sans statut : simple rappel groupé (beaucoup ne marquent pas « parti »), jamais en rouge dans les cases ; rien une fois arrivé */
+    if (r.dep && r.dep < now && r.arr && r.arr > now && (a.statut || "prevu") === "prevu") passe.push(r);
+    if (!a.fake && g){ const parts = unitParts(g), c = r.city;
+      const has = c.units ? parts.some(t => +((c.units[t] || {}).total) > 0) : (c.troops || []).length ? parts.some(t => c.troops.includes(t)) : true;
+      if (!has) add(r, `pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g} dans ${c.name}`, 2); }
+    if (nb[a.fiche + "/" + a.villeId] > 1) add(r, `${r.city.name} engagée sur ${nb[a.fiche + "/" + a.villeId]} cases`, 1);
+  });
+  const by = {}; R.filter(r => r.dep).forEach(r => (by[r.a.fiche] ||= []).push(r));
+  Object.values(by).forEach(l => { l.sort((p, q) => p.dep - q.dep); for (let i = 1; i < l.length; i++) if (l[i].dep - l[i - 1].dep < 120e3)
+    add(l[i], `${ficheNom(l[i].a.fiche)} a 2 départs à moins de 2 min (${hm5(l[i - 1].dep)} et ${hm5(l[i].dep)})`, 1); });
+  list.sort((p, q) => q.sev - p.sev || (p.r.dep || p.r.arr) - (q.r.dep || q.r.arr));
+  return {byAff, list, passe};
+}
 function renderAttaques(){
   if (!$("view-attaques")) return;
+  pvProbs = opProblems();
   // operation selector
   $("op-sel").innerHTML = ops.length ? ops.map(o => { const cs = o.id === curOp ? opConts() : opContsOf(o);
       return `<option value="${esc(o.id)}"${o.id===curOp?" selected":""}>${esc(o.nom)}${cs.length ? " · " + cs.map(n => "C" + String(n).padStart(2, "0")).join(", ") : ""}</option>`; }).join("") : `<option value="">Aucune opération</option>`;
@@ -2719,8 +2646,19 @@ function renderAttaques(){
       const cellHtml = (c, v) => {
           const k = affKey(c.id, v.id), list = affsAt(c.id, v.id), open = (openCell || "").startsWith(k);
           if (!list.length){ const nd = atkDispo(c, v, st); return `<td data-drop="${k}"><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "+ attribuer · prioritaire" : "+ attribuer"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; }
-          return `<td data-drop="${k}"><div class="cellstack">` + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
-            return `<button type="button" draggable="true" data-move="${esc(a.id)}" class="cellbtn ty-${esc(v.type || "assaut")}${a.fake ? " fk" : ""} st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + `<span class="xy"> ${xyTxt(city)}</span>` : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm${a.heure && a.heure !== v.heure ? " dec" : ""}">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""}</span></button>`; }).join("")
+          /* 121226 19 : grosses opés — au-delà de quelques envois, la case se résume (nombre, fakes, joueurs en pastilles) ; un clic la déplie */
+          const seuil = pvCase === "plein" ? Infinity : pvCase === "resume" ? 2 : 3;
+          if (list.length >= seuil && !pvOpenSum[k]){
+            const nF = list.filter(a => a.fake).length, nE = list.filter(a => a.statut === "envoye" || a.statut === "arrive").length, nX = list.filter(a => a.statut === "annule").length,
+              kos = list.filter(a => pvProbs.byAff[a.id]), nD = kos.length, nR = list.length - nF - nX;
+            const court = t => t.length > 8 ? t.slice(0, 7) + "…" : t;
+            return `<td data-drop="${k}"><button type="button" class="cellsum ty-${esc(v.type || "assaut")}" data-cellsum="${k}" title="Cliquer pour voir le détail et déplacer un envoi">`
+              + `<span class="csh"><b>${nR} envoi${nR > 1 ? "s" : ""}</b>${nF ? ` + ${nF} fake${nF > 1 ? "s" : ""}` : ""}${nE ? ` · ✓ ${nE}` : ""}${nX ? ` · ${nX} annulé${nX > 1 ? "s" : ""}` : ""}${nD ? ` · <span class="cswarn" title="${esc(kos.map(a => ficheNom(a.fiche) + " : " + pvProbs.byAff[a.id].join(", ")).join(" | "))}">⚠ ${nD} problème${nD > 1 ? "s" : ""}</span>` : ""}<span class="csopen">▾</span></span>`
+              + `<span class="cschips">${list.map(a => { const city = cityByRef(a.fiche, a.villeId); const ko = pvProbs.byAff[a.id]; return `<i class="csc${a.fake ? " fk" : ""}${a.fiche === moi ? " mine" : ""}${ko ? " ko" : ""} st-${esc(a.statut || "prevu")}" style="--tc:${pCol(a.fiche)}" title="${esc(ficheNom(a.fiche))} · ${city ? esc(city.name) : "ville supprimée"}${a.fake ? " · fake" : ""}${ko ? " · ⚠ " + esc(ko.join(", ")) : ""}">${ko ? "⚠ " : ""}${esc(court(ficheNom(a.fiche)))}</i>`; }).join("")}</span></button></td>`;
+          }
+          const fold = list.length >= seuil ? `<button type="button" class="link cellfold" data-cellsum="${k}">▴ Replier</button>` : "";
+          return `<td data-drop="${k}"><div class="cellstack">` + fold + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
+            return `<button type="button" draggable="true" data-move="${esc(a.id)}" class="cellbtn ty-${esc(v.type || "assaut")}${a.fake ? " fk" : ""} st-${esc(a.statut||"prevu")}${dup?" dup":""}${pvProbs.byAff[a.id]?" ko":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${pvProbs.byAff[a.id] ? "⚠ " + esc(pvProbs.byAff[a.id].join(" · ")) : ""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + `<span class="xy"> ${xyTxt(city)}</span>` : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm${a.heure && a.heure !== v.heure ? " dec" : ""}">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""}</span>${pvProbs.byAff[a.id] ? `<span class="cko">⚠ ${esc(pvProbs.byAff[a.id].join(" · "))}</span>` : ""}</button>`; }).join("")
             + `<button type="button" class="link celladd" data-celladd="${k}" title="Ajouter un autre joueur sur cette cible, même vague">+ joueur</button></div></td>`;
       };
       let h;
@@ -3043,7 +2981,7 @@ $("meSel").addEventListener("change", e => {
   const f = fiches.find(x => x.id === e.target.value), me = db && db.email || "";
   if (f && f.email && me && f.email !== me){ e.target.value = moi; setStatus(`La fiche ${f.nom} est déjà reliée à ${f.email}. Pour la libérer : Réglages → Accès.`); return; }
   moi = e.target.value; try { localStorage.setItem("moi", moi); } catch {} ficheLink();
-  if (moi) $("env-fiche").value = moi; renderTabs(); renderAttaques(); renderDefense(); renderWelcome(); if (curView === "ravit") renderRavit(); if (curView === "rech") renderRech(); });
+  if (moi) $("env-fiche").value = moi; renderTabs(); renderAttaques(); renderDefense(); renderWelcome(); if (curView === "rech") renderRech(); });
 
 /* ---------- vue défense ---------- */
 const DEF_UNITS = TROOPS.def;
@@ -3374,9 +3312,10 @@ try { $("df-done").checked = localStorage.getItem("dfDone") === "1"; } catch {}
 $("df-done").addEventListener("change", e => { try { localStorage.setItem("dfDone", e.target.checked ? "1" : "0"); } catch {} });
 /* ---------- vue barons ---------- */
 let barons = [], editBn = null;
-const BN_NEXT = {envoye:"reussi", reussi:"rate", rate:"envoye"};
-const BN_LABEL = {envoye:"En route", reussi:"Réussi", rate:"Raté"};
-const BN_CLASS = {envoye:"s-envoye", reussi:"s-arrive", rate:"s-annule"};
+/* 121226 19 : un seul statut utile, « Réussi » (« en route » et « raté » retirés ; un ancien « raté » se range avec les réussis/terminés) */
+const BN_NEXT = {envoye:"reussi", reussi:"envoye", rate:"reussi"};
+const BN_LABEL = {envoye:"Marquer réussi", reussi:"✓ Réussi", rate:"Marquer réussi"};
+const BN_CLASS = {envoye:"s-prevu", reussi:"s-arrive", rate:"s-prevu"};
 const bnLive = b => (b.statut || "envoye") === "envoye";
 function cityAt(x, y){ for (const f of fiches){ const c = (allCities[f.id]||[]).find(c => +c.x === +x && +c.y === +y); if (c) return {fid:f.id, c}; } return null; }
 function renderBarons(){
@@ -3386,9 +3325,9 @@ function renderBarons(){
   const showDone = $("bn-done").checked;
   const live = barons.filter(bnLive);
   const nb = k => barons.filter(b => (b.statut||"envoye") === k).length;
-  $("bn-kpis").innerHTML = `<div><span class="lbl">En route</span><b>${nb("envoye")}</b></div><div><span class="lbl">Réussis</span><b>${nb("reussi")}</b></div><div><span class="lbl">Ratés</span><b>${nb("rate")}</b></div>`;
+  $("bn-kpis").innerHTML = `<div><span class="lbl">Barons notés</span><b>${nb("envoye")}</b></div><div><span class="lbl">Réussis</span><b>${nb("reussi")}</b></div>`;
   const list = barons.filter(b => showDone || bnLive(b)).sort((a,b) => (bnLive(b) - bnLive(a)) || ((a.date||"9") + normT(a.heure)).localeCompare((b.date||"9") + normT(b.heure)) || (a.creeLe||"").localeCompare(b.creeLe||""));
-  $("bnTable").innerHTML = !list.length ? `<tbody><tr><td class="empty">${barons.length ? "Aucun baron en route. Coche la case pour voir les spots terminés." : "Aucun baron noté pour l'instant."}</td></tr></tbody>`
+  $("bnTable").innerHTML = !list.length ? `<tbody><tr><td class="empty">${barons.length ? "Aucun baron en cours. Coche « Voir les réussis » pour voir les spots pris." : "Aucun baron noté pour l'instant."}</td></tr></tbody>`
     : `<thead><tr><th>Spot</th><th>Joueur</th><th>Arrivée</th><th>Statut</th><th>Note</th><th></th></tr></thead><tbody>` + list.map(b => {
       const twins = live.filter(o => o.id !== b.id && +o.x === +b.x && +o.y === +b.y);
       const city = cityAt(b.x, b.y);
@@ -3396,7 +3335,7 @@ function renderBarons(){
       const st = b.statut || "envoye";
       return `<tr class="${b.fiche===moi?"mine":""}"><td><span class="cont">C${continentOf(b.x,b.y) ?? "?"}</span><span class="mono">${b.x}:${b.y}</span>${warn ? `<div class="bnwarn">${warn}</div>` : ""}</td>
         <td>${pName(b.fiche)}</td><td class="mono">${b.date ? dDate(b.date) + " " : ""}${b.heure ? hhmm(b.heure) : (b.date ? "" : "—")}</td>
-        <td><button type="button" class="stbtn ${BN_CLASS[st]}" data-bnst="${esc(b.id)}" aria-label="Statut : ${BN_LABEL[st]}, cliquer pour changer">${BN_LABEL[st]}</button></td>
+        <td><button type="button" class="stbtn ${BN_CLASS[st]}" data-bnst="${esc(b.id)}" aria-label="${st === "reussi" ? "Réussi, cliquer pour retirer" : "Marquer ce baron réussi"}">${BN_LABEL[st]}</button></td>
         <td>${esc(b.note||"")}</td>
         <td style="white-space:nowrap"><button class="link" data-bnmap="${esc(b.id)}">Voir sur la carte</button><button class="link" data-bnedit="${esc(b.id)}">Modifier</button><button class="link danger" data-bndel="${esc(b.id)}">Supprimer</button></td></tr>`; }).join("") + `</tbody>`;
 }
@@ -3653,308 +3592,6 @@ $("nowOrders").addEventListener("click", async e => {
   try { await db.doc(r.ref).update({statut:next, maj:new Date().toISOString()}); } catch(err){ setStatus("Statut non enregistré : " + (err.message||err.code)); }
 });
 
-/* ---------- vue ravitaillement (fiche du joueur connecté uniquement) ----------
-   Reprend l'écran d'échange du jeu. Par ville et par ressource :
-   - recoit.{res} (booléen) + recoitDe.{res} (id du hub) : « Demander au hub »
-   - res.{res} = hub / raffiner / garder + surplusVers.{res} (id du hub) : « Envoyer le surplus vers »
-   Le dernier screen de l'écran d'échange est rangé dans fiches/{moi}/ecrans/{ville} ; la ville garde sa date (ecranLe). */
-let rvOpen = "";
-const RV_OLD = 14 * 864e5;
-function rvData(){
-  const all = allCities[moi] || (currentFiche === moi ? cities : []);
-  const hubs = all.filter(c => effRole(c) === "hub");
-  const sort = (a,b) => (continentOf(a.x,a.y)-continentOf(b.x,b.y)) || a.name.localeCompare(b.name,"fr");
-  const list = [...hubs.slice().sort(sort), ...all.filter(c => effRole(c) !== "hub").sort(sort)];
-  return {all, hubs, list, byId:Object.fromEntries(all.map(c => [c.id, c]))};
-}
-let rvHubOpen = new Set();
-// hub réellement visé : celui choisi pour la ressource, sinon le hub de rattachement de la ville (Mes villes), sinon le seul autre hub
-function rvHubFor(D, c, map, k){ const others = D.hubs.filter(h => h.id !== c.id), id = (map||{})[k];
-  return others.find(h => h.id === id) || others.find(h => h.id === c.hubId) || (others.length === 1 ? others[0] : null); }
-const rvUp = (D, c, k) => { const h = rvHubFor(D, c, c.surplusVers, k); return `<span class="cch up">↑ ${h ? esc(h.name) : "Hub"}</span>`; };
-const rvDn = (D, c, k) => { const h = rvHubFor(D, c, c.recoitDe, k); return `<span class="cch dn">↓ ${h ? esc(h.name) : "Hub"}</span>`; };
-const rvDate = iso => iso ? new Date(iso).toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit"}) : "";
-function renderRavit(){
-  const sum = $("rvSummary"), list = $("rvList"), note = $("rvNote");
-  if (!moi){ sum.innerHTML = `<p class="note">Choisis qui tu es dans « Je suis » en haut à droite pour voir tes villes.</p>`; list.innerHTML = ""; note.textContent = ""; $("rvFichePanel").hidden = true; $("rvListPanel").hidden = false; return; }
-  const D = rvData();
-  if (rvOpen && !D.byId[rvOpen]) rvOpen = "";
-  $("rvFichePanel").hidden = !rvOpen; $("rvListPanel").hidden = !!rvOpen; $("rvBalPanel").hidden = !!rvOpen;
-  // bilan par ressource
-  const nm = c => esc(c.name);
-  sum.innerHTML = D.list.length ? `<div class="cbox">${RES.map(([k,l]) => {
-    const up = D.list.filter(c => (c.res||{})[k] === "hub"), rf = D.list.filter(c => (c.res||{})[k] === "raffiner"), dn = D.list.filter(c => (c.recoit||{})[k]);
-    const per = new Map(); up.forEach(c => { const h = rvHubFor(D, c, c.surplusVers, k), n = h ? h.name : "hub non choisi"; per.set(n, (per.get(n)||0) + 1); });
-    const det = D.hubs.length > 1 && per.size ? ` (${[...per].map(([n,x]) => esc(n) + " : " + x).join(", ")})` : "";
-    const pr = up.length + rf.length ? Math.round(rf.length / (up.length + rf.length) * 100) : 0;
-    return `<div class="rvres rv-${k}"><b><i></i>${l}</b><p class="rvl">${D.hubs.length} hub${D.hubs.length > 1 ? "s" : ""} · ${up.length} envoie${up.length > 1 ? "nt" : ""}${det} · ${rf.length} raffine${rf.length > 1 ? "nt" : ""}</p>
-      <div class="rvbar"><span style="width:${pr}%"></span></div><p class="rvl">${up.length + rf.length ? pr + " % des surplus raffinés" : "aucun surplus réglé"}</p>
-      <p class="rvl">Demandent : ${dn.length ? dn.map(nm).join(", ") : "aucune"}</p>${dn.length && !up.length ? `<p class="w">⚠ Personne n'alimente ${D.hubs.length > 1 ? "les hubs" : "le hub"}</p>` : ""}</div>`; }).join("")}</div>`
-    : `<p class="note">Aucune ville dans ta fiche pour l'instant : importe tes CSV d'abord.</p>`;
-  note.textContent = !D.list.length ? "" : !D.hubs.length ? "Aucune de tes villes n'a le rôle Hub : choisis-le dans Mes villes (Modifier) pour pouvoir la choisir comme hub."
-    : "Clic sur une ville pour ouvrir sa fiche, régler comme dans le jeu et coller son screen." + (D.hubs.length ? " Flèche d'un hub : ses envois vers les autres hubs." : "") + " Date en rouge : plus de 14 jours ou aucun screen.";
-  // liste : deux lignes par ville
-  const now = Date.now();
-  list.innerHTML = D.list.length ? `<div class="cgrow cghd"><div>Ville</div><div></div>${RES.map(([,l]) => `<div>${l}</div>`).join("")}<div style="text-align:right">Screen</div></div>`
-    + D.list.map(c => { const r = c.recoit||{}, m = c.res||{}, old = !c.ecranLe || now - new Date(c.ecranLe) > RV_OLD, isHub = effRole(c) === "hub", open = isHub && rvHubOpen.has(c.id);
-      const tg = isHub ? `<button type="button" class="ctg" data-rvhub="${esc(c.id)}" aria-expanded="${open}" aria-label="${open ? "Replier" : "Déplier"} les envois de ${nm(c)} vers les autres hubs">${open ? "▾" : "▸"}</button>` : `<span class="ctgsp"></span>`;
-      return `<div class="cgcity" tabindex="0" role="button" data-rvopen="${esc(c.id)}" aria-label="Ouvrir la fiche de ${nm(c)}"><div class="cgrow">
-        <div class="nm sc">${tg}${nm(c)}${isHub ? `<br><span class="k ctgin">hub</span>` : ""}</div>
-        <div class="k">${isHub ? "Reçoit d'un hub" : "Reçoit du hub"}</div>${RES.map(([k]) => `<div class="c">${r[k] ? rvDn(D, c, k) : `<span class="no">—</span>`}</div>`).join("")}
-        <div class="dt${old ? " old" : ""}">${c.ecranLe ? rvDate(c.ecranLe) : "aucun"}</div>
-        <div class="k">Surplus</div>${RES.map(([k]) => `<div class="c">${m[k] === "hub" ? rvUp(D, c, k) : m[k] === "raffiner" ? `<span class="cch r">Raffine</span>` : `<span class="no">—</span>`}</div>`).join("")}
-      </div>${open ? rvHubPanel(D, c) : ""}</div>`; }).join("") : "";
-  if (!rvOpen) renderRvBal(D);
-  if (rvOpen) renderRvFiche(D);
-}
-let rvBalOpen = new Set();
-function renderRvBal(D){
-  const el = $("rvBal"), panel = $("rvBalPanel"); panel.hidden = !D.hubs.length || !!rvOpen;
-  if (!D.hubs.length) { el.innerHTML = ""; return; }
-  const prod = (c, k) => +(((c.stats||{})[k]||{}).parHeure) || 0;
-  const f = n => Math.round(n).toLocaleString("fr-FR");
-  // hub d'une ville pour son raffinage (le raffinage ne part vers aucun hub, il faut bien le ranger quelque part) :
-  // 1. pour cette ressource, le hub auquel la ville la demande ;
-  // 2. sinon le hub avec lequel la ville échange le plus d'après ses réglages (envois + demandes) ;
-  // 3. sinon son hub de rattachement de Mes villes (souvent le premier hub, mis à l'import) ; 4. sinon le seul hub.
-  const byHub = id => D.hubs.find(x => x.id === id);
-  const home = (c, k) => { if (effRole(c) === "hub") return c;
-    if (k && (c.recoit||{})[k] && byHub((c.recoitDe||{})[k])) return byHub(c.recoitDe[k]);
-    const n = new Map(); RES.forEach(([r]) => {
-      const u = (c.res||{})[r] === "hub" ? byHub((c.surplusVers||{})[r]) : null, d = (c.recoit||{})[r] ? byHub((c.recoitDe||{})[r]) : null;
-      [u, d].forEach(x => { if (x) n.set(x, (n.get(x)||0) + 1); }); });
-    if (n.size){ const best = Math.max(...n.values()), top = [...n].filter(([,v]) => v === best).map(([h]) => h);
-      return top.find(h => h.id === c.hubId) || top[0]; }
-    return byHub(c.hubId) || (D.hubs.length === 1 ? D.hubs[0] : null); };
-  const dest = (c, map, k) => { const others = D.hubs.filter(h => h.id !== c.id); return others.find(h => h.id === (map||{})[k]) || (home(c) !== c ? home(c) : null) || (others.length === 1 ? others[0] : null); };
-  const NONE = {id:"__none", name:""};
-  const keyOf = h => h ? h : NONE;
-  const blocks = [...D.hubs, NONE].map(h => {
-    const sentC = k => D.list.filter(c => c.id !== h.id && (c.res||{})[k] === "hub" && keyOf(dest(c, c.surplusVers, k)) === h);
-    const refC = k => D.list.filter(c => (c.res||{})[k] === "raffiner" && keyOf(home(c, k)) === h);
-    const demC = k => D.list.filter(c => c.id !== h.id && (c.recoit||{})[k] && keyOf(dest(c, c.recoitDe, k)) === h);
-    const att = new Set(); RES.forEach(([k]) => [...sentC(k), ...refC(k), ...demC(k)].forEach(c => { if (c.id !== h.id) att.add(c.id); }));
-    if (h === NONE && !att.size) return "";
-    let alerts = 0;
-    const rows = RES.map(([k,l]) => {
-      // équilibre en nombre de villes : la production par heure du CSV ne compte pas le butin des raids (souvent toute la pierre et le fer)
-      const S = sentC(k), R = refC(k), sent = S.length, ref = R.length, dem = demC(k).length;
-      const pS = S.reduce((a,c) => a + prod(c, k), 0), pR = R.reduce((a,c) => a + prod(c, k), 0);
-      const tot = sent + ref, ps = tot ? Math.round(sent / tot * 100) : 0, pr = tot ? 100 - ps : 0;
-      if (dem && !sent && h !== NONE) alerts++;
-      const bar = tot ? `${ps ? `<span class="h" style="width:${ps}%">${ps >= 25 ? "Envoyé " : ""}${ps} %</span>` : ""}${pr ? `<span class="f" style="width:${pr}%">${pr >= 25 ? "Raffiné " : ""}${pr} %</span>` : ""}` : `<span class="z">Aucune ville n'envoie ni ne raffine</span>`;
-      const dtxt = !dem ? "Demandes : aucune" : (sent || h === NONE) ? `Demandes : ${dem} ville${dem > 1 ? "s" : ""}` : `<span class="w">⚠ ${dem} ville${dem > 1 ? "s" : ""} demande${dem > 1 ? "nt" : ""}, rien n'arrive</span>`;
-      const pv = pS || pR ? `<br><span class="cbp">Production connue : ${f(pS)}/h envoyés · ${f(pR)}/h raffinés</span>` : "";
-      return `<div class="cbr"><div class="cbn">${l}</div><div class="cbb">${bar}</div><div class="cbv">${sent} ville${sent > 1 ? "s" : ""} envoie${sent > 1 ? "nt" : ""} · ${ref} raffine${ref > 1 ? "nt" : ""}<br>${dtxt}${pv}</div></div>`;
-    }).join("");
-    const title = h === NONE ? "Hub non déterminé" : "Hub " + esc(h.name);
-    const sub = h === NONE ? `${att.size} ville${att.size > 1 ? "s" : ""} sans hub connu : choisis leur hub dans Mes villes (Modifier) ou dans leur fiche`
-      : `${att.size} ville${att.size > 1 ? "s" : ""} rattachée${att.size > 1 ? "s" : ""}${alerts ? ` · <span class="w">⚠ ${alerts} alerte${alerts > 1 ? "s" : ""}</span>` : ""}`;
-    return `<details class="cbal" data-bal="${esc(h.id)}"${rvBalOpen.has(h.id) ? " open" : ""}><summary><span class="cbt">${title}</span><span class="cbs">${sub}</span></summary>${rows}</details>`;
-  }).join("");
-  el.innerHTML = blocks;
-}
-$("rvBal").addEventListener("toggle", e => { const d = e.target.closest("[data-bal]"); if (!d) return; d.open ? rvBalOpen.add(d.dataset.bal) : rvBalOpen.delete(d.dataset.bal); }, true);
-function rvSelects(D, c, cid){
-  const others = D.hubs.filter(h => h.id !== c.id), A = cid ? ` data-cid="${esc(cid)}"` : "";
-  const hubOpt = (sel, pre) => (others.length ? others : [{id:"", name:""}]).map(h => `<option value="${pre}${esc(h.id)}"${sel === h.id ? " selected" : ""}>Hub${h.name ? " " + esc(h.name) : ""}</option>`).join("");
-  const r = c.recoit||{}, m = c.res||{}, cur = (map, k) => (rvHubFor(D, c, map, k) || {}).id;
-  return {
-    dn: RES.map(([k,l]) => `<select class="csel" data-rvset="dn" data-res="${k}"${A} aria-label="${l} : demander au hub"><option value="">Off</option>${hubOpt(r[k] ? cur(c.recoitDe, k) : null, "")}</select>`).join(""),
-    up: RES.map(([k,l]) => `<select class="csel" data-rvset="up" data-res="${k}"${A} aria-label="${l} : envoyer le surplus vers"><option value="raffiner"${m[k] === "raffiner" ? " selected" : ""}>Raffiner</option>${hubOpt(m[k] === "hub" ? cur(c.surplusVers, k) : null, "hub:")}<option value="garder"${m[k] !== "hub" && m[k] !== "raffiner" ? " selected" : ""}>Off</option></select>`).join("")
-  };
-}
-function rvHubPanel(D, h){
-  const S = rvSelects(D, h, h.id);
-  const feed = k => { const f = D.list.filter(c => c.id !== h.id && (c.res||{})[k] === "hub" && (rvHubFor(D, c, c.surplusVers, k) || {}).id === h.id);
-    return f.length ? f.map(c => esc(c.name)).join(", ") : "aucune ville"; };
-  return `<div class="csub" data-nopen="1">
-    ${D.hubs.length > 1 ? `<div class="cgs"><div class="sc">Demander à un hub</div>${S.dn}</div><div class="cgs"><div class="sc">Envoyer le surplus vers</div>${S.up}</div>` : `<p class="hint" style="margin:0 0 8px">Tu n'as qu'un hub : les envois entre hubs apparaîtront quand une autre ville aura le rôle Hub.</p>`}
-    <div class="cgs" style="margin-bottom:0;border-top:1px solid #a8946a;padding-top:8px"><div class="sc">Alimenté par</div>${RES.map(([k]) => `<div class="k">${feed(k)}</div>`).join("")}</div>
-  </div>`;
-}
-function renderRvFiche(D){
-  const c = D.byId[rvOpen], box = $("rvFiche"); if (!c) return;
-  const r = c.recoit||{}, m = c.res||{}, S = rvSelects(D, c, "");
-  const old = !c.ecranLe || Date.now() - new Date(c.ecranLe) > RV_OLD;
-  box.innerHTML = `
-    <div class="cgf" style="margin-bottom:14px"><div class="sc">Ville</div>
-      <div style="grid-column:span 2"><select class="csel" id="rvCity">${D.list.map(x => `<option value="${esc(x.id)}"${x.id === c.id ? " selected" : ""}>${esc(x.name)}${effRole(x) === "hub" ? " (hub)" : ""}</option>`).join("")}</select></div>
-      <div style="grid-column:span 2" class="dt${old ? " old" : ""}">${c.ecranLe ? "Dernier screen : " + new Date(c.ecranLe).toLocaleDateString("fr-FR") : "Pas encore de screen"}</div></div>
-    <div class="cdrop" id="rvDrop">
-      <button type="button" class="cthumb" id="rvThumb" aria-label="Agrandir le screen">${c.ecranLe ? "…" : "Aucun screen"}</button>
-      <div style="flex:1"><div style="font-family:var(--f-body);font-size:13px">Colle (Ctrl+V) ou glisse ici le screen de l'écran d'échange</div><div class="hint">Il est enregistré sur la ville choisie au-dessus et remplace le précédent. Clic sur la vignette pour l'agrandir.</div></div>
-      ${c.ecranLe ? `<button type="button" class="cbtn" id="rvReread" style="background:#e4d6b6;color:#2b2113">Relire</button>` : ""}
-      <label class="cbtn" for="rvFile" id="rvPick" role="button" tabindex="0">Importer</label><input type="file" id="rvFile" accept=".png,.jpg,.jpeg,.webp,.gif,.bmp" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
-    </div>
-    <div id="rvRead"></div>
-    <div class="cgf"><div class="sc">Ressource</div>${RES.map(([,l]) => `<div class="sc" style="text-align:center">${l}</div>`).join("")}</div>
-    <div class="cgf"><div class="sc">Demander au hub</div>${S.dn}</div>
-    <div class="cgf"><div class="sc">Envoyer le surplus vers</div>${S.up}</div>
-    <div class="cgf" style="border-top:1px solid #a8946a;padding-top:10px;margin-bottom:0"><div class="sc">Résumé</div>${RES.map(([k]) => `<div style="text-align:center">${m[k] === "hub" ? rvUp(D, c, k) : m[k] === "raffiner" ? `<span class="cch r">Raffine</span>` : `<span class="no">—</span>`} ${r[k] ? rvDn(D, c, k) : ""}</div>`).join("")}</div>`;
-  if (rvReadHtml && rvReadHtml.id === c.id) $("rvRead").innerHTML = rvReadHtml.html;
-  if (c.ecranLe && db) db.doc(`fiches/${moi}/ecrans/${c.id}`).get().then(d => { const t = $("rvThumb"); if (!t || rvOpen !== c.id) return;
-    t.innerHTML = d.exists && d.data().img ? `<img alt="" src="${d.data().img}">` : "Aucun screen"; }).catch(() => {});
-}
-function rvShow(id){ rvOpen = id; renderRavit(); window.scrollTo({top:0}); }
-$("rvList").addEventListener("click", e => {
-  const g = e.target.closest("[data-rvhub]");
-  if (g){ const id = g.dataset.rvhub; rvHubOpen.has(id) ? rvHubOpen.delete(id) : rvHubOpen.add(id); renderRavit(); return; }
-  if (e.target.closest("[data-nopen]")) return;
-  const t = e.target.closest("[data-rvopen]"); if (t) rvShow(t.dataset.rvopen); });
-$("rvList").addEventListener("keydown", e => { if (e.target.closest("[data-nopen],[data-rvhub]")) return; const t = e.target.closest("[data-rvopen]"); if (t && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); rvShow(t.dataset.rvopen); } });
-$("rvBack").addEventListener("click", () => rvShow(""));
-async function rvSet(sel, cid){
-  if (!db || !moi || !cid) return;
-  const k = sel.dataset.res, v = sel.value;
-  const upd = sel.dataset.rvset === "dn" ? (v ? {recoit:{[k]:true}, recoitDe:{[k]:v}} : {recoit:{[k]:false}})
-    : v.startsWith("hub:") ? {res:{[k]:"hub"}, ...(v.length > 4 ? {surplusVers:{[k]:v.slice(4)}} : {})} : {res:{[k]:v}};
-  upd.reglageLe = new Date().toISOString();
-  try { await db.doc(`fiches/${moi}/villes/${cid}`).update(upd); } catch(err){ setStatus("Réglage non enregistré : " + (err.message||err.code)); }
-}
-$("rvFiche").addEventListener("change", e => {
-  if (e.target.id === "rvCity") return rvShow(e.target.value);
-  if (e.target.id === "rvFile"){ const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) rvSaveImage(f); return; }
-  const s = e.target.closest("[data-rvset]"); if (s) rvSet(s, rvOpen);
-});
-$("rvList").addEventListener("change", e => { const s = e.target.closest("[data-rvset]"); if (s) rvSet(s, s.dataset.cid); });
-async function rvSaveImage(file){
-  if (!file || !db || !moi || !rvOpen) return;
-  if (!/^image\//.test(file.type) && !/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name || "")){ setStatus("Ce fichier n'est pas une image."); return; }
-  const id = rvOpen, url0 = URL.createObjectURL(file);
-  try {
-    const im = await loadImg(url0); if (!im) throw new Error("image illisible");
-    const k = Math.min(1, 1600 / im.width), cv = document.createElement("canvas");
-    cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
-    cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-    let url = null; for (const q of [.85, .75, .62, .5, .4]){ const u = cv.toDataURL("image/jpeg", q); if (u.length < 900000){ url = u; break; } }
-    if (!url) throw new Error("image trop lourde");
-    const at = new Date().toISOString();
-    await db.doc(`fiches/${moi}/ecrans/${id}`).set({img:url, at});
-    await db.doc(`fiches/${moi}/villes/${id}`).update({ecranLe:at});
-    setStatus("Screen enregistré. Lecture des réglages…");
-    rvRead(im, id);
-  } catch(err){ setStatus("Screen non enregistré : " + (err.message||err.code)); }
-  finally { URL.revokeObjectURL(url0); }
-}
-$("rvFiche").addEventListener("click", e => {
-  const t = e.target.closest("#rvThumb"), img = t && t.querySelector("img");
-  if (img){ $("rvZoom").querySelector("img").src = img.src; $("rvZoom").hidden = false; }
-});
-$("rvFiche").addEventListener("keydown", e => { if (e.target.id === "rvPick" && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); $("rvFile").click(); } });
-$("rvFiche").addEventListener("dragover", e => { const d = e.target.closest("#rvDrop"); if (d){ e.preventDefault(); d.classList.add("over"); } });
-$("rvFiche").addEventListener("dragleave", e => { const d = e.target.closest("#rvDrop"); if (d) d.classList.remove("over"); });
-$("rvFiche").addEventListener("drop", e => { const d = e.target.closest("#rvDrop"); if (!d) return; e.preventDefault(); d.classList.remove("over"); rvSaveImage([...e.dataTransfer.files].find(f => /^image\//.test(f.type))); });
-document.addEventListener("paste", e => {
-  if (curView !== "ravit" || !rvOpen) return;
-  const f = [...(e.clipboardData?.items || [])].find(i => i.kind === "file" && /^image\//.test(i.type));
-  if (f){ e.preventDefault(); rvSaveImage(f.getAsFile()); }
-});
-$("rvZoom").addEventListener("click", () => { $("rvZoom").hidden = true; });
-
-/* ---------- lecture du screen de l'écran d'échange (Tesseract.js, dans le navigateur) ----------
-   1. repère les menus bleu nuit de l'image (zones sombres rectangulaires, 4 par ligne)
-   2. lit le texte doré de chaque menu (code de ville, OFF, REFINE ; les lignes ALL sont ignorées)
-   3. propose les réglages : la première ligne lue = « Request missing resources from »,
-      la seconde = « Send excess resources to ». Rien n'est enregistré sans « Appliquer ». */
-let rvTess = null, rvProp = null, rvReadHtml = null;
-function rvTesseract(){
-  if (window.Tesseract) return Promise.resolve(window.Tesseract);
-  if (!rvTess) rvTess = new Promise((ok, ko) => { const sc = document.createElement("script");
-    sc.src = window.__TESS_SRC__ || "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-    sc.onload = () => ok(window.Tesseract); sc.onerror = () => { rvTess = null; ko(new Error("outil de lecture non chargé")); };
-    document.head.appendChild(sc); });
-  return rvTess;
-}
-function rvBoxes(im){
-  const W = Math.min(800, im.width), k = W / im.width, H = Math.round(im.height * k);
-  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const g = cv.getContext("2d"); g.drawImage(im, 0, 0, W, H);
-  const d = g.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
-  for (let i = 0; i < W * H; i++){ const r = d[i*4], gg = d[i*4+1], b = d[i*4+2]; m[i] = (r + gg + b < 170 && b >= r) ? 1 : 0; }
-  const seen = new Uint8Array(W * H), boxes = [], st = [];
-  for (let i = 0; i < W * H; i++){ if (!m[i] || seen[i]) continue;
-    let x0 = W, y0 = H, x1 = 0, y1 = 0, n = 0; st.push(i); seen[i] = 1;
-    while (st.length){ const j = st.pop(), x = j % W, y = (j / W) | 0; n++;
-      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-      for (const q of [j - 1, j + 1, j - W, j + W]){ if (q < 0 || q >= W * H || seen[q] || !m[q]) continue; if ((q === j - 1 && x === 0) || (q === j + 1 && x === W - 1)) continue; seen[q] = 1; st.push(q); } }
-    const w = x1 - x0 + 1, h = y1 - y0 + 1;
-    // un menu normal (1 ressource) ou un menu large (case « … from/to same city » cochée : 1 menu pour les 4 ressources)
-    const ok1 = w > W * 0.08 && w < W * 0.4 && w / h > 2.5 && w / h < 9, ok4 = w >= W * 0.45 && w / h >= 9 && w / h < 40;
-    if (h > 10 && (ok1 || ok4) && n > w * h * 0.5) boxes.push({x:x0/k, y:y0/k, w:w/k, h:h/k, large:ok4});
-  }
-  boxes.sort((a,b) => a.y - b.y); const rows = [];
-  boxes.forEach(b => { const r = rows.find(r => Math.abs(r.cy - (b.y + b.h/2)) < b.h * 0.5); if (r) r.b.push(b); else rows.push({cy:b.y + b.h/2, b:[b]}); });
-  return rows.map(r => r.b.sort((a,b) => a.x - b.x)).filter(b => b.length >= 4 || (b.length === 1 && b[0].large)).map(b => b.length === 1 ? b : b.slice(0, 4));
-}
-function rvCrop(im, b){
-  const pad = 2, S = 4, w = Math.round(b.w - 2*pad), h = Math.round(b.h - 2*pad);
-  const cv = document.createElement("canvas"); cv.width = w * S; cv.height = h * S;
-  const g = cv.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, b.x + pad, b.y + pad, w, h, 0, 0, w * S, h * S);
-  const id = g.getImageData(0, 0, cv.width, cv.height), d = id.data;
-  for (let i = 0; i < d.length; i += 4){ const t = d[i] > 150 && d[i+1] > 130 && d[i] > d[i+2] + 20; d[i] = d[i+1] = d[i+2] = t ? 0 : 255; d[i+3] = 255; }
-  g.putImageData(id, 0, 0); return cv;
-}
-const rvToken = t => { t = (t || "").toUpperCase().replace(/\s+/g, " ").trim();
-  const c = t.replace(/O(?=\d)|(?<=\d)O/g, "0").match(/(?:^|[^0-9])C?\s?(\d{2})\s?[-–]\s?(\d{3})/); if (c) return {code:`C${c[1]}-${c[2]}`};
-  if (/A[L1I|]{2}\b/.test(t)) return {all:true}; if (/OFF|0FF/.test(t)) return {off:true}; if (/REF|EFIN/.test(t)) return {refine:true}; return {raw:t}; };
-async function rvRead(im, id){
-  const box = () => rvOpen === id ? $("rvRead") : null;
-  const say = h => { rvReadHtml = {id, html:`<div class="cread">${h}</div>`}; const b = box(); if (b) b.innerHTML = rvReadHtml.html; };
-  say("Lecture du screen…");
-  try {
-    const rows = rvBoxes(im);
-    const T = await rvTesseract();
-    const w = await T.createWorker("eng", 1, window.__TESS_OPTS__ || {});
-    await w.setParameters({tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ", tessedit_pageseg_mode:"7"});
-    const lus = [];
-    for (const r of rows){ let v = []; for (const b of r){ const o = await w.recognize(rvCrop(im, b)); v.push(rvToken(o.data.text)); }
-      if (v.length === 1) v = [v[0], v[0], v[0], v[0]]; // menu unique : même réglage pour les 4 ressources
-      // une ligne utile : au moins 3 menus sur 4 lus comme code de ville, OFF ou REFINE (les lignes ALL et illisibles sont sautées)
-      if (v.filter(x => x.code || x.off || x.refine).length < 3) continue; lus.push(v); if (lus.length === 2) break; }
-    await w.terminate();
-    if (lus.length < 2) return say(`Je n'ai pas trouvé les deux lignes de menus dans ce screen. Prends tout l'écran d'échange (de « For resource » à « Send excess resources to ») et recolle-le, ou règle les menus à la main.`);
-    rvPropose(id, lus[0], lus[1]);
-  } catch(err){ say("Lecture impossible : " + esc(err.message || String(err)) + ". Règle les menus à la main."); setStatus("Screen enregistré, lecture impossible."); }
-}
-function rvPropose(id, dn, up){
-  const D = rvData(), c = D.byId[id]; if (!c) return;
-  const find = code => D.all.find(x => (x.name || "").toUpperCase().replace(/\s/g, "").startsWith(code));
-  const pb = [], upd = {recoit:{}, recoitDe:{}, res:{}, surplusVers:{}}, cells = [];
-  RES.forEach(([k,l], i) => {
-    const a = dn[i], b = up[i]; let ta, tb;
-    if (a.off) { upd.recoit[k] = false; ta = "Off"; }
-    else if (a.code){ const h = find(a.code); if (!h) { pb.push(`${l} : ${a.code} introuvable dans tes villes`); ta = a.code + " ?"; } else { if (effRole(h) !== "hub") pb.push(`${l} : ${esc(h.name)} n'a pas le rôle Hub dans Mes villes`); upd.recoit[k] = true; upd.recoitDe[k] = h.id; ta = "Hub " + esc(h.name); } }
-    else { pb.push(`${l} (demande) : illisible`); ta = "?"; }
-    if (b.refine) { upd.res[k] = "raffiner"; tb = "Raffiner"; }
-    else if (b.off) { upd.res[k] = "garder"; tb = "Off"; }
-    else if (b.code){ const h = find(b.code); if (!h) { pb.push(`${l} : ${b.code} introuvable dans tes villes`); tb = b.code + " ?"; } else { if (effRole(h) !== "hub") pb.push(`${l} : ${esc(h.name)} n'a pas le rôle Hub dans Mes villes`); upd.res[k] = "hub"; upd.surplusVers[k] = h.id; tb = "Hub " + esc(h.name); } }
-    else { pb.push(`${l} (surplus) : illisible`); tb = "?"; }
-    cells.push([ta, tb]);
-  });
-  ["recoit","recoitDe","res","surplusVers"].forEach(f => { if (!Object.keys(upd[f]).length) delete upd[f]; });
-  rvProp = {id, upd};
-  rvReadHtml = {id, html:`<div class="cread"><div class="sc" style="font-size:15px;margin-bottom:6px">Lu sur le screen</div>
-    <div class="cgf" style="margin-bottom:4px"><div class="k">Demander au hub</div>${cells.map(x => `<div class="k" style="text-align:center"><b>${x[0]}</b></div>`).join("")}</div>
-    <div class="cgf" style="margin-bottom:8px"><div class="k">Surplus vers</div>${cells.map(x => `<div class="k" style="text-align:center"><b>${x[1]}</b></div>`).join("")}</div>
-    ${pb.length ? `<div class="k old" style="margin-bottom:8px">${pb.map(x => "⚠ " + x).join("<br>")}<br>Ces cases ne seront pas modifiées.</div>` : ""}
-    <button type="button" class="cbtn" id="rvApply">Appliquer</button> <button type="button" class="cbtn" id="rvIgnore" style="background:#e4d6b6;color:#2b2113">Ignorer</button></div>`};
-  const b = rvOpen === id ? $("rvRead") : null; if (b) b.innerHTML = rvReadHtml.html;
-  setStatus("Screen lu : vérifie puis clique sur Appliquer.");
-}
-$("rvFiche").addEventListener("click", async e => {
-  if (e.target.closest("#rvReread") && db && moi && rvOpen){ const id = rvOpen;
-    try { const d = await db.doc(`fiches/${moi}/ecrans/${id}`).get(), im = d.exists && d.data().img ? await loadImg(d.data().img) : null;
-      if (im) rvRead(im, id); else setStatus("Pas de screen enregistré pour cette ville."); } catch(err){ setStatus("Screen introuvable : " + (err.message||err.code)); }
-    return; }
-  if (e.target.closest("#rvIgnore")){ rvProp = null; rvReadHtml = null; $("rvRead").innerHTML = ""; return; }
-  if (!e.target.closest("#rvApply") || !rvProp || !db || !moi) return;
-  const {id, upd} = rvProp; upd.reglageLe = new Date().toISOString(); upd.reglageDepuisEcran = upd.reglageLe;
-  try { rvProp = null; rvReadHtml = null; const rb = $("rvRead"); if (rb) rb.innerHTML = ""; await db.doc(`fiches/${moi}/villes/${id}`).update(upd); setStatus("Réglages du screen appliqués."); }
-  catch(err){ setStatus("Réglages non enregistrés : " + (err.message||err.code)); }
-});
-
-
 /* ---------- boutons « + Ajouter » : ouvrent / ferment le formulaire de la liste ---------- */
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-open]"); if (!b) return;
@@ -4185,7 +3822,7 @@ const LAZY_SUBS = {barons:[startBarons, startResa], ennemis:[startSuivi], mainte
 const lazyOn = new Set();
 function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (!lazyOn.has(f)){ lazyOn.add(f); f(); } }); }
 function showView(v){
-  if (!["maintenant","fiche","alliance","rech","ravit","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
+  if (!["maintenant","fiche","alliance","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
   const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
   curView = v; lazyStart(v); renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
@@ -4195,7 +3832,7 @@ function showView(v){
   document.querySelectorAll(".subin .vgrp").forEach(g => { g.hidden = g.dataset.sec !== sec; });
   document.querySelector(".subbar").hidden = !sec;
   if (sec){ secLast[sec] = v; try { localStorage.setItem("secLast", JSON.stringify(secLast)); } catch {} }
-  ["maintenant","fiche","alliance","rech","ravit","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
+  ["maintenant","fiche","alliance","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
   if (v === "attaques") renderAttaques();
@@ -4212,7 +3849,6 @@ function showView(v){
   if (v === "ennemis"){ renderEnPanes(); clLoad(); }
   pinState();
   if (v === "maintenant") renderNow();
-  if (v === "ravit") renderRavit();
   if (v === "rech") renderRech();
 }
 document.addEventListener("click", e => {   /* actions rapides (raccourcis de l'accueil) */
@@ -4438,7 +4074,7 @@ function renderCarte(){
   drawCarte();
   const cm = cityMap(), x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100;
   $("cLegend").innerHTML = fiches.map(f => `<span><i class="csw" style="border:2px solid ${pCol(f.id)}"></i>${esc(f.nom)} : ville</span><span><i class="csw" style="border:2px dashed ${pCol(f.id)}"></i>${esc(f.nom)} : réservée</span>`).join("")
-    + Object.entries(TERR).filter(([k]) => k !== "mer").map(([, t]) => `<span><i class="csw" style="background:${t.c}"></i>${t.n}</span>`).join("") + `<span><i class="csw" style="background:var(--keep)"></i>Autre joueur</span><span><i class="csw" style="background:var(--brass);transform:rotate(45deg) scale(.8)"></i>Baron en route (couleur du joueur)</span>`
+    + Object.entries(TERR).filter(([k]) => k !== "mer").map(([, t]) => `<span><i class="csw" style="background:${t.c}"></i>${t.n}</span>`).join("") + `<span><i class="csw" style="background:var(--keep)"></i>Autre joueur</span><span><i class="csw" style="background:var(--brass);transform:rotate(45deg) scale(.8)"></i>Baron envoyé (couleur du joueur)</span>`
 ;
   const rs = Object.values(resa).filter(r => r.x >= x0 && r.x < x0 + 100 && r.y >= y0 && r.y < y0 + 100).sort((a, b) => ficheNom(a.fiche).localeCompare(ficheNom(b.fiche)) || a.x - b.x || a.y - b.y);
   $("cList").innerHTML = rs.length ? rs.map(r => `<li data-x="${r.x}" data-y="${r.y}"><span><i class="csw" style="background:${pCol(r.fiche)}"></i> ${r.x}:${r.y} · ${esc(r.type)}${terrain[ck(r.x, r.y)] === "mer" ? " · maritime" : ""}</span><span class="lbl">${esc(ficheNom(r.fiche))}${resaStatut(r, cm) === "fondee" ? " · fondée" : ""}</span></li>`).join("") : `<li class="chint" style="cursor:default">Aucune réservation sur ce continent.</li>`;
@@ -4454,7 +4090,7 @@ function renderCarteCell(cm){
   else if (!ci && !au) h += `<span class="chint">Case terrestre</span>`;
   if (ci) h += `<span>Ville de ${pName(ci.fid)} : ${esc(ci.name || "")}${t === "mer" ? " · maritime" : ""}</span>`;
   if (au) h += `<span>Autre joueur : ${esc(au.name || "ville")}</span>`;
-  barons.filter(b => bnLive(b) && +b.x === x && +b.y === y).forEach(b => { h += `<span><strong>Baron en route</strong> : ${pName(b.fiche)}${b.date || b.heure ? ` · arrivée ${b.date ? dDate(b.date) + " " : ""}${b.heure ? hhmm(b.heure) : ""}` : ""}${b.note ? ` · ${esc(b.note)}` : ""}</span>`; });
+  barons.filter(b => bnLive(b) && +b.x === x && +b.y === y).forEach(b => { h += `<span><strong>Baron envoyé</strong> : ${pName(b.fiche)}${b.date || b.heure ? ` · arrivée ${b.date ? dDate(b.date) + " " : ""}${b.heure ? hhmm(b.heure) : ""}` : ""}${b.note ? ` · ${esc(b.note)}` : ""}</span>`; });
   if (!r && !ci && !au) h += `<span><strong>Non réservée</strong></span>`;
   if (r) h += `<span><strong>${resaStatut(r, cm) === "fondee" ? "Fondée" : "Réservée"} par ${pName(r.fiche)}</strong> · ${esc(r.type)}</span>` + (r.note ? `<span class="lbl">${esc(r.note)}</span>` : "") + (r.date ? `<span class="lbl">le ${new Date(r.date).toLocaleDateString("fr-FR")}</span>` : "");
   h += `</div>`;
@@ -6162,14 +5798,14 @@ function renderVilles(){
 function renderVSide(L){
   const box = $("vSide"), c = (L || regList()).find(x => vKey(x) === vSel);
   if (!c){ box.hidden = true; box.innerHTML = ""; return; }
-  const r = effRole(c), byId = Object.fromEntries((allCities[c._fid] || []).map(x => [x.id, x])), hub = c.hubId && byId[c.hubId];
+  const r = effRole(c);
   const tr = c.units ? Object.entries(c.units).filter(([, u]) => +u.total > 0).sort((a, b) => b[1].total - a[1].total) : [];
   box.hidden = false;
   box.innerHTML = `<div class="alsh"><b>${esc(c.name)}</b><small>${esc(ficheNom(c._fid))} · ${c.x}:${c.y} · ${continentOf(c.x, c.y) == null ? "" : c2(continentOf(c.x, c.y))}</small><button type="button" class="alx" data-vside="close" aria-label="Fermer">×</button></div>
     <div class="alkpi"><div><b>${ROLE_LABEL[r]}</b><span>rôle</span></div><div><b>${vQty(cityTs(c))}</b><span>TS</span></div><div><b>${milieuOf(c) === "mer" ? "Mer" : "Terre"}</b><span>milieu</span></div></div>
     ${vStale(c) ? `<p class="alwarn">⚠ troupes à mettre à jour</p>` : ""}
     <table class="altab"><thead><tr><th>Troupe</th><th class="num">En ville</th><th class="num">Total</th></tr></thead><tbody>${tr.length ? tr.map(([t, u]) => `<tr><td>${tChip(t)}</td><td class="num">${fmt(+u.home || 0)}</td><td class="num">${fmt(+u.total || 0)}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">${(c.troops || []).length ? "Types connus : " + c.troops.map(esc).join(", ") + " (sans quantités)" : "Aucune troupe enregistrée."}</td></tr>`}</tbody></table>
-    <p class="note" style="margin:0">Hub : ${hub ? esc(hub.name) : "—"}${c.wall ? ` · muraille niv. ${esc(c.wall)}` : ""}</p>
+    ${c.wall ? `<p class="note" style="margin:0">Muraille niv. ${esc(c.wall)}</p>` : ""}
     <div class="alacts"><button type="button" class="primary" data-vside="edit">Modifier la ville</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -6195,6 +5831,8 @@ $("vAdd").addEventListener("click", () => {
 
 /* ---------- Guerre → Attaques : vues Tableau (G), Chronologie (H), Par joueur (I) ---------- */
 let pvMode = "table", pvSens = "vagues", pvPick = "";
+var pvCase = "auto", pvOpenSum = {};
+try { pvCase = localStorage.getItem("planCase") || "auto"; } catch {}
 try { pvMode = localStorage.getItem("planVue") || "table"; pvSens = localStorage.getItem("planSens") || "vagues"; } catch {}
 const PV_COL = {siege:"siege", assaut:"assaut", cata:"cata"};
 let pvRef = null;   /* jour de l'impact : une heure d'un autre jour est précédée du jour (ex. « mar. 21:40 ») */
@@ -6217,6 +5855,11 @@ function renderPv(st){
   const imp = opVagues.map(v => normT(v.heure)).filter(Boolean).sort()[0];
   const n = Object.values(opAff).filter(a => a && a.villeId && a.statut !== "annule").length, vides = st ? Math.max(0, st.total - st.filled) : 0;
   $("pv-sum").innerHTML = op ? `${imp ? "impact " + esc(imp) + " · " : ""}${n} envoi${n > 1 ? "s" : ""}${vides ? ` · <b class="pvvide">${vides} case${vides > 1 ? "s" : ""} vide${vides > 1 ? "s" : ""}</b>` : ""}` : "";
+  { const L = pvProbs.list, P = pvProbs.passe, nE = new Set(L.map(x => x.r.a.id)).size, box = $("pvProb"), was = box.querySelector("details[open]");
+    const pl = P.length ? `<li class="sev0">${P.length} départ${P.length > 1 ? "s" : ""} déjà passé${P.length > 1 ? "s" : ""} sans être marqué${P.length > 1 ? "s" : ""} « parti » (en route ou oublié${P.length > 1 ? "s" : ""} ?) : ${P.slice().sort((p, q) => p.dep - q.dep).slice(0, 8).map(r => esc(ficheNom(r.a.fiche)) + " " + hm5(r.dep)).join(", ")}${P.length > 8 ? "…" : ""}</li>` : "";
+    box.innerHTML = !op || (!L.length && !P.length) ? "" : `<details class="pvprob${L.length ? "" : " doux"}"${was ? " open" : ""}><summary>${L.length ? `⚠ ${L.length} problème${L.length > 1 ? "s" : ""} dans l'opé <span>(${nE} envoi${nE > 1 ? "s" : ""} concerné${nE > 1 ? "s" : ""})${P.length ? ` · ${P.length} départ${P.length > 1 ? "s" : ""} passé${P.length > 1 ? "s" : ""} non marqué${P.length > 1 ? "s" : ""}` : ""} · cliquer pour la liste</span>` : `${P.length} départ${P.length > 1 ? "s" : ""} déjà passé${P.length > 1 ? "s" : ""} sans être marqué${P.length > 1 ? "s" : ""} « parti » <span>· cliquer pour voir</span>`}</summary><ul>` + pl
+      + L.slice(0, 80).map(x => `<li class="sev${x.sev}"><button type="button" class="link" data-pvgo="${esc(affKey(x.r.c.id, x.r.v.id))}"><b>${esc(ficheNom(x.r.a.fiche))}</b> → ${esc(x.r.c.joueur)} ${x.r.c.x}:${x.r.c.y}, ${esc(VT_LABEL[x.r.v.type] || "")} ${hhmm(x.r.v.heure)}${x.r.a.fake ? " (fake)" : ""}</button> : ${esc(x.txt)}</li>`).join("")
+      + (L.length > 80 ? `<li>… et ${L.length - 80} autres</li>` : "") + `</ul></details>`; }
   $("pvChrono").hidden = pvMode !== "chrono"; $("pvJoueurs").hidden = pvMode !== "joueurs";
   if (pvMode !== "table") $("cellEditor").hidden = true;
   if (!op) return;
@@ -6288,6 +5931,14 @@ document.addEventListener("click", e => {
   const pa = e.target.closest("[data-pvaff]"); if (pa){ pvPick = pvPick === pa.dataset.pvaff ? "" : pa.dataset.pvaff; renderPv(opStats()); if (pvPick) setStatus("Envoi choisi : clique une ville libre d'un autre joueur pour le lui confier."); return; }
   const pc = e.target.closest("[data-pvcity]"); if (pc && pvPick){ pvReassign(pvPick, pc.dataset.pvcity); }
 });
+$("pv-case").value = pvCase;
+$("pv-case").addEventListener("change", e => { pvCase = e.target.value; pvOpenSum = {}; try { localStorage.setItem("planCase", pvCase); } catch {} renderAttaques(); });
+document.addEventListener("click", e => { const g = e.target.closest && e.target.closest("[data-pvgo]"); if (!g) return; const k = g.dataset.pvgo;
+  pvMode = "table"; try { localStorage.setItem("planVue", pvMode); } catch {} pvOpenSum[k] = 1; renderAttaques();
+  const td = document.querySelector(`#planTable td[data-drop="${CSS.escape(k)}"]`);
+  if (!td){ setStatus("Cette case est masquée par un filtre (continent, prioritaires, mes cases) : retire-le pour la voir."); return; }
+  td.scrollIntoView({block:"center", inline:"center"}); landFx(`#planTable td[data-drop="${CSS.escape(k)}"]`); });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-cellsum]"); if (!b) return; const k = b.dataset.cellsum; if (pvOpenSum[k]) delete pvOpenSum[k]; else pvOpenSum[k] = 1; renderAttaques(); });
 $("pv-sens").addEventListener("change", e => { pvSens = e.target.value; try { localStorage.setItem("planSens", pvSens); } catch {} renderAttaques(); });
 $("pvJoueurs").addEventListener("dragstart", e => { const a = e.target.closest("[data-pvaff]"); if (!a) return; e.dataTransfer.setData("text/pvaff", a.dataset.pvaff); e.dataTransfer.effectAllowed = "move"; e.stopPropagation(); });
 $("pvJoueurs").addEventListener("dragover", e => { const c = e.target.closest("[data-pvcity]"); if (c && [...e.dataTransfer.types].includes("text/pvaff")){ e.preventDefault(); c.classList.add("over"); } });
@@ -6297,7 +5948,8 @@ $("pvJoueurs").addEventListener("drop", e => { const c = e.target.closest("[data
 $("pv-addt").addEventListener("click", () => { const d = $("tgtPanel"); d.open = true; d.scrollIntoView({block:"nearest"}); const i = $("t-joueur"); if (i) i.focus({preventScroll:true}); });
 /* ---------- Accueil (option 3) : annonce épinglée, heure du serveur, depuis ta dernière visite, alliance sur 7 jours, raccourcis ----------
    reglages/annonce {texte, par, t} · reglages/serveur {decalage (heures par rapport à UTC)} · raccourcis : localStorage.raccourcis [{v, l}] */
-var annonce = {}, srvDec = 0, accPrev = 0;   /* var : showView peut appeler renderAccueil avant que ce bloc soit lu */
+var annonce = {}, srvDec = 0, accPrev = 0, accAll = false;
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-accmore]")){ accAll = !accAll; renderAccueil(); } });   /* var : showView peut appeler renderAccueil avant que ce bloc soit lu */
 try { accPrev = +localStorage.getItem("derniereVisite") || 0; } catch {}
 setTimeout(() => { try { localStorage.setItem("derniereVisite", String(Date.now())); } catch {} }, 15000);
 function startAccueil(){
@@ -6356,10 +6008,10 @@ function renderAccueil(){
     : `<span class="lbl">Annonce épinglée</span><span class="acc-txt vide">Aucune annonce.</span><button type="button" class="link" id="annEdit">Épingler une annonce</button>`;
   if (!$("annForm")) $("accAnn").innerHTML = a;
   const items = accFeedItems(), neuf = accPrev ? items.filter(x => x.t > accPrev) : [];
-  const L = (neuf.length ? neuf : items).slice(0, 8);
+  const all = neuf.length ? neuf : items, L = all.slice(0, accAll ? 15 : 5);
   $("accFeed").innerHTML = (accPrev && !neuf.length ? `<p class="note" style="margin:0 0 6px">Rien de nouveau depuis ta dernière visite (${accT(accPrev)}). Dernières activités :</p>` : !accPrev ? `<p class="note" style="margin:0 0 6px">Première visite sur ce navigateur : dernières activités.</p>` : "")
     + (L.length ? `<ul class="acc-feed">${L.map(x => `<li><span class="mono">${accT(x.t)}</span><span><b>${esc(x.who)}</b> ${esc(x.txt)}</span></li>`).join("")}</ul>` : `<p class="note">Aucune activité enregistrée pour l'instant.</p>`)
-    + (neuf.length > 8 ? `<p class="note">+ ${neuf.length - 8} autres</p>` : "");
+    + (all.length > 5 ? `<button type="button" class="link accmore" data-accmore>${accAll ? "Voir moins" : `Voir ${Math.min(all.length, 15) - 5} de plus`}</button>` : "");
   renderAccAlli(); renderAccPins(); accTick();
   const op = $("nowOrdersPanel"), t = $("nowOrders"); if (op && t) op.hidden = !moi || !!t.querySelector(".empty");
 }
