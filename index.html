@@ -966,6 +966,7 @@ th.num,td.num{text-align:right;white-space:nowrap}
 /* 121226 20 : section Alliance */
 .src{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;margin-right:3px;letter-spacing:.03em}.src.s-aj{background:var(--hub-bg);color:var(--hub-fg)}.src.s-c33{background:var(--def-bg);color:var(--def-fg)}
 .avsrc{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.avsrc .chip{font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);min-height:0}.avsrc .chip.on{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.contsel{font-size:12px;padding:2px 22px 2px 6px !important;min-height:0;border-radius:6px}
 .avc33{background:var(--def-bg);color:var(--ink);border:1px dashed var(--def-bd);border-radius:8px;padding:8px 10px;font-size:12.5px}
 #avvTable .avc33row td{background:rgba(58,100,168,.06)}
 </style>
@@ -1119,8 +1120,9 @@ th.num,td.num{text-align:right;white-space:nowrap}
       <form id="cityForm" autocomplete="off">
         <div class="row">
           <label class="field w-name"><span class="lbl">Nom</span><input id="f-name" required maxlength="40" placeholder="ex. Fort Nord"></label>
-          <label class="field w-num"><span class="lbl">X</span><input id="f-x" type="number" min="0" max="999" required></label>
-          <label class="field w-num"><span class="lbl">Y</span><input id="f-y" type="number" min="0" max="999" required></label>
+          <label class="field w-num"><span class="lbl">X</span><input id="f-x" type="number" min="0" max="999"></label>
+          <label class="field w-num"><span class="lbl">Y</span><input id="f-y" type="number" min="0" max="999"></label>
+          <label class="field w-sel" title="Pour une ville dont on ne connaît pas encore les coordonnées"><span class="lbl">Continent (sans coord.)</span><select id="f-cont"></select></label>
           <label class="field w-num"><span class="lbl">TS</span><input id="f-ts" type="number" min="0" step="1" placeholder="0"></label>
           <label class="field w-sel"><span class="lbl">Type</span>
             <select id="f-milieu"><option value="terre">Terrestre</option><option value="mer">Maritime</option></select></label>
@@ -1233,10 +1235,11 @@ th.num,td.num{text-align:right;white-space:nowrap}
         <label class="field"><span class="lbl">Pseudo</span><input id="mem-nom" maxlength="30" placeholder="ex. dect" list="memNoms"></label>
         <datalist id="memNoms"></datalist>
       </div>
-      <label class="field" style="margin-top:8px"><span class="lbl">Châteaux : un par ligne, « X:Y troupe nombre nom ». Sans coordonnées : « nom troupe nombre », ou laisse vide. Tu peux aussi coller la liste du jeu (Number · Troop · TS Amount)</span>
+      <label class="field" style="margin-top:8px"><span class="lbl">Châteaux : un par ligne, « X:Y troupe nombre nom ». Sans coordonnées : « C11 troupe nombre nom » (continent) ou « nom troupe nombre », ou laisse vide. Tu peux aussi coller la liste du jeu (Number · Troop · TS Amount)</span>
         <textarea id="mem-villes" rows="5" class="manote" style="font-family:var(--f-mono);font-size:12.5px" placeholder="251:449 Vanquisher 100000
 253:447 Horseman 50000 Château nord
-C11_A_002 Vanquisher 90000   (coordonnées inconnues)
+C11 Vanquisher 90000 Château sud   (coordonnées inconnues, continent C11)
+C11_A_002 Vanquisher 90000   (coordonnées et continent inconnus)
 Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <div class="crow"><button type="button" class="primary" id="mem-add">Ajouter / mettre à jour</button><span class="chint" id="mem-addInfo"></span></div>
     </details>
@@ -1866,6 +1869,9 @@ let db = null, cities = [], editingId = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+/* 121226 20 : continent d'une ville — par ses coordonnées, sinon le continent noté à la main (villes sans coordonnées) */
+function cityCont(c){ if (!c) return null; if (c.x !== "" && c.x != null && c.y !== "" && c.y != null) return continentOf(c.x, c.y); const n = c.cont === "" || c.cont == null ? NaN : +c.cont; return Number.isFinite(n) ? n : null; }
+const CONT_OPTS = sel => `<option value="">Continent ?</option>` + Array.from({length:56}, (_, i) => i).filter(i => i % 10 <= 5).map(i => `<option value="${i}"${+sel === i && sel !== "" && sel != null ? " selected" : ""}>C${String(i).padStart(2, "0")}</option>`).join("");
 function continentOf(x, y){ x = +x; y = +y; if (!Number.isFinite(x) || !Number.isFinite(y)) return null; return Math.floor(y/100)*10 + Math.floor(x/100); }
 const TS_DEFAULT = {Guard:1,Ballista:10,Ranger:1,Triari:1,Priestess:1,Vanquisher:1,Sorcerer:1,Scout:2,Arbalist:2,Praetor:2,Horseman:2,Druid:2,Ram:10,Scorpion:10,Galley:100,Stinger:100,Warship:400,Senator:1};
 let tsW = {...TS_DEFAULT};
@@ -1904,7 +1910,7 @@ function homeForm(){
   if (fp.parentElement !== home.parentElement || fp.previousElementSibling !== home) home.after(fp);
 }
 function resetForm(){
-  editingId = null; $("cityForm").reset(); homeForm(); $("delZone").hidden = true; pendingCityDel = false; $("delCityBtn").textContent = "Supprimer cette ville du planner";
+  editingId = null; $("cityForm").reset(); $("f-cont").innerHTML = CONT_OPTS(""); homeForm(); $("delZone").hidden = true; pendingCityDel = false; $("delCityBtn").textContent = "Supprimer cette ville du planner";
   $("formPanel").open = false; const fN = fiches.find(x => x.id === currentFiche);
   $("formTitle").textContent = fN ? "Ajouter une ville à la fiche de " + fN.nom : "Ajouter une ville"; $("saveBtn").textContent = "Enregistrer la ville"; $("cancelBtn").hidden = true;
 }
@@ -1913,7 +1919,7 @@ function startEdit(id, fid){
   const c = (allCities[fid] || cities).find(x => x.id === id); if (!c) return;
   if (fid !== currentFiche){ viewAll = false; try { localStorage.setItem("villesTous", "0"); } catch {} selectFiche(fid); }
   editingId = id;
-  $("f-name").value = c.name; $("f-x").value = c.x; $("f-y").value = c.y; $("f-ts").value = c.ts || "";
+  $("f-name").value = c.name; $("f-x").value = c.x ?? ""; $("f-y").value = c.y ?? ""; $("f-cont").innerHTML = CONT_OPTS(hasXY(c) ? "" : c.cont); $("f-ts").value = c.ts || "";
   $("f-castle").value = c.castle ? "1" : "0"; $("f-milieu").value = milieuOf(c); $("f-role").value = c.role || "auto";
   document.querySelectorAll("#troopChips input").forEach(i => i.checked = (c.troops||[]).includes(i.value));
   const po = c.postes || {};
@@ -1949,7 +1955,7 @@ function render(){
     + (unitsTot ? `<span>Troupes en ville : ${Math.round(unitsHome/unitsTot*100)} % (${fmt(unitsHome)} / ${fmt(unitsTot)} unités)</span>` : "");
 
 
-  const conts = [...new Set(L.map(c => continentOf(c.x,c.y)).filter(v => v!==null))].sort((a,b)=>a-b);
+  const conts = [...new Set(L.map(c => cityCont(c)).filter(v => v!==null))].sort((a,b)=>a-b);
   const fc = $("fl-cont"), keep = fc.value;
   fc.innerHTML = `<option value="">Tous</option>` + conts.map(c => `<option value="${c}">C${String(c).padStart(2,"0")}</option>`).join("");
   fc.value = conts.map(String).includes(keep) ? keep : "";
@@ -1959,7 +1965,7 @@ function render(){
   ft.innerHTML = `<option value="">Toutes</option>` + tps.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
   ft.value = tps.includes(keepT) ? keepT : "";
   const fMil = $("fl-milieu").value, fCont = fc.value, fTr = ft.value, sort = $("fl-sort").value;
-  const base = L.filter(c => (!fMil || milieuOf(c)===fMil) && (!fCont || String(continentOf(c.x,c.y))===fCont) && (!fTr || cityTroops(c).includes(fTr)));
+  const base = L.filter(c => (!fMil || milieuOf(c)===fMil) && (!fCont || String(cityCont(c))===fCont) && (!fTr || cityTroops(c).includes(fTr)));
   const rt = ROLE_TABS.find(t => t[0] === roleTab) || ROLE_TABS[0];
   $("roleTabs").innerHTML = ROLE_TABS.map(([k,l,fn]) => `<button type="button" role="tab" data-role="${k}" aria-selected="${k===rt[0]}">${l}<small>${base.filter(c => fn(effRole(c))).length}</small></button>`).join("");
   let rows = base.filter(c => rt[2](effRole(c)));
@@ -1970,7 +1976,7 @@ function render(){
   const selS = actIn && "selectionStart" in actIn ? [actIn.selectionStart, actIn.selectionEnd] : null;
   homeForm();
   $("regBody").innerHTML = rows.map(c => {
-    const r = effRole(c), cont = continentOf(c.x,c.y);
+    const r = effRole(c), cont = cityCont(c);
     const troops = (c.units
       ? Object.entries(c.units).filter(([,u]) => +u.total>0).sort((a,b)=>b[1].total-a[1].total)
           .map(([t,u]) => tChip(t, `${esc(t)} ${fmt(+u.total || 0)}`, `${fmt(+u.home || 0)} en ville / ${fmt(+u.total || 0)} au total`)).join("")
@@ -1978,7 +1984,7 @@ function render(){
     const F = `data-fid="${esc(c._fid)}"`;
     return `<tr class="c-${r}${editingId === c.id && c._fid === currentFiche ? " editing" : ""}">
       <td><div class="namecell"><b>${esc(c.name)}</b>${isAll() ? `<span class="owner" style="color:${pCol(c._fid)};background:${pSoft(c._fid)}">${esc(ficheNom(c._fid))}</span>` : ""}<button class="milieu m-${milieuOf(c)}" data-milieu="${esc(c.id)}" ${F} aria-label="Type de ville : ${milieuOf(c)==="mer"?"maritime":"terrestre"}, cliquer pour changer">${milieuOf(c)==="mer"?"⚓ Maritime":"⛰ Terrestre"}</button><button class="milieu ${c.castle ? "k-oui" : "k-non"}" data-castle="${esc(c.id)}" ${F} aria-label="${c.castle ? "Château" : "Pas de château"}, cliquer pour changer">${c.castle ? "♜ Château" : "♜ Sans château"}</button></div>${c.reference ? `<div class="refnote">${esc(c.reference)}${c.score ? " · score " + fmt(+c.score) : ""}${c.wall!=null ? " · mur " + c.wall : ""}</div>` : ""}</td>
-      <td class="mono"><span class="cont">C${String(cont).padStart(2,"0")}</span>${c.x}:${c.y}</td>
+      <td class="mono">${cont == null ? "" : `<span class="cont">C${String(cont).padStart(2,"0")}</span>`}${hasXY(c) ? c.x + ":" + c.y : `<span class="note">coord. ?</span>`}</td>
       <td><span class="pill p-${r}">${ROLE_LABEL[r]}${c.role==="auto"||!c.role ? "" : ""}</span></td>
       <td><div class="troops">${troops}</div></td>
       <td class="mono num">${fmt(cityTs(c))}</td>
@@ -2025,8 +2031,11 @@ $("delCityBtn").addEventListener("click", async () => {
 $("cityForm").addEventListener("submit", async e => {
   e.preventDefault(); if (!db){ setStatus("Base indisponible : recharge la page."); return; }
   if (!currentFiche){ setStatus("Choisis ou crée une fiche d'abord."); return; }
+  const sansXY = $("f-x").value === "" || $("f-y").value === "";
+  if (sansXY && ($("f-x").value !== "" || $("f-y").value !== "")){ setStatus("Indique X et Y, ou laisse les deux vides et choisis le continent."); return; }
+  if (sansXY && $("f-cont").value === ""){ setStatus("Sans coordonnées, choisis au moins le continent de la ville."); $("f-cont").focus(); return; }
   const data = {
-    name: $("f-name").value.trim(), x: +$("f-x").value, y: +$("f-y").value, ts: +$("f-ts").value || 0,
+    name: $("f-name").value.trim(), x: sansXY ? "" : +$("f-x").value, y: sansXY ? "" : +$("f-y").value, cont: sansXY ? +$("f-cont").value : "", ts: +$("f-ts").value || 0,
     castle: $("f-castle").value === "1", milieu: $("f-milieu").value, role: $("f-role").value,
     troops: [...document.querySelectorAll("#troopChips input:checked")].map(i => i.value),
     updatedAt: new Date().toISOString(),
@@ -2357,9 +2366,9 @@ function gapTo(st, t){
 }
 // filtre continent de la vue Binôme (mémorisé sur cet appareil)
 let bCont = ""; try { bCont = localStorage.getItem("bCont") || ""; } catch {}
-function bCities(fid){ const l = allCities[fid] || []; return bCont ? l.filter(c => String(continentOf(c.x, c.y)) === bCont) : l; }
+function bCities(fid){ const l = allCities[fid] || []; return bCont ? l.filter(c => String(cityCont(c)) === bCont) : l; }
 function fillBCont(){
-  const conts = [...new Set(fiches.flatMap(f => (allCities[f.id]||[]).map(c => continentOf(c.x, c.y))).filter(c => c !== null))].sort((a,b) => a - b);
+  const conts = [...new Set(fiches.flatMap(f => (allCities[f.id]||[]).map(c => cityCont(c))).filter(c => c !== null))].sort((a,b) => a - b);
   if (bCont && !conts.includes(+bCont)) conts.push(+bCont);
   $("b-cont").innerHTML = `<option value="">Tous</option>` + conts.map(c => `<option value="${c}"${String(c) === bCont ? " selected" : ""}>C${c}</option>`).join("");
 }
@@ -2675,7 +2684,7 @@ function renderAttaques(){
       $("pf-info").textContent = (fPrio || fMine || fCont != null) ? `${vagues.length} vague${vagues.length>1?"s":""} sur ${opVagues.length} · ${cibles.length} cible${cibles.length>1?"s":""} sur ${opCibles.length}` : "";
       $("pf-mine").disabled = !moi; $("pf-mine").parentElement.title = moi ? "" : "Choisis d'abord « Je suis » en haut à droite";
       const wavHead = v => `<th class="${v.prio?"prio":""}"><div class="wh"><span class="vt vt-${esc(v.type)}">${VT_LABEL[v.type]||esc(v.type)}</span><span class="wu">${unitLabel(v.unite)}</span><span class="wtime">${hhmm(v.heure)}${v.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur sur chaque envoi">+ sén.</span>' : ""}</span><span class="mini"><button type="button" class="link" data-wedit="${esc(v.id)}">modifier</button><button type="button" class="link danger" data-wdel="${esc(v.id)}">suppr.</button></span></div></th>`;
-      const tgtHead = c => `<td class="tgt"><div class="tgtname"><button type="button" class="link fplink" data-fp="${esc(c.joueur)}">${esc(c.joueur)}</button></div><div class="tgtsub"><span class="cont">C${continentOf(c.x,c.y) ?? "?"}</span><button type="button" class="link fplink mono" data-fxy="${c.x}:${c.y}">${c.x}:${c.y}</button>${c.def ? ` · ${esc(c.def)}` : ""}</div>${c.note ? `<div class="tgtsub">${esc(c.note)}</div>` : ""}<span class="mini"><button type="button" class="link" data-tedit="${esc(c.id)}">modifier</button><button type="button" class="link danger" data-tdel="${esc(c.id)}">suppr.</button></span></td>`;
+      const tgtHead = c => `<td class="tgt"><div class="tgtname"><button type="button" class="link fplink" data-fp="${esc(c.joueur)}">${esc(c.joueur)}</button></div><div class="tgtsub"><span class="cont">C${cityCont(c) ?? "?"}</span><button type="button" class="link fplink mono" data-fxy="${c.x}:${c.y}">${c.x}:${c.y}</button>${c.def ? ` · ${esc(c.def)}` : ""}</div>${c.note ? `<div class="tgtsub">${esc(c.note)}</div>` : ""}<span class="mini"><button type="button" class="link" data-tedit="${esc(c.id)}">modifier</button><button type="button" class="link danger" data-tdel="${esc(c.id)}">suppr.</button></span></td>`;
       const cellHtml = (c, v) => {
           const k = affKey(c.id, v.id), list = affsAt(c.id, v.id), open = (openCell || "").startsWith(k);
           if (!list.length){ const nd = atkDispo(c, v, st); return `<td data-drop="${k}"><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "+ attribuer · prioritaire" : "+ attribuer"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; }
@@ -3257,7 +3266,7 @@ function warnRf(m){
   if (c){
     const home = +((c.units||{})[u]||{}).home||0, other = committed(fid, c.id, u);
     if (c.units && n + other > home) w.push(`${c.name} n'a que ${fmt(home)} ${u} en ville${other ? `, dont ${fmt(other)} déjà engagés dans d'autres renforts en cours` : ""}.`);
-    if (continentOf(c.x, c.y) !== continentOf(pos.x, pos.y)) w.push(`Autre continent que la ville menacée : vérifie que l'envoi est possible par la mer.`);
+    if (cityCont(c) !== continentOf(pos.x, pos.y)) w.push(`Autre continent que la ville menacée : vérifie que l'envoi est possible par la mer.`);
   }
   $("r-warn").textContent = w.join(" ");
 }
@@ -3710,7 +3719,7 @@ const TC_PL = {Guard:"Guards",Ranger:"Rangers",Triari:"Triari",Priestess:"Priest
   Sorcerer:"Sorcerers",Horseman:"Horsemen",Druid:"Druids",Ram:"Rams",Scorpion:"Scorpions",Warship:"Warships",Stinger:"Stingers",Galley:"Galleys"};
 function tcFromFiches(){
   return fiches.map(f => {
-    const vs = (allCities[f.id] || []).filter(c => c.units && continentOf(c.x, c.y) === 33);
+    const vs = (allCities[f.id] || []).filter(c => c.units && cityCont(c) === 33);
     const troupes = {}, chateaux = {}; let n = 0;
     vs.forEach(c => { const u = {}; let tot = 0;
       for (const t in c.units){ const k = +c.units[t].total || 0; if (!k || t === "Senator") continue; u[t] = k; tot += k; troupes[t] = (troupes[t]||0) + k; }
@@ -5157,7 +5166,7 @@ function memGroup(lines){ const players = {}, skipped = [];
     let k, v;
     if (xy){ k = xy.x + "-" + xy.y; v = p.villes[k] ||= {x:xy.x, y:xy.y, name:"", units:{}}; }
     else { const nm = label || "Château à préciser" + (Object.values(p.villes).some(z => z.sans && !z.label) ? " " + (++p.n + 1) : "");
-      k = "sans-" + (memSlug(nm) || "chateau"); v = p.villes[k] ||= {x:"", y:"", name:nm, units:{}, sans:true, label:!!label}; }
+      k = "sans-" + (memSlug(nm) || "chateau"); v = p.villes[k] ||= {x:"", y:"", name:nm, units:{}, sans:true, label:!!label}; if (l.cont !== "" && l.cont != null && Number.isFinite(+l.cont)) v.cont = +l.cont; }
     if (label && !v.name) v.name = label;
     const t = memTroop(l.troupe), n = memNum(l.nombre); if (t && n > 0){ const u = v.units[t] ||= {home:0, total:0}; u.home += n; u.total += n; } });
   Object.values(players).forEach(p => { if (!Object.keys(p.villes).length) p.villes["sans-chateau-a-preciser"] = {x:"", y:"", name:"Château à préciser", units:{}, sans:true}; });
@@ -5177,7 +5186,7 @@ async function memSave(group){
       old = old || {};
       const units = {...(old.units || {}), ...v.units}, troops = Object.keys(units).filter(t => (units[t] || {}).total > 0);
       const {id:_oid, ...keep} = old;
-      await db.doc(`fiches/${id}/villes/${k}`).set({...keep, name:v.name || old.name || `${v.x}:${v.y}`, x:v.x, y:v.y, units, troops, troopSource:"Membres de l'alliance", majMembre:new Date().toISOString()}); nv++; } }
+      await db.doc(`fiches/${id}/villes/${k}`).set({...keep, name:v.name || old.name || `${v.x}:${v.y}`, x:v.x, y:v.y, cont:v.x === "" ? (v.cont ?? old.cont ?? "") : "", units, troops, troopSource:"Membres de l'alliance", majMembre:new Date().toISOString()}); nv++; } }
   let del = 0;
   for (const p of group.players){ const f = memFicheOf(p.nom); if (!f || p.villes["sans-chateau-a-preciser"]) continue;
     const ph = (allCities[f.id] || []).find(c => c.id === "sans-chateau-a-preciser");
@@ -5226,9 +5235,9 @@ $("mem-add").addEventListener("click", async () => {
   const blk = memGameBlock($("mem-villes").value);
   const lines = blk ? blk.map(b => ({joueur:nom, xy:"", troupe:b.troupe, nombre:b.nombre, nom:`Château ${b.num} (${b.troupe})`}))
    : $("mem-villes").value.split(/\r?\n/).filter(l => l.trim()).map(l => { const xy = memXY(l), rest = xy ? l.replace(/\(?\d{1,3}\s*[:;,\s]\s*\d{1,3}\)?/, " ") : l;
-    let troupe = "", nombre = ""; const left = [];
-    rest.trim().split(/\s+/).forEach(w => { if (!troupe && memTroop(w)) troupe = w; else if (!nombre && /^\d[\d.,]*k?$/i.test(w)) nombre = w; else left.push(w); });
-    return {joueur:nom, xy:xy ? xy.x + ":" + xy.y : "", troupe, nombre, nom:left.join(" ")}; });
+    let troupe = "", nombre = "", cont = ""; const left = [];
+    rest.trim().split(/\s+/).forEach(w => { if (!xy && cont === "" && /^C\d{1,2}$/i.test(w)) cont = +w.slice(1); else if (!troupe && memTroop(w)) troupe = w; else if (!nombre && /^\d[\d.,]*k?$/i.test(w)) nombre = w; else left.push(w); });
+    return {joueur:nom, xy:xy ? xy.x + ":" + xy.y : "", troupe, nombre, cont, nom:left.join(" ")}; });
   if (!lines.length) lines.push({joueur:nom, xy:""});
   const g = memGroup(lines);
   if (!g.players.length){ try { await memSave({players:[{nom, villes:{}}]}); $("mem-addInfo").textContent = `${nom} ajouté, sans château : ajoute ses coordonnées pour pouvoir lui attribuer des attaques.`; } catch(e){ $("mem-addInfo").textContent = "Non enregistré : " + (e.message || e.code); } return; }
@@ -5644,7 +5653,7 @@ function avPlayers(){
   (tcList || []).forEach(p => { if (p.nom) get(p.nom).tc = p; });
   return Object.values(by).map(P => {
     const vs = P.f ? (allCities[P.f.id] || []) : [], st = statsOf(vs);
-    const conts = [...new Set(vs.filter(hasXY).map(c => contOf(+c.x, +c.y)))]; if (P.tc && !conts.includes(33)) conts.push(33); conts.sort((a, b) => a - b);
+    const conts = [...new Set(vs.map(cityCont).filter(n => n != null))]; if (P.tc && !conts.includes(33)) conts.push(33); conts.sort((a, b) => a - b);
     const units = {}; vs.forEach(c => { if (c.units) for (const t in c.units) units[t] = (units[t] || 0) + (+((c.units[t] || {}).total) || 0); });
     const tcU = {}; if (P.tc) TC_UNITS.forEach(u => { const n = tcN(P.tc, u); if (n > 0) tcU[u] = n; });
     const U = Object.values(units).some(n => n > 0) ? units : tcU;
@@ -5655,6 +5664,12 @@ function avPlayers(){
     return {...P, key:tcKey(P.nom), vs, conts, U, tsOff, tsDef, maj, ch, nCh, vieux:!maj || Date.now() - maj > 7 * 864e5};
   }).sort((a, b) => a.key.localeCompare(b.key));
 }
+/* ville sans coordonnées : petit choix du continent, enregistré tout de suite */
+const contSel = (f, c) => f ? `<select class="contsel" data-setcont="${esc(f.id)}|${esc(c.id)}" aria-label="Continent de ${esc(c.name || "la ville")}" title="Coordonnées inconnues : choisis au moins le continent">${CONT_OPTS(c.cont)}</select>` : (cityCont(c) != null ? `C${cityCont(c)} · coord. ?` : "à préciser");
+document.addEventListener("change", async e => { const s = e.target.closest && e.target.closest("[data-setcont]"); if (!s || !db) return; const [fid, cid] = s.dataset.setcont.split("|");
+  const c = (allCities[fid] || []).find(x => x.id === cid), old = c ? (c.cont ?? "") : "", v = s.value === "" ? "" : +s.value;
+  try { await db.doc(`fiches/${fid}/villes/${cid}`).update({cont:v}); setStatus(`${c ? c.name : "Ville"} : ${v === "" ? "continent retiré" : "continent C" + String(v).padStart(2, "0")}.`, () => db.doc(`fiches/${fid}/villes/${cid}`).update({cont:old})); }
+  catch(err){ setStatus("Continent non enregistré : " + (err.message || err.code)); } });
 const avSrcHtml = P => (P.f ? `<span class="src s-aj">AJOUTÉ</span>` : "") + (P.tc ? `<span class="src s-c33">C33</span>` : "");
 const avTop = (U, n = 2) => Object.entries(U).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, n).map(([t, v]) => tChip(t, `${esc(t)} ${nC(v)}`)).join(" ") || `<span class="note">—</span>`;
 function avFill(sel, opts, lbl){ const el = $(sel), keep = el.value; el.innerHTML = `<option value="">${lbl}</option>` + opts.map(([v, t]) => `<option value="${esc(v)}"${String(v) === keep ? " selected" : ""}>${esc(t)}</option>`).join(""); if (![...el.options].some(o => o.value === keep)) el.value = ""; return el.value; }
@@ -5688,7 +5703,7 @@ function renderAvSide(all){
   box.innerHTML = `<div class="alsh"><b>${esc(P.nom)}</b><small>${[P.f ? "membre ajouté à la main" : "", P.tc ? "relevé dans Troupes C33" : ""].filter(Boolean).join(" · ")}</small><button type="button" class="alx" data-avact="close" aria-label="Fermer">×</button></div>
     <div class="alkpi"><div><b>${P.vs.length || P.nCh || 0}</b><span>${P.vs.length ? "villes" : "châteaux"}</span></div><div><b class="off">${P.tsOff ? nC(P.tsOff) : "—"}</b><span>TS off</span></div><div><b class="def">${P.tsDef ? nC(P.tsDef) : "—"}</b><span>TS déf</span></div></div>
     ${P.vieux ? `<p class="alwarn">⚠ ${P.maj ? "mis à jour " + alQuand(P.maj) : "jamais mis à jour"}</p>` : ""}
-    ${vs.length ? `<div class="alcw"><table class="altab"><thead><tr><th>Ville</th><th>Coord.</th><th>Troupes</th><th class="num">TS</th></tr></thead><tbody>${vs.map(c => `<tr><td>${esc(c.name || "")}</td><td class="mono">${hasXY(c) ? "C" + contOf(+c.x, +c.y) + " · " + c.x + ":" + c.y : "à préciser"}</td><td>${tr(c)}</td><td class="num">${nC(cityTs(c))}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    ${vs.length ? `<div class="alcw"><table class="altab"><thead><tr><th>Ville</th><th>Coord.</th><th>Troupes</th><th class="num">TS</th></tr></thead><tbody>${vs.map(c => `<tr><td>${esc(c.name || "")}</td><td class="mono">${hasXY(c) ? "C" + contOf(+c.x, +c.y) + " · " + c.x + ":" + c.y : contSel(P.f, c)}</td><td>${tr(c)}</td><td class="num">${nC(cityTs(c))}</td></tr>`).join("")}</tbody></table></div>` : ""}
     ${P.tc ? `<div class="avc33"><b>Relevé Troupes C33</b> (${tcDate(P.tc.maj)})${P.ch.length ? " : " + P.ch.map(([t, n]) => `${n} château${n > 1 ? "x" : ""} ${esc(t)}`).join(", ") : ""}<div style="margin-top:4px">${avTop(Object.fromEntries(TC_UNITS.map(u => [u, tcN(P.tc, u)])), 6)}</div>${P.tc.note ? `<div class="note" style="margin:4px 0 0">${esc(P.tc.note)}</div>` : ""}</div>` : ""}
     <div class="alacts">${P.f ? `<button type="button" class="primary" data-avact="membre">Ouvrir dans Membres ajoutés</button>` : ""}${P.tc ? `<button type="button" data-avact="c33">Ouvrir dans Troupes C33</button>` : ""}${P.vs.length ? `<button type="button" data-avact="villes">Voir ses villes</button>` : ""}</div>`;
 }
@@ -5696,11 +5711,11 @@ function renderAllVilles(){
   if (!avOk || !$("avvTable") || curView !== "allvilles") return;
   const all = avPlayers(), rows = [];
   all.forEach(P => { P.vs.forEach(c => rows.push({P, c})); if (!P.vs.length && P.tc) rows.push({P, c:null}); });
-  const cont = avFill("avv-cont", [...new Set(rows.map(r => r.c && hasXY(r.c) ? contOf(+r.c.x, +r.c.y) : r.c ? null : 33).filter(x => x != null))].sort((a, b) => a - b).map(x => [x, "C" + x]), "Continent : tous");
+  const cont = avFill("avv-cont", [...new Set(rows.map(r => r.c ? cityCont(r.c) : 33).filter(x => x != null))].sort((a, b) => a - b).map(x => [x, "C" + x]), "Continent : tous");
   const unit = avFill("avv-unit", TC_UNITS.filter(t => rows.some(r => r.c ? unitCount(r.c, t) > 0 : tcN(r.P.tc, t) > 0)).map(t => [t, TC_FR[t] || t]), "Troupe : toutes");
   const q = tcKey($("avv-q").value), role = $("avv-role").value;
   const L = rows.filter(({P, c}) => (!q || P.key.includes(q) || (c && tcKey(c.name).includes(q)))
-    && (!cont || (c ? hasXY(c) && contOf(+c.x, +c.y) === +cont : +cont === 33))
+    && (!cont || (c ? cityCont(c) === +cont : +cont === 33))
     && (!unit || (c ? unitCount(c, unit) > 0 : tcN(P.tc, unit) > 0)) && (!role || (c && effRole(c) === role)));
   if (unit) L.sort((a, b) => (b.c ? unitCount(b.c, unit) : tcN(b.P.tc, unit)) - (a.c ? unitCount(a.c, unit) : tcN(a.P.tc, unit)));
   $("avv-nb").textContent = `(${L.filter(r => r.c).length} ville${L.filter(r => r.c).length > 1 ? "s" : ""}${L.some(r => !r.c) ? ` + ${L.filter(r => !r.c).length} relevé${L.filter(r => !r.c).length > 1 ? "s" : ""} C33` : ""})`;
@@ -5708,7 +5723,7 @@ function renderAllVilles(){
   $("avvTable").innerHTML = !rows.length ? `<tbody><tr><td class="empty">Aucune ville connue pour l'instant : ajoute des membres et leurs châteaux dans « Membres ajoutés ».</td></tr></tbody>`
     : `<thead><tr><th>Joueur</th><th>Ville</th><th>Coord.</th><th>Rôle</th><th>Troupes</th><th class="num">TS</th><th>Mis à jour</th></tr></thead><tbody>`
       + (L.length ? L.slice(0, 1500).map(({P, c}) => c
-        ? `<tr><td><button type="button" class="link" data-avgo="${esc(P.key)}">${esc(P.nom)}</button></td><td>${esc(c.name || "")}</td><td class="mono">${hasXY(c) ? `<span class="cont">C${contOf(+c.x, +c.y)}</span> ${c.x}:${c.y}` : "à préciser"}</td><td><span class="pill p-${effRole(c)}">${ROLE_LABEL[effRole(c)]}</span></td><td>${tr(c)}</td><td class="num">${nC(cityTs(c))}</td><td>${alQuand(Date.parse(c.majMembre || "") || 0)}</td></tr>`
+        ? `<tr><td><button type="button" class="link" data-avgo="${esc(P.key)}">${esc(P.nom)}</button></td><td>${esc(c.name || "")}</td><td class="mono">${hasXY(c) ? `<span class="cont">C${contOf(+c.x, +c.y)}</span> ${c.x}:${c.y}` : contSel(P.f, c)}</td><td><span class="pill p-${effRole(c)}">${ROLE_LABEL[effRole(c)]}</span></td><td>${tr(c)}</td><td class="num">${nC(cityTs(c))}</td><td>${alQuand(Date.parse(c.majMembre || "") || 0)}</td></tr>`
         : `<tr class="avc33row"><td><button type="button" class="link" data-avgo="${esc(P.key)}">${esc(P.nom)}</button> <span class="src s-c33">C33</span></td><td colspan="2"><span class="note">${P.nCh ? P.ch.map(([t, n]) => `${n} château${n > 1 ? "x" : ""} ${esc(t)}`).join(", ") : "châteaux non détaillés"} · coordonnées non relevées</span></td><td></td><td>${avTop(P.U, 4)}</td><td class="num">${nC(P.tsOff + P.tsDef)}</td><td>${tcDate(P.tc.maj)}</td></tr>`).join("")
         + (L.length > 1500 ? `<tr><td colspan="7" class="note">… ${L.length - 1500} autres : affine avec les filtres.</td></tr>` : "")
         : `<tr><td colspan="7" class="empty">Aucune ville ne correspond aux filtres.</td></tr>`) + `</tbody>`;
@@ -5733,12 +5748,12 @@ let alSel = "";
 const alNorm = n => String(n || "").trim().toLowerCase();
 function alInfo(f){
   const vs = allCities[f.id] || [], st = statsOf(vs);
-  const conts = [...new Set(vs.filter(hasXY).map(c => contOf(+c.x, +c.y)))].sort((a, b) => a - b);
+  const conts = [...new Set(vs.map(cityCont).filter(n => n != null))].sort((a, b) => a - b);
   const majs = vs.map(c => Date.parse(c.majMembre || "") || 0).concat(Date.parse(f.importTroupes || "") || 0);
   const maj = Math.max(0, ...majs);
   const alerts = [], sans = vs.filter(c => !hasXY(c)).length;
   if (!vs.length) alerts.push("aucun château");
-  else if (sans) alerts.push(`${sans} sans coordonnées`);
+  else if (sans) alerts.push(`${sans} sans coordonnées` + (vs.some(c => !hasXY(c) && cityCont(c) == null) ? "" : " (continent noté)"));
   if (vs.length && maj && Date.now() - maj > 7 * 864e5) alerts.push("troupes de plus de 7 jours");
   return {vs, st, conts, maj, alerts};
 }
@@ -5769,7 +5784,7 @@ function renderAlSide(){
   box.innerHTML = `<div class="alsh"><b>${esc(f.nom)}</b><small>membre ajouté${f.creeLe ? " le " + new Date(f.creeLe).toLocaleDateString("fr-FR") : ""}</small><button type="button" class="alx" data-alact="close" aria-label="Fermer">×</button></div>
     <div class="alkpi"><div><b>${vs.length}</b><span>châteaux</span></div><div><b class="off">${alTs(st.tsOff)}</b><span>TS off</span></div><div><b class="def">${alTs(st.tsDef)}</b><span>TS déf</span></div></div>
     ${alerts.map(a => `<p class="alwarn">⚠ ${esc(a)}</p>`).join("")}
-    <div class="alcw"><table class="altab"><thead><tr><th>Coord.</th><th>Château</th><th>Troupes</th></tr></thead><tbody>${vs.length ? vs.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))).map(c => `<tr><td class="mono">${hasXY(c) ? c.x + ":" + c.y : "à préciser"}</td><td>${esc(c.name || "")}</td><td>${tr(c)}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">Aucun château : « Mettre à jour » pour en ajouter.</td></tr>`}</tbody></table></div>
+    <div class="alcw"><table class="altab"><thead><tr><th>Coord.</th><th>Château</th><th>Troupes</th></tr></thead><tbody>${vs.length ? vs.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))).map(c => `<tr><td class="mono">${hasXY(c) ? c.x + ":" + c.y : contSel(f, c)}</td><td>${esc(c.name || "")}</td><td>${tr(c)}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">Aucun château : « Mettre à jour » pour en ajouter.</td></tr>`}</tbody></table></div>
     <div class="alacts"><button type="button" class="primary" data-alact="maj">Mettre à jour ses châteaux</button><button type="button" data-alact="detail">Modifier ville par ville</button><button type="button" data-alact="planner">Voir dans le planner</button><button type="button" class="aldel" data-alact="del">Retirer</button></div>`;
 }
 function renderAlSugg(){
@@ -5837,7 +5852,7 @@ function fillHeadSel(){
   const oh = ops.length ? ops.map(o => `<option value="${esc(o.id)}">${/^op[ée]/i.test(o.nom) ? "" : "Opé "}${esc(o.nom)}</option>`).join("") : `<option value="">Aucune opé</option>`;
   if (ho.dataset.h !== oh){ ho.innerHTML = oh; ho.dataset.h = oh; }
   ho.value = curOp || ""; if (ops.length && !curOp) ho.selectedIndex = -1;
-  const cs = new Set(); Object.values(allCities).forEach(l => (l || []).forEach(c => { if (!hasXY(c)) return; const n = continentOf(c.x, c.y); if (n != null) cs.add(n); }));   /* sans coordonnées : pas de faux « C00 » */
+  const cs = new Set(); Object.values(allCities).forEach(l => (l || []).forEach(c => { if (!hasXY(c)) return; const n = cityCont(c); if (n != null) cs.add(n); }));   /* sans coordonnées : pas de faux « C00 » */
   (typeof opConts === "function" ? opConts() : []).forEach(n => cs.add(n)); if (carteCont != null) cs.add(carteCont); if (gCont != null) cs.add(gCont);
   const ch = `<option value="">Tous</option>` + [...cs].sort((a, b) => a - b).map(n => `<option value="${n}">${c2(n)}</option>`).join("");
   const hc = $("hCont"); if (hc.dataset.h !== ch){ hc.innerHTML = ch; hc.dataset.h = ch; } hc.value = gCont == null ? "" : String(gCont);
@@ -5890,7 +5905,7 @@ function renderVilles(){
   const view = $("view-fiche"); if (!view) return;
   ["compact","detail","table"].forEach(m => view.classList.toggle("vm-" + m, vMode === m));
   document.querySelectorAll("[data-vmode]").forEach(b => b.setAttribute("aria-selected", b.dataset.vmode === vMode));
-  const L = regList(), conts = [...new Set(L.map(c => continentOf(c.x, c.y)))].sort((a, b) => (a ?? 999) - (b ?? 999));
+  const L = regList(), conts = [...new Set(L.map(c => cityCont(c)))].sort((a, b) => (a ?? 999) - (b ?? 999));
   $("vCount").innerHTML = `<b>${L.length}</b> ville${L.length > 1 ? "s" : ""} sur ${conts.filter(n => n != null).length} continent${conts.length > 1 ? "s" : ""}${isAll() ? " · tous les joueurs" : ""}`;
   if (vMode === "table"){ $("vSide").hidden = true; return; }
   const types = {}; L.forEach(c => cityTroops(c).forEach(t => types[t] = (types[t] || 0) + 1));
@@ -5902,7 +5917,7 @@ function renderVilles(){
   const shown = gCont == null ? conts : conts.filter(n => n === gCont);
   const many = L.length > 40;
   const blocks = shown.map((n, i) => {
-    const all = L.filter(c => continentOf(c.x, c.y) === n), list = all.filter(vPass);
+    const all = L.filter(c => cityCont(c) === n), list = all.filter(vPass);
     const roles = {off:0, def:0}; let tsOff = 0; all.forEach(c => { const r = effRole(c); if (r === "off" || r === "mixte") roles.off++; if (r === "def" || r === "mixte") roles.def++; tsOff += c.units ? classTs(c).off : (r === "off" ? +c.ts || 0 : 0); });
     const maj = all.filter(vStale).length, key = n == null ? "x" : String(n);
     const open = key in vOpenMap ? vOpenMap[key] : (!many || i === 0 || gCont != null);
@@ -5929,7 +5944,7 @@ function renderVSide(L){
   const r = effRole(c);
   const tr = c.units ? Object.entries(c.units).filter(([, u]) => +u.total > 0).sort((a, b) => b[1].total - a[1].total) : [];
   box.hidden = false;
-  box.innerHTML = `<div class="alsh"><b>${esc(c.name)}</b><small>${esc(ficheNom(c._fid))} · ${c.x}:${c.y} · ${continentOf(c.x, c.y) == null ? "" : c2(continentOf(c.x, c.y))}</small><button type="button" class="alx" data-vside="close" aria-label="Fermer">×</button></div>
+  box.innerHTML = `<div class="alsh"><b>${esc(c.name)}</b><small>${esc(ficheNom(c._fid))} · ${hasXY(c) ? c.x + ":" + c.y : "coordonnées inconnues"} · ${cityCont(c) == null ? "continent ?" : c2(cityCont(c))}</small><button type="button" class="alx" data-vside="close" aria-label="Fermer">×</button></div>
     <div class="alkpi"><div><b>${ROLE_LABEL[r]}</b><span>rôle</span></div><div><b>${vQty(cityTs(c))}</b><span>TS</span></div><div><b>${milieuOf(c) === "mer" ? "Mer" : "Terre"}</b><span>milieu</span></div></div>
     ${vStale(c) ? `<p class="alwarn">⚠ troupes à mettre à jour</p>` : ""}
     <table class="altab"><thead><tr><th>Troupe</th><th class="num">En ville</th><th class="num">Total</th></tr></thead><tbody>${tr.length ? tr.map(([t, u]) => `<tr><td>${tChip(t)}</td><td class="num">${fmt(+u.home || 0)}</td><td class="num">${fmt(+u.total || 0)}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">${(c.troops || []).length ? "Types connus : " + c.troops.map(esc).join(", ") + " (sans quantités)" : "Aucune troupe enregistrée."}</td></tr>`}</tbody></table>
