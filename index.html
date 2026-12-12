@@ -972,6 +972,19 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 #view-outils>*{margin:0 !important;min-width:0}
 #view-outils>:not(.panel){grid-column:1/-1}
 @media (max-width:900px){#view-outils{grid-template-columns:1fr}}
+/* Journal de l'opé et duplication */
+.jrnpanel summary{cursor:pointer;font-size:15px}
+.jrnlist{list-style:none;margin:10px 0 0;padding:0;max-height:340px;overflow:auto}
+.jrnlist li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.jrnlist li .mono{font-family:var(--f-mono);color:var(--muted)}
+.jrnlist li.annule span:not(.mono){text-decoration:line-through;opacity:.6}.jrnlist li.annule i{text-decoration:none}
+.jrnlist button{font-size:12.5px;padding:3px 10px;min-height:0}
+#op-dup{align-self:end}
+.dupdlg{border:1px solid var(--line);border-radius:14px;padding:0;max-width:480px;width:92vw;background:var(--panel);color:var(--ink)}
+.dupdlg form{padding:0 18px 16px;display:flex;flex-direction:column;gap:8px}
+.dupdlg h2{margin:0 -18px 6px !important;padding:10px 18px;background:#4c1516;color:#f0c674;font-size:17px;border-bottom:2px solid #8a6a2f}
+.dupdlg .row{display:flex;gap:10px;flex-wrap:wrap}.dupdlg .field{flex:1}
+.dupdlg::backdrop{background:rgba(11,15,28,.5)}
 </style>
 
 <div class="navbar">
@@ -1310,6 +1323,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <label class="field opsel"><span class="lbl">Opération</span><select id="op-sel"></select></label>
       <label class="field opdate"><span class="lbl">Jour d'arrivée</span><input id="op-date" type="date"></label>
       <div class="kpis compact" id="op-kpis"></div>
+      <button type="button" id="op-dup" title="Créer une nouvelle opé à partir d'une opé existante">Dupliquer une opé</button>
       <details class="opmore"><summary>Nouvelle opé · réglages</summary>
         <div class="opmorebox">
           <form class="row" id="op-new" autocomplete="off">
@@ -1383,6 +1397,30 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <div class="pvchrono" id="pvChrono" hidden></div>
     <div class="pvjoueurs" id="pvJoueurs" hidden></div>
   </section>
+
+  <section class="panel jrnpanel" aria-label="Journal de l'opé" id="jrnPanel" hidden>
+    <details id="jrnDet"><summary><b id="jrnTitre">Journal de l'opé</b> <span class="note" id="jrnInfo"></span></summary>
+      <ul class="jrnlist" id="jrnList"></ul>
+      <p class="note" style="margin:6px 0 0">Chaque changement du plan (cibles, vagues, envois) est noté avec son auteur. « Annuler » remet le plan comme avant ce changement.</p>
+    </details>
+  </section>
+
+  <dialog id="dupDlg" class="dupdlg" aria-labelledby="dupT">
+    <form method="dialog" id="dupForm">
+      <h2 id="dupT">Dupliquer une opé</h2>
+      <label class="field"><span class="lbl">Partir de</span><select id="dup-src"></select></label>
+      <label class="field"><span class="lbl">Nom de la nouvelle opé</span><input id="dup-nom" maxlength="40" required></label>
+      <div class="row"><label class="field"><span class="lbl">Nouveau jour d'arrivée</span><input id="dup-date" type="date"></label>
+        <label class="field"><span class="lbl">Nouvelle heure d'impact (facultatif)</span><input id="dup-heure" type="time" step="1"></label></div>
+      <span class="lbl">Reprendre :</span>
+      <label class="chk"><input type="checkbox" id="dup-c" checked> <span id="dup-cl">Cibles</span></label>
+      <label class="chk"><input type="checkbox" id="dup-v" checked> <span id="dup-vl">Vagues et horaires</span></label>
+      <label class="chk"><input type="checkbox" id="dup-a"> <span id="dup-al">Joueurs affectés</span></label>
+      <label class="chk"><input type="checkbox" id="dup-n" checked> Notes des cibles</label>
+      <p class="note" id="dup-info">Avec une nouvelle heure d'impact, toutes les vagues sont décalées d'autant.</p>
+      <div class="btns"><button type="button" class="primary" id="dup-go">Créer l'opé</button><button type="button" id="dup-cancel">Annuler</button></div>
+    </form>
+  </dialog>
 
   <section class="panel almoved" aria-label="Membres de l'alliance">
     <p class="note" style="margin:0">Les membres de l'alliance sans compte (ajout à la main, import du Sheet ou d'un CSV) sont maintenant dans <button type="button" class="link" data-goview="alliance">Mes villes → Alliance</button>.</p>
@@ -2482,8 +2520,9 @@ function subscribeOp(id){
   opUnsubs.forEach(u => { try { u(); } catch {} }); opUnsubs = [];
   curOp = id; opCibles = []; opVagues = []; opAff = {}; openCell = null; resetTgt(); resetWav();
   try { localStorage.setItem("opActive", id || ""); } catch {}
-  fillHeadSel(); renderAttaques();
+  fillHeadSel(); renderAttaques(); jrn = []; renderJournal();
   if (!id || !db) return;
+  opUnsubs.push(startJournal(id));
   opUnsubs.push(db.collection(opPath("cibles")).orderBy("ordre").onSnapshot(s => { opCibles = s.docs.map(d => ({id:d.id, ...d.data()})); renderAttaques(); opSaveConts(id); }, () => {}));
   opUnsubs.push(db.collection(opPath("vagues")).orderBy("ordre").onSnapshot(s => { opVagues = s.docs.map(d => ({id:d.id, ...d.data()}))
     .sort((p, q) => normT(p.heure).localeCompare(normT(q.heure)) || (+p.ordre || 0) - (+q.ordre || 0));   /* vagues dans l'ordre horaire */
@@ -6434,10 +6473,99 @@ function cLaySync(){ document.querySelectorAll("[data-clay]").forEach(b => b.set
 $("cBaron").addEventListener("click", () => { if (!carteSel) return; const {x, y} = carteSel; showView("barons"); $("bnPanel").open = true;
   $("bn-x").value = x; $("bn-y").value = y; $("bn-x").dispatchEvent(new Event("input")); requestAnimationFrame(() => { $("bnPanel").scrollIntoView({block:"nearest"}); const f = $("bn-fiche"); if (f) f.focus(); }); });
 
+/* ---------- Journal de l'opé (idée 7) : chaque écriture dans operations/{opé}/(cibles|vagues|affectations) est notée
+   dans operations/{opé}/journal {t, par, txt, undo:[{p, prev}], annule} ; « Annuler » remet les documents comme avant.
+   Les écritures d'une même personne à moins de 1,5 s d'intervalle (déplacement = ajout + suppression) forment une seule ligne. ---------- */
+let jrnMute = false, jrnBuf = null, jrn = [];
+const JRN_RE = /^operations\/([^/]+)\/(affectations|cibles|vagues)\/[^/]+$/;
+function jrnDesc(p, prev, next){
+  const [, , kind] = p.match(JRN_RE), d = next || prev || {}, act = !prev ? "ajout" : !next ? "suppr" : "modif";
+  if (kind === "cibles") return `${act === "ajout" ? "a ajouté" : act === "suppr" ? "a supprimé" : "a modifié"} la cible ${d.joueur || "?"} (${d.x}:${d.y})`;
+  if (kind === "vagues") return `${act === "ajout" ? "a ajouté" : act === "suppr" ? "a supprimé" : "a modifié"} la vague ${hhmm(normT(d.heure || ""))} · ${VT_LABEL[d.type] || d.type || ""}${d.unite ? " " + (UNIT_TEXT[unitGame(d.unite)] || d.unite) : ""}`;
+  const c = opCibles.find(x => x.id === d.cibleId), v = opVagues.find(x => x.id === d.vagueId), city = d.villeId ? cityByRef(d.fiche, d.villeId) : null;
+  const qui = `${ficheNom(d.fiche) || "?"}${city ? " (" + city.name + ")" : ""}`, ou = `${c ? c.joueur : "?"} · vague ${v ? hhmm(normT(v.heure)) : "?"}`;
+  if (act === "ajout") return `a mis ${qui} sur ${ou}${d.fake ? " en fake" : ""}`;
+  if (act === "suppr") return `a retiré ${qui} de ${ou}`;
+  if (prev.fiche !== next.fiche || prev.villeId !== next.villeId) return `a confié l'envoi sur ${ou} à ${qui}`;
+  if (!!prev.fake !== !!next.fake) return `a passé l'envoi de ${qui} sur ${ou} ${next.fake ? "en fake" : "en réel"}`;
+  if ((prev.statut || "prevu") !== (next.statut || "prevu")) return `a marqué l'envoi de ${qui} sur ${ou} « ${next.statut} »`;
+  return `a modifié l'envoi de ${qui} sur ${ou}`;
+}
+function jrnLog(p, prev, next){
+  if (jrnMute) return; const op = p.match(JRN_RE)[1], txt = jrnDesc(p, prev, next), par = (moi && ficheNom(moi)) || (db && db.email) || "?";
+  if (jrnBuf && jrnBuf.op === op && Date.now() - jrnBuf.last < 1500){ jrnBuf.undo.push({p, prev:prev || null}); jrnBuf.txt.push(txt); jrnBuf.last = Date.now(); return; }
+  jrnFlush(); jrnBuf = {op, par, undo:[{p, prev:prev || null}], txt:[txt], last:Date.now(), t:Date.now()};
+  setTimeout(() => { if (jrnBuf && Date.now() - jrnBuf.last >= 1400) jrnFlush(); }, 1600);
+}
+function jrnFlush(){ const b = jrnBuf; jrnBuf = null; if (!b || !db) return;
+  const txt = b.txt.length === 2 && /^a retiré/.test(b.txt[1]) && /^a mis/.test(b.txt[0]) ? b.txt[0].replace(/^a mis/, "a déplacé")
+    : b.txt.length > 4 ? `a fait ${b.txt.length} changements d'un coup : ${b.txt.slice(0, 3).join(" ; ")} ; …` : b.txt.join(" ; ");
+  db.collection(`operations/${b.op}/journal`).add({t:b.t, par:b.par, txt, undo:JSON.parse(JSON.stringify(b.undo))}).catch(() => {}); }
+const jrnClean = d => d ? JSON.parse(JSON.stringify(d)) : null;
+function jrnWrap(api){   /* enveloppe db : seules les écritures des cibles, vagues et envois d'une opé sont notées */
+  const wrapRef = (r, p) => { if (!JRN_RE.test(p)) return r; const w = Object.assign({}, r);
+    const prevOf = async () => { try { const g = await r.get(); return g.exists ? jrnClean(g.data()) : null; } catch { return undefined; } };
+    w.set = async (d, o) => { const prev = jrnMute ? null : await prevOf(); await r.set(d, o); if (prev !== undefined) jrnLog(p, prev, o && o.merge ? {...(prev || {}), ...jrnClean(d)} : jrnClean(d)); };
+    w.update = async d => { const prev = jrnMute ? null : await prevOf(); await r.update(d); if (prev !== undefined) jrnLog(p, prev, {...(prev || {}), ...jrnClean(d)}); };
+    w.delete = async () => { const prev = jrnMute ? null : await prevOf(); await r.delete(); if (prev) jrnLog(p, prev, null); };
+    return w; };
+  const wrapCol = c => { const w = Object.assign({}, c);
+    w.add = async d => { const r = await c.add(d); const p = r.path || (c.path + "/" + r.id); if (JRN_RE.test(p)) jrnLog(p, null, jrnClean(d)); return r; };
+    w.doc = id => { const r = c.doc(id); return wrapRef(r, r.path || (c.path + "/" + id)); };
+    w.orderBy = f => wrapCol(c.orderBy(f)); return w; };
+  const out = Object.assign({}, api); out.doc = p => wrapRef(api.doc(p), p); out.collection = p => wrapCol(api.collection(p)); return out;
+}
+function startJournal(op){ if (!db || !op) return () => {};
+  return db.collection(`operations/${op}/journal`).onSnapshot(s => { jrn = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => b.t - a.t); renderJournal(); }, () => {}); }
+function renderJournal(){
+  const box = $("jrnList"), pan = $("jrnPanel"); if (!box) return; const op = ops.find(o => o.id === curOp);
+  pan.hidden = !op; if (!op) return;
+  $("jrnTitre").textContent = "Journal de l'opé " + op.nom; $("jrnInfo").textContent = jrn.length ? `${jrn.length} changement${jrn.length > 1 ? "s" : ""} · dernier ${accT(jrn[0].t)} par ${jrn[0].par}` : "aucun changement noté";
+  box.innerHTML = jrn.slice(0, 60).map(j => `<li class="${j.annule ? "annule" : ""}"><span class="mono">${accT(j.t)}</span><span><b>${esc(j.par || "?")}</b> ${esc(j.txt || "")}${j.annule ? ` <i>(annulé${j.annulePar ? " par " + esc(j.annulePar) : ""})</i>` : ""}</span>${(j.undo || []).length && !j.annule ? `<button type="button" data-jrnundo="${esc(j.id)}">Annuler</button>` : ""}</li>`).join("") || `<li class="note">Les prochains changements du plan s'afficheront ici.</li>`;
+}
+document.addEventListener("click", async e => { const b = e.target.closest("[data-jrnundo]"); if (!b || !db || !curOp) return;
+  const j = jrn.find(x => x.id === b.dataset.jrnundo); if (!j) return; b.disabled = true; jrnMute = true;
+  try { for (const u of [...j.undo].reverse()){ if (u.prev) await db.doc(u.p).set(u.prev); else await db.doc(u.p).delete(); }
+    await db.doc(`operations/${curOp}/journal/${j.id}`).update({annule:true, annulePar:(moi && ficheNom(moi)) || ""}); setStatus("Changement annulé : " + j.txt); }
+  catch(err){ b.disabled = false; setStatus("Annulation impossible : " + (err.message || err.code)); }
+  jrnMute = false; });
+
+/* ---------- Dupliquer une opé (idée 3) ---------- */
+async function dupLoad(src){ const g = async k => (await db.collection(`operations/${src}/${k}`).get()).docs.map(d => ({id:d.id, ...d.data()}));
+  if (src === curOp) return {cibles:opCibles, vagues:opVagues, aff:Object.values(opAff)}; if (opAll[src]) return opAll[src];
+  return {cibles:await g("cibles"), vagues:await g("vagues"), aff:await g("affectations")}; }
+async function dupFill(){ const src = $("dup-src").value; if (!src || !db) return; const o = ops.find(x => x.id === src), d = await dupLoad(src);
+  $("dup-cl").textContent = `Cibles (${d.cibles.length})`; $("dup-vl").textContent = `Vagues et horaires (${d.vagues.length})`; $("dup-al").textContent = `Joueurs affectés (${(d.aff || []).filter(a => a.villeId).length} envois)`;
+  if (!$("dup-nom").dataset.touched) $("dup-nom").value = (o ? o.nom : "Opé") + " 2"; $("dup-heure").placeholder = d.vagues.map(v => normT(v.heure)).filter(Boolean).sort()[0] || ""; }
+$("op-dup").addEventListener("click", () => { if (!ops.length){ setStatus("Aucune opé à dupliquer."); return; }
+  $("dup-src").innerHTML = ops.map(o => `<option value="${esc(o.id)}"${o.id === curOp ? " selected" : ""}>${esc(o.nom)}${o.date ? " · " + esc(o.date.slice(8, 10) + "/" + o.date.slice(5, 7)) : ""}</option>`).join("");
+  $("dup-nom").dataset.touched = ""; $("dup-date").value = ""; $("dup-heure").value = ""; dupFill(); $("dupDlg").showModal(); });
+$("dup-src").addEventListener("change", dupFill); $("dup-nom").addEventListener("input", () => { $("dup-nom").dataset.touched = "1"; });
+$("dup-cancel").addEventListener("click", () => $("dupDlg").close());
+$("dup-go").addEventListener("click", async () => {
+  const src = $("dup-src").value, nom = $("dup-nom").value.trim(); if (!src || !nom || !db) return;
+  const so = ops.find(x => x.id === src) || {}, d = await dupLoad(src), b = $("dup-go"); b.disabled = true;
+  const imp0 = d.vagues.map(v => normT(v.heure)).filter(Boolean).sort()[0], h1 = $("dup-heure").value ? normT($("dup-heure").value) : "";
+  const sec = t => { const [a, m, z] = normT(t).split(":").map(Number); return a * 3600 + m * 60 + (z || 0); }, fmtS = n => { n = ((n % 86400) + 86400) % 86400; return [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(x => String(x).padStart(2, "0")).join(":"); };
+  const delta = imp0 && h1 ? sec(h1) - sec(imp0) : 0, shift = t => t && delta ? fmtS(sec(t) + delta) : (t || "");
+  const wc = $("dup-c").checked, wv = $("dup-v").checked, wa = $("dup-a").checked && wc && wv, wn = $("dup-n").checked;
+  jrnMute = true;
+  try {
+    const ref = await db.collection("operations").add({nom, date:$("dup-date").value || so.date || "", dfmt:so.dfmt || "mdy", conts:so.conts || [], creeLe:new Date().toISOString(), source:src});
+    const base = `operations/${ref.id}`, strip = x => { const o = {...x}; delete o.id; return o; };
+    if (wc) for (const c of d.cibles) await db.doc(`${base}/cibles/${c.id}`).set({...strip(c), note:wn ? (c.note || "") : ""});
+    if (wv) for (const v of d.vagues) await db.doc(`${base}/vagues/${v.id}`).set({...strip(v), heure:shift(v.heure)});
+    if (wa) for (const a of d.aff.filter(x => x.villeId)) await db.doc(`${base}/affectations/${a.id}`).set({...strip(a), heure:shift(a.heure), senH:shift(a.senH), statut:"prevu", maj:new Date().toISOString()});
+    await db.collection(`${base}/journal`).add({t:Date.now(), par:(moi && ficheNom(moi)) || db.email || "?", txt:`a créé l'opé à partir de « ${so.nom || "?"} »${delta ? ` (vagues décalées de ${delta > 0 ? "+" : "−"}${fmtS(Math.abs(delta))})` : ""}`, undo:[]});
+    jrnMute = false; $("dupDlg").close(); subscribeOp(ref.id); setStatus(`Opé « ${nom} » créée à partir de « ${so.nom || "?"} ».`);
+  } catch(err){ setStatus("Duplication impossible : " + (err.message || err.code)); }
+  jrnMute = false; b.disabled = false;
+});
+
 /* ---------- boot ---------- */
 buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); render(); renderTabs(); renderBinome(); renderAttaques(); renderDefense(); renderNow();
 (async () => {
-  try { db = await window.claude?.use?.("db"); } catch { db = null; }
+  try { db = await window.claude?.use?.("db"); if (db) db = jrnWrap(db); } catch { db = null; }
   if (!db){ setStatus("Base indisponible : recharge la page."); return; }
   db.doc("reglages/poidsTs").onSnapshot(d => { tsW = {...TS_DEFAULT, ...((d.exists && d.data().poids) || {})}; buildTsGrid(); render(); renderBinome(); renderDefense(); }, () => {});
   db.doc("reglages/foi").onSnapshot(d => { foiAlliance = (d.exists && d.data().foi) || {}; renderRech(); renderDefense(); }, () => {});
