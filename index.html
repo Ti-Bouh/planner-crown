@@ -919,6 +919,29 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .clayers button[aria-pressed="true"]{background:#162233;color:#f0c674;border-color:#162233;font-weight:600}
 [data-theme="dark"] .clayers button[aria-pressed="true"]{background:#f0c674;color:#0b0f1c}
 @media (max-width:960px){#view-carte .clayout{grid-template-columns:1fr}}
+/* Guerre : Défense en trois colonnes, Binôme en cartes, Carte d'attaque avec la case à droite */
+.dgrid{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:14px;align-items:start}
+.dgrid>.panel{padding-top:0;overflow:hidden}
+.dgrid>.panel>:first-child{margin:0 -16px 12px;padding:9px 16px;background:#4c1516;border-bottom:2px solid #8a6a2f;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dgrid>.panel>:first-child h2{color:#f0c674;border:none;padding:0;margin:0;font-size:16px}
+.dgrid>.panel>h2:first-child{color:#f0c674;border-bottom:2px solid #8a6a2f;font-size:16px}
+.dgrid td.empty{white-space:normal}.dgrid table{min-width:0 !important;width:100%}
+.dgrid>.panel>:first-child h2::after{display:none}
+.dgrid>.panel>:first-child .chk,.dgrid>.panel>:first-child label{color:#f1e7d0}
+.dgrid>.panel>:first-child button:not(.primary){background:transparent;color:#f0c674;border-color:#8a6a2f}
+@media (max-width:1100px){.dgrid{grid-template-columns:1fr}}
+.bgrid2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start;margin-bottom:14px}
+#view-binome .acc-card{margin-bottom:14px}
+#view-binome .bopts{margin-top:12px}#view-binome .bopts .row{flex-wrap:wrap}#view-binome .bopts .field{min-width:0}
+.bgrid2 .acc-card{margin-bottom:0 !important}
+#view-binome .acc-card .scroll{margin-left:18px;margin-right:18px}
+#bAdvice{margin:12px 18px 14px !important}
+@media (max-width:1000px){.bgrid2{grid-template-columns:1fr}}
+#view-carteatk .clayout{grid-template-columns:minmax(0,1fr) 340px}
+#view-carteatk .cside{order:0;top:120px;max-height:calc(100vh - 140px)}
+#view-carteatk .macase{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#view-carteatk .macase>div{padding:12px 16px 14px;margin:0 !important}
+@media (max-width:960px){#view-carteatk .clayout{grid-template-columns:1fr}}
 </style>
 
 <div class="navbar">
@@ -1211,9 +1234,10 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </div>
 
   <div class="view" id="view-binome" hidden>
-  <section class="panel" id="binome" aria-label="Équilibre off / def du binôme">
-    <div class="toolbar" style="align-items:flex-start">
-      <h2 style="margin:0">Binôme : équilibre off / def <small id="b-cont-lbl" style="font-size:.8em;color:var(--muted)"></small></h2>
+  <div class="bgrid2">
+  <section class="panel acc-card" id="binome" aria-label="Équilibre off / def du binôme">
+    <h2>Équilibre off / def <small id="b-cont-lbl" style="font-size:.8em;color:#d6a95f"></small></h2>
+    <div class="bopts">
       <div class="row">
         <label class="field w-sel" style="flex-basis:150px"><span class="lbl">Continent</span><select id="b-cont"></select></label>
         <label class="field w-num" style="flex-basis:120px"><span class="lbl">Objectif off (%)</span><input id="obj-pct" type="number" min="0" max="100" step="5" value="50"></label>
@@ -1230,11 +1254,14 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <span><i class="tick"></i>Objectif</span>
       <span>Longueur de barre = TS total ; TS des troupes, villes mixtes réparties selon leurs troupes.</span>
     </div>
-    <div class="advice" id="bAdvice"></div>
-    <h3 class="h3">Par type de troupe</h3>
+  </section>
+  <section class="panel acc-card" aria-label="Conseil"><h2>Conseil</h2><div class="advice" id="bAdvice"></div></section>
+  </div>
+  <section class="panel acc-card" aria-label="Par type de troupe"><h2>Par type de troupe</h2>
     <div class="scroll"><table class="ttab" id="tTable"></table></div>
     <p class="note">TS au total (en ville + dehors). Barre rouge = troupe off, bleue = def, grise = utilitaire ; même échelle pour toutes les cases. Survole une case pour le nombre d'unités.</p>
-    <h3 class="h3">Résumé par joueur</h3>
+  </section>
+  <section class="panel acc-card" aria-label="Résumé par joueur"><h2>Résumé par joueur</h2>
     <div class="scroll">
       <table class="restab btab">
         <thead><tr><th>Joueur</th><th>Off</th><th>Def</th><th>Mixte</th><th>Hub</th><th>Terre / Mer</th><th>TS off</th><th>TS def</th><th>% off</th></tr></thead>
@@ -1393,7 +1420,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
         </details>
       </div>
       <div class="cside">
-        <section aria-label="Case choisie"><h2>Case choisie</h2><div id="maCell"><p class="chint">Clique une ville ennemie ou une cible sur la carte.</p></div></section>
+        <section class="acc-card macase" aria-label="Case choisie"><h2>Case choisie</h2><div id="maCell"><p class="chint">Clique une ville ennemie ou une cible sur la carte.</p></div></section>
         <section aria-label="Zones de déplacement"><h2>Zones de déplacement</h2><div id="maZones"><p class="chint">Choisis une ville sur la carte pour afficher jusqu'où ses troupes vont en X heures.</p></div></section>
         <section aria-label="Villes de départ proposées"><h2>Villes de départ proposées</h2><div id="maProp"><p class="chint">Choisis une case pour voir nos villes les plus proches.</p></div></section>
         <section aria-label="Cibles de l'opération"><h2>Cibles de l'opération</h2><ul class="clist" id="maList"></ul></section>
@@ -1427,6 +1454,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </div>
 
   <div class="view" id="view-defense" hidden>
+  <div class="dgrid">
   <section class="panel" aria-label="Menaces">
     <div class="toolbar">
       <h2 style="margin:0">Menaces</h2>
@@ -1475,6 +1503,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <div class="scroll"><table class="env" id="myRfTable"></table></div>
     <p class="note">Dans le jeu, règle l'heure d'arrivée sur celle indiquée : le jeu calcule le départ. Clique le statut pour le faire avancer : prévu → envoyé → arrivé.</p>
   </section>
+  </div>
   </div>
 
   <div class="view" id="view-carte" hidden>
