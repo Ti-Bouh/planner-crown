@@ -2,6 +2,12 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Guerre : vues Tableau, Chronologie, Par joueur (12/12/26)
+- **Tableau** (maquette G) : vagues en lignes, cibles en colonnes par défaut ; « Sens » permet de revenir aux cibles en lignes. Tuiles, glisser-déposer, éditeur de case inchangés. Résumé en tête : impact, nombre d'envois, cases vides.
+- **Chronologie** (maquette H) : une ligne par joueur, une barre par envoi du départ à l'arrivée (départ calculé avec la vitesse de base de l'unité de la vague, comme « Attaquer »), ligne d'impact, alertes : deux départs à moins de 2 min, départs dépassés non marqués partis, premier départ de l'opé. Jour affiché quand le départ n'est pas le jour de l'impact.
+- **Par joueur** (maquette I) : une carte par joueur (membres compris) avec ses envois, sa charge, ses villes off libres et un conseil d'équilibrage ; glisser un envoi sur une ville libre d'un autre joueur (ou cliquer l'envoi puis la ville) le lui confie, avec Annuler.
+- Le menu Continent de la barre du haut ignore les châteaux sans coordonnées (plus de « C00 »).
+
 ## Barre du haut et Mes villes, option 3 (12/12/26)
 - **Barre du haut** (maquettes de la refonte) : sélecteur d'opération (suit l'opé du planner), sélecteur de continent global (Carte et barons, Carte d'attaque, onglet du planner, Mes villes), avatar aux initiales qui ouvre « Je suis », « Importer mes CSV » et « Réglages ». Avatar « ? » tant que personne n'est choisi.
 - **Mes villes → Registre** : vignettes compactes par continent repliable (rouge off, bleu déf, violet mixte, or hub, liseré orange = troupes à mettre à jour : aucune troupe enregistrée, ou dernier import de plus de 7 jours), filtres en pastilles (rôle, troupes les plus présentes, à mettre à jour), modes Compact / Détaillé / Tableau (l'ancien registre complet, avec synthèse et formulaire), fiche de la ville sur le côté (« Modifier la ville » ouvre le formulaire en mode Tableau), « + Ville ». Les cartes de joueurs (dont « Tous les joueurs ») servent de sélecteur ; les onglets de joueurs restent pour Recherches et Hubs.
