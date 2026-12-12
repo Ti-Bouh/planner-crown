@@ -738,6 +738,57 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 .compact .vtiles{gap:4px}.compact #vConts .vt{padding:2px 6px}
 @media (max-width:1000px){.vgrid{grid-template-columns:minmax(0,1fr)}.vside{position:static;max-height:none}}
 @media (max-width:760px){.hsel select{max-width:120px}}
+/* Guerre : vues du plan (Tableau / Chronologie / Par joueur) */
+#planPanel>.toolbar{flex-wrap:wrap;gap:10px}
+.pvsum{color:var(--muted);font-size:14px}.pvvide{color:#a8641c}
+.pvmode{margin-left:auto}
+#planPanel:not(.pv-table) .pvtab{display:none}
+.pvsens{flex-direction:row;align-items:center;gap:6px}.pvsens select{min-height:0;padding:4px 8px}
+table.plan th.tgth{min-width:180px}
+table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
+.pvchart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px 12px;overflow-x:auto}
+.pvaxis,.pvrow,.pvgrid{display:grid;grid-template-columns:120px minmax(640px,1fr)}
+.pvaxis{height:40px}.pvaxis .pvtrack{position:relative}
+.pvtick{position:absolute;bottom:4px;transform:translateX(-50%);font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.pvimp{position:absolute;top:0;transform:translateX(-50%);font-size:12px;font-weight:700;color:#7a1a16;white-space:nowrap}
+[data-theme="dark"] .pvimp{color:#f08a7a}
+.pvbody{position:relative}
+.pvgrid{position:absolute;inset:0;pointer-events:none}.pvgrid .pvtrack{position:relative}
+.pvgrid i{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);opacity:.6}
+.pvgrid b{position:absolute;top:-40px;bottom:0;border-left:2px solid #7a1a16}
+.pvrow{position:relative;align-items:center;border-bottom:1px dashed rgba(180,157,116,.35)}
+.pvname{font-weight:600;font-size:14px;padding-right:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center}
+.pvrow .pvtrack{position:relative;height:100%}
+.pvbar{position:absolute;height:24px;border-radius:6px;border:1px solid;display:flex;align-items:center;gap:6px;padding:0 6px 0 0;font-size:12px;overflow:hidden;white-space:nowrap;min-width:6px;box-sizing:border-box}
+.pvbar i{width:10px;height:10px;border-radius:50%;margin-left:-5px;flex:none;background:currentColor}
+.pvbar span{overflow:hidden;text-overflow:ellipsis}
+.pvbar.siege{background:#e8dcef;border-color:#7a4fb0;color:#4a2a70}.pvbar.assaut{background:#f3dcd6;border-color:#b3402e;color:#7a2318}
+.pvbar.cata{background:#f3e5c4;border-color:#a8741a;color:#6b4c12}.pvbar.pvf{background:#e9e2d2;border-color:#9a8a6a;color:#5b4b33}
+.pvbar.risque{outline:2px dashed #b3402e;outline-offset:3px}.pvbar.nodep{border-style:dashed}
+[data-theme="dark"] .pvbar.siege{background:#3b2a4a;color:#dcc8ec}[data-theme="dark"] .pvbar.assaut{background:#4a2420;color:#f4c4ba}
+[data-theme="dark"] .pvbar.cata{background:#4a3c1a;color:#f0dca8}[data-theme="dark"] .pvbar.pvf{background:#2a3246;color:#c8bfa8}
+.pvalerts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pvalert{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.pvalert.ko{background:#f8e1dc;border-color:#d9a79c;color:#7a2318}
+[data-theme="dark"] .pvalert.ko{background:#4a2420;border-color:#7a3a30;color:#f4c4ba}
+.pjgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
+.pjcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.pjh{display:flex;align-items:center;gap:10px}.pjh b{font-size:16px}.pjh small{color:var(--muted)}
+.pjav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.pjn{margin-left:auto;font-size:13px;font-weight:600;color:#2d6a3e}.pjn.ko{color:#b3402e}
+.pjbar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:2px 0 4px}.pjbar i{display:block;height:100%;background:#2d6a3e}.pjbar i.ko{background:#b3402e}
+.pje{all:unset;box-sizing:border-box;cursor:grab;font-size:13px;padding:4px 8px;border-radius:6px;display:block}
+.pje .mono{font-family:var(--f-mono);margin-right:4px}
+.pje.siege{background:#ece2f3;color:#4a2a70}.pje.assaut{background:#f6e0db;color:#7a2318}.pje.cata{background:#f5ead0;color:#6b4c12}.pje.pvf{background:#ebe5d8;color:#5b4b33}
+[data-theme="dark"] .pje.siege{background:#3b2a4a;color:#dcc8ec}[data-theme="dark"] .pje.assaut{background:#4a2420;color:#f4c4ba}[data-theme="dark"] .pje.cata{background:#4a3c1a;color:#f0dca8}[data-theme="dark"] .pje.pvf{background:#2a3246;color:#c8bfa8}
+.pje.pick{outline:2px solid #68acf8}
+.pjlbl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.pjchips{display:flex;flex-wrap:wrap;gap:5px}
+.pjc{all:unset;box-sizing:border-box;cursor:pointer;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:var(--bg)}
+.pjc.over,.pjc:hover{border-color:#68acf8;box-shadow:0 0 0 1px #68acf8}
+.pjmore{font-size:12px;color:var(--muted);align-self:center}
+.pjtip{margin:4px 0 0;font-size:13px;color:#7a2318}.pjtip.ko{font-weight:600}
+[data-theme="dark"] .pjtip{color:#f4c4ba}
 </style>
 
 <div class="navbar">
@@ -1084,15 +1135,18 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   <section class="panel" id="planPanel" aria-label="Plan de frappe">
     <div class="toolbar">
       <h2 style="margin:0"><span class="step">2</span>Cibles et vagues</h2>
-      <div class="filt">
+      <span class="pvsum" id="pv-sum"></span>
+      <div class="vmode pvmode" role="tablist" aria-label="Vue du plan"><button type="button" role="tab" data-pv="table">Tableau</button><button type="button" role="tab" data-pv="chrono">Chronologie</button><button type="button" role="tab" data-pv="joueurs">Par joueur</button></div>
+      <div class="filt pvtab">
+        <label class="field pvsens"><span class="lbl">Sens</span><select id="pv-sens"><option value="vagues">Vagues en lignes</option><option value="cibles">Cibles en lignes</option></select></label>
         <label class="chk"><input type="checkbox" id="pf-prio"> Vagues prioritaires seulement</label>
         <label class="chk"><input type="checkbox" id="pf-mine"> Mes cases seulement</label>
         <span class="note" id="pf-info" style="margin:0"></span>
       </div>
     </div>
-    <div class="conttabs" id="pf-tabs" role="tablist" aria-label="Continents de l'opération" hidden></div>
-    <p class="note" style="margin:6px 0 8px">Une ligne par cible, une colonne par vague. Glisse un château depuis la colonne de gauche sur une case, ou clique la case pour l'attribuer.</p>
-    <div class="adds">
+    <div class="conttabs pvtab" id="pf-tabs" role="tablist" aria-label="Continents de l'opération" hidden></div>
+    <p class="note pvtab" style="margin:6px 0 8px" id="pv-help">Glisse un château depuis la colonne de gauche sur une case, ou clique la case pour l'attribuer.</p>
+    <div class="adds pvtab">
       <details id="tgtPanel">
         <summary id="tgtTitle">Ajouter une cible</summary>
         <form class="row" id="tgtForm" autocomplete="off">
@@ -1116,7 +1170,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
         </form>
       </details>
     </div>
-    <div class="planlayout">
+    <div class="planlayout pvtab">
     <aside class="tilecol" id="tilePanel" aria-label="Châteaux off à glisser">
       <div class="tilehead"><b>Châteaux off</b><span class="chint" id="tl-count"></span></div>
       <div class="tilefilt">
@@ -1132,6 +1186,8 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <div class="planscroll"><table class="plan" id="planTable"></table></div>
     </div></div>
     <div class="editor" id="cellEditor" hidden></div>
+    <div class="pvchrono" id="pvChrono" hidden></div>
+    <div class="pvjoueurs" id="pvJoueurs" hidden></div>
   </section>
 
   <section class="panel almoved" aria-label="Membres de l'alliance">
@@ -2362,23 +2418,30 @@ function renderAttaques(){
       const cibles = (fMine ? opCibles.filter(c => vagues.some(v => mineAt(c, v))) : opCibles).filter(c => fCont == null || contOf(+c.x, +c.y) === fCont);
       $("pf-info").textContent = (fPrio || fMine || fCont != null) ? `${vagues.length} vague${vagues.length>1?"s":""} sur ${opVagues.length} · ${cibles.length} cible${cibles.length>1?"s":""} sur ${opCibles.length}` : "";
       $("pf-mine").disabled = !moi; $("pf-mine").parentElement.title = moi ? "" : "Choisis d'abord « Je suis » en haut à droite";
-      let h = `<thead><tr><th class="tgt">Cible</th>` + vagues.map(v => `<th class="${v.prio?"prio":""}"><div class="wh"><span class="vt vt-${esc(v.type)}">${VT_LABEL[v.type]||esc(v.type)}</span><span class="wu">${unitLabel(v.unite)}</span><span class="wtime">${hhmm(v.heure)}${v.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur sur chaque envoi">+ sén.</span>' : ""}</span><span class="mini"><button type="button" class="link" data-wedit="${esc(v.id)}">modifier</button><button type="button" class="link danger" data-wdel="${esc(v.id)}">suppr.</button></span></div></th>`).join("") + `</tr></thead><tbody>`;
-      cibles.forEach(c => {
-        h += `<tr><td class="tgt"><div class="tgtname">${esc(c.joueur)}</div><div class="tgtsub"><span class="cont">C${continentOf(c.x,c.y) ?? "?"}</span><span class="mono">${c.x}:${c.y}</span>${c.def ? ` · ${esc(c.def)}` : ""}</div>${c.note ? `<div class="tgtsub">${esc(c.note)}</div>` : ""}<span class="mini"><button type="button" class="link" data-tedit="${esc(c.id)}">modifier</button><button type="button" class="link danger" data-tdel="${esc(c.id)}">suppr.</button></span></td>`;
-        vagues.forEach(v => {
+      const wavHead = v => `<th class="${v.prio?"prio":""}"><div class="wh"><span class="vt vt-${esc(v.type)}">${VT_LABEL[v.type]||esc(v.type)}</span><span class="wu">${unitLabel(v.unite)}</span><span class="wtime">${hhmm(v.heure)}${v.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur sur chaque envoi">+ sén.</span>' : ""}</span><span class="mini"><button type="button" class="link" data-wedit="${esc(v.id)}">modifier</button><button type="button" class="link danger" data-wdel="${esc(v.id)}">suppr.</button></span></div></th>`;
+      const tgtHead = c => `<td class="tgt"><div class="tgtname">${esc(c.joueur)}</div><div class="tgtsub"><span class="cont">C${continentOf(c.x,c.y) ?? "?"}</span><span class="mono">${c.x}:${c.y}</span>${c.def ? ` · ${esc(c.def)}` : ""}</div>${c.note ? `<div class="tgtsub">${esc(c.note)}</div>` : ""}<span class="mini"><button type="button" class="link" data-tedit="${esc(c.id)}">modifier</button><button type="button" class="link danger" data-tdel="${esc(c.id)}">suppr.</button></span></td>`;
+      const cellHtml = (c, v) => {
           const k = affKey(c.id, v.id), list = affsAt(c.id, v.id), open = (openCell || "").startsWith(k);
-          if (!list.length){ const nd = atkDispo(c, v, st); h += `<td data-drop="${k}"><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "Prioritaire" : "Libre"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; return; }
-          h += `<td data-drop="${k}"><div class="cellstack">` + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
+          if (!list.length){ const nd = atkDispo(c, v, st); return `<td data-drop="${k}"><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "Prioritaire" : "Libre"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; }
+          return `<td data-drop="${k}"><div class="cellstack">` + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
             return `<button type="button" draggable="true" data-move="${esc(a.id)}" class="cellbtn st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + " " + xyTxt(city) : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""}</span></button>`; }).join("")
             + `<button type="button" class="link celladd" data-celladd="${k}" title="Ajouter un autre joueur sur cette cible, même vague">+ joueur</button></div></td>`;
-        });
-        h += `</tr>`;
-      });
-      if (!cibles.length) h += `<tr><td class="tgt empty">${fCont != null && !opCibles.some(c => contOf(+c.x, +c.y) === fCont) ? `Aucune cible sur le C${String(fCont).padStart(2, "0")} : ajoute-en une avec « Ajouter une cible »` : opCibles.length ? "Aucune case ne correspond aux filtres" : "Aucune cible"}</td>${vagues.map(() => "<td></td>").join("")}</tr>`;
+      };
+      let h;
+      if (pvSens === "vagues"){   /* maquette G : cibles en colonnes, vagues en lignes */
+        h = `<thead><tr><th class="tgt">Vague</th>` + cibles.map(c => tgtHead(c).replace(/^<td class="tgt">/, '<th class="tgt tgth">').replace(/<\/td>$/, "</th>")).join("") + `</tr></thead><tbody>`;
+        vagues.forEach(v => { h += `<tr>` + wavHead(v).replace(/^<th class="/, '<th class="wrow ') + cibles.map(c => cellHtml(c, v)).join("") + `</tr>`; });
+        if (!cibles.length) h += `<tr><td class="tgt empty">${fCont != null && !opCibles.some(c => contOf(+c.x, +c.y) === fCont) ? `Aucune cible sur le C${String(fCont).padStart(2, "0")} : ajoute-en une avec « Ajouter une cible »` : opCibles.length ? "Aucune case ne correspond aux filtres" : "Aucune cible : ajoute-en une avec « Ajouter une cible »"}</td></tr>`;
+        if (!vagues.length) h += `<tr><td class="tgt empty" colspan="${cibles.length + 1}">${opVagues.length ? "Aucune vague ne correspond aux filtres" : "Aucune vague"}</td></tr>`;
+      } else {
+        h = `<thead><tr><th class="tgt">Cible</th>` + vagues.map(wavHead).join("") + `</tr></thead><tbody>`;
+        cibles.forEach(c => { h += `<tr>` + tgtHead(c) + vagues.map(v => cellHtml(c, v)).join("") + `</tr>`; });
+      }
+      if (!cibles.length && pvSens !== "vagues") h += `<tr><td class="tgt empty">${fCont != null && !opCibles.some(c => contOf(+c.x, +c.y) === fCont) ? `Aucune cible sur le C${String(fCont).padStart(2, "0")} : ajoute-en une avec « Ajouter une cible »` : opCibles.length ? "Aucune case ne correspond aux filtres" : "Aucune cible"}</td>${vagues.map(() => "<td></td>").join("")}</tr>`;
       $("planTable").innerHTML = h + `</tbody>`;
     }
   }
-  renderEditor(st); renderEnvois(); renderAtkMap(); renderTiles(st);
+  renderEditor(st); renderEnvois(); renderAtkMap(); renderTiles(st); renderPv(st);
 }
 
 /* ---- disponibilité à temps : trajet (unité la plus lente de la vague), départ au plus tard, marge par rapport à maintenant ----
@@ -5696,7 +5759,7 @@ function fillHeadSel(){
   const oh = ops.length ? ops.map(o => `<option value="${esc(o.id)}">Opé ${esc(o.nom)}</option>`).join("") : `<option value="">Aucune opé</option>`;
   if (ho.dataset.h !== oh){ ho.innerHTML = oh; ho.dataset.h = oh; }
   ho.value = curOp || ""; if (ops.length && !curOp) ho.selectedIndex = -1;
-  const cs = new Set(); Object.values(allCities).forEach(l => (l || []).forEach(c => { const n = continentOf(c.x, c.y); if (n != null) cs.add(n); }));
+  const cs = new Set(); Object.values(allCities).forEach(l => (l || []).forEach(c => { if (!hasXY(c)) return; const n = continentOf(c.x, c.y); if (n != null) cs.add(n); }));   /* sans coordonnées : pas de faux « C00 » */
   (typeof opConts === "function" ? opConts() : []).forEach(n => cs.add(n)); if (carteCont != null) cs.add(carteCont); if (gCont != null) cs.add(gCont);
   const ch = `<option value="">Tous</option>` + [...cs].sort((a, b) => a - b).map(n => `<option value="${n}">${c2(n)}</option>`).join("");
   const hc = $("hCont"); if (hc.dataset.h !== ch){ hc.innerHTML = ch; hc.dataset.h = ch; } hc.value = gCont == null ? "" : String(gCont);
@@ -5815,6 +5878,107 @@ $("vAdd").addEventListener("click", () => {
   vMode = "table"; try { localStorage.setItem("villesMode", vMode); } catch {} render();
   requestAnimationFrame(() => { const b = document.querySelector('.addbtn[data-open="formPanel"]'); if (b && !$("formPanel").open) b.click(); });
 });
+
+/* ---------- Guerre → Attaques : vues Tableau (G), Chronologie (H), Par joueur (I) ---------- */
+let pvMode = "table", pvSens = "vagues", pvPick = "";
+try { pvMode = localStorage.getItem("planVue") || "table"; pvSens = localStorage.getItem("planSens") || "vagues"; } catch {}
+const PV_COL = {siege:"siege", assaut:"assaut", cata:"cata"};
+let pvRef = null;   /* jour de l'impact : une heure d'un autre jour est précédée du jour (ex. « mar. 21:40 ») */
+const hm5 = d => !d ? "—" : (pvRef && new Date(d).toDateString() !== pvRef.toDateString() ? new Date(d).toLocaleDateString("fr-FR", {weekday:"short"}) + " " : "") + new Date(d).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
+function pvRows(){   /* envois de l'opé en cours : départ calculé comme dans « Attaquer » (vitesse de base de l'unité de la vague) */
+  const op = ops.find(o => o.id === curOp); if (!op) return [];
+  return Object.values(opAff).filter(a => a && a.villeId && a.statut !== "annule").map(a => {
+    const c = opCibles.find(x => x.id === a.cibleId), v = opVagues.find(x => x.id === a.vagueId), city = cityByRef(a.fiche, a.villeId); if (!c || !v) return null;
+    const arr = atkArrAt(op, a.heure || v.heure), g = atkUnitG(v.unite), vit = g && !NAVAL.includes(g) ? maVit(g) : 20;
+    const tr = city && hasXY(city) ? dist(city, c) * vit : null, dep = arr && tr != null ? new Date(arr - tr * 6e4) : null;
+    return {a, c, v, city, arr, dep};
+  }).filter(Boolean);
+}
+function renderPv(st){
+  const pp = $("planPanel"); if (!pp) return;
+  ["table","chrono","joueurs"].forEach(m => pp.classList.toggle("pv-" + m, pvMode === m));
+  document.querySelectorAll("[data-pv]").forEach(b => b.setAttribute("aria-selected", b.dataset.pv === pvMode));
+  if ($("pv-sens").value !== pvSens) $("pv-sens").value = pvSens;
+  const op = ops.find(o => o.id === curOp);
+  const imp = opVagues.map(v => normT(v.heure)).filter(Boolean).sort()[0];
+  const n = Object.values(opAff).filter(a => a && a.villeId && a.statut !== "annule").length, vides = st ? Math.max(0, st.total - st.filled) : 0;
+  $("pv-sum").innerHTML = op ? `${imp ? "impact " + esc(imp) + " · " : ""}${n} envoi${n > 1 ? "s" : ""}${vides ? ` · <b class="pvvide">${vides} case${vides > 1 ? "s" : ""} vide${vides > 1 ? "s" : ""}</b>` : ""}` : "";
+  $("pvChrono").hidden = pvMode !== "chrono"; $("pvJoueurs").hidden = pvMode !== "joueurs";
+  if (pvMode !== "table") $("cellEditor").hidden = true;
+  if (!op) return;
+  if (pvMode === "chrono") renderChrono();
+  if (pvMode === "joueurs") renderJoueurs(st);
+}
+function renderChrono(){
+  const R = pvRows(), box = $("pvChrono"); pvRef = R.length ? new Date(Math.min(...R.map(r => +r.arr))) : null;
+  if (!R.length){ box.innerHTML = `<div class="vempty"><b>Aucun envoi attribué pour l'instant.</b><span>Attribue des châteaux dans la vue Tableau : chaque envoi apparaîtra ici comme une barre du départ à l'arrivée.</span></div>`; return; }
+  const T = R.flatMap(r => [r.dep || r.arr, r.arr]).filter(Boolean).map(Number);
+  let t0 = Math.min(...T), t1 = Math.max(...T); const pad = Math.max(6e5, (t1 - t0) * 0.04); t0 -= pad; t1 += pad;
+  const span = t1 - t0, X = t => ((t - t0) / span * 100).toFixed(3) + "%";
+  const step = [5,10,15,30,60,120,240,480,720,1440].map(m => m * 6e4).find(m => span / m <= 9) || 864e5;
+  const ticks = []; for (let t = Math.ceil(t0 / step) * step; t <= t1; t += step) ticks.push(t);
+  const impact = Math.min(...R.map(r => +r.arr));
+  const by = {}; R.forEach(r => (by[r.a.fiche] ||= []).push(r));
+  const alerts = [], risque = new Set();
+  Object.entries(by).forEach(([fid, list]) => { const d = list.filter(r => r.dep).sort((p, q) => p.dep - q.dep);
+    for (let i = 1; i < d.length; i++) if (d[i].dep - d[i - 1].dep < 120e3){ risque.add(d[i].a.id); risque.add(d[i - 1].a.id);
+      alerts.push(`<div class="pvalert ko"><b>${esc(ficheNom(fid))}</b> doit lancer 2 envois à ${Math.max(0, Math.round((d[i].dep - d[i - 1].dep) / 6e4))} min d'écart (${hm5(d[i - 1].dep)} et ${hm5(d[i].dep)}) : risque de rater le second.</div>`); } });
+  const now = Date.now(), passe = R.filter(r => r.dep && r.dep < now && (r.a.statut || "prevu") === "prevu");
+  if (passe.length) alerts.push(`<div class="pvalert ko">${passe.length} départ${passe.length > 1 ? "s" : ""} déjà dépassé${passe.length > 1 ? "s" : ""} sans être marqué${passe.length > 1 ? "s" : ""} parti${passe.length > 1 ? "s" : ""} : ${passe.slice(0, 4).map(r => esc(ficheNom(r.a.fiche)) + " " + hm5(r.dep)).join(", ")}${passe.length > 4 ? "…" : ""}.</div>`);
+  const first = R.filter(r => r.dep).sort((p, q) => p.dep - q.dep)[0];
+  if (first) alerts.push(`<div class="pvalert"><b>${esc(ficheNom(first.a.fiche))}</b> part à ${hm5(first.dep)} : le plus tôt de l'opé.</div>`);
+  const sansXY = R.filter(r => !r.dep).length;
+  const rows = Object.entries(by).sort((p, q) => Math.min(...p[1].map(r => +(r.dep || r.arr))) - Math.min(...q[1].map(r => +(r.dep || r.arr)))).map(([fid, list]) => {
+    const lanes = []; const bars = list.sort((p, q) => (p.dep || p.arr) - (q.dep || q.arr)).map(r => { const s0 = +(r.dep || r.arr), s1 = +r.arr;
+      let li = lanes.findIndex(e => e < s0); if (li < 0){ li = lanes.length; lanes.push(0); } lanes[li] = s1;
+      const cls = r.a.fake ? "pvf" : PV_COL[r.v.type] || "assaut";
+      const lbl = `${hm5(r.dep || r.arr)} ${r.city ? esc(r.city.name) : "?"} → ${esc(r.c.joueur)} · ${r.a.fake ? "fake" : (VT_LABEL[r.v.type] || "") + " " + unitLabel(r.v.unite).replace(/<[^>]*>/g, "")}`;
+      const tip = `${ficheNom(fid)} · ${r.city ? r.city.name : "?"} → ${r.c.joueur} ${r.c.x}:${r.c.y} · départ ${hm5(r.dep)} · arrivée ${hm5(r.arr)}${r.a.fake ? " · fake" : ""}`;
+      return `<div class="pvbar ${cls}${risque.has(r.a.id) ? " risque" : ""}${r.dep ? "" : " nodep"}" style="left:${X(s0)};width:calc(${X(s1)} - ${X(s0)});top:${li * 30 + 6}px" title="${esc(tip)}"><i></i><span>${lbl}</span></div>`; }).join("");
+    return `<div class="pvrow" style="height:${Math.max(1, lanes.length) * 30 + 12}px"><div class="pvname" style="color:${pCol(fid)}">${esc(ficheNom(fid))}</div><div class="pvtrack">${bars}</div></div>`; }).join("");
+  box.innerHTML = `<div class="pvchart"><div class="pvaxis"><div class="pvname"></div><div class="pvtrack">${ticks.map(t => `<span class="pvtick" style="left:${X(t)}">${hm5(new Date(t))}</span>`).join("")}<span class="pvimp" style="left:${X(impact)}">Impact ${hm5(new Date(impact))}</span></div></div>`
+    + `<div class="pvbody"><div class="pvgrid"><div class="pvname"></div><div class="pvtrack">${ticks.map(t => `<i style="left:${X(t)}"></i>`).join("")}<b style="left:${X(impact)}"></b></div></div>${rows}</div></div>`
+    + `<div class="pvalerts">${alerts.join("")}${sansXY ? `<div class="pvalert">${sansXY} envoi${sansXY > 1 ? "s" : ""} sans coordonnées de départ : affiché${sansXY > 1 ? "s" : ""} à l'arrivée seulement.</div>` : ""}</div>`
+    + `<p class="note" style="margin:6px 0 0">Départ calculé avec la vitesse de base de l'unité de la vague (sans recherche de vitesse). Violet = siège, rouge = assaut, or = cata, gris = fake ; contour pointillé = deux départs à moins de 2 minutes.</p>`;
+}
+function renderJoueurs(st){
+  const R = pvRows(), box = $("pvJoueurs"), used = (st && st.used) || {}; pvRef = R.length ? new Date(Math.min(...R.map(r => +r.arr))) : null;
+  const by = {}; R.forEach(r => (by[r.a.fiche] ||= []).push(r));
+  const offCities = f => (allCities[f.id] || []).filter(c => { const r = effRole(c); return r === "off" || r === "mixte"; });
+  const list = fiches.filter(f => (by[f.id] || []).length || offCities(f).length).map(f => ({f, env:(by[f.id] || []).sort((p, q) => (p.dep || p.arr) - (q.dep || q.arr)), libres:offCities(f).filter(c => !used[f.id + "/" + c.id])}))
+    .sort((p, q) => q.env.length - p.env.length || p.f.nom.localeCompare(q.f.nom, "fr"));
+  if (!list.length){ box.innerHTML = `<div class="vempty"><b>Aucun joueur avec des villes off.</b><span>Importe les villes et les troupes dans Mes villes : chaque joueur aura ici sa carte avec ses envois et ses villes libres.</span></div>`; return; }
+  const max = Math.max(1, ...list.map(x => x.env.length)), moy = list.reduce((n, x) => n + x.env.length, 0) / list.length;
+  const dispo = list.filter(x => !x.env.length && x.libres.length);
+  box.innerHTML = `<p class="note" style="margin:0 0 10px">Glisse un envoi sur une ville libre d'un autre joueur pour le lui confier (ou clique l'envoi, puis la ville). Annuler dans le message en bas.</p><div class="pjgrid">` + list.map(({f, env, libres}) => {
+    const lourd = env.length >= Math.max(3, Math.ceil(moy + 2));
+    const conseil = !env.length ? `<p class="pjtip">Disponible : aucune mission pour l'instant.</p>`
+      : lourd && dispo.length ? `<p class="pjtip ko">Beaucoup d'envois : en confier 1 ou 2 à ${dispo.slice(0, 2).map(x => esc(x.f.nom)).join(" ou ")} ?</p>` : "";
+    const ini = f.nom.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "?";
+    return `<div class="pjcard" data-pjf="${esc(f.id)}"><div class="pjh"><span class="pjav" style="background:${pSoft(f.id)};color:${pCol(f.id)}">${esc(ini)}</span><b>${esc(f.nom)}</b>${f.membre ? `<small>membre</small>` : ""}<span class="pjn${lourd ? " ko" : ""}">${env.length} envoi${env.length > 1 ? "s" : ""}</span></div>`
+      + `<div class="pjbar"><i class="${lourd ? "ko" : ""}" style="width:${Math.round(env.length / max * 100)}%"></i></div>`
+      + env.map(r => `<button type="button" class="pje ${r.a.fake ? "pvf" : PV_COL[r.v.type] || "assaut"}${pvPick === r.a.id ? " pick" : ""}" draggable="true" data-pvaff="${esc(r.a.id)}" title="Départ ${hm5(r.dep)} · arrivée ${hm5(r.arr)} · depuis ${r.city ? esc(r.city.name) : "?"}"><span class="mono">${hm5(r.dep || r.arr)}</span> ${esc(r.c.joueur)} · ${r.a.fake ? "fake" : (VT_LABEL[r.v.type] || "").toLowerCase()}</button>`).join("")
+      + (libres.length ? `<div class="pjlbl">Villes off libres</div><div class="pjchips">${libres.slice(0, 10).map(c => { const m = vMain(c); return `<button type="button" class="pjc" data-pvcity="${esc(f.id)}|${esc(c.id)}" title="${esc(c.name)} ${hasXY(c) ? c.x + ":" + c.y : ""}">${esc(c.name)}${m ? " · " + esc(vAbr(m[0])) : ""}</button>`; }).join("")}${libres.length > 10 ? `<span class="pjmore">+ ${libres.length - 10}</span>` : ""}</div>` : `<div class="pjlbl">Aucune ville off libre</div>`)
+      + conseil + `</div>`; }).join("") + `</div>`;
+}
+async function pvReassign(affId, ref){
+  const a = opAff[affId], [fid, villeId] = ref.split("|"); if (!a || !db || !curOp) return;
+  if (a.fiche === fid && a.villeId === villeId) return;
+  const city = cityByRef(fid, villeId), old = {fiche:a.fiche, villeId:a.villeId, statut:a.statut || "prevu"}, opAt = curOp;
+  try { await db.doc(opPath("affectations", affId)).update({fiche:fid, villeId, statut:"prevu", maj:new Date().toISOString()});
+    pvPick = ""; setStatus(`Envoi confié à ${ficheNom(fid)} (${city ? city.name : "?"}) au lieu de ${ficheNom(old.fiche)}.`, () => db.doc(`operations/${opAt}/affectations/${affId}`).update(old)); }
+  catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); }
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-pv]"); if (m){ pvMode = m.dataset.pv; try { localStorage.setItem("planVue", pvMode); } catch {} renderAttaques(); return; }
+  const pa = e.target.closest("[data-pvaff]"); if (pa){ pvPick = pvPick === pa.dataset.pvaff ? "" : pa.dataset.pvaff; renderPv(opStats()); if (pvPick) setStatus("Envoi choisi : clique une ville libre d'un autre joueur pour le lui confier."); return; }
+  const pc = e.target.closest("[data-pvcity]"); if (pc && pvPick){ pvReassign(pvPick, pc.dataset.pvcity); }
+});
+$("pv-sens").addEventListener("change", e => { pvSens = e.target.value; try { localStorage.setItem("planSens", pvSens); } catch {} renderAttaques(); });
+$("pvJoueurs").addEventListener("dragstart", e => { const a = e.target.closest("[data-pvaff]"); if (!a) return; e.dataTransfer.setData("text/pvaff", a.dataset.pvaff); e.dataTransfer.effectAllowed = "move"; e.stopPropagation(); });
+$("pvJoueurs").addEventListener("dragover", e => { const c = e.target.closest("[data-pvcity]"); if (c && [...e.dataTransfer.types].includes("text/pvaff")){ e.preventDefault(); c.classList.add("over"); } });
+$("pvJoueurs").addEventListener("dragleave", e => { const c = e.target.closest("[data-pvcity]"); if (c) c.classList.remove("over"); });
+$("pvJoueurs").addEventListener("drop", e => { const c = e.target.closest("[data-pvcity]"); if (!c) return; e.preventDefault(); e.stopPropagation(); c.classList.remove("over"); const id = e.dataTransfer.getData("text/pvaff"); if (id) pvReassign(id, c.dataset.pvcity); });
 
 /* ---------- boot ---------- */
 buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); render(); renderTabs(); renderBinome(); renderAttaques(); renderDefense(); renderNow();
