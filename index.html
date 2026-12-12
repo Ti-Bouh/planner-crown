@@ -1922,7 +1922,7 @@ function startEdit(id, fid){
   if (fid !== currentFiche){ viewAll = false; try { localStorage.setItem("villesTous", "0"); } catch {} selectFiche(fid); }
   editingId = id;
   $("f-name").value = c.name; $("f-x").value = c.x ?? ""; $("f-y").value = c.y ?? ""; $("f-cont").innerHTML = CONT_OPTS(hasXY(c) ? "" : c.cont); $("f-ts").value = c.ts || "";
-  $("f-castle").value = c.castle ? "1" : "0"; $("f-milieu").value = milieuOf(c); $("f-role").value = c.role || "auto";
+  $("f-castle").value = cityIsCastle(c, currentFiche) ? "1" : "0"; $("f-milieu").value = milieuOf(c); $("f-role").value = c.role || "auto";
   document.querySelectorAll("#troopChips input").forEach(i => i.checked = (c.troops||[]).includes(i.value));
   const po = c.postes || {};
   $("f-wall").value = c.wall ?? ""; $("f-rp-n").value = po.ranger?.n || ""; $("f-rp-l").value = po.ranger?.niv || ""; $("f-tp-n").value = po.triari?.n || ""; $("f-tp-l").value = po.triari?.niv || "";
@@ -1985,7 +1985,7 @@ function render(){
       : (c.troops||[]).map(t => tChip(t)).join("")) || `<span class="t neu">aucune</span>`;
     const F = `data-fid="${esc(c._fid)}"`;
     return `<tr class="c-${r}${editingId === c.id && c._fid === currentFiche ? " editing" : ""}">
-      <td><div class="namecell"><b>${esc(c.name)}</b>${isAll() ? `<span class="owner" style="color:${pCol(c._fid)};background:${pSoft(c._fid)}">${esc(ficheNom(c._fid))}</span>` : ""}<button class="milieu m-${milieuOf(c)}" data-milieu="${esc(c.id)}" ${F} aria-label="Type de ville : ${milieuOf(c)==="mer"?"maritime":"terrestre"}, cliquer pour changer">${milieuOf(c)==="mer"?"⚓ Maritime":"⛰ Terrestre"}</button><button class="milieu ${c.castle ? "k-oui" : "k-non"}" data-castle="${esc(c.id)}" ${F} aria-label="${c.castle ? "Château" : "Pas de château"}, cliquer pour changer">${c.castle ? "♜ Château" : "♜ Sans château"}</button></div>${c.reference ? `<div class="refnote">${esc(c.reference)}${c.score ? " · score " + fmt(+c.score) : ""}${c.wall!=null ? " · mur " + c.wall : ""}</div>` : ""}</td>
+      <td><div class="namecell"><b>${esc(c.name)}</b>${isAll() ? `<span class="owner" style="color:${pCol(c._fid)};background:${pSoft(c._fid)}">${esc(ficheNom(c._fid))}</span>` : ""}<button class="milieu m-${milieuOf(c)}" data-milieu="${esc(c.id)}" ${F} aria-label="Type de ville : ${milieuOf(c)==="mer"?"maritime":"terrestre"}, cliquer pour changer">${milieuOf(c)==="mer"?"⚓ Maritime":"⛰ Terrestre"}</button><button class="milieu ${cityIsCastle(c, c._fid) ? "k-oui" : "k-non"}" data-castle="${esc(c.id)}" ${F} aria-label="${cityIsCastle(c, c._fid) ? "Château" : "Pas de château"}, cliquer pour changer">${cityIsCastle(c, c._fid) ? "♜ Château" : "♜ Sans château"}</button></div>${c.reference ? `<div class="refnote">${esc(c.reference)}${c.score ? " · score " + fmt(+c.score) : ""}${c.wall!=null ? " · mur " + c.wall : ""}</div>` : ""}</td>
       <td class="mono">${cont == null ? "" : `<span class="cont">C${String(cont).padStart(2,"0")}</span>`}${hasXY(c) ? c.x + ":" + c.y : `<span class="note">coord. ?</span>`}</td>
       <td><span class="pill p-${r}">${ROLE_LABEL[r]}${c.role==="auto"||!c.role ? "" : ""}</span></td>
       <td><div class="troops">${troops}</div></td>
@@ -2016,7 +2016,7 @@ $("regBody").addEventListener("click", async e => {
   if (b.dataset.castle){
     const c = pool.find(x => x.id === b.dataset.castle); if (!c) return;
     b.disabled = true;
-    try { await colOf(fid).doc(c.id).update({castle:!c.castle}); } catch(err){ setStatus("Changement non enregistré : " + (err.message||err.code)); }
+    try { await colOf(fid).doc(c.id).update({castle:!cityIsCastle(c, fid)}); } catch(err){ setStatus("Changement non enregistré : " + (err.message||err.code)); }
     b.disabled = false; return;
   }
   if (b.dataset.edit){ if (editingId === b.dataset.edit && (b.dataset.fid || currentFiche) === currentFiche) resetForm(), render(); else startEdit(b.dataset.edit, fid); }
@@ -4111,7 +4111,7 @@ function drawCarte(){
   const roleLet = {off:"O", mixte:"M", def:"D", hub:"H", none:""}, cityAtXY = (fid, x, y) => (allCities[fid] || []).find(c => +c.x === x && +c.y === y);
   for (const k in cm){ if (resa[k]) continue; const [x, y] = k.split("_").map(Number); if (!inC(x, y)) continue;
     if (icon){ const c = cityAtXY(cm[k].fid, x, y), r = c ? effRole(c) : "none", L = cCell >= 16 ? roleLet[r] || "" : "";
-      icoQ.push({X:px(x), Y:py(y), C:cCell, col:pVar(cm[k].fid), chateau:!!(c && c.castle), plein:r === "off" || r === "mixte", lettre:L}); continue; }
+      icoQ.push({X:px(x), Y:py(y), C:cCell, col:pVar(cm[k].fid), chateau:cityIsCastle(c, cm[k].fid), plein:r === "off" || r === "mixte", lettre:L}); continue; }
     g.strokeStyle = pVar(cm[k].fid); g.lineWidth = lw; g.strokeRect(px(x) + lw / 2, py(y) + lw / 2, cCell - lw, cCell - lw);
     if (!fond){ g.fillStyle = pVar(cm[k].fid); g.beginPath(); g.arc(px(x) + cCell / 2, py(y) + cCell / 2, Math.max(1.5, cCell / 6), 0, 7); g.fill(); } }
   g.strokeStyle = fond ? "rgba(255,255,255,.35)" : cvar("--line");
@@ -4546,7 +4546,7 @@ function maDraw(){
     g.setLineDash([]); }
   const letter = {off:"O", mixte:"M", def:"D", hub:"H", none:""};
   maOurCities().forEach(o => { if (!inC(o.x, o.y)) return; const r = effRole(o.c), col = pVar(o.fid), plein = r === "off" || r === "mixte";
-    if (icon){ icoQ.push({X:px(o.x), Y:py(o.y), C, col, chateau:!!(o.c && o.c.castle), plein, lettre:C >= 16 ? letter[r] : ""}); return; }
+    if (icon){ icoQ.push({X:px(o.x), Y:py(o.y), C, col, chateau:cityIsCastle(o.c, o.fid), plein, lettre:C >= 16 ? letter[r] : ""}); return; }
     if (plein){ g.fillStyle = col; g.fillRect(px(o.x), py(o.y), C, C); }
     else { g.fillStyle = fond ? "rgba(255,255,255,.75)" : cvar("--panel"); g.fillRect(px(o.x) + lw, py(o.y) + lw, C - 2 * lw, C - 2 * lw); }
     g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(o.x) + lw / 2, py(o.y) + lw / 2, C - lw, C - lw);
@@ -4637,6 +4637,9 @@ function maCastle(g, X, Y, C, col, plein, donjon, lettre){
    à la couleur du joueur (plein = off / mixte, anneau = déf / hub) avec un fanion ; dessinées de haut en bas pour que les plus proches passent devant.
    Tant que les images ne sont pas chargées : dessins A1 (maCastle / maTown). */
 var maSpr = {};
+/* château ou ville : la case « Château » de la ville ; pour un membre ajouté à la main, toutes les coordonnées saisies sont des châteaux
+   (sauf si quelqu'un a explicitement décoché « Château ») */
+function cityIsCastle(c, fid){ if (!c) return false; if (c.castle === true || c.castle === false) return c.castle; return !!(fiches.find(f => f.id === (fid || c._fid)) || {}).membre; }
 function maSprImg(k){ if (!(k in maSpr)){ maSpr[k] = null; const im = new Image(); im.onload = () => { maSpr[k] = im; try { maDraw(); if (curView === "carte") drawCarte(); } catch {} }; im.onerror = () => { maSpr[k] = false; }; im.src = `cartes/${k}.webp`; } return maSpr[k] || null; }
 function maIcoDraw(g, it){ const {X, Y, C, col, chateau, plein, lettre} = it, im = maSprImg(chateau ? "chateau" : "ville");
   /* zone pleine (3 voisins ou plus) : la couleur du joueur passe sur toute la case, l'image ne déborde plus ; au petit zoom, case colorée seule */
