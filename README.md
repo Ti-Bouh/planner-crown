@@ -2,6 +2,10 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Registre et Alliance (12/12/26)
+- **Mes villes → Registre** : seulement les joueurs qui se connectent au site. Une carte par joueur (adresse Gmail, villes, TS off et déf, âge des troupes) au-dessus du registre. « Je suis » relie la fiche choisie à l'adresse connectée (une adresse = une fiche) ; une fiche déjà reliée à une autre adresse ne peut pas être prise. Réglages → Accès montre la fiche de chaque adresse et permet de la délier.
+- **Mes villes → Alliance** : les membres ajoutés à la main ou par import (fiches « membre », sans compte). Tableau avec alertes (aucun château, château sans coordonnées, troupes de plus de 7 jours), filtres, fiche latérale (châteaux, mettre à jour, modifier ville par ville, voir dans le planner, retirer), ajout et import (déplacés depuis Attaques), et « Vus dans les classements, pas encore ajoutés » (joueurs de notre alliance relevés par l'extension). Leurs châteaux restent utilisables partout dans le planner.
+
 ## Vitesse (12/12/26)
 - **Mémoire locale de la base** : le navigateur garde une copie des données (IndexedDB, plusieurs onglets possibles). La page s'affiche aussitôt avec les dernières données connues, puis se met à jour ; moins de lectures Firebase. Sans IndexedDB (certaines navigations privées), le site marche comme avant.
 - **Chargement par page** : barons et réservations (Carte et barons), plans, troupes C33 et accès (Réglages) ne sont chargés qu'à la première ouverture de leur page, puis restent à jour. Le reste (villes, opés, défense, renseignements, classements) est chargé dès l'ouverture car plusieurs pages ou l'extension en ont besoin.

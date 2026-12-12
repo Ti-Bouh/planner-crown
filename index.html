@@ -646,6 +646,44 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 .compact .panel{padding:10px 12px}
 .compact table.env td,.compact table.env th{padding-top:3px;padding-bottom:3px}
 @media (max-width:760px){.topbar .hright{margin-left:0}.sec{min-height:44px;padding:0 10px}}
+/* Mes villes : Registre (joueurs du site) et Alliance (membres ajoutés) */
+.regcomptes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:14px}
+.regcomptes:empty{display:none}
+.regc{font:inherit;text-align:left;cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:none;min-height:0}
+#regComptes .regc{align-items:stretch;justify-content:flex-start;text-align:left}
+.regc.sel{border-color:#68acf8;box-shadow:0 0 0 1px #68acf8}
+.regh{display:flex;flex-direction:column;gap:1px}.regh small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.regs{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;font-variant-numeric:tabular-nums}.regd{color:var(--muted);margin-left:auto}
+.off{color:#8c2a1f;font-weight:600}.def{color:#1f4f8c;font-weight:600}
+[data-theme="dark"] .off{color:#f08a7a}[data-theme="dark"] .def{color:#8fb2ff}
+.mono{font-family:var(--f-mono);font-size:12px}
+.alwarn{display:block;font-size:11.5px;color:#9a3b1b;font-weight:600;margin:2px 0 0}
+[data-theme="dark"] .alwarn{color:#f0a070}
+.algrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+.algrid:has(.alside[hidden]){grid-template-columns:minmax(0,1fr)}
+.almain{display:flex;flex-direction:column;gap:14px;min-width:0}
+.alfilt{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.alfilt input,.alfilt select{min-height:0;padding:5px 8px}
+.altabw{overflow:auto;max-height:60vh}
+.altab{width:100%;border-collapse:collapse;font-size:13px}
+.altab th,.altab td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.altab thead th{position:sticky;top:0;background:#1d2a44;color:#f1e7d0;font-weight:600;z-index:1}
+.altab .num{text-align:right;font-variant-numeric:tabular-nums}
+.altab tbody tr[data-alsel]{cursor:pointer}.altab tbody tr[data-alsel]:hover{background:rgba(104,172,248,.12)}
+.altab tbody tr.sel{outline:2px solid #68acf8;outline-offset:-2px}
+.altab tbody th button.link{font-weight:600}
+.alside{position:sticky;top:120px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 140px);overflow:auto}
+.alsh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:-16px -16px 0;padding:10px 16px;background:#162233;color:#f0c674;border-radius:10px 10px 0 0}
+.alsh b{font-size:16px}.alsh small{color:#d6a95f}.alx{margin-left:auto;font:inherit;font-size:18px;background:none;border:none;color:#d6a95f;cursor:pointer;box-shadow:none;min-height:0;padding:0 4px}
+.alkpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.alkpi div{border:1px solid var(--line);border-radius:9px;padding:6px}.alkpi b{display:block;font-size:17px}.alkpi span{font-size:11.5px;color:var(--muted)}
+.alcw{overflow:auto;max-height:42vh}
+.alacts{display:flex;flex-wrap:wrap;gap:8px}.alacts .aldel{color:#8c2a1f}
+[data-theme="dark"] .alacts .aldel{color:#f08a7a}
+.alfilt input{font:inherit;font-size:13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+.alsugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.alsg{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:13px}.alsg span{flex:1}
+.acc-nofiche{color:#9a3b1b}
+@media (max-width:1000px){.algrid{grid-template-columns:minmax(0,1fr)}.alside{position:static;max-height:none}}
 </style>
 
 <div class="navbar">
@@ -665,7 +703,7 @@ body.wide .topin,body.wide .subin{max-width:1880px}
   </div></div>
   <div class="subbar"><div class="subin views" role="tablist" aria-label="Pages">
     <div class="vgrp" data-sec="accueil"><button type="button" class="vbtn" role="tab" data-view="maintenant" aria-selected="false">Maintenant</button></div>
-    <div class="vgrp" data-sec="villes" hidden><button type="button" class="vbtn" role="tab" data-view="fiche" aria-selected="false">Registre</button><button type="button" class="vbtn" role="tab" data-view="rech" aria-selected="false">Recherches</button><button type="button" class="vbtn" role="tab" data-view="ravit" aria-selected="false">Hubs et ressources</button><a class="vbtn" href="calculs.html" style="text-decoration:none">Début de serveur</a></div>
+    <div class="vgrp" data-sec="villes" hidden><button type="button" class="vbtn" role="tab" data-view="fiche" aria-selected="false">Registre</button><button type="button" class="vbtn" role="tab" data-view="alliance" aria-selected="false">Alliance</button><button type="button" class="vbtn" role="tab" data-view="rech" aria-selected="false">Recherches</button><button type="button" class="vbtn" role="tab" data-view="ravit" aria-selected="false">Hubs et ressources</button><a class="vbtn" href="calculs.html" style="text-decoration:none">Début de serveur</a></div>
     <div class="vgrp" data-sec="guerre" hidden><button type="button" class="vbtn" role="tab" data-view="attaques" aria-selected="false">Attaques</button><button type="button" class="vbtn" role="tab" data-view="carteatk" aria-selected="false">Carte d'attaque</button><button type="button" class="vbtn" role="tab" data-view="defense" aria-selected="false">Défense</button><button type="button" class="vbtn" role="tab" data-view="binome" aria-selected="false">Binôme</button></div>
     <div class="vgrp" data-sec="rens" hidden><button type="button" class="vbtn" role="tab" data-view="ennemis" aria-selected="false">Alliances ennemies</button><button type="button" class="vbtn" role="tab" data-view="classements" aria-selected="false">Classements</button></div>
     <div class="vgrp" data-sec="cont" hidden><button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et barons</button><button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button><button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button></div>
@@ -731,6 +769,7 @@ body.wide .topin,body.wide .subin{max-width:1880px}
   </div>
 
   <div class="view" id="view-fiche" hidden>
+  <div class="regcomptes" id="regComptes" aria-label="Joueurs du site"></div>
 
   <section class="grid" aria-label="Synthèse">
     <div class="panel">
@@ -864,6 +903,53 @@ body.wide .topin,body.wide .subin{max-width:1880px}
   </div>
   </div>
 
+  <div class="view" id="view-alliance" hidden>
+  <div class="algrid">
+   <div class="almain">
+    <section class="panel" aria-label="Membres de l'alliance">
+      <div class="toolbar"><h2 style="margin:0">Membres de l'alliance</h2>
+        <div class="alfilt"><input id="al-q" type="search" placeholder="Chercher un joueur" aria-label="Chercher un joueur">
+        <select id="al-alert" aria-label="Alertes"><option value="">Alertes : toutes</option><option value="1">Seulement avec une alerte</option></select>
+        <select id="al-cont" aria-label="Continent"></select></div></div>
+      <p class="note" style="margin-top:0">Joueurs ajoutés à la main ou par import, sans compte ni adresse mail : vous tenez leurs villes à leur place. Leurs châteaux sont utilisables comme vos fiches : tuiles du planner, Envois par joueur (son propre texte), Binôme, Défense et Troupes C33. Les joueurs qui se connectent au site sont dans Registre.</p>
+      <div class="altabw"><table class="altab" id="alTable"></table></div>
+    </section>
+  <section class="panel" aria-label="Ajouter ou importer des membres" id="alAddPanel">
+    <div class="toolbar"><h2 style="margin:0">Ajouter ou importer des membres</h2></div>
+    <details class="madet" id="memAddPanel"><summary>Ajouter un joueur à la main</summary>
+      <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
+        <label class="field"><span class="lbl">Pseudo</span><input id="mem-nom" maxlength="30" placeholder="ex. dect" list="memNoms"></label>
+        <datalist id="memNoms"></datalist>
+      </div>
+      <label class="field" style="margin-top:8px"><span class="lbl">Châteaux : un par ligne, « X:Y troupe nombre nom ». Sans coordonnées : « nom troupe nombre », ou laisse vide. Tu peux aussi coller la liste du jeu (Number · Troop · TS Amount)</span>
+        <textarea id="mem-villes" rows="5" class="manote" style="font-family:var(--f-mono);font-size:12.5px" placeholder="251:449 Vanquisher 100000
+253:447 Horseman 50000 Château nord
+C11_A_002 Vanquisher 90000   (coordonnées inconnues)
+Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
+      <div class="crow"><button type="button" class="primary" id="mem-add">Ajouter / mettre à jour</button><span class="chint" id="mem-addInfo"></span></div>
+    </details>
+    <details class="madet" id="memImpPanel"><summary>Importer depuis le Google Sheet ou un CSV (Player · Coordonnées · Troupes · Nombre)</summary>
+      <p class="chint">Une ligne par château et par troupe. Colonnes reconnues : Player / Joueur, Coordonnées (X:Y), Troupes, Nombre (à défaut, TS). Une ligne sans coordonnées X:Y est quand même inscrite (château « à préciser » ou nom de la colonne Coordonnées) : on peut lui attribuer des attaques, sans calcul de trajet. Pour un Google Sheet : partage « Tous les utilisateurs disposant du lien » en lecteur.</p>
+      <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
+        <label class="field"><span class="lbl">Fichier CSV</span><input type="file" id="mem-file" accept=".csv,.txt,text/csv"></label>
+        <label class="field" style="flex:1;min-width:260px"><span class="lbl">ou lien du Google Sheet</span><input id="mem-sheet" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+        <button type="button" id="mem-sheetGo">Lire le Sheet</button>
+      </div>
+      <div id="memPrev" class="chint" style="margin-top:8px"></div>
+      <div class="crow"><button type="button" class="primary" id="mem-save" hidden>Enregistrer ces joueurs</button></div>
+    </details>
+  </section>
+
+    <section class="panel" aria-label="Vus dans les classements">
+      <div class="toolbar"><h2 style="margin:0">Vus dans les classements, pas encore ajoutés</h2></div>
+      <p class="note" id="alSuggInfo" style="margin-top:0"></p>
+      <div class="alsugg" id="alSugg"></div>
+    </section>
+   </div>
+   <aside class="panel alside" id="alSide" hidden aria-label="Fiche du membre"></aside>
+  </div>
+  </div>
+
   <div class="view" id="view-binome" hidden>
   <section class="panel" id="binome" aria-label="Équilibre off / def du binôme">
     <div class="toolbar" style="align-items:flex-start">
@@ -973,32 +1059,8 @@ body.wide .topin,body.wide .subin{max-width:1880px}
     <div class="editor" id="cellEditor" hidden></div>
   </section>
 
-  <section class="panel" aria-label="Membres de l'alliance">
-    <div class="toolbar"><h2 style="margin:0">Membres de l'alliance</h2></div>
-    <p class="note" style="margin-top:0">Ajoute les joueurs de l'alliance qui n'ont pas de fiche sur le site, avec leurs châteaux. Ils apparaissent ensuite dans le plan (choix de la ville de départ) et dans « Envois par joueur » : chacun reçoit son propre fichier texte, avec uniquement ses attaques.</p>
-    <details class="madet" id="memAddPanel"><summary>Ajouter un joueur à la main</summary>
-      <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
-        <label class="field"><span class="lbl">Pseudo</span><input id="mem-nom" maxlength="30" placeholder="ex. dect" list="memNoms"></label>
-        <datalist id="memNoms"></datalist>
-      </div>
-      <label class="field" style="margin-top:8px"><span class="lbl">Châteaux : un par ligne, « X:Y troupe nombre nom ». Sans coordonnées : « nom troupe nombre », ou laisse vide. Tu peux aussi coller la liste du jeu (Number · Troop · TS Amount)</span>
-        <textarea id="mem-villes" rows="5" class="manote" style="font-family:var(--f-mono);font-size:12.5px" placeholder="251:449 Vanquisher 100000
-253:447 Horseman 50000 Château nord
-C11_A_002 Vanquisher 90000   (coordonnées inconnues)
-Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
-      <div class="crow"><button type="button" class="primary" id="mem-add">Ajouter / mettre à jour</button><span class="chint" id="mem-addInfo"></span></div>
-    </details>
-    <details class="madet" id="memImpPanel"><summary>Importer depuis le Google Sheet ou un CSV (Player · Coordonnées · Troupes · Nombre)</summary>
-      <p class="chint">Une ligne par château et par troupe. Colonnes reconnues : Player / Joueur, Coordonnées (X:Y), Troupes, Nombre (à défaut, TS). Une ligne sans coordonnées X:Y est quand même inscrite (château « à préciser » ou nom de la colonne Coordonnées) : on peut lui attribuer des attaques, sans calcul de trajet. Pour un Google Sheet : partage « Tous les utilisateurs disposant du lien » en lecteur.</p>
-      <div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
-        <label class="field"><span class="lbl">Fichier CSV</span><input type="file" id="mem-file" accept=".csv,.txt,text/csv"></label>
-        <label class="field" style="flex:1;min-width:260px"><span class="lbl">ou lien du Google Sheet</span><input id="mem-sheet" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
-        <button type="button" id="mem-sheetGo">Lire le Sheet</button>
-      </div>
-      <div id="memPrev" class="chint" style="margin-top:8px"></div>
-      <div class="crow"><button type="button" class="primary" id="mem-save" hidden>Enregistrer ces joueurs</button></div>
-    </details>
-    <div id="memList" class="chint" style="margin-top:10px"></div>
+  <section class="panel almoved" aria-label="Membres de l'alliance">
+    <p class="note" style="margin:0">Les membres de l'alliance sans compte (ajout à la main, import du Sheet ou d'un CSV) sont maintenant dans <button type="button" class="link" data-goview="alliance">Mes villes → Alliance</button>.</p>
   </section>
 
   <section class="panel" aria-label="Envois par joueur">
@@ -1469,9 +1531,10 @@ function buildForm(){
     TROOPS[k].map(t => `<label class="chip ${k}"><input type="checkbox" id="tr-${t}" value="${t}"><span>${t}</span></label>`).join("")}</div></div>`).join("");
 }
 const colOf = fid => db.collection(`fiches/${fid}/villes`);
-const isAll = () => viewAll && fiches.length > 1;
+const siteFiches = () => fiches.filter(f => !f.membre);   /* joueurs qui se connectent ; les membres ajoutés sont dans Alliance */
+const isAll = () => viewAll && siteFiches().length > 1;
 function regList(){
-  return isAll() ? fiches.flatMap(f => (allCities[f.id]||[]).map(c => ({...c, _fid:f.id}))) : cities.map(c => ({...c, _fid:currentFiche}));
+  return isAll() ? siteFiches().flatMap(f => (allCities[f.id]||[]).map(c => ({...c, _fid:f.id}))) : cities.map(c => ({...c, _fid:currentFiche}));
 }
 const ROLE_TABS = [["","Toutes",r => true],["off","Off",r => r==="off"||r==="mixte"],["def","Def",r => r==="def"||r==="mixte"],["hub","Hub",r => r==="hub"]];
 function fillHubSelect(selected){
@@ -1821,22 +1884,23 @@ $("impApply").addEventListener("click", async () => {
 /* ---------- fiches ---------- */
 let fiches = [], currentFiche = null, unsubVilles = null, curView = "fiche", countTxt = "";
 /* pages regroupées en 5 sections (barre du haut) ; Réglages est à part (roue dentée) */
-const VIEW_SEC = {maintenant:"accueil", fiche:"villes", rech:"villes", ravit:"villes", attaques:"guerre", carteatk:"guerre", defense:"guerre", binome:"guerre",
+const VIEW_SEC = {maintenant:"accueil", fiche:"villes", alliance:"villes", rech:"villes", ravit:"villes", attaques:"guerre", carteatk:"guerre", defense:"guerre", binome:"guerre",
   ennemis:"rens", classements:"rens", carte:"cont", plans:"cont", c33:"cont"};
 const SEC_FIRST = {accueil:"maintenant", villes:"fiche", guerre:"attaques", rens:"ennemis", cont:"carte"};
 let secLast = {}; try { secLast = JSON.parse(localStorage.getItem("secLast") || "{}") || {}; } catch {}
-const COMMON_VIEWS = ["maintenant","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"];
+const COMMON_VIEWS = ["maintenant","alliance","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"];
 const countStatus = () => COMMON_VIEWS.includes(curView) ? "Enregistré automatiquement" : (countTxt || "Enregistré automatiquement");
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
   const rv = curView === "ravit", sub = rv || curView === "rech";
-  $("ficheTabs").innerHTML = (fiches.length > 1 ? `<button type="button" class="tab" role="tab" aria-selected="${sub ? false : isAll()}" data-fiche="__all">Tous</button>` : "") + fiches.map(f => `<button type="button" class="tab" role="tab" aria-selected="${!sub && !isAll() && f.id===currentFiche}" data-fiche="${esc(f.id)}"><i class="pdot" style="background:${pCol(f.id)}"></i>${esc(f.nom)}${f.id===moi ? " (moi)" : ""}</button>`).join("")
+  $("ficheTabs").innerHTML = (siteFiches().length > 1 ? `<button type="button" class="tab" role="tab" aria-selected="${sub ? false : isAll()}" data-fiche="__all">Tous</button>` : "") + fiches.filter(f => !f.membre || f.id === currentFiche).map(f => `<button type="button" class="tab" role="tab" aria-selected="${!sub && !isAll() && f.id===currentFiche}" data-fiche="${esc(f.id)}"><i class="pdot" style="background:${pCol(f.id)}"></i>${esc(f.nom)}${f.id===moi ? " (moi)" : ""}${f.membre ? " · membre" : ""}</button>`).join("")
     + (fiches.length ? `<span class="tabsep" aria-hidden="true"></span><button type="button" class="tab" role="tab" aria-selected="${rv}" data-fiche="__ravit">Hubs et ressources</button><button type="button" class="tab" role="tab" aria-selected="${curView === "rech"}" data-fiche="__rech">Recherches</button>` : "")
     || `<span class="note">Aucune fiche : crée la tienne dans Réglages.</span>`;
   const f = fiches.find(x => x.id === currentFiche);
   const common = COMMON_VIEWS.includes(curView);
-  document.querySelector("h1").textContent = common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies"})[curView] : rv ? "Hubs et ressources" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
+  document.querySelector("h1").textContent = common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Alliance"})[curView] : rv ? "Hubs et ressources" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
   $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce que tu as à faire, en un coup d'œil." : "Choisis qui tu es en haut à droite pour voir tes ordres.")
+    : curView === "alliance" ? "Membres de l'alliance sans compte sur le site, avec leurs châteaux."
     : curView === "binome" ? "Vue commune : équilibre off / def et troupes de tous les joueurs."
     : curView === "attaques" ? "Vue commune : opérations, plan de frappe et envois de chaque joueur."
     : curView === "carteatk" ? "Vue commune : nos villes et les cibles sur la carte, villes de départ proposées et ajout de cibles au clic."
@@ -1848,7 +1912,7 @@ function renderTabs(){
     : curView === "rech" ? "Tes recherches de combat et de durabilité, et la foi des dieux commune à vous deux."
     : rv ? "Tes villes uniquement : ce qui part au hub, ce qui est raffiné et qui reçoit du hub."
     : "Coordonnées, troupes et rôle off/def, ville par ville. Les ressources sont dans Hubs et ressources.";
-  $("ficheNav").hidden = common;
+  $("ficheNav").hidden = common; renderRegComptes();
   renderPlayers(); try { renderImpFor(); } catch {}
   $("outilsFiche").textContent = f ? "Import : fiche « " + f.nom + " »" + (f.id === moi ? " (la tienne)." : ".") : "Crée ta fiche ci-dessous, puis choisis-la dans « Je suis ».";
 }
@@ -1874,20 +1938,24 @@ function nfMsg(t, ok){ $("nf-msg").textContent = t; $("nf-msg").className = "fms
 function renderPlayers(){
   $("playerList").innerHTML = fiches.length ? fiches.map(f => `<span style="background:${pSoft(f.id)}">${pName(f.id)}${f.id===moi ? " (moi)" : ""} · ${(allCities[f.id]||[]).length} villes<button type="button" class="pdel" data-fid="${esc(f.id)}" title="Supprimer la fiche, ses villes et ses envois">Supprimer</button></span>`).join("") : "";
 }
+/* supprime une fiche avec ses villes, ses renforts et ses envois (Réglages et Alliance) */
+async function deleteFiche(fid){
+  const vs = await db.collection(`fiches/${fid}/villes`).get();
+  for (const d of vs.docs) await db.doc(`fiches/${fid}/villes/${d.id}`).delete();
+  for (const r of renforts.filter(r => r.fiche === fid)) await db.doc("renforts/" + r.id).delete();
+  for (const opId in opAll) for (const a of (opAll[opId].aff||[]).filter(a => a.fiche === fid)) await db.doc(`operations/${opId}/affectations/${a.id}`).delete();
+  await db.doc("fiches/" + fid).delete();
+  if (subsFiche[fid]){ try { subsFiche[fid](); } catch {} delete subsFiche[fid]; }
+  delete allCities[fid];
+  if (moi === fid){ moi = ""; try { localStorage.removeItem("moi"); } catch {} }
+}
 $("playerList").addEventListener("click", e => {
   const btn = e.target.closest(".pdel"); if (!btn || !db) return;
   const fid = btn.dataset.fid, nom = ficheNom(fid);
   armDelete(btn, async () => {
     btn.disabled = true; btn.textContent = "Suppression…";
     try {
-      const vs = await db.collection(`fiches/${fid}/villes`).get();
-      for (const d of vs.docs) await db.doc(`fiches/${fid}/villes/${d.id}`).delete();
-      for (const r of renforts.filter(r => r.fiche === fid)) await db.doc("renforts/" + r.id).delete();
-      for (const opId in opAll) for (const a of (opAll[opId].aff||[]).filter(a => a.fiche === fid)) await db.doc(`operations/${opId}/affectations/${a.id}`).delete();
-      await db.doc("fiches/" + fid).delete();
-      if (subsFiche[fid]){ try { subsFiche[fid](); } catch {} delete subsFiche[fid]; }
-      delete allCities[fid];
-      if (moi === fid){ moi = ""; try { localStorage.removeItem("moi"); } catch {} }
+      await deleteFiche(fid);
       setStatus("Fiche supprimée : " + nom); nfMsg("Fiche « " + nom + " » supprimée avec ses villes et ses envois.", true);
     } catch(err){ btn.disabled = false; btn.textContent = "Supprimer"; nfMsg("Suppression impossible : " + (err.message || err.code), false); }
   });
@@ -2100,11 +2168,13 @@ var tileFocus = null, tileFocusT = 0;   /* cible survolée dans le plan : les tu
 document.addEventListener("mouseover", e => { if (document.body.classList.contains("moving") || !e.target.closest) return; const tr = e.target.closest("#planTable tbody tr"); if (!tr) return;
   const cell = tr.querySelector("[data-drop]"); if (!cell) return; const cid = cell.dataset.drop.split("__")[0]; if (cid === tileFocus) return;
   clearTimeout(tileFocusT); tileFocusT = setTimeout(() => { if (document.querySelector(".dropok") ) return; tileFocus = cid; renderTiles(); }, 250); });
+let tlWant = "";   /* joueur à présélectionner dans les tuiles (bouton « Voir dans le planner » d'Alliance) */
 function renderTiles(st){
   const box = $("tileList"); if (!box) return; st = st || opStats();
   const conts = typeof pfCont === "number" ? [pfCont] : opConts();   /* « Tous » : tous les continents de l'opé (cibles + onglets ajoutés) */
   const keep = (id, html) => { const el = $(id), v = el.value; if (el.dataset.h !== html){ const had = !!el.dataset.h; el.innerHTML = html; el.dataset.h = html; if (had && [...el.options].some(o => o.value === v)) el.value = v; } };
   keep("tl-fiche", `<option value="">Tous</option>` + fiches.map(f => `<option value="${esc(f.id)}">${esc(f.nom)}</option>`).join(""));
+  if (tlWant && [...$("tl-fiche").options].some(o => o.value === tlWant)){ $("tl-fiche").value = tlWant; tlWant = ""; }
   keep("tl-cont", `<option value="cibles">Cibles${conts.length ? " (" + conts.map(n => "C" + String(n).padStart(2, "0")).join(", ") + ")" : ""}</option><option value="">Tous</option>` + [...Array(56).keys()].filter(n => n % 10 < 6).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join(""));
   const fF = $("tl-fiche").value, fC = $("tl-cont").value;
   /* choix « Troupe » : toutes les troupes offensives présentes dans les villes off du continent choisi */
@@ -2514,7 +2584,7 @@ let moi = ""; try { moi = localStorage.getItem("moi") || ""; } catch {}
 function renderMe(){
   if (moi && fiches.length && !fiches.some(f => f.id === moi)) moi = "";
   try { renderPlayers(); } catch {}
-  $("meSel").innerHTML = `<option value="">— choisir —</option>` + fiches.map(f => `<option value="${esc(f.id)}"${f.id===moi?" selected":""}>${esc(f.nom)}</option>`).join("");
+  $("meSel").innerHTML = `<option value="">— choisir —</option>` + fiches.filter(f => !f.membre || f.id === moi).map(f => `<option value="${esc(f.id)}"${f.id===moi?" selected":""}>${esc(f.nom)}</option>`).join("");
   try { renderAge(); } catch {}
 }
 function renderWelcome(){
@@ -2529,7 +2599,10 @@ function renderWelcome(){
   ].join("");
 }
 $("welcomeClose").addEventListener("click", () => { try { localStorage.setItem("accueilVu", "1"); } catch {} $("welcome").hidden = true; });
-$("meSel").addEventListener("change", e => { moi = e.target.value; try { localStorage.setItem("moi", moi); } catch {}
+$("meSel").addEventListener("change", e => {
+  const f = fiches.find(x => x.id === e.target.value), me = db && db.email || "";
+  if (f && f.email && me && f.email !== me){ e.target.value = moi; setStatus(`La fiche ${f.nom} est déjà reliée à ${f.email}. Pour la libérer : Réglages → Accès.`); return; }
+  moi = e.target.value; try { localStorage.setItem("moi", moi); } catch {} ficheLink();
   if (moi) $("env-fiche").value = moi; renderTabs(); renderAttaques(); renderDefense(); renderWelcome(); if (curView === "ravit") renderRavit(); if (curView === "rech") renderRech(); });
 
 /* ---------- vue défense ---------- */
@@ -3636,7 +3709,8 @@ const accNorm = m => String(m || "").trim().toLowerCase();
 function renderAcc(){
   if (!$("accList")) return;
   const me = db && db.email || "";
-  const row = (m, fixe) => `<span>${esc(m)}${m === me ? " (toi)" : ""}${fixe ? ` <small style="color:var(--muted)">toujours</small>` : ` <button type="button" class="pdel" data-accdel="${esc(m)}">Retirer</button>`}</span>`;
+  const lien = m => { const f = fiches.find(x => x.email === m); return f ? ` → <b>${esc(f.nom)}</b> <button type="button" class="pdel" data-accunlink="${esc(f.id)}" title="Délier la fiche de cette adresse">Délier</button>` : ` <small class="acc-nofiche">→ pas encore de fiche</small>`; };
+  const row = (m, fixe) => `<span>${esc(m)}${m === me ? " (toi)" : ""}${lien(m)}${fixe ? ` <small style="color:var(--muted)">toujours</small>` : ` <button type="button" class="pdel" data-accdel="${esc(m)}">Retirer</button>`}</span>`;
   $("accList").innerHTML = ACC_FIXES.map(m => row(m, true)).join("") + accMails.filter(m => !ACC_FIXES.includes(m)).map(m => row(m, false)).join("");
 }
 async function accSave(list, msg){
@@ -3652,6 +3726,8 @@ $("accForm").addEventListener("submit", async e => {
   $("acc-mail").value = "";
 });
 $("accList").addEventListener("click", e => {
+  const u = e.target.closest("[data-accunlink]");
+  if (u){ const f = fiches.find(x => x.id === u.dataset.accunlink); if (f) db.doc("fiches/" + f.id).update({email:""}).then(() => setStatus(`Fiche ${f.nom} déliée : un joueur pourra la reprendre avec « Je suis ».`)).catch(err => setStatus("Non enregistré : " + (err.message || err.code))); return; }
   const d = e.target.closest("[data-accdel]"); if (!d) return;
   armDelete(d, () => accSave(accMails.filter(m => m !== d.dataset.accdel), d.dataset.accdel + " n'a plus accès."));
 });
@@ -3665,7 +3741,7 @@ const LAZY_SUBS = {carte:[startBarons, startResa], plans:[startPlans], c33:[star
 const lazyOn = new Set();
 function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (!lazyOn.has(f)){ lazyOn.add(f); f(); } }); }
 function showView(v){
-  if (!["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
+  if (!["maintenant","fiche","alliance","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
   const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
   curView = v; lazyStart(v); renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
@@ -3675,7 +3751,7 @@ function showView(v){
   document.querySelectorAll(".subin .vgrp").forEach(g => { g.hidden = g.dataset.sec !== sec; });
   document.querySelector(".subbar").hidden = !sec;
   if (sec){ secLast[sec] = v; try { localStorage.setItem("secLast", JSON.stringify(secLast)); } catch {} }
-  ["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
+  ["maintenant","fiche","alliance","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
   if (v === "attaques") renderAttaques();
@@ -3686,6 +3762,7 @@ function showView(v){
   if (v === "c33") renderTc();
   if (v === "classements") renderClassements();
   if (v === "ennemis") renderEnnemis();
+  if (v === "alliance"){ renderAlliance(); clLoad(); }
   if (v === "maintenant") renderNow();
   if (v === "ravit") renderRavit();
   if (v === "rech") renderRech();
@@ -5016,10 +5093,9 @@ function memGameBlock(txt){
 let memPending = null;
 function memShow(g){ memPending = g; $("memPrev").innerHTML = memPrevHtml(g); $("mem-save").hidden = !g.players.length; }
 function renderMembres(){
-  if (!$("memList")) return;
+  if (!$("memNoms")) return;
   $("memNoms").innerHTML = fiches.map(f => `<option value="${esc(f.nom)}">`).join("");
-  const mem = fiches.filter(f => f.membre);
-  $("memList").innerHTML = mem.length ? "<b>Membres ajoutés :</b> " + mem.map(f => `${esc(f.nom)} · ${(allCities[f.id] || []).length} château(x)`).join(" ; ") + ". Pour retirer un joueur : bouton « Supprimer » de sa fiche dans Planner des villes." : "";
+  renderAlliance(); renderRegComptes();
 }
 $("mem-add").addEventListener("click", async () => {
   const nom = $("mem-nom").value.trim(); if (!nom){ $("mem-addInfo").textContent = "Indique le pseudo."; return; }
@@ -5097,7 +5173,7 @@ async function clLoad(force){
   cl.loading = true; renderClassements();
   try { const q = await db.collection("classements").get(); cl.raw = q.docs.map(d => clRec(d.id, d.data())).filter(Boolean); cl.loaded = true; }
   catch(err){ setStatus("Classements non lus : " + (err.message || err.code)); }
-  cl.loading = false; clBuild(); renderClassements();
+  cl.loading = false; clBuild(); renderClassements(); renderAlSugg();
 }
 /* enregistrements du monde et du continent choisis, plus les sommes par alliance calculées à partir des joueurs */
 function clBuild(){
@@ -5435,6 +5511,102 @@ $("enList").addEventListener("toggle", e => { const d = e.target.closest && e.ta
   dn.addEventListener("change", () => { const v = dn.value; document.documentElement.classList.toggle("compact", v === "compact");
     try { if (v) localStorage.setItem("densite", v); else localStorage.removeItem("densite"); } catch {} });
 })();
+/* ---------- Mes villes → Alliance : membres ajoutés à la main (fiches marquées « membre », sans compte) ---------- */
+let alSel = "";
+const alNorm = n => String(n || "").trim().toLowerCase();
+function alInfo(f){
+  const vs = allCities[f.id] || [], st = statsOf(vs);
+  const conts = [...new Set(vs.filter(hasXY).map(c => contOf(+c.x, +c.y)))].sort((a, b) => a - b);
+  const majs = vs.map(c => Date.parse(c.majMembre || "") || 0).concat(Date.parse(f.importTroupes || "") || 0);
+  const maj = Math.max(0, ...majs);
+  const alerts = [], sans = vs.filter(c => !hasXY(c)).length;
+  if (!vs.length) alerts.push("aucun château");
+  else if (sans) alerts.push(`${sans} sans coordonnées`);
+  if (vs.length && maj && Date.now() - maj > 7 * 864e5) alerts.push("troupes de plus de 7 jours");
+  return {vs, st, conts, maj, alerts};
+}
+const alTs = n => n ? clCompact(n) : "—";
+const alQuand = t => t ? depuis(new Date(t).toISOString()) : "—";
+function renderAlliance(){
+  if (!$("alTable") || curView !== "alliance") return;
+  const mem = fiches.filter(f => f.membre).map(f => ({f, i:alInfo(f)})).sort((a, b) => alNorm(a.f.nom).localeCompare(alNorm(b.f.nom)));
+  const cs = [...new Set(mem.flatMap(m => m.i.conts))].sort((a, b) => a - b), cSel = $("al-cont").value;
+  $("al-cont").innerHTML = `<option value="">Continent : tous</option>` + cs.map(c => `<option value="${c}"${String(c) === cSel ? " selected" : ""}>C${c}</option>`).join("");
+  const q = alNorm($("al-q").value), wa = $("al-alert").value === "1", c = $("al-cont").value;
+  const list = mem.filter(m => (!q || alNorm(m.f.nom).includes(q)) && (!wa || m.i.alerts.length) && (!c || m.i.conts.includes(+c)));
+  $("alTable").innerHTML = !mem.length
+    ? `<tbody><tr><td class="empty">Aucun membre ajouté pour l'instant. « Ajouter un joueur à la main » ou « Importer » ci-dessous, ou « + Ajouter » depuis les classements.</td></tr></tbody>`
+    : `<thead><tr><th>Joueur</th><th class="num">Châteaux</th><th>Continents</th><th class="num">TS off</th><th class="num">TS déf</th><th>Mis à jour</th></tr></thead><tbody>`
+      + (list.length ? list.map(({f, i}) => `<tr data-alsel="${esc(f.id)}" class="${f.id === alSel ? "sel" : ""}" tabindex="0"><th scope="row"><button type="button" class="link">${esc(f.nom)}</button>${i.alerts.map(a => `<span class="alwarn">⚠ ${esc(a)}</span>`).join("")}</th>`
+        + `<td class="num">${i.vs.length}</td><td class="mono">${i.conts.map(x => "C" + x).join(" · ") || "—"}</td><td class="num off">${alTs(i.st.tsOff)}</td><td class="num def">${alTs(i.st.tsDef)}</td><td>${alQuand(i.maj)}</td></tr>`).join("")
+        : `<tr><td colspan="6" class="empty">Aucun membre ne correspond aux filtres.</td></tr>`) + `</tbody>`;
+  renderAlSide(); renderAlSugg();
+}
+function renderAlSide(){
+  const box = $("alSide"), f = fiches.find(x => x.id === alSel && x.membre);
+  if (!f){ box.hidden = true; box.innerHTML = ""; return; }
+  const {vs, st, alerts} = alInfo(f);
+  const tr = c => cityTroops(c).map(t => `${esc(t)} ${fmt(+(c.units && c.units[t] && c.units[t].total) || 0)}`).join(", ") || "—";
+  box.hidden = false;
+  box.innerHTML = `<div class="alsh"><b>${esc(f.nom)}</b><small>membre ajouté${f.creeLe ? " le " + new Date(f.creeLe).toLocaleDateString("fr-FR") : ""}</small><button type="button" class="alx" data-alact="close" aria-label="Fermer">×</button></div>
+    <div class="alkpi"><div><b>${vs.length}</b><span>châteaux</span></div><div><b class="off">${alTs(st.tsOff)}</b><span>TS off</span></div><div><b class="def">${alTs(st.tsDef)}</b><span>TS déf</span></div></div>
+    ${alerts.map(a => `<p class="alwarn">⚠ ${esc(a)}</p>`).join("")}
+    <div class="alcw"><table class="altab"><thead><tr><th>Coord.</th><th>Château</th><th>Troupes</th></tr></thead><tbody>${vs.length ? vs.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))).map(c => `<tr><td class="mono">${hasXY(c) ? c.x + ":" + c.y : "à préciser"}</td><td>${esc(c.name || "")}</td><td>${tr(c)}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">Aucun château : « Mettre à jour » pour en ajouter.</td></tr>`}</tbody></table></div>
+    <div class="alacts"><button type="button" class="primary" data-alact="maj">Mettre à jour ses châteaux</button><button type="button" data-alact="detail">Modifier ville par ville</button><button type="button" data-alact="planner">Voir dans le planner</button><button type="button" class="aldel" data-alact="del">Retirer</button></div>`;
+}
+function renderAlSugg(){
+  const info = $("alSuggInfo"), box = $("alSugg"); if (!box) return;
+  if (!cl.loaded){ info.textContent = cl.loading ? "Lecture des classements…" : "Les classements n'ont pas encore été lus."; box.innerHTML = ""; return; }
+  const worlds = [...new Set(cl.raw.map(r => r.w))].sort(), w = cl.world || worlds[worlds.length - 1] || "";
+  const notre = ((cl.meta.notre || {})[w]) || "";
+  if (!notre){ info.textContent = "Choisis « Notre alliance » dans Renseignement → Classements : les joueurs relevés de notre alliance qui n'ont pas encore de fiche apparaîtront ici."; box.innerHTML = ""; return; }
+  const known = new Set(fiches.map(f => alNorm(f.nom))), best = {};
+  cl.raw.forEach(r => { if (r.w !== w || r.sc !== "p" || r.al !== notre || known.has(alNorm(r.n))) return;
+    const sc = r.s.score, v = sc && sc.length ? sc[sc.length - 1][1] : 0;
+    if (!best[r.n] || v > best[r.n]) best[r.n] = v; });
+  const names = Object.keys(best).sort((a, b) => best[b] - best[a]);
+  info.textContent = names.length ? `Joueurs de ${notre} relevés par l'extension. « + Ajouter » crée leur fiche de membre ; il restera à saisir leurs châteaux (les classements ne donnent pas les coordonnées).` : `Tous les joueurs de ${notre} relevés dans les classements ont déjà une fiche.`;
+  box.innerHTML = names.map(n => `<div class="alsg"><span><b>${esc(n)}</b>${best[n] ? ` · score ${fmt(best[n])}` : ""}</span><button type="button" class="primary" data-aladd="${esc(n)}">+ Ajouter</button></div>`).join("");
+}
+["al-q","al-alert","al-cont"].forEach(id => $(id).addEventListener("input", renderAlliance));
+$("alTable").addEventListener("click", e => { const r = e.target.closest("[data-alsel]"); if (!r) return; alSel = alSel === r.dataset.alsel ? "" : r.dataset.alsel; renderAlliance(); });
+$("alTable").addEventListener("keydown", e => { if (e.key !== "Enter") return; const r = e.target.closest("[data-alsel]"); if (r){ alSel = r.dataset.alsel; renderAlliance(); } });
+$("alSugg").addEventListener("click", async e => { const b = e.target.closest("[data-aladd]"); if (!b || !db) return;
+  const nom = b.dataset.aladd; b.disabled = true;
+  try { await memSave({players:[{nom, villes:{}}]}); setStatus(`${nom} ajouté aux membres : il reste à saisir ses châteaux.`); const f = fiches.find(x => alNorm(x.nom) === alNorm(nom)); if (f) alSel = f.id; renderAlliance(); }
+  catch(err){ b.disabled = false; setStatus("Non enregistré : " + (err.message || err.code)); } });
+$("alSide").addEventListener("click", e => { const b = e.target.closest("[data-alact]"); if (!b) return;
+  const f = fiches.find(x => x.id === alSel); const a = b.dataset.alact;
+  if (a === "close" || !f){ alSel = ""; renderAlliance(); return; }
+  if (a === "maj"){ $("memAddPanel").open = true; $("mem-nom").value = f.nom; $("mem-villes").focus(); $("memAddPanel").scrollIntoView({block:"nearest"}); return; }
+  if (a === "detail"){ viewAll = false; try { localStorage.setItem("villesTous", "0"); } catch {} selectFiche(f.id); showView("fiche"); return; }
+  if (a === "planner"){ tlWant = f.id; showView("attaques"); renderTiles(); return; }
+  if (a === "del" && db) armDelete(b, async () => { try { await deleteFiche(f.id); alSel = ""; setStatus(`${f.nom} retiré des membres, avec ses châteaux et ses envois.`); renderAlliance(); } catch(err){ setStatus("Suppression impossible : " + (err.message || err.code)); } });
+});
+document.addEventListener("click", e => { const b = e.target.closest("[data-goview]"); if (b) showView(b.dataset.goview); });
+
+/* ---------- Registre : joueurs du site, reliés à leur adresse Gmail ---------- */
+function renderRegComptes(){
+  const box = $("regComptes"); if (!box) return;
+  const list = siteFiches();
+  box.innerHTML = list.map(f => { const vs = allCities[f.id] || [], st = statsOf(vs), t = f.importTroupes, vieux = !t || (Date.now() - new Date(t)) / 36e5 > ageMax;
+    return `<button type="button" class="regc${!isAll() && f.id === currentFiche ? " sel" : ""}" data-regc="${esc(f.id)}"><span class="regh"><b>${esc(f.nom)}${f.id === moi ? " (moi)" : ""}</b><small class="mono">${f.email ? "✉ " + esc(f.email) : "pas encore reliée à une adresse"}</small></span>`
+      + `<span class="regs"><span><b>${vs.length}</b> villes</span><span class="off">off ${alTs(st.tsOff)}</span><span class="def">déf ${alTs(st.tsDef)}</span><span class="regd">${t ? "troupes " + depuis(t) : "pas d'import daté"}</span></span>`
+      + (vieux && vs.length ? `<span class="alwarn">⚠ troupes de plus de ${ageMax} h</span>` : "") + `</button>`; }).join("");
+}
+$("regComptes").addEventListener("click", e => { const b = e.target.closest("[data-regc]"); if (!b) return; const t = document.querySelector(`#ficheTabs [data-fiche="${CSS.escape(b.dataset.regc)}"]`); if (t) t.click(); });
+/* « Je suis » relie la fiche choisie à l'adresse Gmail connectée (une adresse = une fiche) */
+let linkBusy = false;
+async function ficheLink(){
+  const me = db && db.email || "", f = fiches.find(x => x.id === moi);
+  if (!me || !f || f.membre || f.email === me || f.email || linkBusy) return;
+  linkBusy = true;
+  try { for (const o of fiches.filter(x => x.email === me && x.id !== f.id)) await db.doc("fiches/" + o.id).update({email:""});
+    await db.doc("fiches/" + f.id).update({email:me}); }
+  catch(err){ setStatus("Fiche non reliée à ton adresse : " + (err.message || err.code)); }
+  linkBusy = false;
+}
+
 /* ---------- boot ---------- */
 buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); render(); renderTabs(); renderBinome(); renderAttaques(); renderDefense(); renderNow();
 (async () => {
@@ -5446,8 +5618,8 @@ buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); rende
     if (document.activeElement?.id !== "obj-pct") $("obj-pct").value = objectif.pct; if (document.activeElement?.id !== "obj-ts") $("obj-ts").value = objectif.ts || ""; renderBinome(); } }, () => {});
   startAttaques(); startDefense(); startCarte(); startSuggestions(); startClassements(); lazyStart(curView);
   db.collection("fiches").orderBy("creeLe").onSnapshot(snap => {
-    fiches = snap.docs.map(d => ({id:d.id, nom:d.data().nom || d.id, importVilles:d.data().importVilles || "", importTroupes:d.data().importTroupes || "", recherches:d.data().recherches || {}, durabilite:d.data().durabilite || {}, membre:!!d.data().membre}));
-    renderMembres();
+    fiches = snap.docs.map(d => ({id:d.id, nom:d.data().nom || d.id, importVilles:d.data().importVilles || "", importTroupes:d.data().importTroupes || "", recherches:d.data().recherches || {}, durabilite:d.data().durabilite || {}, membre:!!d.data().membre, email:String(d.data().email || ""), creeLe:d.data().creeLe || ""}));
+    renderMembres(); renderAcc(); ficheLink();
     renderAge(); renderRech(); renderDefense();
     let want = currentFiche; if (!want){ try { want = moi || localStorage.getItem("ficheActive"); } catch {} }
     renderMe();
@@ -5470,7 +5642,7 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
     window[name] = function(){ const v = viewId && $(viewId); if (v && v.hidden && !(name === "renderBarons" && !$("view-carte").hidden)) return; if (!pend) pend = requestAnimationFrame(run); };
     window[name].now = run; };
   [["renderAttaques","view-attaques"],["renderDefense","view-defense"],["renderBarons","view-carte"],["renderPlans","view-plans"],
-   ["renderTc","view-c33"],["renderBinome","view-binome"],["renderAtkMap","view-carteatk"],["renderClassements","view-classements"],["renderEnnemis","view-ennemis"]].forEach(([n, v]) => lazy(n, v));
+   ["renderTc","view-c33"],["renderBinome","view-binome"],["renderAtkMap","view-carteatk"],["renderClassements","view-classements"],["renderEnnemis","view-ennemis"],["renderAlliance","view-alliance"]].forEach(([n, v]) => lazy(n, v));
 })();
 </script>
 
