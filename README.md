@@ -320,3 +320,5 @@ Continent sans coordonnées (même version) : une ville sans X/Y peut porter un 
 ## Cartes communes (121226 22)
 
 La carte du continent (barons et réservations) reprend les fonds de la carte d'attaque : case **Relief** (image `cartes/Cxx.webp`, aujourd'hui C11 et C34) et case **Carte dessinée** (terrain dessiné au lieu des aplats). Les villes ennemies importées sur la carte d'attaque (fichiers, Google Sheet, bibliothèque de rapports → `renseignements`) s'affichent aussi sur la carte des barons, calque « Villes ennemies » (cadres rouges, lecture seule, sans doublon avec les « autres villes » saisies à la main).
+
+Repères communs (121226 23) : sur le relief ou la carte dessinée (zoom ≥ 100 %), la carte des barons dessine les villes comme la carte d'attaque — châteaux à la couleur du joueur (plein pour off et mixte, lettre du rôle au zoom), villes ennemies à la couleur de leur règle d'alliance (`maEnemies`, `maEnemyCol`, `maCastle`). Sans fond dessiné, cases colorées comme avant.

@@ -4093,12 +4093,12 @@ function drawCarte(){
   if ($("cShowTerr").checked && !rel && !styl){ g.globalAlpha = fond ? .38 : 1;
     for (const k in terrain){ if (terrain[k] === "mer") continue; const [x, y] = k.split("_").map(Number); if (!inC(x, y)) continue; g.fillStyle = TERR[terrain[k]].c; g.fillRect(px(x), py(y), cCell, cCell); }
     g.globalAlpha = 1; }
-  g.fillStyle = cvar("--keep");
-  if (!cLay.enn){} else if (fond){ g.strokeStyle = "#e23b3b"; g.lineWidth = Math.max(1.5, cCell / 8); autres.forEach(a => { if (inC(a.x, a.y)) g.strokeRect(px(a.x) + 1, py(a.y) + 1, cCell - 2, cCell - 2); }); }
-  else autres.forEach(a => { if (inC(a.x, a.y)) g.fillRect(px(a.x), py(a.y), cCell, cCell); });
-  if (cLay.enn){ const deja = new Set(autres.map(a => ck(a.x, a.y))); g.strokeStyle = "#c0392b"; g.lineWidth = Math.max(1.5, cCell / 8);
-    carteIntel().forEach(a => { if (!inC(a.x, a.y) || deja.has(ck(a.x, a.y))) return; if (!fond){ g.fillStyle = "rgba(192,57,43,.55)"; g.fillRect(px(a.x), py(a.y), cCell, cCell); } g.strokeRect(px(a.x) + 1, py(a.y) + 1, cCell - 2, cCell - 2); }); }
-  const lw = Math.max(1.5, cCell / 9);
+  /* 121226 23 : mêmes repères que la carte d'attaque — châteaux dessinés sur le relief / la carte dessinée, sinon cases colorées */
+  const icon = (rel || styl) && cCell >= 9, lw = Math.max(1.5, cCell / 9);
+  if (cLay.enn) maEnemies().forEach(a => { const col = maEnemyCol(a);
+    if (icon){ maCastle(g, px(a.x), py(a.y), cCell, col, true, a.castle); return; }
+    if (!fond){ g.globalAlpha = .38; g.fillStyle = col; g.fillRect(px(a.x), py(a.y), cCell, cCell); g.globalAlpha = 1; }
+    g.strokeStyle = col; g.lineWidth = Math.max(1.5, cCell / 8); g.strokeRect(px(a.x) + 1, py(a.y) + 1, cCell - 2, cCell - 2); });
   for (const k in resa){ if (!cLay.resa) break; const r = resa[k]; if (!inC(r.x, r.y)) continue; const fd = resaStatut(r, cm) === "fondee";
     if (true){ // un simple cadre, plein pour une ville fondée, en pointillés pour une réservation
       g.strokeStyle = pVar(r.fiche); g.lineWidth = lw; if (!fd) g.setLineDash([Math.max(3, cCell / 4), Math.max(2, cCell / 6)]);
@@ -4108,7 +4108,9 @@ function drawCarte(){
     g.fillStyle = pVar(r.fiche, !fd); g.fillRect(px(r.x), py(r.y), cCell, cCell);
     g.strokeStyle = pVar(r.fiche); g.lineWidth = 2; g.strokeRect(px(r.x) + 1, py(r.y) + 1, cCell - 2, cCell - 2);
     if (cCell >= 14){ g.fillStyle = fd ? "#fff" : pVar(r.fiche); g.font = `600 ${Math.floor(cCell * .55)}px "IBM Plex Sans", sans-serif`; g.fillText((r.type || "?")[0], px(r.x) + cCell / 2, py(r.y) + cCell / 2 + 1); } }
+  const roleLet = {off:"O", mixte:"M", def:"D", hub:"H", none:""}, cityAtXY = (fid, x, y) => (allCities[fid] || []).find(c => +c.x === x && +c.y === y);
   for (const k in cm){ if (resa[k]) continue; const [x, y] = k.split("_").map(Number); if (!inC(x, y)) continue;
+    if (icon){ const c = cityAtXY(cm[k].fid, x, y), r = c ? effRole(c) : "none"; maCastle(g, px(x), py(y), cCell, pVar(cm[k].fid), r === "off" || r === "mixte", false, cCell >= 16 ? roleLet[r] || "" : ""); continue; }
     g.strokeStyle = pVar(cm[k].fid); g.lineWidth = lw; g.strokeRect(px(x) + lw / 2, py(y) + lw / 2, cCell - lw, cCell - lw);
     if (!fond){ g.fillStyle = pVar(cm[k].fid); g.beginPath(); g.arc(px(x) + cCell / 2, py(y) + cCell / 2, Math.max(1.5, cCell / 6), 0, 7); g.fill(); } }
   g.strokeStyle = fond ? "rgba(255,255,255,.35)" : cvar("--line");
