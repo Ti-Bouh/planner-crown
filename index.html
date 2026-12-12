@@ -785,7 +785,10 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .pvleg{display:inline-flex;gap:6px;align-items:center}
 .pvleg .lg{font-size:12.5px;padding:3px 10px;border-radius:99px}
 .pvleg .primary{padding:5px 12px;min-height:0}
-#planTable{display:table;padding:0;margin:0;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);width:100%}
+#planTable{display:table;padding:0;margin:0;gap:0;border:1px solid var(--line);border-radius:12px;overflow:visible;background:var(--panel);width:100%}
+/* 121226 18 : la table ne coupe plus (overflow:hidden figeait les en-têtes « sticky » dans la table elle-même) ; les coins arrondis passent au cadre qui défile */
+.planscroll:has(#planTable){border-radius:12px;border-bottom:0}
+#planTable thead th:first-child{position:sticky;left:0;top:0;z-index:4}#planTable tbody > tr > :first-child{z-index:3}
 #planTable thead th{background:#1d2a44;color:#f1e7d0;border-right:1px solid #34476b;padding:9px 12px}
 #planTable thead th .tgtsub,#planTable thead th .mono{color:#c9bfa6}
 #planTable thead th .cont{background:#34476b;color:#f0c674}
