@@ -907,6 +907,18 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .enact{display:flex;gap:8px;align-items:center;margin-top:4px}.enact select{font-size:12px;min-height:0;padding:2px 6px}
 .ennoteform{display:flex;gap:6px;margin-top:4px}.ennoteform input{flex:1;font-size:13px;min-height:0;padding:3px 6px}
 @media (max-width:1000px){.enkan,.enkpis{grid-template-columns:1fr}}
+/* Continent, option 1 : grande carte à gauche, case sélectionnée à droite */
+#view-carte .clayout{grid-template-columns:minmax(0,1fr) 340px}
+#view-carte .cside{order:0;top:120px;max-height:calc(100vh - 140px);gap:12px}
+#view-carte .ccase{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#view-carte .ccase>div{padding:12px 16px 14px;margin:0 !important}
+#view-carte .ccase>h2{font-size:17px}
+#view-carte .cbaron{padding:0 16px 14px}#view-carte .cbaron .primary{width:100%}
+.clayers{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.clayers button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer;min-height:0;box-shadow:none}
+.clayers button[aria-pressed="true"]{background:#162233;color:#f0c674;border-color:#162233;font-weight:600}
+[data-theme="dark"] .clayers button[aria-pressed="true"]{background:#f0c674;color:#0b0f1c}
+@media (max-width:960px){#view-carte .clayout{grid-template-columns:1fr}}
 </style>
 
 <div class="navbar">
@@ -937,7 +949,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
     <div class="vgrp" data-sec="villes" hidden><button type="button" class="vbtn" role="tab" data-view="fiche" aria-selected="false">Registre</button><button type="button" class="vbtn" role="tab" data-view="alliance" aria-selected="false">Alliance</button><button type="button" class="vbtn" role="tab" data-view="rech" aria-selected="false">Recherches</button><button type="button" class="vbtn" role="tab" data-view="ravit" aria-selected="false">Hubs et ressources</button><a class="vbtn" href="calculs.html" style="text-decoration:none">Début de serveur</a></div>
     <div class="vgrp" data-sec="guerre" hidden><button type="button" class="vbtn" role="tab" data-view="attaques" aria-selected="false">Attaques</button><button type="button" class="vbtn" role="tab" data-view="carteatk" aria-selected="false">Carte d'attaque</button><button type="button" class="vbtn" role="tab" data-view="defense" aria-selected="false">Défense</button><button type="button" class="vbtn" role="tab" data-view="binome" aria-selected="false">Binôme</button></div>
     <div class="vgrp" data-sec="rens" hidden><button type="button" class="vbtn" role="tab" data-view="ennemis" aria-selected="false">Alliances ennemies</button><button type="button" class="vbtn" role="tab" data-view="classements" aria-selected="false">Classements</button></div>
-    <div class="vgrp" data-sec="cont" hidden><button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et barons</button><button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button><button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button></div>
+    <div class="vgrp" data-sec="cont" hidden><button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et réservations</button><button type="button" class="vbtn" role="tab" data-view="barons" aria-selected="false">Barons</button><button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button><button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button></div>
   </div></div>
 </div>
 
@@ -1466,32 +1478,9 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </div>
 
   <div class="view" id="view-carte" hidden>
-  <section class="panel" aria-label="Barons envoyés">
-    <div class="toolbar">
-      <h2 style="margin:0">Barons envoyés</h2>
-      <div class="tright"><label class="chk"><input type="checkbox" id="bn-done"> Voir les terminés</label><button type="button" class="addbtn" data-open="bnPanel">+ Noter un baron</button></div>
-    </div>
-    <div class="kpis" id="bn-kpis" style="margin-top:0"></div>
-    <details id="bnPanel" class="mform addp">
-      <summary id="bnTitle">Noter un baron envoyé</summary>
-      <form id="bnForm" autocomplete="off">
-        <div class="row">
-          <label class="field w-num"><span class="lbl">X</span><input id="bn-x" type="number" min="0" max="999" required></label>
-          <label class="field w-num"><span class="lbl">Y</span><input id="bn-y" type="number" min="0" max="999" required></label>
-          <label class="field w-sel" style="flex-basis:150px"><span class="lbl">Joueur</span><select id="bn-fiche"></select></label>
-          <label class="field w-sel" style="flex-basis:150px"><span class="lbl">Date d'arrivée</span><input id="bn-date" type="date"></label>
-          <label class="field w-sel" style="flex-basis:130px"><span class="lbl">Heure d'arrivée</span><input id="bn-heure" type="time" step="1"></label>
-          <label class="field w-name"><span class="lbl">Note</span><input id="bn-note" maxlength="80" placeholder="ex. spot côtier, envoyé depuis C33-002"></label>
-        </div>
-        <p class="fmsg" id="bn-warn"></p>
-        <div class="btns"><button type="submit" class="primary" id="bn-save">Ajouter le spot</button><button type="button" id="bn-cancel" hidden>Annuler</button></div>
-      </form>
-    </details>
-    <div class="scroll" style="margin-top:14px"><table class="env" id="bnTable"></table></div>
-    <p class="note">Clique le statut pour le faire avancer : en route → réussi → raté. Un spot visé deux fois est signalé.</p>
-  </section>
   <section class="panel" aria-label="Carte des réservations">
-    <h2>Carte des réservations</h2>
+    <div class="toolbar"><h2 style="margin:0" id="cTitre">Carte du continent</h2>
+      <div class="clayers" role="group" aria-label="Calques"><button type="button" data-clay="resa" aria-pressed="true">Réservations</button><button type="button" data-clay="terr" aria-pressed="true">Terrain</button><button type="button" data-clay="enn" aria-pressed="true">Villes ennemies</button><button type="button" data-clay="bar" aria-pressed="true">Barons en route</button></div></div>
     <div class="ctool">
       <label><span class="lbl">Continent</span><select id="cCont"></select></label>
       <div class="czoom"><span class="lbl">Zoom</span><div class="czbtns"><button type="button" id="cZoomOut" aria-label="Dézoomer">−</button><select id="cZoom" aria-label="Niveau de zoom"><option value="4">40 %</option><option value="6">60 %</option><option value="9" selected>100 %</option><option value="12">130 %</option><option value="16">180 %</option><option value="22">250 %</option><option value="30">330 %</option><option value="40">450 %</option></select><button type="button" id="cZoomIn" aria-label="Zoomer">+</button></div></div>
@@ -1517,14 +1506,13 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
         <div class="clegend" id="cLegend"></div>
       </div>
       <div class="cside">
-        <section aria-label="Case sélectionnée"><h2>Case sélectionnée</h2><div id="cCell"><p class="chint">Aucune case sélectionnée.</p></div></section>
-        <section aria-label="Réservations du continent"><h2>Réservations du continent</h2><ul class="clist" id="cList"></ul></section>
-        <section aria-label="Autres villes">
-          <h2>Autres villes</h2>
+        <section class="acc-card ccase" aria-label="Case sélectionnée"><h2 id="cCaseT">Case sélectionnée</h2><div id="cCell"><p class="chint">Clique une case de la carte : son terrain, sa réservation et ses actions s'affichent ici.</p></div><div class="cbaron" id="cBaronRow" hidden><button type="button" class="primary" id="cBaron">Noter un baron envoyé ici</button></div></section>
+        <details class="madet" open><summary>Réservations du continent</summary><ul class="clist" id="cList"></ul></details>
+        <details class="madet"><summary>Autres villes (saisie à la main)</summary>
           <p class="chint">Villes des autres joueurs sur ce continent, une par ligne : « 350:328 LordDoritos ».</p>
           <textarea id="cAutres" rows="5" style="width:100%"></textarea>
           <div class="crow"><button type="button" id="cAutresSave">Enregistrer</button></div>
-        </section>
+        </details>
       </div>
     </div>
   </section>
@@ -1663,6 +1651,33 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <div class="kpis" id="en-kpis" style="margin:0 0 12px"></div>
     <div id="enList"></div>
     <p class="note">Toutes les villes ennemies connues du planner : rapports de combat (extension « CotG Battle Library » ou fichier importé), imports CSV / Google Sheet et notes ajoutées sur la Carte d'attaque. Quantités : défense restante après le dernier combat connu, attaque = plus gros envoi vu. Château : seulement quand l'information a été importée. Lecture seule : cet onglet ne modifie rien.</p>
+  </section>
+  </div>
+
+  <div class="view" id="view-barons" hidden>
+  <section class="panel" aria-label="Barons envoyés">
+    <div class="toolbar">
+      <h2 style="margin:0">Barons envoyés</h2>
+      <div class="tright"><label class="chk"><input type="checkbox" id="bn-done"> Voir les terminés</label><button type="button" class="addbtn" data-open="bnPanel">+ Noter un baron</button></div>
+    </div>
+    <div class="kpis" id="bn-kpis" style="margin-top:0"></div>
+    <details id="bnPanel" class="mform addp">
+      <summary id="bnTitle">Noter un baron envoyé</summary>
+      <form id="bnForm" autocomplete="off">
+        <div class="row">
+          <label class="field w-num"><span class="lbl">X</span><input id="bn-x" type="number" min="0" max="999" required></label>
+          <label class="field w-num"><span class="lbl">Y</span><input id="bn-y" type="number" min="0" max="999" required></label>
+          <label class="field w-sel" style="flex-basis:150px"><span class="lbl">Joueur</span><select id="bn-fiche"></select></label>
+          <label class="field w-sel" style="flex-basis:150px"><span class="lbl">Date d'arrivée</span><input id="bn-date" type="date"></label>
+          <label class="field w-sel" style="flex-basis:130px"><span class="lbl">Heure d'arrivée</span><input id="bn-heure" type="time" step="1"></label>
+          <label class="field w-name"><span class="lbl">Note</span><input id="bn-note" maxlength="80" placeholder="ex. spot côtier, envoyé depuis C33-002"></label>
+        </div>
+        <p class="fmsg" id="bn-warn"></p>
+        <div class="btns"><button type="submit" class="primary" id="bn-save">Ajouter le spot</button><button type="button" id="bn-cancel" hidden>Annuler</button></div>
+      </form>
+    </details>
+    <div class="scroll" style="margin-top:14px"><table class="env" id="bnTable"></table></div>
+    <p class="note">Clique le statut pour le faire avancer : en route → réussi → raté. Un spot visé deux fois est signalé.</p>
   </section>
   </div>
 
@@ -2148,10 +2163,10 @@ $("impApply").addEventListener("click", async () => {
 let fiches = [], currentFiche = null, unsubVilles = null, curView = "fiche", countTxt = "";
 /* pages regroupées en 5 sections (barre du haut) ; Réglages est à part (roue dentée) */
 const VIEW_SEC = {maintenant:"accueil", fiche:"villes", alliance:"villes", rech:"villes", ravit:"villes", attaques:"guerre", carteatk:"guerre", defense:"guerre", binome:"guerre",
-  ennemis:"rens", classements:"rens", carte:"cont", plans:"cont", c33:"cont"};
+  ennemis:"rens", classements:"rens", carte:"cont", barons:"cont", plans:"cont", c33:"cont"};
 const SEC_FIRST = {accueil:"maintenant", villes:"fiche", guerre:"attaques", rens:"ennemis", cont:"carte"};
 let secLast = {}; try { secLast = JSON.parse(localStorage.getItem("secLast") || "{}") || {}; } catch {}
-const COMMON_VIEWS = ["maintenant","alliance","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"];
+const COMMON_VIEWS = ["maintenant","alliance","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"];
 const countStatus = () => COMMON_VIEWS.includes(curView) ? "Enregistré automatiquement" : (countTxt || "Enregistré automatiquement");
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
@@ -2161,7 +2176,7 @@ function renderTabs(){
     || `<span class="note">Aucune fiche : crée la tienne dans Réglages.</span>`;
   const f = fiches.find(x => x.id === currentFiche);
   const common = COMMON_VIEWS.includes(curView);
-  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Alliance"})[curView] : rv ? "Hubs et ressources" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
+  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et réservations", barons:"Barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Alliance"})[curView] : rv ? "Hubs et ressources" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
   $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce qui a bougé depuis ta dernière visite, l'alliance et tes raccourcis." : "Choisis qui tu es avec l'avatar en haut à droite.")
     : curView === "alliance" ? "Membres de l'alliance sans compte sur le site, avec leurs châteaux."
     : curView === "ennemis" ? "Ce qu'on sait des autres alliances : leur force, chaque joueur, et ceux qu'on suit."
@@ -2170,7 +2185,8 @@ function renderTabs(){
     : curView === "attaques" ? "Vue commune : opérations, plan de frappe et envois de chaque joueur."
     : curView === "carteatk" ? "Vue commune : nos villes et les cibles sur la carte, villes de départ proposées et ajout de cibles au clic."
     : curView === "defense" ? "Vue commune : villes menacées, renforts engagés et ce que chacun doit envoyer."
-    : curView === "carte" ? "Vue commune : terrain du continent, cases réservées, villes des autres joueurs et barons envoyés."
+    : curView === "carte" ? "Vue commune : la carte du continent, ses réservations, les villes des autres joueurs et les barons en route."
+    : curView === "barons" ? "Vue commune : barons envoyés, en route, réussis ou ratés."
     : curView === "plans" ? "Vue commune : vos plans de ville, à coller et recopier dans le jeu."
     : curView === "c33" ? "Vue commune : les troupes que les membres du continent C33 vous ont données, plus vos propres villes du C33 (ajoutées automatiquement depuis vos fiches)."
     : curView === "outils" ? "Joueurs, import des exports du jeu et poids TS."
@@ -3269,7 +3285,7 @@ $("bnTable").addEventListener("click", async e => {
   if (del) armDelete(del, async () => { try { await db.doc("barons/" + del.dataset.bndel).delete(); if (editBn === del.dataset.bndel) resetBn(); setStatus("Spot supprimé."); } catch(err){ setStatus("Suppression impossible : " + (err.message || err.code)); } });
 });
 function startBarons(){
-  db.collection("barons").onSnapshot(s => { barons = s.docs.map(d => ({id:d.id, ...d.data()})); if (curView === "carte"){ renderBarons(); renderCarte(); } }, () => {});
+  db.collection("barons").onSnapshot(s => { barons = s.docs.map(d => ({id:d.id, ...d.data()})); if (curView === "carte" || curView === "barons"){ renderBarons(); renderCarte(); } }, () => {});
 }
 
 /* ---------- suggestions pour le site (collection partagée « suggestions ») ---------- */
@@ -4015,11 +4031,11 @@ function startAcc(){
 
 /* ---------- vues ---------- */
 /* données propres à une page : abonnement à la première ouverture de cette page, puis gardé */
-const LAZY_SUBS = {ennemis:[startSuivi], maintenant:[startBarons, startResa, startAccueil], outils:[startAcc, startAccueil], carte:[startBarons, startResa], plans:[startPlans], c33:[startTc]};
+const LAZY_SUBS = {barons:[startBarons, startResa], ennemis:[startSuivi], maintenant:[startBarons, startResa, startAccueil], outils:[startAcc, startAccueil], carte:[startBarons, startResa], plans:[startPlans], c33:[startTc]};
 const lazyOn = new Set();
 function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (!lazyOn.has(f)){ lazyOn.add(f); f(); } }); }
 function showView(v){
-  if (!["maintenant","fiche","alliance","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
+  if (!["maintenant","fiche","alliance","rech","ravit","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
   const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
   curView = v; lazyStart(v); renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
@@ -4029,12 +4045,13 @@ function showView(v){
   document.querySelectorAll(".subin .vgrp").forEach(g => { g.hidden = g.dataset.sec !== sec; });
   document.querySelector(".subbar").hidden = !sec;
   if (sec){ secLast[sec] = v; try { localStorage.setItem("secLast", JSON.stringify(secLast)); } catch {} }
-  ["maintenant","fiche","alliance","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
+  ["maintenant","fiche","alliance","rech","ravit","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
   if (v === "attaques") renderAttaques();
   if (v === "defense") renderDefense();
   if (v === "carte"){ renderCarte(); renderBarons(); }
+  if (v === "barons") renderBarons();
   if (v === "carteatk") renderAtkMap();
   if (v === "plans") renderPlans();
   if (v === "c33") renderTc();
@@ -4053,7 +4070,7 @@ document.addEventListener("click", e => {   /* actions rapides (raccourcis de l'
   const go = (view, panel, field) => { showView(view); if (panel) $(panel).open = true;
     requestAnimationFrame(() => { const f = $(field); if (f){ f.scrollIntoView({block:"center"}); f.focus(); } }); };
   if (q === "menace") go("defense", "menPanel", "m-ville");
-  else if (q === "baron") go("carte", "bnPanel", "bn-x");
+  else if (q === "baron") go("barons", "bnPanel", "bn-x");
   else go("attaques", null, "op-nom");
 });
 document.querySelector(".navbar").addEventListener("click", e => {
@@ -4214,6 +4231,8 @@ function drawRulers(){
   gy.fillStyle = cvar("--line"); gy.fillRect(lab + 7, 0, 1, H);
   gy.fillStyle = cvar("--panel"); gy.fillRect(0, 0, lab + 8, lab); gy.fillStyle = cvar("--line"); gy.fillRect(0, lab - 1, lab + 8, 1);
 }
+var cLay = {resa:true, enn:true, bar:true};
+try { Object.assign(cLay, JSON.parse(localStorage.getItem("carteCalques") || "{}")); } catch {}
 function drawCarte(){
   const cv = $("cMap"); if (carteCont == null) return; cCell = +$("cZoom").value;
   const N = 100, lab = 24, dpr = window.devicePixelRatio || 1, W = lab + N * cCell;
@@ -4232,10 +4251,10 @@ function drawCarte(){
     for (const k in terrain){ if (terrain[k] === "mer") continue; const [x, y] = k.split("_").map(Number); if (!inC(x, y)) continue; g.fillStyle = TERR[terrain[k]].c; g.fillRect(px(x), py(y), cCell, cCell); }
     g.globalAlpha = 1; }
   g.fillStyle = cvar("--keep");
-  if (fond){ g.strokeStyle = "#e23b3b"; g.lineWidth = Math.max(1.5, cCell / 8); autres.forEach(a => { if (inC(a.x, a.y)) g.strokeRect(px(a.x) + 1, py(a.y) + 1, cCell - 2, cCell - 2); }); }
+  if (!cLay.enn){} else if (fond){ g.strokeStyle = "#e23b3b"; g.lineWidth = Math.max(1.5, cCell / 8); autres.forEach(a => { if (inC(a.x, a.y)) g.strokeRect(px(a.x) + 1, py(a.y) + 1, cCell - 2, cCell - 2); }); }
   else autres.forEach(a => { if (inC(a.x, a.y)) g.fillRect(px(a.x), py(a.y), cCell, cCell); });
   const lw = Math.max(1.5, cCell / 9);
-  for (const k in resa){ const r = resa[k]; if (!inC(r.x, r.y)) continue; const fd = resaStatut(r, cm) === "fondee";
+  for (const k in resa){ if (!cLay.resa) break; const r = resa[k]; if (!inC(r.x, r.y)) continue; const fd = resaStatut(r, cm) === "fondee";
     if (true){ // un simple cadre, plein pour une ville fondée, en pointillés pour une réservation
       g.strokeStyle = pVar(r.fiche); g.lineWidth = lw; if (!fd) g.setLineDash([Math.max(3, cCell / 4), Math.max(2, cCell / 6)]);
       g.strokeRect(px(r.x) + lw / 2, py(r.y) + lw / 2, cCell - lw, cCell - lw); g.setLineDash([]);
@@ -4251,7 +4270,7 @@ function drawCarte(){
   for (let i = 0; i <= N; i++){ const w = i % 10 === 0 ? (fond ? 1 : 1.4) : (cCell >= (fond ? 14 : 9) ? .5 : 0); if (!w) continue; g.lineWidth = w;
     g.beginPath(); g.moveTo(lab + i * cCell + .5, lab); g.lineTo(lab + i * cCell + .5, W); g.stroke();
     g.beginPath(); g.moveTo(lab, lab + i * cCell + .5); g.lineTo(W, lab + i * cCell + .5); g.stroke(); }
-  barons.filter(bnLive).forEach(bn => { if (!inC(+bn.x, +bn.y)) return; const cx = px(+bn.x) + cCell / 2, cy = py(+bn.y) + cCell / 2, rr = Math.max(3, cCell * .42);
+  barons.filter(bnLive).forEach(bn => { if (!cLay.bar || !inC(+bn.x, +bn.y)) return; const cx = px(+bn.x) + cCell / 2, cy = py(+bn.y) + cCell / 2, rr = Math.max(3, cCell * .42);
     g.beginPath(); g.moveTo(cx, cy - rr); g.lineTo(cx + rr, cy); g.lineTo(cx, cy + rr); g.lineTo(cx - rr, cy); g.closePath();
     g.fillStyle = pVar(bn.fiche); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = Math.max(1, cCell / 14); g.stroke();
     if (cCell >= 14){ g.fillStyle = "#fff"; g.font = `700 ${Math.floor(cCell * .42)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("B", cx, cy + 1); } });
@@ -4263,6 +4282,7 @@ function drawCarte(){
   drawRulers();
 }
 function renderCarte(){
+  if (typeof cLaySync === "function") try { cLaySync(); } catch {}
   if ($("view-carte").hidden){ renderAtkMap(); return; }
   if (carteCont == null){ let c = 33; try { const s = localStorage.getItem("carteCont"); if (s !== null) c = +s; else { const v = (allCities[moi] || Object.values(allCities).flat())[0]; if (v && v.x !== "" && v.x != null) c = contOf(+v.x, +v.y); } } catch {} setCarteCont(c); return; }
   drawCarte();
@@ -4276,6 +4296,7 @@ function renderCarte(){
   renderCarteCell(cm);
 }
 function renderCarteCell(cm){
+  try { cLaySync(); } catch {}
   const box = $("cCell"); if (!carteSel){ box.innerHTML = `<p class="chint">Aucune case sélectionnée.</p>`; return; }
   const {x, y} = carteSel, k = ck(x, y), r = resa[k], t = terrain[k], ci = cm[k], au = autres.find(a => a.x === x && a.y === y);
   let h = `<div class="cinfo"><b>${x}:${y}</b><span class="lbl">Continent C${String(contOf(x, y)).padStart(2, "0")}</span>`;
@@ -6337,6 +6358,18 @@ document.addEventListener("dragover", e => { const c = e.target.closest && e.tar
 document.addEventListener("dragleave", e => { const c = e.target.closest && e.target.closest("[data-encol]"); if (c && !c.contains(e.relatedTarget)) c.classList.remove("over"); });
 document.addEventListener("drop", e => { const c = e.target.closest && e.target.closest("[data-encol]"); if (!c) return; const n = e.dataTransfer.getData("text/ensn"); if (!n) return; e.preventDefault(); c.classList.remove("over"); enSet(n, {col:c.dataset.encol}); });
 
+/* ---------- Continent, option 1 : calques de la carte et titre de la case ---------- */
+document.addEventListener("click", e => { const b = e.target.closest("[data-clay]"); if (!b) return; const k = b.dataset.clay;
+  if (k === "terr"){ const c = $("cShowTerr"); c.checked = !c.checked; c.dispatchEvent(new Event("change")); }
+  else { cLay[k] = !cLay[k]; try { localStorage.setItem("carteCalques", JSON.stringify(cLay)); } catch {} }
+  cLaySync(); renderCarte(); });
+function cLaySync(){ document.querySelectorAll("[data-clay]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.clay === "terr" ? $("cShowTerr").checked : cLay[b.dataset.clay])));
+  const t = $("cTitre"); if (t) t.textContent = carteCont == null ? "Carte du continent" : "Carte du continent C" + String(carteCont).padStart(2, "0");
+  const ct = $("cCaseT"); if (ct) ct.textContent = carteSel ? `Case ${carteSel.x}:${carteSel.y}` : "Case sélectionnée";
+  const br = $("cBaronRow"); if (br) br.hidden = !carteSel; }
+$("cBaron").addEventListener("click", () => { if (!carteSel) return; const {x, y} = carteSel; showView("barons"); $("bnPanel").open = true;
+  $("bn-x").value = x; $("bn-y").value = y; $("bn-x").dispatchEvent(new Event("input")); requestAnimationFrame(() => { $("bnPanel").scrollIntoView({block:"nearest"}); const f = $("bn-fiche"); if (f) f.focus(); }); });
+
 /* ---------- boot ---------- */
 buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); render(); renderTabs(); renderBinome(); renderAttaques(); renderDefense(); renderNow();
 (async () => {
@@ -6356,7 +6389,7 @@ buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); rende
     if (!fiches.some(f => f.id === want)) want = fiches[0]?.id || null;
     if (want !== currentFiche || !unsubVilles) selectFiche(want); else renderTabs();
     if (!fiches.length) setStatus("Crée une première fiche pour commencer.");
-    syncFicheSubs(); renderAttaques(); if (curView === "carte") renderBarons();
+    syncFicheSubs(); renderAttaques(); if (curView === "carte" || curView === "barons") renderBarons();
   }, err => setStatus("Connexion au registre perdue (" + (err.code||"erreur") + "). Recharge la page."));
 })();
 
@@ -6371,7 +6404,7 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
     const run = () => { pend = 0; if (window.__dragging){ window.__afterDrag.add(window[name]); return; } fn(); };   /* pas de rendu pendant un glisser-déposer : il annulerait le glisser */
     window[name] = function(){ const v = viewId && $(viewId); if (v && v.hidden && !(name === "renderBarons" && !$("view-carte").hidden)) return; if (!pend) pend = requestAnimationFrame(run); };
     window[name].now = run; };
-  [["renderAttaques","view-attaques"],["renderDefense","view-defense"],["renderBarons","view-carte"],["renderPlans","view-plans"],
+  [["renderAttaques","view-attaques"],["renderDefense","view-defense"],["renderBarons","view-barons"],["renderPlans","view-plans"],
    ["renderTc","view-c33"],["renderBinome","view-binome"],["renderAtkMap","view-carteatk"],["renderClassements","view-classements"],["renderEnnemis","view-ennemis"],["renderAlliance","view-alliance"]].forEach(([n, v]) => lazy(n, v));
 })();
 </script>
