@@ -2,6 +2,11 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Journal de l'opé et duplication (12/12/26)
+- **Journal** (Guerre → Attaques, sous le plan) : chaque écriture des cibles, vagues et envois d'une opé est notée dans operations/{opé}/journal {t, par, txt, undo:[{p, prev}], annule}. « Annuler » remet les documents comme avant. Les écritures rapprochées (moins de 1,5 s) forment une seule ligne. Enveloppe jrnWrap autour de db.
+- **Dupliquer une opé** (bouton dans le bloc Opération) : nouvelle opé à partir d'une autre, avec cibles, vagues (décalées si nouvelle heure d'impact), envois (remis « prévu ») et notes au choix.
+- Règles Firebase : la sous-collection operations/{opé}/journal doit être autorisée en lecture et écriture comme les autres sous-collections de l'opé.
+
 ## Reste du site selon les maquettes (12/12/26)
 - Bandeaux rouge sombre en tête des panneaux de Recherches, Hubs et ressources, Plans, Troupes C33, Classements et Réglages.
 - **Recherches** en trois cartes (Combat par troupe, Durabilité, Foi des dieux) ; les onglets en double « Hubs et ressources / Recherches » sous le titre sont masqués (ils sont dans la barre des sous-onglets).
