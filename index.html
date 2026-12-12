@@ -1568,11 +1568,13 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   <div class="view" id="view-carte" hidden>
   <section class="panel" aria-label="Carte des réservations">
     <div class="toolbar"><h2 style="margin:0" id="cTitre">Carte du continent</h2>
-      <div class="clayers" role="group" aria-label="Calques"><button type="button" data-clay="resa" aria-pressed="true">Réservations</button><button type="button" data-clay="terr" aria-pressed="true">Terrain</button><button type="button" data-clay="enn" aria-pressed="true">Villes ennemies</button><button type="button" data-clay="bar" aria-pressed="true">Barons en route</button></div></div>
+      <div class="clayers" role="group" aria-label="Calques"><button type="button" data-clay="resa" aria-pressed="true">Réservations</button><button type="button" data-clay="terr" aria-pressed="true">Terrain</button><button type="button" data-clay="enn" aria-pressed="true">Villes ennemies</button><button type="button" data-clay="bar" aria-pressed="true">Barons envoyés</button></div></div>
     <div class="ctool">
       <label><span class="lbl">Continent</span><select id="cCont"></select></label>
       <div class="czoom"><span class="lbl">Zoom</span><div class="czbtns"><button type="button" id="cZoomOut" aria-label="Dézoomer">−</button><select id="cZoom" aria-label="Niveau de zoom"><option value="4">40 %</option><option value="6">60 %</option><option value="9" selected>100 %</option><option value="12">130 %</option><option value="16">180 %</option><option value="22">250 %</option><option value="30">330 %</option><option value="40">450 %</option></select><button type="button" id="cZoomIn" aria-label="Zoomer">+</button></div></div>
       <label><span class="lbl">Aller à (X:Y)</span><input id="cGoto" placeholder="348:326" style="width:110px"></label>
+      <label style="display:flex;gap:6px;align-items:center" title="Même fond illustré que la carte d'attaque (disponible pour certains continents)"><input type="checkbox" id="cShowRelief" checked><span class="chint" style="margin:0">Relief</span></label>
+      <label style="display:flex;gap:6px;align-items:center" title="Terrain dessiné comme sur la carte d'attaque, au lieu des aplats de couleur"><input type="checkbox" id="cShowStyle"><span class="chint" style="margin:0">Carte dessinée</span></label>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cShowFond" checked><span class="chint" style="margin:0">Fond (capture)</span></label>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cShowTerr" checked><span class="chint" style="margin:0">Terrain dessiné</span></label>
       <div class="cmodes" role="group" aria-label="Mode">
@@ -3953,7 +3955,8 @@ function resaStatut(r, cm){ return cm[ck(r.x, r.y)] ? "fondee" : (r.statut || "r
   const setMode = m => { carteMode = m; $("cModeResa").setAttribute("aria-pressed", String(m === "resa")); $("cModeTerr").setAttribute("aria-pressed", String(m === "terr")); $("cBrushBar").hidden = m !== "terr"; };
   $("cModeResa").onclick = () => setMode("resa"); $("cModeTerr").onclick = () => setMode("terr");
   $("cCont").addEventListener("change", () => { setCarteCont(+$("cCont").value); });
-  ["cShowFond","cShowTerr"].forEach(id => $(id).addEventListener("change", () => renderCarte()));
+  ["cShowFond","cShowTerr","cShowRelief","cShowStyle"].forEach(id => $(id).addEventListener("change", () => { if (["cShowRelief","cShowStyle"].includes(id)) try { localStorage.setItem(id, $(id).checked ? "1" : "0"); } catch {} renderCarte(); }));
+try { ["cShowRelief","cShowStyle"].forEach(id => { const v = localStorage.getItem(id); if (v !== null) $(id).checked = v === "1"; }); } catch {}
   $("cZoom").addEventListener("change", () => { const w = $("cWrap"), lab = 24, mx = w.clientWidth / 2, my = w.clientHeight / 2, fx = (w.scrollLeft + mx - lab) / cCell, fy = (w.scrollTop + my - lab) / cCell;
     try { localStorage.setItem("carteZoom", $("cZoom").value); } catch {} drawCarte(); w.scrollLeft = fx * cCell + lab - mx; w.scrollTop = fy * cCell + lab - my; });
   $("cGoto").addEventListener("change", () => { const m = $("cGoto").value.match(/(\d{1,3})\D+(\d{1,3})/); if (m && +m[1] < 600 && +m[2] < 600 && !(carteSel && carteSel.x === +m[1] && carteSel.y === +m[2])) carteSelect(+m[1], +m[2]); });
@@ -3961,7 +3964,7 @@ function resaStatut(r, cm){ return cm[ck(r.x, r.y)] ? "fondee" : (r.statut || "r
   const at = ev => { const r = cv.getBoundingClientRect(), lab = 24; const cx = Math.floor((ev.clientX - r.left - lab) / cCell), cy = Math.floor((ev.clientY - r.top - lab) / cCell);
     if (cx < 0 || cy < 0 || cx > 99 || cy > 99 || carteCont == null) return null; return {x:(carteCont % 10) * 100 + cx, y:Math.floor(carteCont / 10) * 100 + cy}; };
   cv.addEventListener("pointermove", ev => { const c = at(ev); if (!c){ $("cHover").textContent = "Survolez la carte pour voir les coordonnées."; return; }
-    const k = ck(c.x, c.y), r = resa[k], t = terrain[k], ci = cityMap()[k], au = autres.find(a => a.x === c.x && a.y === c.y);
+    const k = ck(c.x, c.y), r = resa[k], t = terrain[k], ci = cityMap()[k], au = carteAu(c.x, c.y);
     $("cHover").textContent = `${c.x}:${c.y}` + (t ? ` · ${TERR[t].n}` : "") + (ci ? ` · ville de ${ficheNom(ci.fid)} (${ci.name || ""})` : "") + (au ? ` · ${au.name || "autre ville"}` : "") + (r ? ` · réservée par ${ficheNom(r.fiche)} (${r.type})` : "") + barons.filter(b => bnLive(b) && +b.x === c.x && +b.y === c.y).map(b => ` · baron de ${ficheNom(b.fiche)} en route`).join("");
     if (painting && carteMode === "terr") paint(c); });
   const wrap = $("cWrap"), pts = new Map(); let drag = null, pinch = null;
@@ -4066,6 +4069,9 @@ function drawRulers(){
 }
 var cLay = {resa:true, enn:true, bar:true};
 try { Object.assign(cLay, JSON.parse(localStorage.getItem("carteCalques") || "{}")); } catch {}
+/* villes ennemies connues (import de la carte d'attaque, bibliothèque de rapports) sur le continent affiché — lecture seule */
+function carteIntel(){ if (carteCont == null || typeof enIntel !== "function") return []; try { return enIntel().filter(c => contOf(c.x, c.y) === carteCont); } catch { return []; } }
+const carteAu = (x, y) => autres.find(a => a.x === x && a.y === y) || (c => c ? {x, y, name:[c.player, c.alliance ? "[" + c.alliance + "]" : "", c.city].filter(Boolean).join(" ") || "ville ennemie"} : null)(carteIntel().find(c => c.x === x && c.y === y));
 function drawCarte(){
   const cv = $("cMap"); if (carteCont == null) return; cCell = +$("cZoom").value;
   const N = 100, lab = 24, dpr = window.devicePixelRatio || 1, W = lab + N * cCell;
@@ -4074,18 +4080,24 @@ function drawCarte(){
   const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100, cm = cityMap();
   const px = x => lab + (x - x0) * cCell, py = y => lab + (y - y0) * cCell, inC = (x, y) => x >= x0 && x < x0 + N && y >= y0 && y < y0 + N;
   g.fillStyle = cvar("--panel"); g.fillRect(0, 0, W, W);
+  /* 121226 22 : mêmes fonds que la carte d'attaque — relief du continent s'il existe, sinon terrain dessiné */
+  const rel = $("cShowRelief").checked ? maReliefFor(carteCont) : null, styl = !rel && $("cShowStyle").checked;
+  if (rel){ g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(rel, lab, lab, N * cCell, N * cCell); }
+  else if (styl) maDrawStyled(g, px, py, cCell, x0, y0, N, inC);
   const fond = hasFond() && $("cShowFond").checked;
   if (fond){ g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
     if (fondImg) g.drawImage(fondImg, lab, lab, N * cCell, N * cCell);
     for (const k in fondTiles){ const t = fondTiles[k]; if (!t.img) continue; const [tx, ty] = k.split("_").map(Number); g.drawImage(t.img, lab + tx * 25 * cCell, lab + ty * 25 * cCell, 25 * cCell, 25 * cCell); } }
   g.fillStyle = cvar("--muted"); g.font = '11px "IBM Plex Mono", monospace'; g.textAlign = "center"; g.textBaseline = "middle";
   for (let i = 0; i < N; i += 10){ g.fillText(x0 + i, lab + i * cCell + cCell / 2, lab / 2); g.fillText(y0 + i, lab / 2, lab + i * cCell + cCell / 2); }
-  if ($("cShowTerr").checked){ g.globalAlpha = fond ? .38 : 1;
+  if ($("cShowTerr").checked && !rel && !styl){ g.globalAlpha = fond ? .38 : 1;
     for (const k in terrain){ if (terrain[k] === "mer") continue; const [x, y] = k.split("_").map(Number); if (!inC(x, y)) continue; g.fillStyle = TERR[terrain[k]].c; g.fillRect(px(x), py(y), cCell, cCell); }
     g.globalAlpha = 1; }
   g.fillStyle = cvar("--keep");
   if (!cLay.enn){} else if (fond){ g.strokeStyle = "#e23b3b"; g.lineWidth = Math.max(1.5, cCell / 8); autres.forEach(a => { if (inC(a.x, a.y)) g.strokeRect(px(a.x) + 1, py(a.y) + 1, cCell - 2, cCell - 2); }); }
   else autres.forEach(a => { if (inC(a.x, a.y)) g.fillRect(px(a.x), py(a.y), cCell, cCell); });
+  if (cLay.enn){ const deja = new Set(autres.map(a => ck(a.x, a.y))); g.strokeStyle = "#c0392b"; g.lineWidth = Math.max(1.5, cCell / 8);
+    carteIntel().forEach(a => { if (!inC(a.x, a.y) || deja.has(ck(a.x, a.y))) return; if (!fond){ g.fillStyle = "rgba(192,57,43,.55)"; g.fillRect(px(a.x), py(a.y), cCell, cCell); } g.strokeRect(px(a.x) + 1, py(a.y) + 1, cCell - 2, cCell - 2); }); }
   const lw = Math.max(1.5, cCell / 9);
   for (const k in resa){ if (!cLay.resa) break; const r = resa[k]; if (!inC(r.x, r.y)) continue; const fd = resaStatut(r, cm) === "fondee";
     if (true){ // un simple cadre, plein pour une ville fondée, en pointillés pour une réservation
@@ -4131,7 +4143,7 @@ function renderCarte(){
 function renderCarteCell(cm){
   try { cLaySync(); } catch {}
   const box = $("cCell"); if (!carteSel){ box.innerHTML = `<p class="chint">Aucune case sélectionnée.</p>`; return; }
-  const {x, y} = carteSel, k = ck(x, y), r = resa[k], t = terrain[k], ci = cm[k], au = autres.find(a => a.x === x && a.y === y);
+  const {x, y} = carteSel, k = ck(x, y), r = resa[k], t = terrain[k], ci = cm[k], au = carteAu(x, y);
   let h = `<div class="cinfo"><b>${x}:${y}</b><span class="lbl">Continent C${String(contOf(x, y)).padStart(2, "0")}</span>`;
   if (t) h += TERR[t].ok ? `<span><i class="csw" style="background:${TERR[t].c}"></i> Case maritime : constructible, port possible</span>` : `<span><i class="csw" style="background:${TERR[t].c}"></i> ${TERR[t].n} : case non constructible</span>`;
   else if (!ci && !au) h += `<span class="chint">Case terrestre</span>`;
@@ -4492,7 +4504,7 @@ function maProposals(t){
 var maReliefImg = {};
 function maReliefFor(c){
   if (!(c in maReliefImg)){ maReliefImg[c] = null; const im = new Image();
-    im.onload = () => { maReliefImg[c] = im; if (carteCont === c) maDraw(); };
+    im.onload = () => { maReliefImg[c] = im; if (carteCont === c){ maDraw(); if (curView === "carte") drawCarte(); } };
     im.onerror = () => { maReliefImg[c] = false; };
     im.src = "cartes/C" + String(c).padStart(2, "0") + ".webp"; }
   return maReliefImg[c] || null;
@@ -4718,7 +4730,7 @@ var maZ = {on:false, from:0, to:3, atk:true, off:{}};
 try { Object.assign(maZ, JSON.parse(localStorage.getItem("maZones") || "{}")); } catch {}
 function maZSave(){ try { localStorage.setItem("maZones", JSON.stringify(maZ)); } catch {} }
 function startIntel(){
-  db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); renderAtkMap(); renderEnnemis();
+  db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); renderAtkMap(); renderEnnemis(); if (curView === "carte") renderCarte();
     if (!s.metadata || !s.metadata.fromCache){ if (!cbk.ready){ cbk.ready = true; cbAsk(); } } }, () => {});
   db.doc("reglages/bibliotheque").onSnapshot(d => { cbk.meta = (d.exists && d.data()) || {}; cbEtat(); }, () => {});
   window.postMessage({__CBQ__:"ping"}, location.origin);

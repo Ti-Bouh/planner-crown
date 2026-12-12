@@ -316,3 +316,7 @@ Nouvelle entrée **Alliance** dans la barre, après Continent :
 - **Membres ajoutés** (ancien Mes villes → Alliance) et **Troupes C33** (ancien Continent → Troupes C33) y sont déplacés, inchangés.
 
 Continent sans coordonnées (même version) : une ville sans X/Y peut porter un continent (`cont`). Choix rapide « Continent ? » dans Alliance → Toutes les villes, dans la fiche d'un joueur et dans Membres ajoutés (avec « Annuler ») ; champ « Continent (sans coord.) » dans le formulaire de ville (X/Y deviennent facultatifs, mais il faut alors le continent) ; dans la saisie des membres, « C11 Vanquisher 90000 Château sud » note le continent. `cityCont(c)` sert partout où l'on classe les villes par continent (Mes villes, filtres, Binôme, Alliance, Troupes C33).
+
+## Cartes communes (121226 22)
+
+La carte du continent (barons et réservations) reprend les fonds de la carte d'attaque : case **Relief** (image `cartes/Cxx.webp`, aujourd'hui C11 et C34) et case **Carte dessinée** (terrain dessiné au lieu des aplats). Les villes ennemies importées sur la carte d'attaque (fichiers, Google Sheet, bibliothèque de rapports → `renseignements`) s'affichent aussi sur la carte des barons, calque « Villes ennemies » (cadres rouges, lecture seule, sans doublon avec les « autres villes » saisies à la main).
