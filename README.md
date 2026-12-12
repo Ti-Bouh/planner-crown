@@ -2,6 +2,14 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Accueil, option 3 (12/12/26)
+- **Annonce épinglée** commune (reglages/annonce {texte, par, t}), modifiable et retirable depuis l'accueil.
+- **Heure du serveur** : UTC + décalage commun réglé dans Réglages → Apparence (reglages/serveur {decalage}).
+- **Depuis ta dernière visite** (localStorage.derniereVisite) : relevés de classements, rapports de la bibliothèque, imports de troupes et de villes, membres mis à jour, réservations, barons, suggestions, opés créées, annonce.
+- **Notre alliance sur 7 jours** : score et militaire de notre alliance (continent du haut, sinon le plus gros), rang, alliance rivale.
+- **Mes raccourcis** : pages épinglées avec ☆ à côté du titre (localStorage.raccourcis) ; actions rapides Signaler une menace / Noter un baron / Nouvelle opération.
+- « Mes ordres » s'affiche seulement s'il y a des envois ; suggestions en dessous. Menaces et Binôme ne sont plus sur l'accueil (toujours dans Défense et Binôme).
+
 ## Guerre : vues Tableau, Chronologie, Par joueur (12/12/26)
 - **Tableau** (maquette G) : vagues en lignes, cibles en colonnes par défaut ; « Sens » permet de revenir aux cibles en lignes. Tuiles, glisser-déposer, éditeur de case inchangés. Résumé en tête : impact, nombre d'envois, cases vides.
 - **Chronologie** (maquette H) : une ligne par joueur, une barre par envoi du départ à l'arrivée (départ calculé avec la vitesse de base de l'unité de la vague, comme « Attaquer »), ligne d'impact, alertes : deux départs à moins de 2 min, départs dépassés non marqués partis, premier départ de l'opé. Jour affiché quand le départ n'est pas le jour de l'impact.
