@@ -985,6 +985,19 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .dupdlg h2{margin:0 -18px 6px !important;padding:10px 18px;background:#4c1516;color:#f0c674;font-size:17px;border-bottom:2px solid #8a6a2f}
 .dupdlg .row{display:flex;gap:10px;flex-wrap:wrap}.dupdlg .field{flex:1}
 .dupdlg::backdrop{background:rgba(11,15,28,.5)}
+/* Fiche partout et aide « ? » */
+.fpd{position:fixed;top:120px;right:14px;width:360px;max-width:calc(100vw - 28px);max-height:calc(100vh - 140px);overflow:auto;z-index:70;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:-8px 10px 30px rgba(11,15,28,.3)}
+.fph{display:flex;align-items:center;gap:10px;background:#4c1516;color:#f0c674;padding:10px 16px;border-bottom:2px solid #8a6a2f;position:sticky;top:0}
+.fph b{font-size:17px;flex:1}.fph button{all:unset;cursor:pointer;font-size:20px;color:#f0c674;padding:0 4px}
+.fpb{padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;font-size:14px}.fpb p{margin:0}
+.fpsub{color:var(--muted)}.fpcity{font-size:13.5px}
+.fpacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.fpacts button{font-size:13px}
+.fplink{color:inherit !important;text-decoration:underline dotted !important;text-underline-offset:3px;font-weight:inherit;padding:0;min-height:0;font-size:inherit !important;background:none;border:none}
+.fplink.mono{font-family:var(--f-mono)}
+.tgtname .fplink{font-weight:600}
+.helpq{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;padding:0;min-height:0;font-size:12px;font-weight:700;background:#162233;color:#f0c674;border:none;cursor:pointer;margin-left:8px;vertical-align:middle;box-shadow:none;flex:none}
+.bands .panel>:first-child .helpq,.dgrid>.panel>:first-child .helpq,.acc-card>h2 .helpq,#planTable .helpq{background:#f0c674;color:#4c1516}
+.helpq[aria-expanded="true"]{outline:2px solid #d6a95f}
 </style>
 
 <div class="navbar">
@@ -1019,6 +1032,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
   </div></div>
 </div>
 
+<aside class="fpd" id="fpDrawer" hidden aria-labelledby="fpT" role="dialog"><div class="fph"><b id="fpT"></b><button type="button" id="fpX" aria-label="Fermer">×</button></div><div class="fpb" id="fpB"></div></aside>
 <div class="wrap">
   <header>
     <div>
@@ -1816,6 +1830,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <div class="clbar" style="margin:0">
       <label class="field"><span class="lbl">Thème</span><select id="set-theme"><option value="">Automatique (comme l'ordinateur)</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
       <label class="field"><span class="lbl">Densité</span><select id="set-dens"><option value="">Aérée</option><option value="compact">Compacte</option></select></label>
+      <label class="field"><span class="lbl">Aide des blocs</span><select id="set-aide"><option value="">Repliée derrière « ? »</option><option value="ouverte">Toujours affichée</option></select></label>
       <label class="field" title="Réglage commun : décalage de l'heure du serveur du jeu par rapport à UTC, pour l'horloge de l'accueil"><span class="lbl">Heure du serveur</span><select id="set-srv"><option value="-12">UTC − 12 h</option><option value="-11">UTC − 11 h</option><option value="-10">UTC − 10 h</option><option value="-9">UTC − 9 h</option><option value="-8">UTC − 8 h</option><option value="-7">UTC − 7 h</option><option value="-6">UTC − 6 h</option><option value="-5">UTC − 5 h</option><option value="-4">UTC − 4 h</option><option value="-3">UTC − 3 h</option><option value="-2">UTC − 2 h</option><option value="-1">UTC − 1 h</option><option value="0" selected>UTC</option><option value="1">UTC + 1 h</option><option value="2">UTC + 2 h</option><option value="3">UTC + 3 h</option><option value="4">UTC + 4 h</option><option value="5">UTC + 5 h</option><option value="6">UTC + 6 h</option><option value="7">UTC + 7 h</option><option value="8">UTC + 8 h</option><option value="9">UTC + 9 h</option><option value="10">UTC + 10 h</option><option value="11">UTC + 11 h</option><option value="12">UTC + 12 h</option><option value="13">UTC + 13 h</option><option value="14">UTC + 14 h</option></select></label>
     </div>
     <p class="note">Gardés dans ce navigateur.</p>
@@ -2668,7 +2683,7 @@ function renderAttaques(){
       $("pf-info").textContent = (fPrio || fMine || fCont != null) ? `${vagues.length} vague${vagues.length>1?"s":""} sur ${opVagues.length} · ${cibles.length} cible${cibles.length>1?"s":""} sur ${opCibles.length}` : "";
       $("pf-mine").disabled = !moi; $("pf-mine").parentElement.title = moi ? "" : "Choisis d'abord « Je suis » en haut à droite";
       const wavHead = v => `<th class="${v.prio?"prio":""}"><div class="wh"><span class="vt vt-${esc(v.type)}">${VT_LABEL[v.type]||esc(v.type)}</span><span class="wu">${unitLabel(v.unite)}</span><span class="wtime">${hhmm(v.heure)}${v.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur sur chaque envoi">+ sén.</span>' : ""}</span><span class="mini"><button type="button" class="link" data-wedit="${esc(v.id)}">modifier</button><button type="button" class="link danger" data-wdel="${esc(v.id)}">suppr.</button></span></div></th>`;
-      const tgtHead = c => `<td class="tgt"><div class="tgtname">${esc(c.joueur)}</div><div class="tgtsub"><span class="cont">C${continentOf(c.x,c.y) ?? "?"}</span><span class="mono">${c.x}:${c.y}</span>${c.def ? ` · ${esc(c.def)}` : ""}</div>${c.note ? `<div class="tgtsub">${esc(c.note)}</div>` : ""}<span class="mini"><button type="button" class="link" data-tedit="${esc(c.id)}">modifier</button><button type="button" class="link danger" data-tdel="${esc(c.id)}">suppr.</button></span></td>`;
+      const tgtHead = c => `<td class="tgt"><div class="tgtname"><button type="button" class="link fplink" data-fp="${esc(c.joueur)}">${esc(c.joueur)}</button></div><div class="tgtsub"><span class="cont">C${continentOf(c.x,c.y) ?? "?"}</span><button type="button" class="link fplink mono" data-fxy="${c.x}:${c.y}">${c.x}:${c.y}</button>${c.def ? ` · ${esc(c.def)}` : ""}</div>${c.note ? `<div class="tgtsub">${esc(c.note)}</div>` : ""}<span class="mini"><button type="button" class="link" data-tedit="${esc(c.id)}">modifier</button><button type="button" class="link danger" data-tdel="${esc(c.id)}">suppr.</button></span></td>`;
       const cellHtml = (c, v) => {
           const k = affKey(c.id, v.id), list = affsAt(c.id, v.id), open = (openCell || "").startsWith(k);
           if (!list.length){ const nd = atkDispo(c, v, st); return `<td data-drop="${k}"><button type="button" class="cellbtn vide${v.prio?" prio":""}" data-cell="${k}" aria-expanded="${open}" title="Villes encore à temps, avec l'unité de la vague et pas déjà engagées">${v.prio ? "+ attribuer · prioritaire" : "+ attribuer"}<span class="dispo${nd ? "" : " none"}">${nd ? nd + " dispo à temps" : "aucune à temps"}</span></button></td>`; }
@@ -5889,7 +5904,7 @@ function renderEnnemis(){
   const last = list.reduce((m, c) => [c.defDate, c.atkDate].reduce((x, d) => d && d > x ? d : x, m), "");
   $("en-kpis").innerHTML = `<span><b>${list.length}</b> ville(s)</span><span><b>${list.filter(c => c.castle === true).length}</b> château(x) connu(s)</span><span><b>${nP}</b> joueur(s)</span><span><b>${nA}</b> alliance(s)</span>${last ? `<span class="lbl">Info la plus récente : ${esc(enDate(last))}</span>` : ""}`;
   if (!list.length){ $("enList").innerHTML = `<p class="chint">${all.length ? "Aucune ville ne correspond aux filtres." : "Aucune ville ennemie connue pour l'instant : ouvre des rapports de combat dans le jeu avec l'extension « CotG Battle Library », ou importe un fichier dans Carte d'attaque."}</p>`; return; }
-  const row = c => `<tr><td>${esc(c.player || "?")}</td><td>${esc(c.city || "")}${c.castle === true ? ` <span class="clnous" style="color:var(--brass);border-color:var(--brass)">château</span>` : ""}</td><td class="mono">${c.x}:${c.y} <span class="lbl">${enCont(c)}</span></td>
+  const row = c => `<tr><td>${c.player ? `<button type="button" class="link fplink" data-fp="${esc(c.player)}">${esc(c.player)}</button>` : "?"}</td><td>${esc(c.city || "")}${c.castle === true ? ` <span class="clnous" style="color:var(--brass);border-color:var(--brass)">château</span>` : ""}</td><td class="mono"><button type="button" class="link fplink mono" data-fxy="${c.x}:${c.y}">${c.x}:${c.y}</button> <span class="lbl">${enCont(c)}</span></td>
     <td>${enTroops(c.def, c.defN)}${c.defDate ? `<div class="lbl">${esc(enDate(c.defDate))}</div>` : ""}</td><td>${enTroops(c.atk, c.atkN)}${c.atkDate ? `<div class="lbl">${esc(enDate(c.atkDate))}</div>` : ""}</td><td>${esc(c.note || "")}</td></tr>`;
   const head = `<thead><tr><th>Joueur</th><th>Ville</th><th>Coordonnées</th><th>Vues en défense</th><th>Vues en attaque</th><th>Note</th></tr></thead>`;
   const table = l => `<div class="scroll"><table class="env cltable entable">${head}<tbody>${l.slice(0, 1500).map(row).join("")}</tbody></table></div>${l.length > 1500 ? `<p class="chint">1500 premières villes affichées : affine avec les filtres.</p>` : ""}`;
@@ -6561,6 +6576,86 @@ $("dup-go").addEventListener("click", async () => {
   } catch(err){ setStatus("Duplication impossible : " + (err.message || err.code)); }
   jrnMute = false; b.disabled = false;
 });
+
+/* ---------- Fiche partout (idée 2) : un clic sur un nom de joueur [data-fp] ou des coordonnées [data-fxy] ouvre la même fiche à droite,
+   sans quitter la page. Note partagée : reglages/notesJoueurs {n:{nom:{texte, par, t}}}. ---------- */
+let fpNotes = {}, fpNotesOn = false, fpCur = null;
+function fpNotesStart(){ if (fpNotesOn || !db) return; fpNotesOn = true; db.doc("reglages/notesJoueurs").onSnapshot(d => { fpNotes = (d.exists && d.data().n) || {}; if (fpCur && fpCur.k === "p" && document.activeElement?.id !== "fpNote") fpPlayer(fpCur.v); }, () => {}); }
+const fpOpen = (t, html) => { $("fpT").textContent = t; $("fpB").innerHTML = html; $("fpDrawer").hidden = false; };
+const fpClose = () => { $("fpDrawer").hidden = true; fpCur = null; };
+function fpOps(pred){ const out = []; ops.forEach(o => { const cib = o.id === curOp ? opCibles : ((opAll[o.id] || {}).cibles || []), aff = o.id === curOp ? Object.values(opAff) : ((opAll[o.id] || {}).aff || []);
+  const cs = cib.filter(pred); if (cs.length) out.push({o, n:cs.length, env:aff.filter(a => a.villeId && cs.some(c => c.id === a.cibleId)).length}); }); return out; }
+const fpQ = t => `<button type="button" class="helpq" aria-label="Aide" title="${esc(t)}">?</button>`;
+function fpPlayer(name){
+  fpNotesStart(); fpCur = {k:"p", v:name}; const low = String(name).toLowerCase();
+  const f = fiches.find(x => x.nom.toLowerCase() === low);
+  if (f){ const vs = allCities[f.id] || [], st = statsOf(vs), env = Object.values(opAff).filter(a => a.fiche === f.id && a.villeId);
+    fpOpen(f.nom, `<p class="fpsub">${f.membre ? "Membre de l'alliance (ajouté à la main)" : "Joueur du site"}${f.email ? " · " + esc(f.email) : ""}</p>
+      <div class="alkpi"><div><b>${vs.length}</b><span>villes</span></div><div><b class="off">${enM(st.tsOff)}</b><span>TS off</span></div><div><b class="def">${enM(st.tsDef)}</b><span>TS déf</span></div></div>
+      <p><b>Dans l'opé en cours</b> : ${env.length} envoi${env.length > 1 ? "s" : ""}</p>
+      <div class="fpacts"><button type="button" data-fpgo="villes" data-fpid="${esc(f.id)}">${f.membre ? "Ouvrir dans Alliance" : "Ouvrir ses villes"}</button>${env.length ? `<button type="button" data-fpgo="envois" data-fpid="${esc(f.id)}">Ses envois</button>` : ""}</div>`); return; }
+  const I = enIntel().filter(x => (x.player || "").toLowerCase() === low);
+  const r = cl.loaded ? (enRec("p", name, "all") || null) : null, al = (r && r.al) || (I[0] && I[0].alliance) || "";
+  const dsum = enSum(I, "defN"), dTot = Object.values(dsum).reduce((a, b) => a + b, 0), evS = r ? enEvo(r, "score", 24) : null;
+  const inOps = fpOps(c => (c.joueur || "").toLowerCase() === low), note = fpNotes[name] || {};
+  fpOpen(name, `<p class="fpsub">${al ? esc(al) + " · " : ""}${I.length} ville${I.length > 1 ? "s" : ""} connue${I.length > 1 ? "s" : ""}${r && enLast(r, "empire_cities") != null ? ` · ${enLast(r, "empire_cities")} au classement` : ""}</p>
+    ${I.slice(0, 6).map(x => `<p class="fpcity"><b>${esc(x.city || "?")}</b> <button type="button" class="link fplink mono" data-fxy="${x.x}:${x.y}">${x.x}:${x.y}</button>${x.castle === true ? " · château" : ""}</p>`).join("")}${I.length > 6 ? `<p class="note">+ ${I.length - 6} autres</p>` : ""}
+    <p><b>Défense vue</b> ${fpQ("Troupes restantes dans la ville après le dernier combat connu, d'après les rapports de la bibliothèque.")}<br>${dTot ? esc(enSumTxt(dsum)) : [...new Set(I.flatMap(x => x.def || []))].map(esc).join(", ") || "aucune"}</p>
+    ${r ? `<p><b>Classements</b><br>Score ${fmt(enLast(r, "score") || 0)}${evS ? ` <span class="${evS.pct > 0.5 ? "up" : evS.pct < -0.5 ? "down" : ""}">${enPctTxt(evS, "")}</span>` : ""}${enLast(r, "kills") != null ? ` · unités tuées ${fmt(enLast(r, "kills"))}` : ""}</p>` : cl.loaded ? "" : `<p class="note">Classements pas encore lus.</p>`}
+    <p><b>Dans les opés</b><br>${inOps.length ? inOps.map(x => `${esc(x.o.nom)} : ${x.n} cible${x.n > 1 ? "s" : ""}, ${x.env} envoi${x.env > 1 ? "s" : ""} prévu${x.env > 1 ? "s" : ""}`).join("<br>") : "aucune"}</p>
+    <label class="field"><span class="lbl">Note partagée</span><textarea id="fpNote" rows="3" maxlength="300" placeholder="Visible par tous">${esc(note.texte || "")}</textarea></label>${note.par ? `<p class="note" style="margin:0">par ${esc(note.par)}${note.t ? " · " + accT(note.t) : ""}</p>` : ""}
+    <div class="fpacts"><button type="button" data-fpgo="joueur" data-fpn="${esc(name)}">Toutes ses villes</button>${I.length ? `<button type="button" data-fpgo="carte" data-fpxy="${I[0].x}:${I[0].y}">Voir sur la carte</button>` : ""}</div>`);
+  if (!cl.loaded) clLoad();
+}
+function fpCase(x, y){
+  fpCur = {k:"c", v:x + ":" + y}; x = +x; y = +y;
+  const n = cityAt(x, y), e = intel[ck(x, y)], rs = (resa || {})[ck(x, y)], inOps = fpOps(c => +c.x === x && +c.y === y);
+  let h = `<p class="fpsub">C${String(contOf(x, y)).padStart(2, "0")}${rs ? ` · réservée par ${esc(ficheNom(rs.fiche))}` : ""}</p>`;
+  if (n) h += `<p><b>${esc(n.c.name)}</b> · ville de ${esc(ficheNom(n.fid))}<br>${esc(troopTxt(n.c)) || "aucune troupe enregistrée"}</p>`;
+  else if (e) h += `<p><b>${esc(e.city || "Ville ennemie")}</b>${e.castle === true ? " · château" : ""}<br>${e.player ? `<button type="button" class="link fplink" data-fp="${esc(e.player)}">${esc(e.player)}</button>` : "joueur inconnu"}${e.alliance ? " · " + esc(e.alliance) : ""}</p>
+    <p><b>Défense vue</b> ${fpQ("Troupes restantes dans la ville après le dernier combat connu, d'après les rapports.")}<br>${(e.def || []).length ? enTroops(e.def, e.defN) : "aucune"}${e.defDate ? `<br><span class="note">${esc(enDate(e.defDate))}</span>` : ""}</p>
+    ${(e.atk || []).length ? `<p><b>Vue en attaque</b><br>${enTroops(e.atk, e.atkN)}</p>` : ""}${e.note ? `<p><b>Note</b><br>${esc(e.note)}</p>` : ""}`;
+  else h += `<p class="note">Rien de connu sur cette case.</p>`;
+  h += `<p><b>Dans les opés</b><br>${inOps.length ? inOps.map(z => `${esc(z.o.nom)} : ${z.env} envoi${z.env > 1 ? "s" : ""} prévu${z.env > 1 ? "s" : ""}`).join("<br>") : "aucune"}</p>
+    <div class="fpacts">${!n ? `<button type="button" class="primary" data-fpgo="attaquer" data-fpxy="${x}:${y}">Attaquer…</button>` : ""}<button type="button" data-fpgo="carte" data-fpxy="${x}:${y}">Carte d'attaque</button><button type="button" data-fpgo="continent" data-fpxy="${x}:${y}">Carte du continent</button></div>`;
+  fpOpen(`Case ${x}:${y}`, h);
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-fp]"); if (p){ e.preventDefault(); e.stopPropagation(); fpPlayer(p.dataset.fp); return; }
+  const c = e.target.closest("[data-fxy]"); if (c){ e.preventDefault(); e.stopPropagation(); const [x, y] = c.dataset.fxy.split(":"); fpCase(x, y); return; }
+  if (e.target.closest("#fpX")){ fpClose(); return; }
+  const g = e.target.closest("[data-fpgo]"); if (!g) return; const k = g.dataset.fpgo, xy = (g.dataset.fpxy || "").split(":").map(Number);
+  if (k === "villes"){ const f = fiches.find(z => z.id === g.dataset.fpid); if (f && f.membre){ alSel = f.id; showView("alliance"); } else { viewAll = false; selectFiche(g.dataset.fpid); showView("fiche"); } }
+  else if (k === "envois"){ showView("attaques"); $("env-fiche").value = g.dataset.fpid; renderEnvois(); $("envTable").scrollIntoView({block:"start"}); }
+  else if (k === "joueur"){ enJ = g.dataset.fpn; enMode = "joueur"; enSave2(); showView("ennemis"); }
+  else if (k === "carte"){ showView("carteatk"); maSelect(xy[0], xy[1]); }
+  else if (k === "continent"){ showView("carte"); setCarteCont(contOf(xy[0], xy[1])); carteSelect(xy[0], xy[1]); }
+  else if (k === "attaquer"){ atkOpen(xy[0], xy[1]); }
+  if (k !== "attaquer") fpClose();
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("fpDrawer").hidden) fpClose(); });
+document.addEventListener("change", async e => { if (e.target.id !== "fpNote" || !fpCur || !db) return;
+  try { await db.doc("reglages/notesJoueurs").set({n:{[fpCur.v]:{texte:e.target.value.trim(), par:(moi && ficheNom(moi)) || "", t:Date.now()}}}, {merge:true}); setStatus("Note enregistrée."); }
+  catch(err){ setStatus("Note non enregistrée : " + (err.message || err.code)); } });
+
+/* ---------- Aide « ? » (idée 9) : les longs textes d'explication fixes sont repliés derrière un « ? » à côté du titre du bloc.
+   Réglages → Apparence → Aide des blocs : repliée / toujours affichée (localStorage.aide). ---------- */
+function aideSetup(){
+  let ouverte = false; try { ouverte = localStorage.getItem("aide") === "ouverte"; } catch {}
+  document.querySelectorAll(".panel p.note:not([id]), .panel p.chint:not([id])").forEach(p => {
+    if (p.dataset.aide || (p.textContent || "").trim().length < 90 || p.closest("#fpDrawer, dialog, .vempty, details")) return;
+    const panel = p.closest(".panel"), head = panel.querySelector(":scope > h2, :scope > .toolbar h2, :scope > .toolbar"); if (!head) return;
+    p.dataset.aide = "1"; p.classList.add("aidetxt"); p.hidden = !ouverte;
+    if (!panel.querySelector(".aideq")){ const b = document.createElement("button"); b.type = "button"; b.className = "helpq aideq"; b.textContent = "?"; b.title = "Afficher l'aide de ce bloc"; b.setAttribute("aria-label", "Afficher l'aide de ce bloc"); b.setAttribute("aria-expanded", String(ouverte)); head.appendChild(b); }
+  });
+}
+document.addEventListener("click", e => { const b = e.target.closest(".aideq"); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const panel = b.closest(".panel"), on = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", String(on));
+  panel.querySelectorAll(".aidetxt").forEach(p => { p.hidden = !on; }); }, true);
+$("set-aide").addEventListener("change", e => { try { localStorage.setItem("aide", e.target.value); } catch {} const on = e.target.value === "ouverte";
+  document.querySelectorAll(".aidetxt").forEach(p => { p.hidden = !on; }); document.querySelectorAll(".aideq").forEach(b => b.setAttribute("aria-expanded", String(on))); });
+try { $("set-aide").value = localStorage.getItem("aide") === "ouverte" ? "ouverte" : ""; } catch {}
+aideSetup();
 
 /* ---------- boot ---------- */
 buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); render(); renderTabs(); renderBinome(); renderAttaques(); renderDefense(); renderNow();

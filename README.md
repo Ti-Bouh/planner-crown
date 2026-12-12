@@ -2,6 +2,10 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Fiche partout et aide « ? » (12/12/26)
+- **Fiche partout** : un clic sur un nom de joueur ([data-fp]) ou des coordonnées ([data-fxy]) ouvre une fiche à droite sans quitter la page — joueur du site ou membre (villes, TS, envois de l'opé), joueur ennemi (alliance, villes connues, défense vue, classements, opés, note partagée reglages/notesJoueurs), case (ville, défense vue, opés, Attaquer / cartes). Branché sur les en-têtes de cibles du plan, la liste des villes ennemies et dans la fiche elle-même.
+- **Aide « ? »** : les longs textes d'explication fixes des blocs sont repliés derrière un « ? » à côté du titre ; Réglages → Apparence → Aide des blocs pour les laisser affichés.
+
 ## Journal de l'opé et duplication (12/12/26)
 - **Journal** (Guerre → Attaques, sous le plan) : chaque écriture des cibles, vagues et envois d'une opé est notée dans operations/{opé}/journal {t, par, txt, undo:[{p, prev}], annule}. « Annuler » remet les documents comme avant. Les écritures rapprochées (moins de 1,5 s) forment une seule ligne. Enveloppe jrnWrap autour de db.
 - **Dupliquer une opé** (bouton dans le bloc Opération) : nouvelle opé à partir d'une autre, avec cibles, vagues (décalées si nouvelle heure d'impact), envois (remis « prévu ») et notes au choix.
