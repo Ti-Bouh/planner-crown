@@ -3660,11 +3660,15 @@ function startAcc(){
 }
 
 /* ---------- vues ---------- */
+/* données propres à une page : abonnement à la première ouverture de cette page, puis gardé */
+const LAZY_SUBS = {carte:[startBarons, startResa], plans:[startPlans], c33:[startTc], outils:[startAcc]};
+const lazyOn = new Set();
+function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (!lazyOn.has(f)){ lazyOn.add(f); f(); } }); }
 function showView(v){
   if (!["maintenant","fiche","rech","ravit","binome","attaques","carteatk","defense","carte","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
   const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
-  curView = v; renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
+  curView = v; lazyStart(v); renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
   document.querySelectorAll(".vbtn[data-view]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
   const sec = VIEW_SEC[v] || "";
   document.querySelectorAll(".sec").forEach(b => b.setAttribute("aria-selected", String(b.dataset.sec === sec)));
@@ -3948,9 +3952,11 @@ function renderCarteCell(cm){
   if ($("cFound")) $("cFound").onclick = () => act(() => ref.update({statut:"fondee"}), "Marquée fondée.");
   if ($("cUnfound")) $("cUnfound").onclick = () => act(() => ref.update({statut:"reservee"}), "Remise en réservée.");
 }
+function startResa(){
+  db.collection("reservations").onSnapshot(s => { resa = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") resa[d.id] = v; }); renderCarte(); }, err => setStatus("Réservations indisponibles (" + (err.code || "erreur") + ")."));
+}
 function startCarte(){
   startIntel();
-  db.collection("reservations").onSnapshot(s => { resa = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") resa[d.id] = v; }); renderCarte(); }, err => setStatus("Réservations indisponibles (" + (err.code || "erreur") + ")."));
   if (carteCont != null){ const c = carteCont; carteCont = null; setCarteCont(c); }
 }
 
@@ -5438,7 +5444,7 @@ buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); rende
   db.doc("reglages/foi").onSnapshot(d => { foiAlliance = (d.exists && d.data().foi) || {}; renderRech(); renderDefense(); }, () => {});
   db.doc("reglages/objectif").onSnapshot(d => { if (d.exists){ objectif = {pct:+d.data().pct||50, ts:+d.data().ts||null};
     if (document.activeElement?.id !== "obj-pct") $("obj-pct").value = objectif.pct; if (document.activeElement?.id !== "obj-ts") $("obj-ts").value = objectif.ts || ""; renderBinome(); } }, () => {});
-  startAttaques(); startDefense(); startBarons(); startCarte(); startSuggestions(); startPlans(); startTc(); startAcc(); startClassements();
+  startAttaques(); startDefense(); startCarte(); startSuggestions(); startClassements(); lazyStart(curView);
   db.collection("fiches").orderBy("creeLe").onSnapshot(snap => {
     fiches = snap.docs.map(d => ({id:d.id, nom:d.data().nom || d.id, importVilles:d.data().importVilles || "", importTroupes:d.data().importTroupes || "", recherches:d.data().recherches || {}, durabilite:d.data().durabilite || {}, membre:!!d.data().membre}));
     renderMembres();

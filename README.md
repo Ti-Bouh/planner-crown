@@ -2,6 +2,10 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Vitesse (12/12/26)
+- **Mémoire locale de la base** : le navigateur garde une copie des données (IndexedDB, plusieurs onglets possibles). La page s'affiche aussitôt avec les dernières données connues, puis se met à jour ; moins de lectures Firebase. Sans IndexedDB (certaines navigations privées), le site marche comme avant.
+- **Chargement par page** : barons et réservations (Carte et barons), plans, troupes C33 et accès (Réglages) ne sont chargés qu'à la première ouverture de leur page, puis restent à jour. Le reste (villes, opés, défense, renseignements, classements) est chargé dès l'ouverture car plusieurs pages ou l'extension en ont besoin.
+
 ## Navigation (refonte 12/12/26)
 Barre du haut bleu nuit et or (police MedievalSharp, seulement dans la barre) avec 5 sections ; chaque section a ses
 sous-onglets dans la barre en dessous :

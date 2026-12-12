@@ -74,7 +74,11 @@
       import(`${FB_BASE}/firebase-auth.js`)
     ]);
     const app = initializeApp(firebaseConfig);
-    const fdb = F.initializeFirestore(app, { ignoreUndefinedProperties: true });
+    /* mémoire locale (IndexedDB) : la page s'affiche tout de suite avec les dernières données connues, puis se met à jour.
+       Sans IndexedDB (navigation privée de certains navigateurs), on garde le fonctionnement sans mémoire. */
+    let fdb;
+    try { fdb = F.initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+    catch(e){ console.warn("Mémoire locale indisponible", e); fdb = F.initializeFirestore(app, { ignoreUndefinedProperties: true }); }
     const auth = A.getAuth(app);
 
     // attendre la session Google (persistée) ou la demander
