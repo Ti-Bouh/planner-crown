@@ -838,6 +838,40 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .tile>:not(b):not(.tt){grid-column:1/-1}.tile br{display:none}
 .fakechk{border:1px dashed #b49d74;border-radius:8px;padding:6px 10px;justify-content:center;color:#5a1719}
 [data-theme="dark"] .fakechk{color:#f0c674}
+/* Accueil, option 3 */
+.h1row{display:flex;align-items:center;gap:10px}
+.pinbtn{all:unset;cursor:pointer;font-size:22px;color:#a8741a;line-height:1;padding:2px 4px;border-radius:6px}
+.pinbtn:hover,.pinbtn:focus-visible{background:rgba(214,169,95,.18)}
+.acc-top{display:flex;gap:14px;align-items:stretch;margin-bottom:14px}
+.acc-ann{flex:1;background:#162233;color:#f0c674;border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.acc-ann .lbl{color:#d6a95f;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.acc-ann .acc-txt{flex:1;font-size:15px}.acc-ann .acc-txt.vide{color:#c9bfa6;font-style:italic}
+.acc-ann .link{color:#f0c674}
+.annform{display:flex;gap:8px;align-items:center;flex:1;flex-wrap:wrap}.annform input{flex:1;min-width:220px}
+.acc-clock{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:150px}
+.acc-clock .lbl{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.acc-clock b{font-family:var(--f-mono);font-size:26px;font-weight:600}
+.acc-grid{display:grid;grid-template-columns:1.25fr 1fr .8fr;gap:14px;align-items:start}
+.acc-card{padding:0 !important;overflow:hidden}
+.acc-card>h2{margin:0 !important;background:#4c1516;color:#f0c674;font-size:16px;padding:9px 18px;border-bottom:2px solid #8a6a2f}
+.acc-card>:not(h2){margin-left:18px !important;margin-right:18px !important}
+.acc-card>:last-child{margin-bottom:14px}
+.acc-card>div:first-of-type{margin-top:12px}
+.acc-feed{list-style:none;margin:0;padding:0}
+.acc-feed li{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.acc-feed .mono{font-family:var(--f-mono);color:var(--muted)}
+#accAlli p{margin:0 0 8px;font-size:14.5px}
+.up{color:#2d6a3e}.down{color:#b3402e}
+[data-theme="dark"] .up{color:#7fd39a}[data-theme="dark"] .down{color:#f08a7a}
+#accPins{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#accPins .accpin,.acc-card>.link{font-size:14.5px;color:var(--link);text-decoration:underline;align-self:flex-start}
+.acc-card>.link{display:inline-block}
+.acc-quick .link{font-size:14px;color:var(--ink)}
+.acc-quick{display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.acc-quick .lbl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.acc-quick .q-men{color:#b3402e}
+.acc-more{margin-top:14px}
+@media (max-width:1000px){.acc-grid{grid-template-columns:1fr}.acc-top{flex-direction:column}.acc-clock{align-items:flex-start}}
 </style>
 
 <div class="navbar">
@@ -875,7 +909,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 <div class="wrap">
   <header>
     <div>
-      <h1>Planner des villes</h1>
+      <div class="h1row"><h1>Planner des villes</h1><button type="button" class="pinbtn" id="pinBtn" aria-pressed="false" title="Épingler cette page dans Mes raccourcis (Accueil)">☆</button></div>
       <p class="sub" id="subTitle">Coordonnées, troupes, rôle off/def et destination des ressources, ville par ville.</p>
     </div>
     <div class="hright">
@@ -896,14 +930,24 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 
 
   <div class="view" id="view-maintenant" hidden>
-    <div class="qbar">
-      <button type="button" class="q-men" data-quick="menace"><span aria-hidden="true">⚠</span> Signaler une menace</button>
-      <button type="button" data-quick="baron"><span aria-hidden="true">♜</span> Noter un baron envoyé</button>
-      <button type="button" data-quick="operation"><span aria-hidden="true">⚔</span> Nouvelle opération</button>
+    <div class="acc-top">
+      <div class="acc-ann" id="accAnn"></div>
+      <div class="acc-clock" title="Heure du serveur : UTC + décalage réglé dans Réglages → Apparence"><span class="lbl">Heure du serveur</span><b id="accClock">--:--:--</b></div>
     </div>
-    <div class="nowgrid">
+    <div class="acc-grid">
+      <section class="panel acc-card" aria-label="Depuis ta dernière visite"><h2>Depuis ta dernière visite</h2><div id="accFeed"></div></section>
+      <section class="panel acc-card" aria-label="Notre alliance sur 7 jours"><h2>Notre alliance sur 7 jours</h2><div id="accAlli"></div><button type="button" class="link" data-goto="classements">Tous les classements</button></section>
+      <section class="panel acc-card" aria-label="Mes raccourcis"><h2>Mes raccourcis</h2><div id="accPins"></div>
+        <div class="acc-quick"><span class="lbl">Actions rapides</span>
+          <button type="button" class="link q-men" data-quick="menace"><span aria-hidden="true">⚠</span> Signaler une menace</button>
+          <button type="button" class="link" data-quick="baron"><span aria-hidden="true">♜</span> Noter un baron envoyé</button>
+          <button type="button" class="link" data-quick="operation"><span aria-hidden="true">⚔</span> Nouvelle opération</button>
+        </div>
+        <p class="note" style="margin:6px 0 0">Épingle n'importe quelle page avec ☆ à côté de son titre.</p></section>
+    </div>
+    <div class="nowgrid acc-more">
       <div class="nowside">
-        <section class="panel" aria-label="Mes ordres">
+        <section class="panel" aria-label="Mes ordres" id="nowOrdersPanel">
           <div class="toolbar"><h2 style="margin:0">Mes ordres</h2><span class="note" id="nowInfo" style="margin:0"></span></div>
           <div class="scroll"><table class="env" id="nowOrders"></table></div>
           <p class="note">Attaques et renforts qui te sont attribués, du plus proche au plus lointain. Dans le jeu, règle l'heure d'arrivée indiquée. Clique le statut pour le faire avancer.</p>
@@ -917,15 +961,9 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
           <div class="suglist" id="sugList"></div>
         </section>
       </div>
-      <div class="nowside">
-        <section class="panel" aria-label="Menaces ouvertes">
-          <div class="toolbar"><h2 style="margin:0">Menaces ouvertes</h2><button type="button" class="link" data-goto="defense">Défense →</button></div>
-          <div id="nowThreats"></div>
-        </section>
-        <section class="panel" aria-label="Binôme">
-          <div class="toolbar"><h2 style="margin:0">Binôme</h2><button type="button" class="link" data-goto="binome">Détail →</button></div>
-          <div id="nowTeam"></div>
-        </section>
+      <div class="nowside" hidden>
+        <section class="panel" aria-label="Menaces ouvertes"><div id="nowThreats"></div></section>
+        <section class="panel" aria-label="Binôme"><div id="nowTeam"></div></section>
       </div>
     </div>
   </div>
@@ -1622,6 +1660,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <div class="clbar" style="margin:0">
       <label class="field"><span class="lbl">Thème</span><select id="set-theme"><option value="">Automatique (comme l'ordinateur)</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
       <label class="field"><span class="lbl">Densité</span><select id="set-dens"><option value="">Aérée</option><option value="compact">Compacte</option></select></label>
+      <label class="field" title="Réglage commun : décalage de l'heure du serveur du jeu par rapport à UTC, pour l'horloge de l'accueil"><span class="lbl">Heure du serveur</span><select id="set-srv"><option value="-12">UTC − 12 h</option><option value="-11">UTC − 11 h</option><option value="-10">UTC − 10 h</option><option value="-9">UTC − 9 h</option><option value="-8">UTC − 8 h</option><option value="-7">UTC − 7 h</option><option value="-6">UTC − 6 h</option><option value="-5">UTC − 5 h</option><option value="-4">UTC − 4 h</option><option value="-3">UTC − 3 h</option><option value="-2">UTC − 2 h</option><option value="-1">UTC − 1 h</option><option value="0" selected>UTC</option><option value="1">UTC + 1 h</option><option value="2">UTC + 2 h</option><option value="3">UTC + 3 h</option><option value="4">UTC + 4 h</option><option value="5">UTC + 5 h</option><option value="6">UTC + 6 h</option><option value="7">UTC + 7 h</option><option value="8">UTC + 8 h</option><option value="9">UTC + 9 h</option><option value="10">UTC + 10 h</option><option value="11">UTC + 11 h</option><option value="12">UTC + 12 h</option><option value="13">UTC + 13 h</option><option value="14">UTC + 14 h</option></select></label>
     </div>
     <p class="note">Gardés dans ce navigateur.</p>
   </section>
@@ -2080,8 +2119,8 @@ function renderTabs(){
     || `<span class="note">Aucune fiche : crée la tienne dans Réglages.</span>`;
   const f = fiches.find(x => x.id === currentFiche);
   const common = COMMON_VIEWS.includes(curView);
-  document.querySelector("h1").textContent = common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Alliance"})[curView] : rv ? "Hubs et ressources" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
-  $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce que tu as à faire, en un coup d'œil." : "Choisis qui tu es en haut à droite pour voir tes ordres.")
+  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Alliance"})[curView] : rv ? "Hubs et ressources" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
+  $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce qui a bougé depuis ta dernière visite, l'alliance et tes raccourcis." : "Choisis qui tu es avec l'avatar en haut à droite.")
     : curView === "alliance" ? "Membres de l'alliance sans compte sur le site, avec leurs châteaux."
     : curView === "binome" ? "Vue commune : équilibre off / def et troupes de tous les joueurs."
     : curView === "attaques" ? "Vue commune : opérations, plan de frappe et envois de chaque joueur."
@@ -3399,6 +3438,7 @@ function renderNow(){
   $("nowTeam").innerHTML = !team.length ? `<p class="nempty">Aucune fiche pour l'instant.</p>` : `<div class="nlist">` + team.map(r => { const T = r.st.tsOff + r.st.tsDef;
     return `<div class="nitem"><div class="nh"><span${r.team?' style="font-weight:600"':''}>${r.team ? esc(r.nom) : pName(r.fid, r.nom)}${r.me ? " (moi)" : ""}</span><span class="msub mono">${T ? Math.round(r.st.tsOff/T*100) + " % off · " + fmt(T) + " TS" : "pas de troupes"}</span></div>
       ${T ? `<div class="bar"><span style="width:${r.st.tsOff/T*100}%;background:var(--c-off)"></span><span style="width:${r.st.tsDef/T*100}%;background:var(--c-def)"></span></div>` : ""}</div>`; }).join("") + `</div>`;
+  if (curView === "maintenant") renderAccueil();
 }
 $("nowOrders").addEventListener("click", async e => {
   const b = e.target.closest("[data-now]"); if (!b || !db) return; const r = $("nowOrders")._rows?.[+b.dataset.now]; if (!r) return;
@@ -3931,7 +3971,7 @@ function startAcc(){
 
 /* ---------- vues ---------- */
 /* données propres à une page : abonnement à la première ouverture de cette page, puis gardé */
-const LAZY_SUBS = {carte:[startBarons, startResa], plans:[startPlans], c33:[startTc], outils:[startAcc]};
+const LAZY_SUBS = {maintenant:[startBarons, startResa, startAccueil], outils:[startAcc, startAccueil], carte:[startBarons, startResa], plans:[startPlans], c33:[startTc]};
 const lazyOn = new Set();
 function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (!lazyOn.has(f)){ lazyOn.add(f); f(); } }); }
 function showView(v){
@@ -3957,11 +3997,13 @@ function showView(v){
   if (v === "classements") renderClassements();
   if (v === "ennemis") renderEnnemis();
   if (v === "alliance"){ renderAlliance(); clLoad(); }
+  if (v === "maintenant"){ renderAccueil(); clLoad(); }
+  pinState();
   if (v === "maintenant") renderNow();
   if (v === "ravit") renderRavit();
   if (v === "rech") renderRech();
 }
-document.querySelector(".qbar").addEventListener("click", e => {
+document.addEventListener("click", e => {   /* actions rapides (raccourcis de l'accueil) */
   const b = e.target.closest("[data-quick]"); if (!b) return; const q = b.dataset.quick;
   const go = (view, panel, field) => { showView(view); if (panel) $(panel).open = true;
     requestAnimationFrame(() => { const f = $(field); if (f){ f.scrollIntoView({block:"center"}); f.focus(); } }); };
@@ -5368,7 +5410,7 @@ async function clLoad(force){
   cl.loading = true; renderClassements();
   try { const q = await db.collection("classements").get(); cl.raw = q.docs.map(d => clRec(d.id, d.data())).filter(Boolean); cl.loaded = true; }
   catch(err){ setStatus("Classements non lus : " + (err.message || err.code)); }
-  cl.loading = false; clBuild(); renderClassements(); renderAlSugg();
+  cl.loading = false; clBuild(); renderClassements(); renderAlSugg(); if (curView === "maintenant") renderAccueil();
 }
 /* enregistrements du monde et du continent choisis, plus les sommes par alliance calculées à partir des joueurs */
 function clBuild(){
@@ -5811,7 +5853,7 @@ try { const v = localStorage.getItem("contGlobal"); gCont = v !== null && v !== 
 const c2 = n => "C" + String(n).padStart(2, "0");
 function fillHeadSel(){
   const ho = $("hOp"); if (!ho) return;
-  const oh = ops.length ? ops.map(o => `<option value="${esc(o.id)}">Opé ${esc(o.nom)}</option>`).join("") : `<option value="">Aucune opé</option>`;
+  const oh = ops.length ? ops.map(o => `<option value="${esc(o.id)}">${/^op[ée]/i.test(o.nom) ? "" : "Opé "}${esc(o.nom)}</option>`).join("") : `<option value="">Aucune opé</option>`;
   if (ho.dataset.h !== oh){ ho.innerHTML = oh; ho.dataset.h = oh; }
   ho.value = curOp || ""; if (ops.length && !curOp) ho.selectedIndex = -1;
   const cs = new Set(); Object.values(allCities).forEach(l => (l || []).forEach(c => { if (!hasXY(c)) return; const n = continentOf(c.x, c.y); if (n != null) cs.add(n); }));   /* sans coordonnées : pas de faux « C00 » */
@@ -6036,6 +6078,91 @@ $("pvJoueurs").addEventListener("dragleave", e => { const c = e.target.closest("
 $("pvJoueurs").addEventListener("drop", e => { const c = e.target.closest("[data-pvcity]"); if (!c) return; e.preventDefault(); e.stopPropagation(); c.classList.remove("over"); const id = e.dataTransfer.getData("text/pvaff"); if (id) pvReassign(id, c.dataset.pvcity); });
 
 $("pv-addt").addEventListener("click", () => { const d = $("tgtPanel"); d.open = true; d.scrollIntoView({block:"nearest"}); const i = $("t-joueur"); if (i) i.focus({preventScroll:true}); });
+/* ---------- Accueil (option 3) : annonce épinglée, heure du serveur, depuis ta dernière visite, alliance sur 7 jours, raccourcis ----------
+   reglages/annonce {texte, par, t} · reglages/serveur {decalage (heures par rapport à UTC)} · raccourcis : localStorage.raccourcis [{v, l}] */
+var annonce = {}, srvDec = 0, accPrev = 0;   /* var : showView peut appeler renderAccueil avant que ce bloc soit lu */
+try { accPrev = +localStorage.getItem("derniereVisite") || 0; } catch {}
+setTimeout(() => { try { localStorage.setItem("derniereVisite", String(Date.now())); } catch {} }, 15000);
+function startAccueil(){
+  db.doc("reglages/annonce").onSnapshot(d => { annonce = (d.exists && d.data()) || {}; renderAccueil(); }, () => {});
+  db.doc("reglages/serveur").onSnapshot(d => { srvDec = +((d.exists && d.data().decalage) || 0) || 0; const sd = $("set-srv"); if (sd) sd.value = String(srvDec); }, () => {});
+}
+function accTick(){ const el = $("accClock"); if (!el || curView !== "maintenant" || srvDec === undefined) return; const d = new Date(Date.now() + srvDec * 36e5);
+  el.textContent = [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()].map(n => String(n).padStart(2, "0")).join(":"); }
+setInterval(accTick, 1000);
+const accT = ms => { const d = new Date(ms), now = new Date(); const hm = d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
+  return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit"}) + " " + hm; };
+function accFeedItems(){
+  const it = [], add = (t, who, txt) => { const ms = typeof t === "number" ? t : Date.parse(t || ""); if (ms) it.push({t:ms, who, txt}); };
+  const cr = (cl.meta || {}).recu; if (cr && cr.t) add(cr.t * 1000, cr.par || "?", "a relevé les classements");
+  const br = (cbk.meta || {}).recu; if (br && br.t) add(br.t, "Bibliothèque", `${br.n || 0} rapport${br.n > 1 ? "s" : ""} reçu${br.n > 1 ? "s" : ""}${br.villes ? ` · ${br.villes} ville${br.villes > 1 ? "s" : ""} ennemie${br.villes > 1 ? "s" : ""} mise${br.villes > 1 ? "s" : ""} à jour` : ""}`);
+  fiches.forEach(f => {
+    if (f.membre){ const ms = Math.max(0, ...(allCities[f.id] || []).map(c => Date.parse(c.majMembre || "") || 0)); if (ms) add(ms, f.nom, `mis à jour (${(allCities[f.id] || []).length} châteaux)`); return; }
+    add(f.importTroupes, f.nom, "a mis à jour ses troupes"); add(f.importVilles, f.nom, "a importé ses villes"); });
+  Object.values(resa || {}).forEach(r => add(r.date, ficheNom(r.fiche), `a réservé la case ${r.x}:${r.y}${r.statut === "fondee" ? " (fondée)" : ""}`));
+  (barons || []).forEach(b => add(b.creeLe, ficheNom(b.fiche), `a noté un baron vers ${b.x}:${b.y}`));
+  (suggestions || []).forEach(g => add(g.creeLe, g.fiche ? ficheNom(g.fiche) : "?", `a proposé : « ${String(g.texte || "").slice(0, 60)}${String(g.texte || "").length > 60 ? "…" : ""} »`));
+  ops.forEach(o => add(o.creeLe, "Opé " + o.nom, "créée"));
+  if (annonce.t) add(annonce.t, annonce.par || "?", "a épinglé une annonce");
+  return it.sort((a, b) => b.t - a.t);
+}
+function accSerie(s){ return !s ? [] : (Array.isArray(s) ? s : Object.entries(s).map(([t, v]) => [+t, +v])).sort((a, b) => a[0] - b[0]); }
+function accEvo(s){ const p = accSerie(s); if (!p.length) return null; const last = p[p.length - 1], lim = last[0] - 7 * 864e2;
+  const base = [...p].reverse().find(x => x[0] <= lim) || p[0]; return {now:last[1], from:base[1], t0:base[0], pct:base[1] ? (last[1] - base[1]) / base[1] * 100 : null, n:p.length}; }
+const accPct = e => e && e.pct != null && e.n > 1 ? `<b class="${e.pct >= 0 ? "up" : "down"}">${e.pct >= 0 ? "+" : ""}${e.pct.toLocaleString("fr-FR", {maximumFractionDigits:1})} %</b>` : `<span class="note">pas assez de relevés</span>`;
+function renderAccAlli(){
+  const box = $("accAlli"); if (!box) return;
+  if (!cl.loaded){ box.innerHTML = `<p class="note">${cl.loading ? "Lecture des classements…" : "Pas encore de classements relevés."}</p>`; return; }
+  const worlds = [...new Set(cl.raw.map(r => r.w))].sort(), w = worlds[worlds.length - 1], notre = ((cl.meta.notre || {})[w]) || "";
+  if (!notre){ box.innerHTML = `<p class="note">Choisis « Notre alliance » dans Renseignement → Classements.</p>`; return; }
+  const al = cl.raw.filter(r => r.w === w && r.sc === "a" && r.c !== "all");
+  const conts = [...new Set(al.filter(r => r.n === notre).map(r => r.c))];
+  const c = gCont != null && conts.includes(String(gCont)) ? String(gCont) : conts.sort((p, q) => { const v = x => (accEvo((al.find(r => r.c === x && r.n === notre) || {s:{}}).s.ascore) || {now:0}).now; return v(q) - v(p); })[0];
+  const me = al.find(r => r.c === c && r.n === notre); if (!me){ box.innerHTML = `<p class="note">Aucun relevé de ${esc(notre)} par continent.</p>`; return; }
+  const sc = accEvo(me.s.ascore), mil = accEvo(me.s.mil);
+  const rang = al.filter(r => r.c === c).map(r => ({n:r.n, v:(accEvo(r.s.ascore) || {now:0}).now})).sort((p, q) => q.v - p.v);
+  const pos = rang.findIndex(r => r.n === notre) + 1, riv = rang.find(r => r.n !== notre);
+  const rv = riv && accEvo((al.find(r => r.c === c && r.n === riv.n) || {s:{}}).s.ascore);
+  const depuis = sc && sc.n > 1 && (Date.now() / 1000 - sc.t0) < 6.5 * 864e2 ? ` <span class="note">(depuis le ${new Date(sc.t0 * 1000).toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit"})})</span>` : "";
+  box.innerHTML = `<p>Score C${esc(c)} ${accPct(sc)}${pos ? ` · ${pos}<sup>${pos === 1 ? "er" : "e"}</sup> sur ${rang.length}` : ""}${depuis}</p><p>Militaire ${accPct(mil)}</p>`
+    + (riv ? `<p>${esc(riv.n)} : score ${accPct(rv)}</p>` : "");
+}
+function renderAccPins(){
+  const box = $("accPins"); if (!box) return; let pins = [];
+  try { pins = JSON.parse(localStorage.getItem("raccourcis") || "[]"); } catch {}
+  if (!pins.length) pins = [{v:"attaques", l:"Planner d'attaque"}, {v:"fiche", l:"Mes villes"}, {v:"carte", l:"Carte du continent"}];
+  box.innerHTML = pins.map(p => `<button type="button" class="link accpin" data-goview="${esc(p.v)}">${esc(p.l)}</button>`).join("");
+}
+function renderAccueil(){
+  if (!$("accAnn") || annonce === undefined) return;
+  const a = annonce.texte ? `<span class="lbl">Annonce épinglée</span><span class="acc-txt">« ${esc(annonce.texte)} »${annonce.par ? " · " + esc(annonce.par) : ""}</span><button type="button" class="link" id="annEdit">modifier</button>`
+    : `<span class="lbl">Annonce épinglée</span><span class="acc-txt vide">Aucune annonce.</span><button type="button" class="link" id="annEdit">Épingler une annonce</button>`;
+  if (!$("annForm")) $("accAnn").innerHTML = a;
+  const items = accFeedItems(), neuf = accPrev ? items.filter(x => x.t > accPrev) : [];
+  const L = (neuf.length ? neuf : items).slice(0, 8);
+  $("accFeed").innerHTML = (accPrev && !neuf.length ? `<p class="note" style="margin:0 0 6px">Rien de nouveau depuis ta dernière visite (${accT(accPrev)}). Dernières activités :</p>` : !accPrev ? `<p class="note" style="margin:0 0 6px">Première visite sur ce navigateur : dernières activités.</p>` : "")
+    + (L.length ? `<ul class="acc-feed">${L.map(x => `<li><span class="mono">${accT(x.t)}</span><span><b>${esc(x.who)}</b> ${esc(x.txt)}</span></li>`).join("")}</ul>` : `<p class="note">Aucune activité enregistrée pour l'instant.</p>`)
+    + (neuf.length > 8 ? `<p class="note">+ ${neuf.length - 8} autres</p>` : "");
+  renderAccAlli(); renderAccPins(); accTick();
+  const op = $("nowOrdersPanel"), t = $("nowOrders"); if (op && t) op.hidden = !moi || !!t.querySelector(".empty");
+}
+document.addEventListener("click", async e => {
+  if (e.target.closest("#annEdit")){ $("accAnn").innerHTML = `<form id="annForm" class="annform"><span class="lbl">Annonce épinglée</span><input id="annTxt" maxlength="300" value="${esc(annonce.texte || "")}" placeholder="Message visible par tous en haut de l'accueil"><button type="submit" class="primary">Épingler</button><button type="button" id="annDel">Retirer</button><button type="button" id="annCancel">Annuler</button></form>`; $("annTxt").focus(); return; }
+  if (e.target.closest("#annCancel")){ $("accAnn").innerHTML = ""; renderAccueil(); return; }
+  if (e.target.closest("#annDel") && db){ try { await db.doc("reglages/annonce").set({texte:"", par:"", t:0}); $("accAnn").innerHTML = ""; renderAccueil(); setStatus("Annonce retirée."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } }
+});
+document.addEventListener("submit", async e => { if (e.target.id !== "annForm") return; e.preventDefault(); if (!db) return;
+  const t = $("annTxt").value.trim(); if (!t) return;
+  try { await db.doc("reglages/annonce").set({texte:t, par:(moi && ficheNom(moi)) || db.email || "?", t:Date.now()}); $("accAnn").innerHTML = ""; renderAccueil(); setStatus("Annonce épinglée."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } });
+/* ☆ : épingler la page courante dans les raccourcis de l'accueil */
+function pinState(){ const b = $("pinBtn"); if (!b) return;   /* déclaration de fonction : utilisable dès le début */ let pins = []; try { pins = JSON.parse(localStorage.getItem("raccourcis") || "[]"); } catch {}
+  const on = pins.some(p => p.v === curView); b.textContent = on ? "★" : "☆"; b.setAttribute("aria-pressed", on); b.hidden = curView === "maintenant"; }
+$("pinBtn").addEventListener("click", () => { let pins = []; try { pins = JSON.parse(localStorage.getItem("raccourcis") || "[]"); } catch {}
+  const i = pins.findIndex(p => p.v === curView);
+  if (i >= 0){ pins.splice(i, 1); setStatus("Page retirée des raccourcis."); } else { pins.push({v:curView, l:document.querySelector("h1").textContent}); setStatus("Page ajoutée aux raccourcis de l'accueil."); }
+  try { localStorage.setItem("raccourcis", JSON.stringify(pins)); } catch {} pinState(); renderAccPins(); });
+
+$("set-srv").addEventListener("change", async e => { if (!db) return; try { await db.doc("reglages/serveur").set({decalage:+e.target.value}); setStatus("Heure du serveur réglée."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } });
 /* ---------- boot ---------- */
 buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); render(); renderTabs(); renderBinome(); renderAttaques(); renderDefense(); renderNow();
 (async () => {
