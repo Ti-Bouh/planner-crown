@@ -841,7 +841,7 @@ body.wide .topin,body.wide .subin{max-width:1880px}
     <div class="vmain">
       <div class="vchips" id="vChips" role="toolbar" aria-label="Filtrer les villes"></div>
       <div id="vConts"></div>
-      <p class="note vleg">Rouge = off, bleu = déf, violet = mixte, or = hub. Liseré orange = troupes à mettre à jour (aucune troupe enregistrée, ou dernier import trop ancien). Chaque continent se replie ; clic sur une vignette : la fiche de la ville s'ouvre sur le côté.</p>
+      <p class="note vleg">Rouge = off, bleu = déf, violet = mixte, or = hub. Liseré orange = troupes à mettre à jour (aucune troupe enregistrée, ou dernier import de plus de 7 jours). Chaque continent se replie ; clic sur une vignette : la fiche de la ville s'ouvre sur le côté.</p>
     </div>
     <aside class="panel vside" id="vSide" hidden aria-label="Fiche de la ville"></aside>
   </div>
@@ -2150,7 +2150,7 @@ let objTimer = null;
 }));
 function syncFicheSubs(){
   fiches.forEach(f => { if (subsFiche[f.id]) return;
-    subsFiche[f.id] = db.collection(`fiches/${f.id}/villes`).onSnapshot(snap => { allCities[f.id] = snap.docs.map(d => ({id:d.id, ...d.data()})); renderBinome(); renderAttaques(); renderDefense(); renderWelcome(); if (isAll()) render(); renderCarte(); if (curView === "ravit") renderRavit(); if (curView === "c33") renderTc(); renderMembres(); }, () => {}); });
+    subsFiche[f.id] = db.collection(`fiches/${f.id}/villes`).onSnapshot(snap => { allCities[f.id] = snap.docs.map(d => ({id:d.id, ...d.data()})); fillHeadSel(); renderBinome(); renderAttaques(); renderDefense(); renderWelcome(); if (isAll()) render(); renderCarte(); if (curView === "ravit") renderRavit(); if (curView === "c33") renderTc(); renderMembres(); }, () => {}); });
   renderBinome();
 }
 
@@ -5737,7 +5737,7 @@ function vStale(c){
   const f = fiches.find(x => x.id === c._fid);
   if (!c.units || !Object.values(c.units).some(u => +u.total > 0)) return !(c.troops || []).length;
   const t = Date.parse((f && f.membre && c.majMembre) || (f && f.importTroupes) || "") || 0;
-  return !t || (Date.now() - t) / 36e5 > (f && f.membre ? 168 : ageMax);
+  return !t || (Date.now() - t) / 36e5 > 168;   /* liseré orange : aucune troupe, ou dernier import de plus de 7 jours (l'alerte à ageMax h reste sur la carte du joueur) */
 }
 function vPass(c){
   if (!vChip) return true; const r = effRole(c);
