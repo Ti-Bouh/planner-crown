@@ -963,6 +963,11 @@ th.num,td.num{text-align:right;white-space:nowrap}
 .pvprob summary{cursor:pointer;font-weight:700}.pvprob summary span{font-weight:400;opacity:.8}
 .pvprob ul{margin:8px 0 2px;padding-left:18px;max-height:240px;overflow:auto;font-size:13px}.pvprob li{margin:2px 0}.pvprob li.sev1{opacity:.85}.pvprob .link{color:inherit;text-decoration:underline}
 .pvprob.doux{background:var(--keep-soft);border-color:var(--line);color:var(--muted)}.pvprob li.sev0{color:var(--muted);list-style:circle}
+/* 121226 20 : section Alliance */
+.src{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;margin-right:3px;letter-spacing:.03em}.src.s-aj{background:var(--hub-bg);color:var(--hub-fg)}.src.s-c33{background:var(--def-bg);color:var(--def-fg)}
+.avsrc{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.avsrc .chip{font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);min-height:0}.avsrc .chip.on{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.avc33{background:var(--def-bg);color:var(--ink);border:1px dashed var(--def-bd);border-radius:8px;padding:8px 10px;font-size:12.5px}
+#avvTable .avc33row td{background:rgba(58,100,168,.06)}
 </style>
 
 <div class="navbar">
@@ -974,6 +979,7 @@ th.num,td.num{text-align:right;white-space:nowrap}
       <button type="button" class="sec" data-sec="guerre" aria-selected="false">Guerre</button>
       <button type="button" class="sec" data-sec="rens" aria-selected="false">Renseignement<i class="fresh" id="fr-rens" hidden></i></button>
       <button type="button" class="sec" data-sec="cont" aria-selected="false">Continent</button>
+      <button type="button" class="sec" data-sec="alli" aria-selected="false">Alliance</button>
     </nav>
     <div class="hright">
       <label class="hsel"><span class="sr">Opération</span><select id="hOp" title="Opération suivie par toutes les pages"><option value="">Aucune opé</option></select></label>
@@ -990,10 +996,11 @@ th.num,td.num{text-align:right;white-space:nowrap}
   </div></div>
   <div class="subbar"><div class="subin views" role="tablist" aria-label="Pages">
     <div class="vgrp" data-sec="accueil"><button type="button" class="vbtn" role="tab" data-view="maintenant" aria-selected="false">Maintenant</button></div>
-    <div class="vgrp" data-sec="villes" hidden><button type="button" class="vbtn" role="tab" data-view="fiche" aria-selected="false">Registre</button><button type="button" class="vbtn" role="tab" data-view="alliance" aria-selected="false">Alliance</button><button type="button" class="vbtn" role="tab" data-view="rech" aria-selected="false">Recherches</button><a class="vbtn" href="calculs.html" style="text-decoration:none">Début de serveur</a></div>
+    <div class="vgrp" data-sec="villes" hidden><button type="button" class="vbtn" role="tab" data-view="fiche" aria-selected="false">Registre</button><button type="button" class="vbtn" role="tab" data-view="rech" aria-selected="false">Recherches</button><a class="vbtn" href="calculs.html" style="text-decoration:none">Début de serveur</a></div>
     <div class="vgrp" data-sec="guerre" hidden><button type="button" class="vbtn" role="tab" data-view="attaques" aria-selected="false">Attaques</button><button type="button" class="vbtn" role="tab" data-view="carteatk" aria-selected="false">Carte d'attaque</button><button type="button" class="vbtn" role="tab" data-view="defense" aria-selected="false">Défense</button><button type="button" class="vbtn" role="tab" data-view="binome" aria-selected="false">Binôme</button></div>
     <div class="vgrp" data-sec="rens" hidden><button type="button" class="vbtn" role="tab" data-view="ennemis" aria-selected="false">Alliances ennemies</button><button type="button" class="vbtn" role="tab" data-view="classements" aria-selected="false">Classements</button></div>
-    <div class="vgrp" data-sec="cont" hidden><button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et réservations</button><button type="button" class="vbtn" role="tab" data-view="barons" aria-selected="false">Barons</button><button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button><button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button></div>
+    <div class="vgrp" data-sec="cont" hidden><button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et réservations</button><button type="button" class="vbtn" role="tab" data-view="barons" aria-selected="false">Barons</button><button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button></div>
+    <div class="vgrp" data-sec="alli" hidden><button type="button" class="vbtn" role="tab" data-view="allvue" aria-selected="false">Vue d'ensemble</button><button type="button" class="vbtn" role="tab" data-view="allvilles" aria-selected="false">Toutes les villes</button><button type="button" class="vbtn" role="tab" data-view="alliance" aria-selected="false">Membres ajoutés</button><button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button></div>
   </div></div>
 </div>
 
@@ -1184,6 +1191,30 @@ th.num,td.num{text-align:right;white-space:nowrap}
 
   </div>
 
+  <div class="view" id="view-allvue" hidden>
+  <div class="algrid">
+   <div class="almain">
+    <section class="panel" aria-label="Joueurs de l'alliance">
+      <div class="toolbar"><h2 style="margin:0">Joueurs de l'alliance</h2>
+        <div class="alfilt"><input id="av-q" type="search" placeholder="Chercher un joueur" aria-label="Chercher un joueur">
+        <select id="av-cont" aria-label="Continent"></select><select id="av-unit" aria-label="Troupe"></select></div></div>
+      <div class="kpis" id="av-kpis" style="margin-top:0"></div>
+      <div class="avsrc" id="av-src" role="group" aria-label="Source"></div>
+      <div class="altabw"><table class="altab" id="avTable"></table></div>
+      <p class="note">Une ligne par pseudo : membres ajoutés à la main (Membres ajoutés) et joueurs relevés dans Troupes C33 sont regroupés. Les comptes du site n'apparaissent pas ici (ils sont dans Mes villes).</p>
+    </section>
+   </div>
+   <aside class="panel alside" id="avSide" hidden aria-label="Fiche du joueur"></aside>
+  </div>
+  </div>
+  <div class="view" id="view-allvilles" hidden>
+    <section class="panel" aria-label="Toutes les villes de l'alliance">
+      <div class="toolbar"><h2 style="margin:0">Toutes les villes de l'alliance <small class="note" id="avv-nb"></small></h2>
+        <div class="alfilt"><input id="avv-q" type="search" placeholder="Joueur ou ville" aria-label="Chercher"><select id="avv-cont" aria-label="Continent"></select><select id="avv-unit" aria-label="Troupe"></select><select id="avv-role" aria-label="Rôle"><option value="">Rôle : tous</option><option value="off">Off</option><option value="def">Déf</option><option value="mixte">Mixte</option><option value="hub">Hub</option></select></div></div>
+      <div class="scroll"><table class="altab" id="avvTable"></table></div>
+      <p class="note">Villes des membres ajoutés, avec leurs troupes. Les joueurs de Troupes C33 sans villes saisies apparaissent avec leurs châteaux relevés (sans coordonnées).</p>
+    </section>
+  </div>
   <div class="view" id="view-alliance" hidden>
   <div class="algrid">
    <div class="almain">
@@ -1378,7 +1409,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </dialog>
 
   <section class="panel almoved" aria-label="Membres de l'alliance">
-    <p class="note" style="margin:0">Les membres de l'alliance sans compte (ajout à la main, import du Sheet ou d'un CSV) sont maintenant dans <button type="button" class="link" data-goview="alliance">Mes villes → Alliance</button>.</p>
+    <p class="note" style="margin:0">Les membres de l'alliance sans compte (ajout à la main, import du Sheet ou d'un CSV) sont maintenant dans <button type="button" class="link" data-goview="alliance">Alliance → Membres ajoutés</button>.</p>
   </section>
 
   <section class="panel" aria-label="Envois par joueur">
@@ -2208,11 +2239,11 @@ $("impApply").addEventListener("click", async () => {
 /* ---------- fiches ---------- */
 let fiches = [], currentFiche = null, unsubVilles = null, curView = "fiche", countTxt = "";
 /* pages regroupées en 5 sections (barre du haut) ; Réglages est à part (roue dentée) */
-const VIEW_SEC = {maintenant:"accueil", fiche:"villes", alliance:"villes", rech:"villes", attaques:"guerre", carteatk:"guerre", defense:"guerre", binome:"guerre",
-  ennemis:"rens", classements:"rens", carte:"cont", barons:"cont", plans:"cont", c33:"cont"};
-const SEC_FIRST = {accueil:"maintenant", villes:"fiche", guerre:"attaques", rens:"ennemis", cont:"carte"};
+const VIEW_SEC = {maintenant:"accueil", fiche:"villes", alliance:"alli", allvue:"alli", allvilles:"alli", rech:"villes", attaques:"guerre", carteatk:"guerre", defense:"guerre", binome:"guerre",
+  ennemis:"rens", classements:"rens", carte:"cont", barons:"cont", plans:"cont", c33:"alli"};
+const SEC_FIRST = {accueil:"maintenant", villes:"fiche", guerre:"attaques", rens:"ennemis", cont:"carte", alli:"allvue"};
 let secLast = {}; try { secLast = JSON.parse(localStorage.getItem("secLast") || "{}") || {}; } catch {}
-const COMMON_VIEWS = ["maintenant","alliance","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"];
+const COMMON_VIEWS = ["maintenant","alliance","allvue","allvilles","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"];
 const countStatus = () => COMMON_VIEWS.includes(curView) ? "Enregistré automatiquement" : (countTxt || "Enregistré automatiquement");
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
@@ -2222,9 +2253,11 @@ function renderTabs(){
     || `<span class="note">Aucune fiche : crée la tienne dans Réglages.</span>`;
   const f = fiches.find(x => x.id === currentFiche);
   const common = COMMON_VIEWS.includes(curView);
-  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et réservations", barons:"Barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Alliance"})[curView] : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
+  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et réservations", barons:"Barons", plans:"Plans", c33:"Troupes C33", allvue:"Alliance", allvilles:"Toutes les villes", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Membres ajoutés"})[curView] : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
   $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce qui a bougé depuis ta dernière visite, l'alliance et tes raccourcis." : "Choisis qui tu es avec l'avatar en haut à droite.")
     : curView === "alliance" ? "Membres de l'alliance sans compte sur le site, avec leurs châteaux."
+    : curView === "allvue" ? "Tous nos joueurs au même endroit : membres ajoutés à la main et Troupes C33, regroupés par pseudo."
+    : curView === "allvilles" ? "Chaque ville connue des membres de l'alliance, avec ses troupes."
     : curView === "ennemis" ? "Ce qu'on sait des autres alliances : leur force, chaque joueur, et ceux qu'on suit."
     : curView === "classements" ? "Classements du jeu relevés par l'extension, et leur évolution."
     : curView === "binome" ? "Vue commune : équilibre off / def et troupes de tous les joueurs."
@@ -3780,7 +3813,7 @@ function renderRecap(){
 }
 $("rcTiles").addEventListener("click", e => { const b = e.target.closest("[data-rc]"); if (!b) return; rcSel = rcSel === b.dataset.rc ? "" : b.dataset.rc; renderRecap(); });
 function startTc(){
-  db.collection("troupesC33").onSnapshot(s => { tcList = s.docs.map(d => ({id:d.id, ...d.data()})); if (curView === "c33") renderTc(); if (curView === "recap") renderRecap(); }, () => {});
+  db.collection("troupesC33").onSnapshot(s => { tcList = s.docs.map(d => ({id:d.id, ...d.data()})); if (curView === "c33") renderTc(); if (curView === "recap") renderRecap(); renderAllVue(); renderAllVilles(); }, () => {});
 }
 
 /* ---------- accès au planner (reglages/acces.emails, lu par les règles Firestore) ---------- */
@@ -3822,7 +3855,7 @@ const LAZY_SUBS = {barons:[startBarons, startResa], ennemis:[startSuivi], mainte
 const lazyOn = new Set();
 function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (!lazyOn.has(f)){ lazyOn.add(f); f(); } }); }
 function showView(v){
-  if (!["maintenant","fiche","alliance","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
+  if (!["maintenant","fiche","alliance","allvue","allvilles","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
   const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
   curView = v; lazyStart(v); renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
@@ -3832,7 +3865,7 @@ function showView(v){
   document.querySelectorAll(".subin .vgrp").forEach(g => { g.hidden = g.dataset.sec !== sec; });
   document.querySelector(".subbar").hidden = !sec;
   if (sec){ secLast[sec] = v; try { localStorage.setItem("secLast", JSON.stringify(secLast)); } catch {} }
-  ["maintenant","fiche","alliance","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
+  ["maintenant","fiche","alliance","allvue","allvilles","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
   if (v === "attaques") renderAttaques();
@@ -3842,6 +3875,8 @@ function showView(v){
   if (v === "carteatk") renderAtkMap();
   if (v === "plans") renderPlans();
   if (v === "c33") renderTc();
+  if (v === "allvue"){ renderAllVue(); lazyStart("c33"); }
+  if (v === "allvilles"){ renderAllVilles(); lazyStart("c33"); }
   if (v === "classements") renderClassements();
   if (v === "ennemis") renderEnnemis();
   if (v === "alliance"){ renderAlliance(); clLoad(); }
@@ -5184,7 +5219,7 @@ function memShow(g){ memPending = g; $("memPrev").innerHTML = memPrevHtml(g); $(
 function renderMembres(){
   if (!$("memNoms")) return;
   $("memNoms").innerHTML = fiches.map(f => `<option value="${esc(f.nom)}">`).join("");
-  renderAlliance(); renderRegComptes();
+  renderAlliance(); renderRegComptes(); renderAllVue(); renderAllVilles();
 }
 $("mem-add").addEventListener("click", async () => {
   const nom = $("mem-nom").value.trim(); if (!nom){ $("mem-addInfo").textContent = "Indique le pseudo."; return; }
@@ -5601,6 +5636,98 @@ $("enList").addEventListener("toggle", e => { const d = e.target.closest && e.ta
   dn.addEventListener("change", () => { const v = dn.value; document.documentElement.classList.toggle("compact", v === "compact");
     try { if (v) localStorage.setItem("densite", v); else localStorage.removeItem("densite"); } catch {} });
 })();
+/* ---------- 121226 20 : section Alliance — vue d'ensemble et toutes les villes (membres ajoutés + Troupes C33, une ligne par pseudo) ---------- */
+var avSel = "", avSrc = "", avOk;   /* avOk : posé une fois tout ce bloc et celui des membres lus (showView peut être appelé avant) */
+function avPlayers(){
+  const by = {}, get = n => (by[tcKey(n)] ||= {nom:String(n).trim(), f:null, tc:null});
+  fiches.filter(f => f.membre).forEach(f => { get(f.nom).f = f; });
+  (tcList || []).forEach(p => { if (p.nom) get(p.nom).tc = p; });
+  return Object.values(by).map(P => {
+    const vs = P.f ? (allCities[P.f.id] || []) : [], st = statsOf(vs);
+    const conts = [...new Set(vs.filter(hasXY).map(c => contOf(+c.x, +c.y)))]; if (P.tc && !conts.includes(33)) conts.push(33); conts.sort((a, b) => a - b);
+    const units = {}; vs.forEach(c => { if (c.units) for (const t in c.units) units[t] = (units[t] || 0) + (+((c.units[t] || {}).total) || 0); });
+    const tcU = {}; if (P.tc) TC_UNITS.forEach(u => { const n = tcN(P.tc, u); if (n > 0) tcU[u] = n; });
+    const U = Object.values(units).some(n => n > 0) ? units : tcU;
+    const fromCities = vs.length && (st.tsOff || st.tsDef);
+    const tsOff = fromCities ? st.tsOff : P.tc ? tcTs(P.tc, "off") : 0, tsDef = fromCities ? st.tsDef : P.tc ? tcTs(P.tc, "def") : 0;
+    const maj = Math.max(P.f ? alInfo(P.f).maj : 0, P.tc ? Date.parse(P.tc.maj || "") || 0 : 0);
+    const ch = P.tc ? Object.entries(P.tc.chateaux || {}).filter(([, n]) => +n > 0) : [], nCh = ch.reduce((t, [, n]) => t + (+n), 0);
+    return {...P, key:tcKey(P.nom), vs, conts, U, tsOff, tsDef, maj, ch, nCh, vieux:!maj || Date.now() - maj > 7 * 864e5};
+  }).sort((a, b) => a.key.localeCompare(b.key));
+}
+const avSrcHtml = P => (P.f ? `<span class="src s-aj">AJOUTÉ</span>` : "") + (P.tc ? `<span class="src s-c33">C33</span>` : "");
+const avTop = (U, n = 2) => Object.entries(U).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, n).map(([t, v]) => tChip(t, `${esc(t)} ${nC(v)}`)).join(" ") || `<span class="note">—</span>`;
+function avFill(sel, opts, lbl){ const el = $(sel), keep = el.value; el.innerHTML = `<option value="">${lbl}</option>` + opts.map(([v, t]) => `<option value="${esc(v)}"${String(v) === keep ? " selected" : ""}>${esc(t)}</option>`).join(""); if (![...el.options].some(o => o.value === keep)) el.value = ""; return el.value; }
+function renderAllVue(){
+  if (!avOk || !$("avTable") || curView !== "allvue") return;
+  const all = avPlayers();
+  const c = avFill("av-cont", [...new Set(all.flatMap(P => P.conts))].sort((a, b) => a - b).map(x => [x, "C" + x]), "Continent : tous");
+  const u = avFill("av-unit", TC_UNITS.filter(t => all.some(P => P.U[t] > 0)).map(t => [t, TC_FR[t] || t]), "Troupe : toutes");
+  const q = tcKey($("av-q").value);
+  const nA = all.filter(P => P.f).length, nT = all.filter(P => P.tc).length;
+  $("av-src").innerHTML = [["", "Tous", all.length], ["aj", `<span class="src s-aj">AJOUTÉ</span>`, nA], ["c33", `<span class="src s-c33">C33</span>`, nT]].map(([k, l, n]) => `<button type="button" class="chip${avSrc === k ? " on" : ""}" data-avsrc="${k}">${l} ${n}</button>`).join("");
+  const list = all.filter(P => (!q || P.key.includes(q)) && (!c || P.conts.includes(+c)) && (!u || P.U[u] > 0) && (!avSrc || (avSrc === "aj" ? P.f : P.tc)));
+  if (u) list.sort((a, b) => (b.U[u] || 0) - (a.U[u] || 0));
+  $("av-kpis").innerHTML = `<div><span class="lbl">Joueurs</span><b>${all.length}</b></div><div><span class="lbl">Villes connues</span><b>${fmt(all.reduce((t, P) => t + P.vs.length, 0))}</b></div>`
+    + `<div><span class="lbl">TS off</span><b class="off">${nC(all.reduce((t, P) => t + P.tsOff, 0))}</b></div><div><span class="lbl">TS déf</span><b class="def">${nC(all.reduce((t, P) => t + P.tsDef, 0))}</b></div>`
+    + `<div><span class="lbl">À mettre à jour</span><b>${all.filter(P => P.vieux).length}</b></div>` + (u ? `<div><span class="lbl">${esc(TC_FR[u] || u)}</span><b>${nC(all.reduce((t, P) => t + (P.U[u] || 0), 0))}</b></div>` : "");
+  $("avTable").innerHTML = !all.length ? `<tbody><tr><td class="empty">Aucun joueur pour l'instant : ajoute des membres dans « Membres ajoutés » ou des troupes dans « Troupes C33 ».</td></tr></tbody>`
+    : `<thead><tr><th>Joueur</th><th>Source</th><th class="num">Villes</th><th>Continents</th><th class="num">TS off</th><th class="num">TS déf</th><th>Troupes principales</th><th>Mis à jour</th></tr></thead><tbody>`
+      + (list.length ? list.map(P => `<tr data-avsel="${esc(P.key)}" class="${P.key === avSel ? "sel" : ""}" tabindex="0"><th scope="row"><button type="button" class="link">${esc(P.nom)}</button></th><td>${avSrcHtml(P)}</td>`
+        + `<td class="num">${P.vs.length ? P.vs.length : P.nCh ? `<span class="note">${P.nCh} château${P.nCh > 1 ? "x" : ""}</span>` : "—"}</td><td class="mono">${P.conts.map(x => "C" + x).join(" · ") || "—"}</td>`
+        + `<td class="num off">${P.tsOff ? nC(P.tsOff) : "—"}</td><td class="num def">${P.tsDef ? nC(P.tsDef) : "—"}</td><td>${avTop(P.U)}</td><td class="${P.vieux ? "alwarn" : ""}">${P.maj ? alQuand(P.maj) : "jamais"}</td></tr>`).join("")
+        : `<tr><td colspan="8" class="empty">Aucun joueur ne correspond aux filtres.</td></tr>`) + `</tbody>`;
+  renderAvSide(all);
+}
+function renderAvSide(all){
+  const box = $("avSide"), P = (all || avPlayers()).find(x => x.key === avSel);
+  if (!P){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  const vs = P.vs.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "fr", {numeric:true}));
+  const tr = c => (c.units ? Object.entries(c.units).filter(([, x]) => +x.total > 0).sort((a, b) => b[1].total - a[1].total).slice(0, 2).map(([t, x]) => tChip(t, `${esc(t)} ${nC(+x.total)}`)).join(" ") : (c.troops || []).map(t => tChip(t)).join(" ")) || "—";
+  box.innerHTML = `<div class="alsh"><b>${esc(P.nom)}</b><small>${[P.f ? "membre ajouté à la main" : "", P.tc ? "relevé dans Troupes C33" : ""].filter(Boolean).join(" · ")}</small><button type="button" class="alx" data-avact="close" aria-label="Fermer">×</button></div>
+    <div class="alkpi"><div><b>${P.vs.length || P.nCh || 0}</b><span>${P.vs.length ? "villes" : "châteaux"}</span></div><div><b class="off">${P.tsOff ? nC(P.tsOff) : "—"}</b><span>TS off</span></div><div><b class="def">${P.tsDef ? nC(P.tsDef) : "—"}</b><span>TS déf</span></div></div>
+    ${P.vieux ? `<p class="alwarn">⚠ ${P.maj ? "mis à jour " + alQuand(P.maj) : "jamais mis à jour"}</p>` : ""}
+    ${vs.length ? `<div class="alcw"><table class="altab"><thead><tr><th>Ville</th><th>Coord.</th><th>Troupes</th><th class="num">TS</th></tr></thead><tbody>${vs.map(c => `<tr><td>${esc(c.name || "")}</td><td class="mono">${hasXY(c) ? "C" + contOf(+c.x, +c.y) + " · " + c.x + ":" + c.y : "à préciser"}</td><td>${tr(c)}</td><td class="num">${nC(cityTs(c))}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    ${P.tc ? `<div class="avc33"><b>Relevé Troupes C33</b> (${tcDate(P.tc.maj)})${P.ch.length ? " : " + P.ch.map(([t, n]) => `${n} château${n > 1 ? "x" : ""} ${esc(t)}`).join(", ") : ""}<div style="margin-top:4px">${avTop(Object.fromEntries(TC_UNITS.map(u => [u, tcN(P.tc, u)])), 6)}</div>${P.tc.note ? `<div class="note" style="margin:4px 0 0">${esc(P.tc.note)}</div>` : ""}</div>` : ""}
+    <div class="alacts">${P.f ? `<button type="button" class="primary" data-avact="membre">Ouvrir dans Membres ajoutés</button>` : ""}${P.tc ? `<button type="button" data-avact="c33">Ouvrir dans Troupes C33</button>` : ""}${P.vs.length ? `<button type="button" data-avact="villes">Voir ses villes</button>` : ""}</div>`;
+}
+function renderAllVilles(){
+  if (!avOk || !$("avvTable") || curView !== "allvilles") return;
+  const all = avPlayers(), rows = [];
+  all.forEach(P => { P.vs.forEach(c => rows.push({P, c})); if (!P.vs.length && P.tc) rows.push({P, c:null}); });
+  const cont = avFill("avv-cont", [...new Set(rows.map(r => r.c && hasXY(r.c) ? contOf(+r.c.x, +r.c.y) : r.c ? null : 33).filter(x => x != null))].sort((a, b) => a - b).map(x => [x, "C" + x]), "Continent : tous");
+  const unit = avFill("avv-unit", TC_UNITS.filter(t => rows.some(r => r.c ? unitCount(r.c, t) > 0 : tcN(r.P.tc, t) > 0)).map(t => [t, TC_FR[t] || t]), "Troupe : toutes");
+  const q = tcKey($("avv-q").value), role = $("avv-role").value;
+  const L = rows.filter(({P, c}) => (!q || P.key.includes(q) || (c && tcKey(c.name).includes(q)))
+    && (!cont || (c ? hasXY(c) && contOf(+c.x, +c.y) === +cont : +cont === 33))
+    && (!unit || (c ? unitCount(c, unit) > 0 : tcN(P.tc, unit) > 0)) && (!role || (c && effRole(c) === role)));
+  if (unit) L.sort((a, b) => (b.c ? unitCount(b.c, unit) : tcN(b.P.tc, unit)) - (a.c ? unitCount(a.c, unit) : tcN(a.P.tc, unit)));
+  $("avv-nb").textContent = `(${L.filter(r => r.c).length} ville${L.filter(r => r.c).length > 1 ? "s" : ""}${L.some(r => !r.c) ? ` + ${L.filter(r => !r.c).length} relevé${L.filter(r => !r.c).length > 1 ? "s" : ""} C33` : ""})`;
+  const tr = c => (c.units ? Object.entries(c.units).filter(([, x]) => +x.total > 0).sort((a, b) => b[1].total - a[1].total).map(([t, x]) => tChip(t, `${esc(t)} ${nC(+x.total)}`)).join(" ") : (c.troops || []).map(t => tChip(t)).join(" ")) || `<span class="note">aucune troupe</span>`;
+  $("avvTable").innerHTML = !rows.length ? `<tbody><tr><td class="empty">Aucune ville connue pour l'instant : ajoute des membres et leurs châteaux dans « Membres ajoutés ».</td></tr></tbody>`
+    : `<thead><tr><th>Joueur</th><th>Ville</th><th>Coord.</th><th>Rôle</th><th>Troupes</th><th class="num">TS</th><th>Mis à jour</th></tr></thead><tbody>`
+      + (L.length ? L.slice(0, 1500).map(({P, c}) => c
+        ? `<tr><td><button type="button" class="link" data-avgo="${esc(P.key)}">${esc(P.nom)}</button></td><td>${esc(c.name || "")}</td><td class="mono">${hasXY(c) ? `<span class="cont">C${contOf(+c.x, +c.y)}</span> ${c.x}:${c.y}` : "à préciser"}</td><td><span class="pill p-${effRole(c)}">${ROLE_LABEL[effRole(c)]}</span></td><td>${tr(c)}</td><td class="num">${nC(cityTs(c))}</td><td>${alQuand(Date.parse(c.majMembre || "") || 0)}</td></tr>`
+        : `<tr class="avc33row"><td><button type="button" class="link" data-avgo="${esc(P.key)}">${esc(P.nom)}</button> <span class="src s-c33">C33</span></td><td colspan="2"><span class="note">${P.nCh ? P.ch.map(([t, n]) => `${n} château${n > 1 ? "x" : ""} ${esc(t)}`).join(", ") : "châteaux non détaillés"} · coordonnées non relevées</span></td><td></td><td>${avTop(P.U, 4)}</td><td class="num">${nC(P.tsOff + P.tsDef)}</td><td>${tcDate(P.tc.maj)}</td></tr>`).join("")
+        + (L.length > 1500 ? `<tr><td colspan="7" class="note">… ${L.length - 1500} autres : affine avec les filtres.</td></tr>` : "")
+        : `<tr><td colspan="7" class="empty">Aucune ville ne correspond aux filtres.</td></tr>`) + `</tbody>`;
+}
+["av-q","av-cont","av-unit"].forEach(id => $(id).addEventListener("input", renderAllVue));
+["avv-q","avv-cont","avv-unit","avv-role"].forEach(id => $(id).addEventListener("input", renderAllVilles));
+document.addEventListener("click", e => {
+  if (!e.target.closest) return;
+  const s = e.target.closest("[data-avsrc]"); if (s){ avSrc = s.dataset.avsrc; renderAllVue(); return; }
+  const r = e.target.closest("[data-avsel]"); if (r){ avSel = avSel === r.dataset.avsel ? "" : r.dataset.avsel; renderAllVue(); return; }
+  const g = e.target.closest("[data-avgo]"); if (g){ avSel = g.dataset.avgo; showView("allvue"); return; }
+  const a = e.target.closest("[data-avact]"); if (!a) return; const P = avPlayers().find(x => x.key === avSel);
+  if (a.dataset.avact === "close"){ avSel = ""; renderAllVue(); return; }
+  if (!P) return;
+  if (a.dataset.avact === "membre" && P.f){ alSel = P.f.id; showView("alliance"); }
+  else if (a.dataset.avact === "c33"){ showView("c33"); $("tc-f-q").value = P.nom; renderTc(); }
+  else if (a.dataset.avact === "villes"){ $("avv-q").value = P.nom; showView("allvilles"); }
+});
+$("avTable").addEventListener("keydown", e => { if (e.key !== "Enter") return; const r = e.target.closest("[data-avsel]"); if (r){ avSel = r.dataset.avsel; renderAllVue(); } });
 /* ---------- Mes villes → Alliance : membres ajoutés à la main (fiches marquées « membre », sans compte) ---------- */
 let alSel = "";
 const alNorm = n => String(n || "").trim().toLowerCase();
@@ -5617,6 +5744,7 @@ function alInfo(f){
 }
 const alTs = n => n ? clCompact(n) : "—";
 const alQuand = t => t ? depuis(new Date(t).toISOString()) : "—";
+avOk = true;
 function renderAlliance(){
   if (!$("alTable") || curView !== "alliance") return;
   const mem = fiches.filter(f => f.membre).map(f => ({f, i:alInfo(f)})).sort((a, b) => alNorm(a.f.nom).localeCompare(alNorm(b.f.nom)));
@@ -6378,7 +6506,7 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
     window[name] = function(){ const v = viewId && $(viewId); if (v && v.hidden && !(name === "renderBarons" && !$("view-carte").hidden)) return; if (!pend) pend = requestAnimationFrame(run); };
     window[name].now = run; };
   [["renderAttaques","view-attaques"],["renderDefense","view-defense"],["renderBarons","view-barons"],["renderPlans","view-plans"],
-   ["renderTc","view-c33"],["renderBinome","view-binome"],["renderAtkMap","view-carteatk"],["renderClassements","view-classements"],["renderEnnemis","view-ennemis"],["renderAlliance","view-alliance"]].forEach(([n, v]) => lazy(n, v));
+   ["renderTc","view-c33"],["renderBinome","view-binome"],["renderAtkMap","view-carteatk"],["renderClassements","view-classements"],["renderEnnemis","view-ennemis"],["renderAlliance","view-alliance"],["renderAllVue","view-allvue"],["renderAllVilles","view-allvilles"]].forEach(([n, v]) => lazy(n, v));
 })();
 </script>
 
