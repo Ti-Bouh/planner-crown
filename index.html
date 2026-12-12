@@ -872,6 +872,41 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .acc-quick .q-men{color:#b3402e}
 .acc-more{margin-top:14px}
 @media (max-width:1000px){.acc-grid{grid-template-columns:1fr}.acc-top{flex-direction:column}.acc-clock{align-items:flex-start}}
+/* Renseignement : cartes par alliance, fiche joueur, suivi */
+#enMode{margin-left:0}#enContSel{margin-left:auto}
+.entop .link{font-size:14px}.encard2 .link b{font-size:14.5px}
+.encards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.encard{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--top);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.encard h3{margin:0;font-size:20px}
+.enstats{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.enstats span{display:block;color:var(--muted);font-size:13px}.enstats b{font-size:15px}
+.endef{margin:0;color:var(--muted);font-size:13.5px}.endef b{color:var(--ink)}
+.enevo{margin:0;font-weight:600;font-size:13.5px;color:var(--muted)}
+.entop{list-style:none;margin:0;padding:0}.entop li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}.entop li span{color:var(--muted)}
+.entop .link{font-weight:600;color:var(--ink);text-decoration:none}
+.encard>.link{align-self:flex-start;color:var(--link);text-decoration:underline;font-size:14px}
+.enq{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin-bottom:14px}
+.enq input{flex:1;border:none;background:none;font-size:16px;min-height:0;box-shadow:none;outline:none}
+.enjh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}.enjh h2{margin:0;font-size:26px;border:none;padding:0}.enjh>span{color:var(--muted)}.enjh .link{margin-left:auto}
+.enkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.enkpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:6px}
+.enkpi b{font-size:28px;font-weight:500}.enkpi .lbl{letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:var(--muted)}
+.ensp{width:100%;height:46px}.ensp.vide{height:auto;min-height:46px;color:var(--muted);font-size:12.5px;display:flex;align-items:center}
+.enev{font-size:13px;font-weight:600}
+.envilles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
+.enville{border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:13.5px;background:var(--bg)}
+.ensh{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.ensh .note{flex:1;margin:0}
+.ensadd{display:flex;gap:6px}.ensadd input{min-width:200px}
+.enkan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.encol{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--top);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.encol.over{box-shadow:0 0 0 2px #68acf8}
+.encol h3{margin:0 0 4px;font-size:18px}.encol h3 small{font-size:12px;color:var(--muted);font-weight:400}
+.encard2{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:13.5px;cursor:grab}
+.encard2 .link{text-decoration:none;color:var(--ink);align-self:flex-start}
+.encard2 .lbl,.enville .lbl{font-size:12.5px;text-transform:none;letter-spacing:0}
+.ennote{color:#7a1a16;font-size:12.5px}[data-theme="dark"] .ennote{color:#f4c4ba}
+.enact{display:flex;gap:8px;align-items:center;margin-top:4px}.enact select{font-size:12px;min-height:0;padding:2px 6px}
+.ennoteform{display:flex;gap:6px;margin-top:4px}.ennoteform input{flex:1;font-size:13px;min-height:0;padding:3px 6px}
+@media (max-width:1000px){.enkan,.enkpis{grid-template-columns:1fr}}
 </style>
 
 <div class="navbar">
@@ -1605,7 +1640,14 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </div>
 
   <div class="view" id="view-ennemis" hidden>
-  <section class="panel" aria-label="Villes ennemies découvertes">
+  <div class="vtool">
+    <div class="vmode" id="enMode" role="tablist" aria-label="Affichage"><button type="button" role="tab" data-enm="cartes">Par alliance</button><button type="button" role="tab" data-enm="joueur">Fiche d'un joueur</button><button type="button" role="tab" data-enm="suivi">Suivi</button><button type="button" role="tab" data-enm="liste">Liste des villes</button></div>
+    <div class="vmode" id="enContSel" role="tablist" aria-label="Continent"></div>
+  </div>
+  <div id="enCartes" class="enpane"></div>
+  <div id="enJoueur" class="enpane" hidden></div>
+  <div id="enSuivi" class="enpane" hidden></div>
+  <section class="panel enpane" id="enListe" aria-label="Villes ennemies découvertes">
     <div class="toolbar">
       <h2 style="margin:0">Alliances ennemies</h2>
       <div class="seg" id="enGroup" role="tablist" aria-label="Regrouper par"><button type="button" data-g="alliance" aria-selected="true">Par alliance</button><button type="button" data-g="player" aria-selected="false">Par joueur</button><button type="button" data-g="city" aria-selected="false">Toutes les villes</button></div>
@@ -2122,6 +2164,8 @@ function renderTabs(){
   document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et barons", plans:"Plans", c33:"Troupes C33", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Alliance"})[curView] : rv ? "Hubs et ressources" : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
   $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce qui a bougé depuis ta dernière visite, l'alliance et tes raccourcis." : "Choisis qui tu es avec l'avatar en haut à droite.")
     : curView === "alliance" ? "Membres de l'alliance sans compte sur le site, avec leurs châteaux."
+    : curView === "ennemis" ? "Ce qu'on sait des autres alliances : leur force, chaque joueur, et ceux qu'on suit."
+    : curView === "classements" ? "Classements du jeu relevés par l'extension, et leur évolution."
     : curView === "binome" ? "Vue commune : équilibre off / def et troupes de tous les joueurs."
     : curView === "attaques" ? "Vue commune : opérations, plan de frappe et envois de chaque joueur."
     : curView === "carteatk" ? "Vue commune : nos villes et les cibles sur la carte, villes de départ proposées et ajout de cibles au clic."
@@ -3971,7 +4015,7 @@ function startAcc(){
 
 /* ---------- vues ---------- */
 /* données propres à une page : abonnement à la première ouverture de cette page, puis gardé */
-const LAZY_SUBS = {maintenant:[startBarons, startResa, startAccueil], outils:[startAcc, startAccueil], carte:[startBarons, startResa], plans:[startPlans], c33:[startTc]};
+const LAZY_SUBS = {ennemis:[startSuivi], maintenant:[startBarons, startResa, startAccueil], outils:[startAcc, startAccueil], carte:[startBarons, startResa], plans:[startPlans], c33:[startTc]};
 const lazyOn = new Set();
 function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (!lazyOn.has(f)){ lazyOn.add(f); f(); } }); }
 function showView(v){
@@ -3998,6 +4042,7 @@ function showView(v){
   if (v === "ennemis") renderEnnemis();
   if (v === "alliance"){ renderAlliance(); clLoad(); }
   if (v === "maintenant"){ renderAccueil(); clLoad(); }
+  if (v === "ennemis"){ renderEnPanes(); clLoad(); }
   pinState();
   if (v === "maintenant") renderNow();
   if (v === "ravit") renderRavit();
@@ -5410,7 +5455,7 @@ async function clLoad(force){
   cl.loading = true; renderClassements();
   try { const q = await db.collection("classements").get(); cl.raw = q.docs.map(d => clRec(d.id, d.data())).filter(Boolean); cl.loaded = true; }
   catch(err){ setStatus("Classements non lus : " + (err.message || err.code)); }
-  cl.loading = false; clBuild(); renderClassements(); renderAlSugg(); if (curView === "maintenant") renderAccueil();
+  cl.loading = false; clBuild(); renderClassements(); renderAlSugg(); if (curView === "maintenant") renderAccueil(); if (curView === "ennemis") renderEnPanes();
 }
 /* enregistrements du monde et du continent choisis, plus les sommes par alliance calculées à partir des joueurs */
 function clBuild(){
@@ -5695,6 +5740,7 @@ function enSum(list, k){ const o = {}; list.forEach(c => Object.entries(c[k] || 
 const enSumTxt = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([u, n]) => `${esc(u)} ×${fmt(n)}`).join(", ");
 function renderEnnemis(){
   if (curView !== "ennemis") return;
+  if (typeof enMode !== "undefined" && enMode !== "liste"){ renderEnPanes(); }
   const nous = cityMap();
   const all = Object.values(intel).filter(c => c && Number.isFinite(c.x) && Number.isFinite(c.y) && !nous[ck(c.x, c.y)] && (c.player || c.city || (c.def || []).length || (c.atk || []).length || c.note));
   const alliances = [...new Set(all.map(c => c.alliance || ""))].sort((a, b) => (a === "" ? 1 : 0) - (b === "" ? 1 : 0) || a.localeCompare(b));
@@ -6163,6 +6209,134 @@ $("pinBtn").addEventListener("click", () => { let pins = []; try { pins = JSON.p
   try { localStorage.setItem("raccourcis", JSON.stringify(pins)); } catch {} pinState(); renderAccPins(); });
 
 $("set-srv").addEventListener("change", async e => { if (!db) return; try { await db.doc("reglages/serveur").set({decalage:+e.target.value}); setStatus("Heure du serveur réglée."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } });
+/* ---------- Renseignement → Alliances ennemies : cartes par alliance (option 3), fiche d'un joueur (option 2), suivi en colonnes (option 4) ----------
+   Chiffres : classements relevés (score, militaire, joueurs, villes, unités tuées ; le jeu cache défense / offense / militaire des joueurs hors alliance)
+   et villes connues par les rapports (intel). Suivi commun : reglages/suivi {j:{nom:{col, note, t, par}}}. */
+var enMode = "cartes", enJ = "", enC = "", suivi = {};
+try { const u = JSON.parse(localStorage.getItem("enUi2") || "{}"); if (u.m) enMode = u.m; if (typeof u.j === "string") enJ = u.j; if (typeof u.c === "string") enC = u.c; } catch {}
+const enSave2 = () => { try { localStorage.setItem("enUi2", JSON.stringify({m:enMode, j:enJ, c:enC})); } catch {} };
+const EN_COLS = [["surveiller", "À surveiller", "#a8741a"], ["cible", "Cible possible", "#7a1a16"], ["ope", "Dans une opé", "#7a4fb0"], ["cote", "Mis de côté", "#8a7d64"]];
+const EN_TOP = ["#7a4fb0", "#b3402e", "#2d6a3e", "#a8741a", "#1f4f8c", "#8a7d64"];
+function startSuivi(){ db.doc("reglages/suivi").onSnapshot(d => { suivi = ((d.exists && d.data().j) || {}); if (curView === "ennemis") renderEnPanes(); }, () => {}); }
+function enWorld(){ const w = [...new Set((cl.raw || []).map(r => r.w))].sort(); return w[w.length - 1] || ""; }
+function enNotre(){ return ((cl.meta || {}).notre || {})[enWorld()] || ""; }
+function enRec(sc, n, c){ return (cl.raw || []).find(r => r.w === enWorld() && r.sc === sc && r.n === n && r.c === c); }
+const enLast = (r, k) => { const p = accSerie(r && r.s && r.s[k]); return p.length ? p[p.length - 1][1] : null; };
+function enEvo(r, k, h){ const p = accSerie(r && r.s && r.s[k]); if (p.length < 2) return null; const last = p[p.length - 1], base = [...p].reverse().find(x => x[0] <= last[0] - h * 3600) || p[0];
+  return base[1] ? {pct:(last[1] - base[1]) / base[1] * 100, d:last[1] - base[1], h:Math.round((last[0] - base[0]) / 3600)} : null; }
+const enPctTxt = (e, lbl) => !e ? "" : Math.abs(e.pct) < 0.5 ? `${lbl} stable` : `${lbl} ${e.pct > 0 ? "+" : "−"}${Math.abs(e.pct).toLocaleString("fr-FR", {maximumFractionDigits:1})} % sur ${e.h >= 30 ? Math.round(e.h / 24) + " j" : e.h + " h"}`;
+const enM = n => n == null ? "—" : n >= 1e6 ? (n / 1e6).toLocaleString("fr-FR", {maximumFractionDigits:1}) + " M" : n >= 1e3 ? Math.round(n / 1e3) + " k" : String(n);
+function enSpark(r, k, col){ const p = accSerie(r && r.s && r.s[k]); if (p.length < 2) return `<div class="ensp vide">un seul relevé</div>`;
+  const t0 = p[0][0], t1 = p[p.length - 1][0] || t0 + 1, lo = Math.min(...p.map(x => x[1])), hi = Math.max(...p.map(x => x[1])) || 1, W = 300, H = 46;
+  const pts = p.map(([t, v]) => `${((t - t0) / ((t1 - t0) || 1) * W).toFixed(1)},${(H - 4 - (hi === lo ? 0.5 : (v - lo) / (hi - lo)) * (H - 8)).toFixed(1)}`).join(" ");
+  return `<svg class="ensp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`; }
+function enConts(){ const s = new Set((cl.raw || []).filter(r => r.w === enWorld() && r.c !== "all").map(r => r.c)); Object.values(intel).forEach(c => { if (Number.isFinite(c.x)) s.add(String(contOf(c.x, c.y))); }); return [...s].sort((a, b) => a - b); }
+function enIntel(){ const nous = cityMap(); return Object.values(intel).filter(c => c && Number.isFinite(c.x) && Number.isFinite(c.y) && !nous[ck(c.x, c.y)]); }
+function renderEnPanes(){
+  if (curView !== "ennemis" || enMode === undefined) return;
+  document.querySelectorAll("[data-enm]").forEach(b => b.setAttribute("aria-selected", b.dataset.enm === enMode));
+  ["cartes", "joueur", "suivi"].forEach(m => { $("en" + m[0].toUpperCase() + m.slice(1)).hidden = enMode !== m; });
+  $("enListe").hidden = enMode !== "liste";
+  const cs = enConts(); if (enC && enC !== "all" && !cs.includes(enC)) enC = "";
+  const cur = enC || (gCont != null && cs.includes(String(gCont)) ? String(gCont) : cs.includes("34") ? "34" : cs[0] || "all");
+  $("enContSel").hidden = enMode === "liste" || enMode === "suivi";
+  $("enContSel").innerHTML = cs.map(c => `<button type="button" role="tab" data-enc="${c}" aria-selected="${c === cur}">C${esc(c)}</button>`).join("") + `<button type="button" role="tab" data-enc="all" aria-selected="${cur === "all"}">Tous les continents</button>`;
+  if (!cl.loaded){ const m = `<p class="note">${cl.loading ? "Lecture des classements…" : "Classements pas encore lus."}</p>`; if (enMode === "cartes") $("enCartes").innerHTML = m; }
+  if (enMode === "cartes") renderEnCartes(cur); else if (enMode === "joueur") renderEnJoueur(cur); else if (enMode === "suivi") renderEnSuivi();
+}
+function renderEnCartes(c){
+  if (!cl.loaded) return;
+  const w = enWorld(), notre = enNotre(), I = enIntel().filter(x => c === "all" || String(contOf(x.x, x.y)) === c);
+  const names = new Set((cl.raw || []).filter(r => r.w === w && r.sc === "a" && r.c === c).map(r => r.n)); I.forEach(x => { if (x.alliance) names.add(x.alliance); });
+  names.delete(notre);
+  const L = [...names].map(n => { const r = enRec("a", n, c), mine = I.filter(x => x.alliance === n);
+      const byP = {}; mine.forEach(x => { if (x.player) byP[x.player] = (byP[x.player] || 0) + 1; });
+      return {n, r, mine, score:enLast(r, "ascore"), byP}; })
+    .sort((p, q) => (q.score || 0) - (p.score || 0) || q.mine.length - p.mine.length);
+  if (!L.length){ $("enCartes").innerHTML = `<div class="vempty"><b>Aucune alliance ennemie connue sur ${c === "all" ? "les continents relevés" : "C" + esc(c)}.</b><span>Relève les classements avec l'extension Base unités, ou ouvre des rapports de combat avec la Bibliothèque.</span></div>`; return; }
+  $("enCartes").innerHTML = `<div class="encards">` + L.map((a, i) => {
+    const r = a.r, dsum = enSum(a.mine, "defN"), dTot = Object.values(dsum).reduce((x, y) => x + y, 0);
+    const ev = [enEvo(r, "ascore", 168), enEvo(r, "mil", 168)], best = ev[1] && ev[0] && Math.abs(ev[1].pct) > Math.abs(ev[0].pct) ? ["Militaire", ev[1]] : ["Score", ev[0]];
+    const top = Object.entries(a.byP).sort((x, y) => y[1] - x[1]).slice(0, 3);
+    return `<div class="encard" style="--top:${EN_TOP[i % EN_TOP.length]}"><h3>${esc(a.n)}</h3>
+      <div class="enstats"><div><span>Score</span><b>${enM(a.score)}</b></div><div><span>Militaire</span><b>${enM(enLast(r, "mil"))}</b></div><div><span>Joueurs</span><b>${enLast(r, "aplayers") ?? "—"}</b></div><div><span>Villes connues</span><b>${a.mine.length}</b></div></div>
+      <p class="endef">Défense vue (somme) <b>${dTot ? enM(dTot) : "—"}</b></p>
+      <p class="enevo ${best[1] && best[1].pct < -0.5 ? "down" : best[1] && best[1].pct > 0.5 ? "up" : ""}">${best[1] ? enPctTxt(best[1], best[0]) : "un seul relevé pour l'instant"}</p>
+      <ul class="entop">${top.length ? top.map(([p, n]) => `<li><button type="button" class="link" data-enj="${esc(p)}">${esc(p)}</button><span>${n} ville${n > 1 ? "s" : ""}</span></li>`).join("") : `<li class="note">Aucune ville connue par les rapports.</li>`}</ul>
+      <button type="button" class="link" data-enal="${esc(a.n)}">Voir l'alliance</button></div>`; }).join("") + `</div>
+    <p class="note">Les chiffres viennent des classements relevés (score, militaire, joueurs) et des rapports (villes connues, défense vue). Un clic sur un joueur ouvre sa fiche ; « Voir l'alliance » ouvre la liste de ses villes.</p>`;
+}
+function enPlayers(){ const s = new Set(); (cl.raw || []).filter(r => r.sc === "p" && r.n && r.n !== "Unknown").forEach(r => s.add(r.n)); enIntel().forEach(c => c.player && s.add(c.player)); return [...s].sort((a, b) => a.localeCompare(b)); }
+function renderEnJoueur(c){
+  const box = $("enJoueur"), names = enPlayers();
+  const head = `<div class="enq"><span aria-hidden="true">🔍</span><input id="enjq" list="enjlist" placeholder="Chercher un joueur ennemi" value="${esc(enJ)}" autocomplete="off"><datalist id="enjlist">${names.slice(0, 2000).map(n => `<option value="${esc(n)}">`).join("")}</datalist></div>`;
+  if (!enJ){ box.innerHTML = head + `<p class="note">Tape un nom : tout ce que le planner sait sur ce joueur s'affiche (classements et villes vues dans les rapports).</p>`; return; }
+  const w = enWorld(), mine = enIntel().filter(x => (x.player || "").toLowerCase() === enJ.toLowerCase());
+  const rc = enRec("p", enJ, c === "all" ? "all" : c) || enRec("p", enJ, "all"), ra = enRec("p", enJ, "all") || rc;
+  const al = (rc && rc.al) || (mine[0] && mine[0].alliance) || "";
+  const last = mine.reduce((m, x) => [x.defDate, x.atkDate].reduce((y, d) => d && d > y ? d : y, m), "");
+  if (!rc && !mine.length){ box.innerHTML = head + `<p class="note">Aucune information sur « ${esc(enJ)} » : vérifie l'orthographe.</p>`; return; }
+  const dsum = enSum(mine, "defN"), dTot = Object.values(dsum).reduce((x, y) => x + y, 0);
+  const kpi = (t, v, sp, ev) => `<div class="enkpi"><span class="lbl">${t}</span><b>${v}</b>${sp}<span class="enev ${ev && ev.cls || ""}">${ev ? ev.t : ""}</span></div>`;
+  const evS = enEvo(rc, "score", 168), evK = enEvo(ra, "kills", 168);
+  const cont = rc && rc.c !== "all" ? "C" + rc.c : "tous continents";
+  box.innerHTML = head + `<div class="enjh"><h2>${esc(enJ)}</h2><span>${al ? esc(al) + " · " : ""}${mine.length} ville${mine.length > 1 ? "s" : ""} connue${mine.length > 1 ? "s" : ""}${last ? " · dernier rapport " + esc(enDate(last)) : ""}${enLast(rc, "empire_cities") != null ? ` · ${enLast(rc, "empire_cities")} villes au classement` : ""}</span>
+      <button type="button" class="link" data-ensuivre="${esc(enJ)}">${suivi[enJ] ? "Suivi : " + esc((EN_COLS.find(x => x[0] === suivi[enJ].col) || EN_COLS[0])[1]) : "+ Suivre ce joueur"}</button></div>
+    <div class="enkpis">${kpi("Défense vue · rapports", dTot ? fmt(dTot) : "—", `<div class="ensp vide">${dTot ? esc(enSumTxt(dsum)) : "aucune défense vue"}</div>`, null)}
+      ${kpi("Score · " + cont, rc ? fmt(enLast(rc, "score") || 0) : "—", enSpark(rc, "score", "#7a1a16"), evS ? {t:enPctTxt(evS, ""), cls:evS.pct > 0.5 ? "up" : evS.pct < -0.5 ? "down" : ""} : null)}
+      ${kpi("Unités tuées · tous continents", ra && enLast(ra, "kills") != null ? fmt(enLast(ra, "kills")) : "—", enSpark(ra, "kills", "#7a4fb0"), evK ? {t:enPctTxt(evK, ""), cls:""} : null)}</div>
+    <p class="note">Le jeu cache la défense, l'offense et le militaire des joueurs hors de notre alliance : la défense indiquée est celle vue dans les rapports.</p>
+    <section class="panel acc-card"><h2>Ses villes connues</h2><div class="envilles">${mine.length ? mine.sort((a, b) => a.y - b.y || a.x - b.x).map(x => `<div class="enville"><b>${esc(x.city || "?")}</b> <span class="mono">${x.x}:${x.y}</span>${x.castle === true ? " · château" : ""}<br><span class="lbl">${(x.def || []).length ? "Déf. " + enTroops(x.def, x.defN) : (x.atk || []).length ? "Att. " + enTroops(x.atk, x.atkN) : "Pas encore de rapport"}</span></div>`).join("") : `<p class="note">Aucune ville de ce joueur dans les rapports.</p>`}</div></section>`;
+}
+function renderEnSuivi(){
+  const box = $("enSuivi"), I = enIntel();
+  const opT = {}; ops.forEach(o => { const cib = o.id === curOp ? opCibles : (opAll[o.id] || {}).cibles || []; const vag = o.id === curOp ? opVagues : (opAll[o.id] || {}).vagues || [];
+    cib.forEach(c => { if (!c.joueur) return; const k = c.joueur; opT[k] = opT[k] || {op:o.nom, n:0, h:(vag.map(v => normT(v.heure)).filter(Boolean).sort()[0] || "")}; if (opT[k].op === o.nom) opT[k].n++; }); });
+  const ind = n => { const r = enRec("p", n, "all"), out = [], ec = enEvo(r, "empire_cities", 168), es = enEvo(r, "score", 24);
+    if (ec && ec.d > 0) out.push(`+${ec.d} ville${ec.d > 1 ? "s" : ""} en ${ec.h >= 30 ? Math.round(ec.h / 24) + " j" : ec.h + " h"}`);
+    if (es && Math.abs(es.pct) >= 2) out.push(enPctTxt(es, "Score"));
+    const m = I.filter(x => x.player === n), last = m.reduce((a, x) => [x.defDate, x.atkDate].reduce((y, d) => d && d > y ? d : y, a), "");
+    if (m.length) out.push(`${m.length} ville${m.length > 1 ? "s" : ""} connue${m.length > 1 ? "s" : ""}${last ? " · rapport " + enDate(last).slice(5) : ""}`);
+    return out; };
+  const al = n => ((enRec("p", n, "all") || {}).al) || ((I.find(x => x.player === n) || {}).alliance) || "";
+  const cols = {surveiller:[], cible:[], ope:[], cote:[]};
+  Object.entries(suivi).forEach(([n, v]) => { (cols[v.col] || cols.surveiller).push(n); });
+  Object.keys(opT).forEach(n => { if (!suivi[n]) cols.ope.push(n); });
+  box.innerHTML = `<div class="ensh"><span class="note">On range les joueurs selon ce qu'on veut en faire. Glisse une carte d'une colonne à l'autre ; les indications se mettent à jour seules avec les classements, les rapports et les opés.</span>
+    <form id="ensForm" class="ensadd"><input id="ensNom" list="enjlist2" placeholder="Nom du joueur" autocomplete="off"><datalist id="enjlist2">${enPlayers().slice(0, 2000).map(n => `<option value="${esc(n)}">`).join("")}</datalist><button type="submit" class="primary">+ Suivre un joueur</button></form></div>
+    <div class="enkan">${EN_COLS.map(([k, t, col]) => `<div class="encol" data-encol="${k}" style="--top:${col}"><h3>${t} <small>${cols[k].length}</small></h3>${cols[k].sort((a, b) => a.localeCompare(b)).map(n => { const v = suivi[n] || {}, o = opT[n];
+      return `<div class="encard2" draggable="true" data-ensn="${esc(n)}"><button type="button" class="link" data-enj="${esc(n)}"><b>${esc(n)}</b></button><span class="lbl">${esc(al(n) || "alliance inconnue")}</span>
+        ${o ? `<span>${esc(o.op)} · ${o.n} cible${o.n > 1 ? "s" : ""}${o.h ? " · impact " + esc(hhmm(o.h)) : ""}</span>` : ""}${ind(n).map(x => `<span>${esc(x)}</span>`).join("")}
+        ${v.note ? `<span class="ennote">Note : « ${esc(v.note)} »</span>` : ""}
+        <span class="enact"><button type="button" class="link" data-ennote="${esc(n)}">note</button><select data-enmv="${esc(n)}" aria-label="Déplacer">${EN_COLS.map(([k2, t2]) => `<option value="${k2}"${k2 === (v.col || (o ? "ope" : "surveiller")) ? " selected" : ""}>${t2}</option>`).join("")}<option value="__x">Ne plus suivre</option></select></span></div>`; }).join("") || `<p class="note">Aucun joueur.</p>`}</div>`).join("")}</div>`;
+}
+async function enSet(n, patch){ if (!db) return; const cur = suivi[n] || {};
+  try { await db.doc("reglages/suivi").set({j:{[n]:{...cur, ...patch, t:Date.now(), par:(moi && ficheNom(moi)) || ""}}}, {merge:true}); }
+  catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } }
+async function enDel(n){ const j = {...suivi}; delete j[n]; await db.doc("reglages/suivi").set({j}); }
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-enm]"); if (m){ enMode = m.dataset.enm; enSave2(); renderEnPanes(); if (enMode === "liste") renderEnnemis(); return; }
+  const c = e.target.closest("[data-enc]"); if (c){ enC = c.dataset.enc; enSave2(); renderEnPanes(); return; }
+  const j = e.target.closest("[data-enj]"); if (j){ enJ = j.dataset.enj; enMode = "joueur"; enSave2(); renderEnPanes(); window.scrollTo({top:0}); return; }
+  const a = e.target.closest("[data-enal]"); if (a){ en.al = a.dataset.enal; en.g = "player"; enSave(); enMode = "liste"; enSave2(); renderEnPanes(); renderEnnemis(); return; }
+  const sv = e.target.closest("[data-ensuivre]"); if (sv){ const n = sv.dataset.ensuivre; if (!suivi[n]) enSet(n, {col:"surveiller"}).then(() => setStatus(`${n} ajouté au suivi (À surveiller).`)); else { enMode = "suivi"; enSave2(); renderEnPanes(); } return; }
+  const nt = e.target.closest("[data-ennote]"); if (nt){ const n = nt.dataset.ennote, card = nt.closest(".encard2"); if (card.querySelector(".ennoteform")) return;
+    card.insertAdjacentHTML("beforeend", `<form class="ennoteform" data-ennf="${esc(n)}"><input maxlength="140" value="${esc((suivi[n] || {}).note || "")}" placeholder="Note visible par tous"><button type="submit" class="primary">OK</button></form>`); card.querySelector(".ennoteform input").focus(); }
+});
+document.addEventListener("change", e => { const s = e.target.closest("[data-enmv]"); if (!s) return; const n = s.dataset.enmv;
+  if (s.value === "__x") enDel(n).then(() => setStatus(`${n} n'est plus suivi.`)).catch(err => setStatus("Non enregistré : " + (err.message || err.code)));
+  else enSet(n, {col:s.value}); });
+document.addEventListener("submit", e => {
+  if (e.target.id === "ensForm"){ e.preventDefault(); const n = $("ensNom").value.trim(); if (n) enSet(n, {col:(suivi[n] || {}).col || "surveiller"}).then(() => setStatus(`${n} ajouté au suivi.`)); return; }
+  const f = e.target.closest("[data-ennf]"); if (f){ e.preventDefault(); const n = f.dataset.ennf; enSet(n, {col:(suivi[n] || {}).col || "surveiller", note:f.querySelector("input").value.trim()}); }
+});
+document.addEventListener("input", e => { if (e.target.id !== "enjq") return; const v = e.target.value.trim(); if (enPlayers().includes(v)){ enJ = v; enSave2(); renderEnPanes(); const i = $("enjq"); if (i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } });
+document.addEventListener("keydown", e => { if (e.target.id === "enjq" && e.key === "Enter"){ enJ = e.target.value.trim(); enSave2(); renderEnPanes(); } });
+document.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest("[data-ensn]"); if (!c) return; e.dataTransfer.setData("text/ensn", c.dataset.ensn); });
+document.addEventListener("dragover", e => { const c = e.target.closest && e.target.closest("[data-encol]"); if (c && [...e.dataTransfer.types].includes("text/ensn")){ e.preventDefault(); c.classList.add("over"); } });
+document.addEventListener("dragleave", e => { const c = e.target.closest && e.target.closest("[data-encol]"); if (c && !c.contains(e.relatedTarget)) c.classList.remove("over"); });
+document.addEventListener("drop", e => { const c = e.target.closest && e.target.closest("[data-encol]"); if (!c) return; const n = e.dataTransfer.getData("text/ensn"); if (!n) return; e.preventDefault(); c.classList.remove("over"); enSet(n, {col:c.dataset.encol}); });
+
 /* ---------- boot ---------- */
 buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); render(); renderTabs(); renderBinome(); renderAttaques(); renderDefense(); renderNow();
 (async () => {

@@ -2,6 +2,10 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Renseignement, options 2, 3 et 4 (12/12/26)
+- Alliances ennemies a quatre affichages : **Par alliance** (une carte par alliance : score, militaire, joueurs, villes connues, défense vue, évolution, joueurs les plus connus), **Fiche d'un joueur** (recherche, défense vue dans les rapports, score et unités tuées avec courbes, villes connues), **Suivi** (colonnes À surveiller / Cible possible / Dans une opé / Mis de côté, notes, glisser-déposer ; commun : reglages/suivi {j:{nom:{col, note, t, par}}} ; les cibles des opés apparaissent seules dans « Dans une opé »), **Liste des villes** (l'ancienne vue, inchangée).
+- Continent choisi par pastilles (C34, C42…, tous) ; le jeu cachant défense / offense / militaire des joueurs hors alliance, la défense d'un joueur est celle vue dans les rapports.
+
 ## Accueil, option 3 (12/12/26)
 - **Annonce épinglée** commune (reglages/annonce {texte, par, t}), modifiable et retirable depuis l'accueil.
 - **Heure du serveur** : UTC + décalage commun réglé dans Réglages → Apparence (reglages/serveur {decalage}).
