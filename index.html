@@ -4639,6 +4639,15 @@ function maCastle(g, X, Y, C, col, plein, donjon, lettre){
 var maSpr = {};
 function maSprImg(k){ if (!(k in maSpr)){ maSpr[k] = null; const im = new Image(); im.onload = () => { maSpr[k] = im; try { maDraw(); if (curView === "carte") drawCarte(); } catch {} }; im.onerror = () => { maSpr[k] = false; }; im.src = `cartes/${k}.webp`; } return maSpr[k] || null; }
 function maIcoDraw(g, it){ const {X, Y, C, col, chateau, plein, lettre} = it, im = maSprImg(chateau ? "chateau" : "ville");
+  /* zone pleine (3 voisins ou plus) : la couleur du joueur passe sur toute la case, l'image ne déborde plus ; au petit zoom, case colorée seule */
+  if (it.dense){ const lw = Math.max(1, C / 12);
+    g.globalAlpha = plein ? .78 : .5; g.fillStyle = col; g.fillRect(X, Y, C, C); g.globalAlpha = 1;
+    if (C < 16 || !im){ if (chateau){ g.strokeStyle = "#fff"; g.lineWidth = Math.max(1, C / 7); g.strokeRect(X + C * .22, Y + C * .22, C * .56, C * .56); } return; }
+    g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(X + lw / 2, Y + lw / 2, C - lw, C - lw);
+    const w = C * .98, h = w * im.height / im.width; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(im, X + (C - w) / 2, Y + C - h - C * .04, w, h);
+    if (lettre && C >= 30){ const r = C * .15; g.beginPath(); g.arc(X + r * 1.1, Y + r * 1.1, r, 0, 7); g.fillStyle = col; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1; g.stroke();
+      g.fillStyle = "#fff"; g.font = `700 ${Math.floor(r * 1.2)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lettre, X + r * 1.1, Y + r * 1.1 + 1); }
+    return; }
   if (!im){ if (chateau) maCastle(g, X, Y, C, col, plein, it.donjon, lettre); else maTown(g, X, Y, C, col, lettre); return; }
   const w = C * 1.35, h = w * im.height / im.width, cx = X + C / 2, b = Y + C * .95, lw = Math.max(1, C / 14);
   g.beginPath(); g.ellipse(cx, b - h * .12, w * .5, h * .3, 0, 0, 7);
@@ -4649,7 +4658,9 @@ function maIcoDraw(g, it){ const {X, Y, C, col, chateau, plein, lettre} = it, im
     g.fillStyle = col; g.beginPath(); g.moveTo(fx, fy - C * .1); g.lineTo(fx + C * .32, fy - C * .02); g.lineTo(fx, fy + C * .08); g.closePath(); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1; g.stroke(); }
   if (lettre){ const r = Math.max(5, C * .2), lx = X + r * 1.05, ly = b - r * .9; g.beginPath(); g.arc(lx, ly, r, 0, 7); g.fillStyle = col; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1; g.stroke();
     g.fillStyle = "#fff"; g.font = `700 ${Math.floor(r * 1.2)}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(lettre, lx, ly + 1); } }
-const maIcoFlush = (g, q) => { q.sort((a, b) => a.Y - b.Y || a.X - b.X).forEach(it => maIcoDraw(g, it)); q.length = 0; };
+const maIcoFlush = (g, q) => { if (!q.length) return; const C = q[0].C, occ = new Set(q.map(it => Math.round(it.X / C) + "_" + Math.round(it.Y / C)));
+  q.forEach(it => { const i = Math.round(it.X / C), j = Math.round(it.Y / C); let n = 0; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if ((dx || dy) && occ.has((i + dx) + "_" + (j + dy))) n++; it.dense = n >= 3; });
+  q.sort((a, b) => a.Y - b.Y || a.X - b.X).forEach(it => maIcoDraw(g, it)); q.length = 0; };
 /* 121226 23 : ville sans château (choix A1) — petit bourg de maisons, toits à la couleur du joueur ; dessin original */
 function maTown(g, X, Y, C, col, lettre){
   const b = Y + C * .9, dkc = "rgba(30,20,10,.85)", lw = Math.max(.8, C / 22);
