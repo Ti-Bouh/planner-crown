@@ -1029,6 +1029,13 @@ th.num,td.num{text-align:right;white-space:nowrap}
 .csc{font-style:normal;font-size:11.5px;line-height:1.5;padding:0 6px;border-radius:5px;background:var(--panel);color:var(--ink);box-shadow:inset 3px 0 0 var(--tc);white-space:nowrap}
 .csc.fk{background:transparent;border:1px dashed var(--fk-bd);font-style:italic}.csc.mine{font-weight:700;outline:1px solid var(--teal)}.csc.st-envoye,.csc.st-arrive{text-decoration:underline;text-decoration-color:var(--ref,#2f7d55);text-decoration-thickness:2px}.csc.st-annule{opacity:.5;text-decoration:line-through}
 .cellfold{font-size:11px;align-self:flex-end;padding:0 2px}
+/* 121226 19 : problèmes de l'opé */
+#planTable .cellbtn.ko{box-shadow:inset 0 0 0 2px #c0392b}.cko{display:block;font-size:11px;font-weight:600;color:#b3261e;white-space:normal;line-height:1.3;margin-top:2px}[data-theme="dark"] .cko{color:#f08a7a}
+.csc.ko{box-shadow:inset 3px 0 0 var(--tc),0 0 0 1.5px #c0392b;color:#8a1c12}[data-theme="dark"] .csc.ko{color:#f4c4ba}
+.pvprob{margin:10px 0 4px;border:1px solid #d9a79c;background:#f8e1dc;color:#7a2318;border-radius:10px;padding:8px 12px}
+[data-theme="dark"] .pvprob{background:#4a2420;border-color:#7a3a30;color:#f4c4ba}
+.pvprob summary{cursor:pointer;font-weight:700}.pvprob summary span{font-weight:400;opacity:.8}
+.pvprob ul{margin:8px 0 2px;padding-left:18px;max-height:240px;overflow:auto;font-size:13px}.pvprob li{margin:2px 0}.pvprob li.sev1{opacity:.85}.pvprob .link{color:inherit;text-decoration:underline}
 </style>
 
 <div class="navbar">
@@ -1398,6 +1405,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
         <span class="note" id="pf-info" style="margin:0"></span>
       </div>
     </div>
+    <div id="pvProb"></div>
     <div class="conttabs pvtab" id="pf-tabs" role="tablist" aria-label="Continents de l'opération" hidden></div>
     <p class="note pvtab" style="margin:6px 0 8px" id="pv-help">Glisse un château depuis la colonne de gauche sur une case, ou clique la case pour l'attribuer.</p>
     <div class="adds pvtab">
@@ -2689,8 +2697,28 @@ document.addEventListener("drop", e => { if (!e.target.closest) return; const td
 ["tl-fiche","tl-cont","tl-unit"].forEach(id => $(id).addEventListener("change", () => renderTiles()));
 $("tl-fake").addEventListener("change", () => $("tilePanel").classList.toggle("fakemode", $("tl-fake").checked));
 
+/* 121226 19 : problèmes de l'opé — un seul calcul, affiché dans les cases, les cases résumées et la barre « ⚠ problèmes » des trois vues */
+var pvProbs = {byAff:{}, list:[]};
+function opProblems(){
+  const R = pvRows(), byAff = {}, list = [], now = Date.now(), add = (r, txt, sev) => { (byAff[r.a.id] ||= []).push(txt); list.push({r, txt, sev}); };
+  const nb = {}; R.forEach(r => { const u = r.a.fiche + "/" + r.a.villeId; nb[u] = (nb[u] || 0) + 1; });
+  R.forEach(r => { const a = r.a, g = atkUnitG(r.v.unite);
+    if (!r.city){ add(r, "ville supprimée", 2); return; }
+    if (r.dep && r.dep < now && (a.statut || "prevu") === "prevu") add(r, `départ ${hm5(r.dep)} dépassé de ${(m => m < 90 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0"))(Math.round((now - r.dep) / 6e4))}, pas marqué parti`, 2);
+    if (!a.fake && g){ const parts = unitParts(g), c = r.city;
+      const has = c.units ? parts.some(t => +((c.units[t] || {}).total) > 0) : (c.troops || []).length ? parts.some(t => c.troops.includes(t)) : true;
+      if (!has) add(r, `pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g} dans ${c.name}`, 2); }
+    if (nb[a.fiche + "/" + a.villeId] > 1) add(r, `${r.city.name} engagée sur ${nb[a.fiche + "/" + a.villeId]} cases`, 1);
+  });
+  const by = {}; R.filter(r => r.dep).forEach(r => (by[r.a.fiche] ||= []).push(r));
+  Object.values(by).forEach(l => { l.sort((p, q) => p.dep - q.dep); for (let i = 1; i < l.length; i++) if (l[i].dep - l[i - 1].dep < 120e3)
+    add(l[i], `${ficheNom(l[i].a.fiche)} a 2 départs à moins de 2 min (${hm5(l[i - 1].dep)} et ${hm5(l[i].dep)})`, 1); });
+  list.sort((p, q) => q.sev - p.sev || (p.r.dep || p.r.arr) - (q.r.dep || q.r.arr));
+  return {byAff, list};
+}
 function renderAttaques(){
   if (!$("view-attaques")) return;
+  pvProbs = opProblems();
   // operation selector
   $("op-sel").innerHTML = ops.length ? ops.map(o => { const cs = o.id === curOp ? opConts() : opContsOf(o);
       return `<option value="${esc(o.id)}"${o.id===curOp?" selected":""}>${esc(o.nom)}${cs.length ? " · " + cs.map(n => "C" + String(n).padStart(2, "0")).join(", ") : ""}</option>`; }).join("") : `<option value="">Aucune opération</option>`;
@@ -2733,15 +2761,15 @@ function renderAttaques(){
           const seuil = pvCase === "plein" ? Infinity : pvCase === "resume" ? 2 : 3;
           if (list.length >= seuil && !pvOpenSum[k]){
             const nF = list.filter(a => a.fake).length, nE = list.filter(a => a.statut === "envoye" || a.statut === "arrive").length, nX = list.filter(a => a.statut === "annule").length,
-              nD = list.filter(a => (st.used[a.fiche + "/" + a.villeId] || 0) > 1 && a.statut !== "annule").length, nR = list.length - nF - nX;
+              kos = list.filter(a => pvProbs.byAff[a.id]), nD = kos.length, nR = list.length - nF - nX;
             const court = t => t.length > 8 ? t.slice(0, 7) + "…" : t;
             return `<td data-drop="${k}"><button type="button" class="cellsum ty-${esc(v.type || "assaut")}" data-cellsum="${k}" title="Cliquer pour voir le détail et déplacer un envoi">`
-              + `<span class="csh"><b>${nR} envoi${nR > 1 ? "s" : ""}</b>${nF ? ` + ${nF} fake${nF > 1 ? "s" : ""}` : ""}${nE ? ` · ✓ ${nE}` : ""}${nX ? ` · ${nX} annulé${nX > 1 ? "s" : ""}` : ""}${nD ? ` · <span class="cswarn" title="Villes engagées sur plusieurs cases">⚠ ${nD}</span>` : ""}<span class="csopen">▾</span></span>`
-              + `<span class="cschips">${list.map(a => { const city = cityByRef(a.fiche, a.villeId); return `<i class="csc${a.fake ? " fk" : ""}${a.fiche === moi ? " mine" : ""} st-${esc(a.statut || "prevu")}" style="--tc:${pCol(a.fiche)}" title="${esc(ficheNom(a.fiche))} · ${city ? esc(city.name) : "ville supprimée"}${a.fake ? " · fake" : ""}">${esc(court(ficheNom(a.fiche)))}</i>`; }).join("")}</span></button></td>`;
+              + `<span class="csh"><b>${nR} envoi${nR > 1 ? "s" : ""}</b>${nF ? ` + ${nF} fake${nF > 1 ? "s" : ""}` : ""}${nE ? ` · ✓ ${nE}` : ""}${nX ? ` · ${nX} annulé${nX > 1 ? "s" : ""}` : ""}${nD ? ` · <span class="cswarn" title="${esc(kos.map(a => ficheNom(a.fiche) + " : " + pvProbs.byAff[a.id].join(", ")).join(" | "))}">⚠ ${nD} problème${nD > 1 ? "s" : ""}</span>` : ""}<span class="csopen">▾</span></span>`
+              + `<span class="cschips">${list.map(a => { const city = cityByRef(a.fiche, a.villeId); const ko = pvProbs.byAff[a.id]; return `<i class="csc${a.fake ? " fk" : ""}${a.fiche === moi ? " mine" : ""}${ko ? " ko" : ""} st-${esc(a.statut || "prevu")}" style="--tc:${pCol(a.fiche)}" title="${esc(ficheNom(a.fiche))} · ${city ? esc(city.name) : "ville supprimée"}${a.fake ? " · fake" : ""}${ko ? " · ⚠ " + esc(ko.join(", ")) : ""}">${ko ? "⚠ " : ""}${esc(court(ficheNom(a.fiche)))}</i>`; }).join("")}</span></button></td>`;
           }
           const fold = list.length >= seuil ? `<button type="button" class="link cellfold" data-cellsum="${k}">▴ Replier</button>` : "";
           return `<td data-drop="${k}"><div class="cellstack">` + fold + list.map(a => { const city = cityByRef(a.fiche, a.villeId), dup = (st.used[a.fiche + "/" + a.villeId]||0) > 1 && a.statut !== "annule";
-            return `<button type="button" draggable="true" data-move="${esc(a.id)}" class="cellbtn ty-${esc(v.type || "assaut")}${a.fake ? " fk" : ""} st-${esc(a.statut||"prevu")}${dup?" dup":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${dup?"Cette ville est engagée sur plusieurs cases":""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + `<span class="xy"> ${xyTxt(city)}</span>` : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm${a.heure && a.heure !== v.heure ? " dec" : ""}">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""}</span></button>`; }).join("")
+            return `<button type="button" draggable="true" data-move="${esc(a.id)}" class="cellbtn ty-${esc(v.type || "assaut")}${a.fake ? " fk" : ""} st-${esc(a.statut||"prevu")}${dup?" dup":""}${pvProbs.byAff[a.id]?" ko":""}${a.fiche===moi?" mine":""}" data-cell="${esc(a.id)}" aria-expanded="${openCell === a.id}" title="${pvProbs.byAff[a.id] ? "⚠ " + esc(pvProbs.byAff[a.id].join(" · ")) : ""}"><span class="who">${esc(ficheNom(a.fiche))}${a.fake ? ' <span class="fake">fake</span>' : ""}${a.sen ? ' <span class="fake" style="background:var(--brass);color:#fff" title="Sénateur à ' + hhmm(senH(a, v)) + '">+ sén.</span>' : ""}</span><span class="from">${city ? esc(city.name) + `<span class="xy"> ${xyTxt(city)}</span>` : "ville supprimée"}</span>${city ? `<span class="trp">${esc(troopTxt(city))}</span>` : ""}<span class="tm${a.heure && a.heure !== v.heure ? " dec" : ""}">${hhmm(a.heure || v.heure)}${a.heure && a.heure !== v.heure ? " (décalée)" : ""}</span>${pvProbs.byAff[a.id] ? `<span class="cko">⚠ ${esc(pvProbs.byAff[a.id].join(" · "))}</span>` : ""}</button>`; }).join("")
             + `<button type="button" class="link celladd" data-celladd="${k}" title="Ajouter un autre joueur sur cette cible, même vague">+ joueur</button></div></td>`;
       };
       let h;
@@ -6240,6 +6268,10 @@ function renderPv(st){
   const imp = opVagues.map(v => normT(v.heure)).filter(Boolean).sort()[0];
   const n = Object.values(opAff).filter(a => a && a.villeId && a.statut !== "annule").length, vides = st ? Math.max(0, st.total - st.filled) : 0;
   $("pv-sum").innerHTML = op ? `${imp ? "impact " + esc(imp) + " · " : ""}${n} envoi${n > 1 ? "s" : ""}${vides ? ` · <b class="pvvide">${vides} case${vides > 1 ? "s" : ""} vide${vides > 1 ? "s" : ""}</b>` : ""}` : "";
+  { const L = pvProbs.list, nE = new Set(L.map(x => x.r.a.id)).size, box = $("pvProb"), was = box.querySelector("details[open]");
+    box.innerHTML = !op || !L.length ? "" : `<details class="pvprob"${was ? " open" : ""}><summary>⚠ ${L.length} problème${L.length > 1 ? "s" : ""} dans l'opé <span>(${nE} envoi${nE > 1 ? "s" : ""} concerné${nE > 1 ? "s" : ""}) · cliquer pour la liste</span></summary><ul>`
+      + L.slice(0, 80).map(x => `<li class="sev${x.sev}"><button type="button" class="link" data-pvgo="${esc(affKey(x.r.c.id, x.r.v.id))}"><b>${esc(ficheNom(x.r.a.fiche))}</b> → ${esc(x.r.c.joueur)} ${x.r.c.x}:${x.r.c.y}, ${esc(VT_LABEL[x.r.v.type] || "")} ${hhmm(x.r.v.heure)}${x.r.a.fake ? " (fake)" : ""}</button> : ${esc(x.txt)}</li>`).join("")
+      + (L.length > 80 ? `<li>… et ${L.length - 80} autres</li>` : "") + `</ul></details>`; }
   $("pvChrono").hidden = pvMode !== "chrono"; $("pvJoueurs").hidden = pvMode !== "joueurs";
   if (pvMode !== "table") $("cellEditor").hidden = true;
   if (!op) return;
@@ -6313,6 +6345,11 @@ document.addEventListener("click", e => {
 });
 $("pv-case").value = pvCase;
 $("pv-case").addEventListener("change", e => { pvCase = e.target.value; pvOpenSum = {}; try { localStorage.setItem("planCase", pvCase); } catch {} renderAttaques(); });
+document.addEventListener("click", e => { const g = e.target.closest && e.target.closest("[data-pvgo]"); if (!g) return; const k = g.dataset.pvgo;
+  pvMode = "table"; try { localStorage.setItem("planVue", pvMode); } catch {} pvOpenSum[k] = 1; renderAttaques();
+  const td = document.querySelector(`#planTable td[data-drop="${CSS.escape(k)}"]`);
+  if (!td){ setStatus("Cette case est masquée par un filtre (continent, prioritaires, mes cases) : retire-le pour la voir."); return; }
+  td.scrollIntoView({block:"center", inline:"center"}); landFx(`#planTable td[data-drop="${CSS.escape(k)}"]`); });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-cellsum]"); if (!b) return; const k = b.dataset.cellsum; if (pvOpenSum[k]) delete pvOpenSum[k]; else pvOpenSum[k] = 1; renderAttaques(); });
 $("pv-sens").addEventListener("change", e => { pvSens = e.target.value; try { localStorage.setItem("planSens", pvSens); } catch {} renderAttaques(); });
 $("pvJoueurs").addEventListener("dragstart", e => { const a = e.target.closest("[data-pvaff]"); if (!a) return; e.dataTransfer.setData("text/pvaff", a.dataset.pvaff); e.dataTransfer.effectAllowed = "move"; e.stopPropagation(); });

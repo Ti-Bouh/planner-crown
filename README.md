@@ -303,3 +303,5 @@ Firestore : `fiches/{fiche}/calculs/reglages` (réglages), `fiches/{fiche}/raids
 ## Grosses opés (121226 19)
 
 Quand plusieurs joueurs sont sur la même case (même cible, même vague), la case se résume : nombre d'envois, fakes, envoyés (✓), villes en double (⚠) et une pastille par joueur (couleur du joueur, toi en gras, fake en pointillés). Un clic déplie la case pour déplacer ou modifier un envoi ; « Replier » la referme. Réglage « Cases chargées » à côté de « Sens » : résumées dès 3 envois (par défaut), dès 2, ou toujours détaillées. Le dépôt d'une tuile sur une case résumée fonctionne toujours.
+
+Alertes de l'opé (même version) : `opProblems()` repère les départs dépassés non marqués partis, les châteaux sans l'unité de la vague (hors fakes), les villes engagées sur plusieurs cases, les départs d'un même joueur à moins de 2 min et les villes supprimées. Chaque envoi en tort est encadré en rouge avec sa raison ; une case résumée affiche « ⚠ N problèmes » ; la barre « ⚠ problèmes » (trois vues) liste tout et un clic amène à la case. Rien n'est envoyé hors du site.
