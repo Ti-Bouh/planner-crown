@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Planner Crown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;if(localStorage.getItem("densite")==="compact")document.documentElement.classList.add("compact")}catch(e){}</script>
+<script>/* 151226 27 : thème « Automatique » = on pose clair ou sombre selon l'ordinateur, pour que toutes les règles du mode sombre s'appliquent */window.applyTheme=function(v){const d=document.documentElement;if(v!=="dark"&&v!=="light"){const mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");v=mq&&mq.matches?"dark":"light";}d.dataset.theme=v;};try{const t=localStorage.getItem("theme");applyTheme(t);const mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",()=>{let u=null;try{u=localStorage.getItem("theme")}catch(e){}if(u!=="dark"&&u!=="light")applyTheme(u);});if(localStorage.getItem("densite")==="compact")document.documentElement.classList.add("compact")}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=MedievalSharp&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Layout: salle de guerre — bandeau synthèse (off/def, ressources), formulaire repliable, registre des villes en tableau */
@@ -412,7 +412,7 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 #cMap.panning{cursor:grabbing}
 .ctool select,.ctool input:not([type=checkbox]):not([type=range]):not([type=file]),.cform select,.cform input,#cAutres{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 #cellEditor .field{min-width:0}#cellEditor #e-ville{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
-.cellbtn .dispo{display:block;font-size:10.5px;font-weight:600;color:#2e7d32;margin-top:2px}.cellbtn .dispo.none{color:#b23a3a}
+.cellbtn .dispo{display:block;font-size:10.5px;font-weight:600;color:#2e7d32;margin-top:2px}.cellbtn .dispo.none{color:#b23a3a}[data-theme="dark"] .cellbtn .dispo{color:#8fd694}[data-theme="dark"] .cellbtn .dispo.none{color:#f08a7a}
 .atkdlg{width:min(1180px,96vw);max-height:90vh;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:16px 18px;box-shadow:0 18px 60px rgba(0,0,0,.35)}
 .atkdlg::backdrop{background:rgba(10,15,25,.55)}
 .atkhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
@@ -614,7 +614,7 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 .alfilt input{font:inherit;font-size:13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px}
 .alsugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .alsg{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:13px}.alsg span{flex:1}
-.acc-nofiche{color:#9a3b1b}
+.acc-nofiche{color:#9a3b1b}[data-theme="dark"] .acc-nofiche{color:#f0a070}
 @media (max-width:1000px){.algrid{grid-template-columns:minmax(0,1fr)}.alside{position:static;max-height:none}}
 /* barre du haut : opé, continent, avatar (maquettes de la refonte) */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -5749,7 +5749,7 @@ $("enList").addEventListener("toggle", e => { const d = e.target.closest && e.ta
 (() => {
   const th = $("set-theme"), dn = $("set-dens");
   try { th.value = localStorage.getItem("theme") || ""; dn.value = localStorage.getItem("densite") || ""; } catch {}
-  th.addEventListener("change", () => { const v = th.value; if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
+  th.addEventListener("change", () => { const v = th.value; applyTheme(v);
     try { if (v) localStorage.setItem("theme", v); else localStorage.removeItem("theme"); } catch {} });
   dn.addEventListener("change", () => { const v = dn.value; document.documentElement.classList.toggle("compact", v === "compact");
     try { if (v) localStorage.setItem("densite", v); else localStorage.removeItem("densite"); } catch {} });

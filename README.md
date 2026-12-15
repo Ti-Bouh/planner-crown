@@ -330,3 +330,7 @@ Nouvelle entrée **⚙ Paramètres** dans la barre, avec deux onglets : **Import
 - **2 · Ses fichiers CSV** : le dépôt de CSV habituel (villes et troupes), appliqué au joueur choisi.
 - **3 · Villes de <joueur>** : toutes ses villes (coordonnées, continent, château, troupes, TS, mise à jour), recherche, « Tout cocher » et **Supprimer les villes cochées** (deux clics pour confirmer, puis « Annuler » dans la notification pour les remettre).
 Le menu de l'avatar « Importer mes CSV » ouvre directement cet onglet.
+
+## Thème automatique (151226 27)
+
+Avec le thème « Automatique (comme l'ordinateur) » et un ordinateur en mode sombre, une partie des règles du mode sombre ne s'appliquait pas (elles ne visaient que le thème « Sombre » choisi à la main) : villes sans rôle en case claire avec texte illisible, onglet actif peu visible, montants off pâles, etc. Désormais `applyTheme()` pose `data-theme="dark"` ou `"light"` selon l'ordinateur (et suit son changement) ; le réglage enregistré reste « Automatique ». Ajout aussi des couleurs sombres pour « pas encore de fiche » (Réglages) et « dispo à temps » (plan d'attaque).
