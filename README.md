@@ -322,3 +322,11 @@ Continent sans coordonnées (même version) : une ville sans X/Y peut porter un 
 La carte du continent (barons et réservations) reprend les fonds de la carte d'attaque : case **Relief** (image `cartes/Cxx.webp`, aujourd’hui C11, C33 et C34) et case **Carte dessinée** (terrain dessiné au lieu des aplats). Les villes ennemies importées sur la carte d'attaque (fichiers, Google Sheet, bibliothèque de rapports → `renseignements`) s'affichent aussi sur la carte des barons, calque « Villes ennemies » (cadres rouges, lecture seule, sans doublon avec les « autres villes » saisies à la main).
 
 Repères communs (121226 23) : sur le relief ou la carte dessinée (zoom ≥ 100 %), les deux cartes dessinent les villes de la même façon (choix A1) : une ville marquée « Château » = château crénelé (`maCastle`), les autres = petit bourg de maisons aux toits colorés (`maTown`) ; pour les villes ennemies, seulement si le renseignement dit que c.est un château. Couleur du joueur (plein pour off et mixte, lettre du rôle au zoom), villes ennemies à la couleur de leur règle d'alliance (`maEnemies`, `maEnemyCol`, `maCastle`). Sans fond dessiné, cases colorées comme avant.
+
+## Paramètres → Imports et villes (151226 26)
+
+Nouvelle entrée **⚙ Paramètres** dans la barre, avec deux onglets : **Imports et villes** et **Réglages** (l'ancien Réglages, inchangé, sauf que l'import y est remplacé par un lien vers le nouvel onglet).
+- **1 · Pour quel joueur ?** : liste des joueurs en deux groupes (comptes du site / membres ajoutés) et « + Nouveau joueur… » pour taper un nom (membre ajouté ou compte). Si le nom existe déjà, sa fiche est choisie.
+- **2 · Ses fichiers CSV** : le dépôt de CSV habituel (villes et troupes), appliqué au joueur choisi.
+- **3 · Villes de <joueur>** : toutes ses villes (coordonnées, continent, château, troupes, TS, mise à jour), recherche, « Tout cocher » et **Supprimer les villes cochées** (deux clics pour confirmer, puis « Annuler » dans la notification pour les remettre).
+Le menu de l'avatar « Importer mes CSV » ouvre directement cet onglet.

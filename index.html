@@ -969,6 +969,11 @@ th.num,td.num{text-align:right;white-space:nowrap}
 .contsel{font-size:12px;padding:2px 22px 2px 6px !important;min-height:0;border-radius:6px}
 .avc33{background:var(--def-bg);color:var(--ink);border:1px dashed var(--def-bd);border-radius:8px;padding:8px 10px;font-size:12.5px}
 #avvTable .avc33row td{background:rgba(58,100,168,.06)}
+/* 151226 26 : Paramètres → Imports et villes */
+.impgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start}
+.impnew{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:10px}
+#impVTable tr.sel td{background:rgba(192,57,43,.08)}
+button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:disabled{opacity:.45}
 </style>
 
 <div class="navbar">
@@ -981,6 +986,7 @@ th.num,td.num{text-align:right;white-space:nowrap}
       <button type="button" class="sec" data-sec="rens" aria-selected="false">Renseignement<i class="fresh" id="fr-rens" hidden></i></button>
       <button type="button" class="sec" data-sec="cont" aria-selected="false">Continent</button>
       <button type="button" class="sec" data-sec="alli" aria-selected="false">Alliance</button>
+      <button type="button" class="sec" data-sec="param" aria-selected="false">⚙ Paramètres</button>
     </nav>
     <div class="hright">
       <label class="hsel"><span class="sr">Opération</span><select id="hOp" title="Opération suivie par toutes les pages"><option value="">Aucune opé</option></select></label>
@@ -1002,6 +1008,7 @@ th.num,td.num{text-align:right;white-space:nowrap}
     <div class="vgrp" data-sec="rens" hidden><button type="button" class="vbtn" role="tab" data-view="ennemis" aria-selected="false">Alliances ennemies</button><button type="button" class="vbtn" role="tab" data-view="classements" aria-selected="false">Classements</button></div>
     <div class="vgrp" data-sec="cont" hidden><button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et réservations</button><button type="button" class="vbtn" role="tab" data-view="barons" aria-selected="false">Barons</button><button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button></div>
     <div class="vgrp" data-sec="alli" hidden><button type="button" class="vbtn" role="tab" data-view="allvue" aria-selected="false">Vue d'ensemble</button><button type="button" class="vbtn" role="tab" data-view="allvilles" aria-selected="false">Toutes les villes</button><button type="button" class="vbtn" role="tab" data-view="alliance" aria-selected="false">Membres ajoutés</button><button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button></div>
+    <div class="vgrp" data-sec="param" hidden><button type="button" class="vbtn" role="tab" data-view="imports" aria-selected="false">Imports et villes</button><button type="button" class="vbtn" role="tab" data-view="outils" aria-selected="false">Réglages</button></div>
   </div></div>
 </div>
 
@@ -1800,6 +1807,38 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </section>
   </div>
 
+  <div class="view bands" id="view-imports" hidden>
+  <div class="impgrid">
+   <section class="panel" aria-label="Pour quel joueur">
+    <h2>1 · Pour quel joueur ?</h2>
+    <div class="row"><label class="field w-sel" style="flex:1 1 260px"><span class="lbl">Joueur</span><select id="impFor"></select></label></div>
+    <div id="impNew" hidden class="impnew">
+      <label class="field"><span class="lbl">Pseudo du nouveau joueur</span><input id="impNewNom" maxlength="30" placeholder="Pseudo exact dans le jeu"></label>
+      <label class="field w-sel"><span class="lbl">Type</span><select id="impNewType"><option value="membre">Membre de l'alliance (sans compte sur le site)</option><option value="compte">Joueur qui utilisera le site (avec son Gmail)</option></select></label>
+      <button type="button" class="primary" id="impNewOk">Créer le joueur</button>
+    </div>
+    <p class="note" id="impForInfo"></p>
+   </section>
+   <section class="panel imp" aria-label="Fichiers CSV">
+    <h2>2 · Ses fichiers CSV</h2>
+    <p class="note" style="margin-top:0">Export des villes (CotG_Dashboard) et/ou export des troupes (CotG_Troop_export), tels que le jeu les donne. Les villes sont reconnues par leurs coordonnées ; les choix faits sur le site (rôle, château…) sont conservés.</p>
+    <label class="drop" id="drop" for="csvInput">
+      <input type="file" id="csvInput" accept=".csv,text/csv" multiple>
+      <span><b>Choisir un ou deux fichiers CSV</b> ou les glisser ici</span>
+    </label>
+    <div id="impPreview" hidden>
+      <ul class="implist" id="impList"></ul>
+      <div class="btns"><button type="button" class="primary" id="impApply">Appliquer la mise à jour</button><button type="button" id="impCancel">Annuler</button></div>
+    </div>
+   </section>
+  </div>
+   <section class="panel" aria-label="Villes du joueur">
+    <div class="toolbar"><h2 style="margin:0">3 · Villes de <span id="impVNom">—</span> <small class="note" id="impVNb"></small></h2>
+      <div class="alfilt"><input id="impVQ" type="search" placeholder="Chercher une ville ou x:y" aria-label="Chercher une ville"><button type="button" id="impVAll">Tout cocher</button><button type="button" class="danger" id="impVDel" disabled>Supprimer les villes cochées</button></div></div>
+    <p class="note" style="margin-top:0">Pour retirer des villes mal attribuées à ce joueur. Une suppression se rattrape avec « Annuler » dans le message en bas de l'écran.</p>
+    <div class="scroll"><table class="altab" id="impVTable"></table></div>
+   </section>
+  </div>
   <div class="view bands" id="view-outils" hidden>
     <p class="note ficheNote" id="outilsFiche"></p>
   <section class="panel" aria-label="Apparence">
@@ -1835,15 +1874,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   <section class="panel imp" aria-label="Import des exports du jeu">
     <h2>Mettre à jour depuis le jeu</h2>
     <p class="note" style="margin-top:0">Dépose l'export des villes (CotG_Dashboard) et/ou l'export des troupes (CotG_Troop_export). Les villes sont reconnues par leurs coordonnées. Tes choix (rôle, château, raffinage, hub) sont conservés.</p>
-    <div class="row" style="margin-top:10px"><label class="field w-sel" style="flex:0 1 260px"><span class="lbl">Importer dans la fiche de</span><select id="impFor"></select></label></div>
-    <label class="drop" id="drop" for="csvInput">
-      <input type="file" id="csvInput" accept=".csv,text/csv" multiple>
-      <span><b>Choisir un ou deux fichiers CSV</b> ou les glisser ici</span>
-    </label>
-    <div id="impPreview" hidden>
-      <ul class="implist" id="impList"></ul>
-      <div class="btns"><button type="button" class="primary" id="impApply">Appliquer la mise à jour</button><button type="button" id="impCancel">Annuler</button></div>
-    </div>
+    <p class="note" style="margin-top:8px">L'import des CSV se fait maintenant dans <button type="button" class="link" data-goview="imports">⚙ Paramètres → Imports et villes</button>.</p>
     <label class="field" style="margin-top:12px;max-width:340px"><span class="lbl">Signaler des données anciennes après (heures)</span><input id="ageMax" type="number" min="1" step="1" value="24"></label>
     <p class="note" style="margin-top:4px">La date du dernier import s'affiche en haut à droite. Elle passe en orange au-delà de ce délai.</p>
   </section>
@@ -2213,9 +2244,28 @@ async function handleFiles(files){
   $("impPreview").hidden = false;
 }
 function renderImpFor(){
-  $("impFor").innerHTML = fiches.map(f => `<option value="${esc(f.id)}"${f.id===currentFiche?" selected":""}>${esc(f.nom)}${f.id===moi?" (moi)":""}</option>`).join("") || `<option value="">Aucune fiche</option>`;
+  /* 151226 26 : joueurs regroupés (comptes du site / membres ajoutés) + « nouveau joueur » */
+  const opt = f => `<option value="${esc(f.id)}"${f.id === currentFiche && !impNewOpen ? " selected" : ""}>${esc(f.nom)}${f.id === moi ? " (moi)" : ""}</option>`, tri = l => l.slice().sort((a, b) => String(a.nom).localeCompare(String(b.nom), "fr"));
+  const comptes = tri(fiches.filter(f => !f.membre)), membres = tri(fiches.filter(f => f.membre));
+  $("impFor").innerHTML = (comptes.length ? `<optgroup label="Comptes du site">${comptes.map(opt).join("")}</optgroup>` : "") + (membres.length ? `<optgroup label="Membres ajoutés">${membres.map(opt).join("")}</optgroup>` : "")
+    + `<option value="__new"${impNewOpen ? " selected" : ""}>+ Nouveau joueur…</option>`;
+  $("impNew").hidden = !impNewOpen;
+  const f = fiches.find(x => x.id === currentFiche);
+  $("impForInfo").textContent = impNewOpen ? "Crée le joueur, puis importe ses fichiers." : f ? `${f.membre ? "Membre ajouté à la main" : "Compte du site"} · ${(allCities[f.id] || []).length} ville(s) enregistrée(s).` : "";
 }
-$("impFor").addEventListener("change", e => { if (e.target.value && e.target.value !== currentFiche){ viewAll = false; selectFiche(e.target.value); } pendingImport = null; $("impPreview").hidden = true; renderTabs(); });
+var impNewOpen = false, impSel = new Set(), impVQ = "";
+$("impFor").addEventListener("change", e => { if (e.target.value === "__new"){ impNewOpen = true; pendingImport = null; $("impPreview").hidden = true; renderImpFor(); $("impNewNom").focus(); return; }
+  const val = e.target.value; impNewOpen = false; impSel.clear();
+  if (val && val !== currentFiche){ viewAll = false; selectFiche(val); }
+  renderImpFor(); renderImpVilles();
+  pendingImport = null; $("impPreview").hidden = true; renderTabs(); });
+$("impNewOk").addEventListener("click", async () => {
+  const nom = $("impNewNom").value.trim(); if (!nom){ $("impNewNom").focus(); return; } if (!db) return;
+  const deja = fiches.find(f => tcKey(f.nom) === tcKey(nom)); if (deja){ impNewOpen = false; selectFiche(deja.id); renderImpFor(); renderImpVilles(); setStatus(`${deja.nom} existe déjà : choisi dans la liste.`); return; }
+  const slug = nom.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "joueur", id = fiches.some(f => f.id === slug) ? slug + "-" + Math.random().toString(36).slice(2, 6) : slug;
+  try { await db.doc("fiches/" + id).set({nom, creeLe:new Date().toISOString(), ...($("impNewType").value === "membre" ? {membre:true} : {})});
+    impNewOpen = false; $("impNewNom").value = ""; viewAll = false; selectFiche(id); setStatus(`Joueur « ${nom} » créé : importe maintenant ses fichiers.`); setTimeout(() => { renderImpFor(); renderImpVilles(); }, 300); }
+  catch(err){ setStatus("Joueur non créé : " + (err.message || err.code)); } });
 $("csvInput").addEventListener("change", e => { if (e.target.files.length) handleFiles([...e.target.files]); e.target.value = ""; });
 const drop = $("drop");
 ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
@@ -2251,10 +2301,10 @@ $("impApply").addEventListener("click", async () => {
 let fiches = [], currentFiche = null, unsubVilles = null, curView = "fiche", countTxt = "";
 /* pages regroupées en 5 sections (barre du haut) ; Réglages est à part (roue dentée) */
 const VIEW_SEC = {maintenant:"accueil", fiche:"villes", alliance:"alli", allvue:"alli", allvilles:"alli", rech:"villes", attaques:"guerre", carteatk:"guerre", defense:"guerre", binome:"guerre",
-  ennemis:"rens", classements:"rens", carte:"cont", barons:"cont", plans:"cont", c33:"alli"};
-const SEC_FIRST = {accueil:"maintenant", villes:"fiche", guerre:"attaques", rens:"ennemis", cont:"carte", alli:"allvue"};
+  ennemis:"rens", classements:"rens", carte:"cont", barons:"cont", plans:"cont", c33:"alli", imports:"param", outils:"param"};
+const SEC_FIRST = {accueil:"maintenant", villes:"fiche", guerre:"attaques", rens:"ennemis", cont:"carte", alli:"allvue", param:"imports"};
 let secLast = {}; try { secLast = JSON.parse(localStorage.getItem("secLast") || "{}") || {}; } catch {}
-const COMMON_VIEWS = ["maintenant","alliance","allvue","allvilles","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"];
+const COMMON_VIEWS = ["maintenant","alliance","allvue","allvilles","imports","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"];
 const countStatus = () => COMMON_VIEWS.includes(curView) ? "Enregistré automatiquement" : (countTxt || "Enregistré automatiquement");
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
@@ -2264,9 +2314,10 @@ function renderTabs(){
     || `<span class="note">Aucune fiche : crée la tienne dans Réglages.</span>`;
   const f = fiches.find(x => x.id === currentFiche);
   const common = COMMON_VIEWS.includes(curView);
-  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et réservations", barons:"Barons", plans:"Plans", c33:"Troupes C33", allvue:"Alliance", allvilles:"Toutes les villes", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Membres ajoutés"})[curView] : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
+  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et réservations", barons:"Barons", plans:"Plans", c33:"Troupes C33", allvue:"Alliance", allvilles:"Toutes les villes", imports:"Imports et villes", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Membres ajoutés"})[curView] : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
   $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce qui a bougé depuis ta dernière visite, l'alliance et tes raccourcis." : "Choisis qui tu es avec l'avatar en haut à droite.")
     : curView === "alliance" ? "Membres de l'alliance sans compte sur le site, avec leurs châteaux."
+    : curView === "imports" ? "Importer les CSV d'un joueur (le tien ou celui d'un autre) et corriger ses villes."
     : curView === "allvue" ? "Tous nos joueurs au même endroit : membres ajoutés à la main et Troupes C33, regroupés par pseudo."
     : curView === "allvilles" ? "Chaque ville connue des membres de l'alliance, avec ses troupes."
     : curView === "ennemis" ? "Ce qu'on sait des autres alliances : leur force, chaque joueur, et ceux qu'on suit."
@@ -2291,6 +2342,7 @@ function selectFiche(id){
   currentFiche = id; try { localStorage.setItem("ficheActive", id); } catch {}
   if (unsubVilles){ unsubVilles(); unsubVilles = null; }
   cities = []; resetForm(); pendingImport = null; $("impPreview").hidden = true; render(); renderTabs(); renderRech();
+  if (curView === "imports") try { impSel.clear(); renderImpFor(); renderImpVilles(); } catch {}
   if (!id) return;
   setStatus("Chargement de la fiche…");
   unsubVilles = col().onSnapshot(snap => {
@@ -2343,6 +2395,35 @@ $("newFiche").addEventListener("submit", async e => {
   catch(err){ nfMsg("La fiche n'a pas été créée (" + (err?.message || err?.code || "erreur inconnue") + "). Réessaie dans un instant.", false); }
   btn.disabled = false;
 });
+
+/* ---------- 151226 26 : Paramètres → Imports et villes, villes du joueur choisi (suppression des villes mal attribuées) ---------- */
+function impQuand(d){ if (!d) return "—"; const t = typeof d === "number" ? d : d.toDate ? d.toDate().getTime() : d.seconds ? d.seconds * 1000 : new Date(d).getTime(); return isFinite(t) ? depuis(new Date(t).toISOString()) : "—"; }
+function renderImpVilles(){
+  if (!$("impVTable") || curView !== "imports") return;
+  const f = fiches.find(x => x.id === currentFiche); $("impVNom").textContent = f ? f.nom : "—";
+  const all = f ? (allCities[f.id] || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "fr", {numeric:true})) : [];
+  for (const id of [...impSel]) if (!all.some(c => c.id === id)) impSel.delete(id);
+  if (f && !impNewOpen) $("impForInfo").textContent = `${f.membre ? "Membre ajouté à la main" : "Compte du site"} · ${all.length} ville${all.length > 1 ? "s" : ""} enregistrée${all.length > 1 ? "s" : ""}.`;
+  const q = tcKey(impVQ), L = all.filter(c => !q || tcKey(c.name).includes(q) || (hasXY(c) && `${c.x}:${c.y}`.includes(impVQ.trim())));
+  $("impVNb").textContent = f ? `(${all.length} ville${all.length > 1 ? "s" : ""}${impSel.size ? ` · ${impSel.size} cochée${impSel.size > 1 ? "s" : ""}` : ""})` : "";
+  $("impVDel").disabled = !impSel.size; $("impVDel").textContent = impSel.size ? `Supprimer ${impSel.size} ville${impSel.size > 1 ? "s" : ""}` : "Supprimer les villes cochées"; delete $("impVDel").dataset.arm;
+  const tr = c => (c.units ? Object.entries(c.units).filter(([, x]) => +x.total > 0).sort((a, b) => b[1].total - a[1].total).slice(0, 2).map(([t, x]) => tChip(t, `${esc(t)} ${nC(+x.total)}`)).join(" ") : "") || `<span class="note">—</span>`;
+  $("impVTable").innerHTML = !f ? `<tbody><tr><td class="empty">Choisis un joueur en 1.</td></tr></tbody>` : !all.length ? `<tbody><tr><td class="empty">Aucune ville pour ${esc(f.nom)} : importe ses fichiers en 2.</td></tr></tbody>`
+    : `<thead><tr><th style="width:34px"></th><th>Ville</th><th>Coord.</th><th>Château</th><th>Troupes</th><th class="num">TS</th><th>Mise à jour</th></tr></thead><tbody>`
+      + L.map(c => `<tr class="${impSel.has(c.id) ? "sel" : ""}"><td><input type="checkbox" data-impv="${esc(c.id)}" aria-label="Cocher ${esc(c.name || "")}"${impSel.has(c.id) ? " checked" : ""}></td><td>${esc(c.name || "")}</td><td class="mono">${hasXY(c) ? `C${contOf(+c.x, +c.y)} · ${c.x}:${c.y}` : cityCont(c) != null ? `C${cityCont(c)} · coord. ?` : "à préciser"}</td><td>${c.castle ? "♜" : ""}</td><td>${tr(c)}</td><td class="num">${nC(cityTs(c))}</td><td>${esc(impQuand(c.updatedAt || c.majMembre))}</td></tr>`).join("")
+      + (L.length ? "" : `<tr><td colspan="7" class="empty">Aucune ville ne correspond.</td></tr>`) + `</tbody>`;
+}
+$("impVQ").addEventListener("input", e => { impVQ = e.target.value; renderImpVilles(); });
+$("impVTable").addEventListener("change", e => { const c = e.target.closest("[data-impv]"); if (!c) return; if (c.checked) impSel.add(c.dataset.impv); else impSel.delete(c.dataset.impv); renderImpVilles(); });
+$("impVAll").addEventListener("click", () => { const all = (allCities[currentFiche] || []).filter(c => !impVQ || tcKey(c.name).includes(tcKey(impVQ)) || (hasXY(c) && `${c.x}:${c.y}`.includes(impVQ.trim())));
+  if (all.every(c => impSel.has(c.id))) all.forEach(c => impSel.delete(c.id)); else all.forEach(c => impSel.add(c.id)); renderImpVilles(); });
+$("impVDel").addEventListener("click", async e => { const b = e.currentTarget, fid = currentFiche; if (!impSel.size || !db || !fid) return;
+  if (!b.dataset.arm){ b.dataset.arm = "1"; b.textContent = `Confirmer : supprimer ${impSel.size} ville${impSel.size > 1 ? "s" : ""} de ${ficheNom(fid)}`; setTimeout(() => { if (b.dataset.arm){ delete b.dataset.arm; renderImpVilles(); } }, 6000); return; }
+  const docs = (allCities[fid] || []).filter(c => impSel.has(c.id)).map(c => { const {_fid, ...d} = c; return d; }); b.disabled = true;
+  try { for (const d of docs) await db.doc(`fiches/${fid}/villes/${d.id}`).delete(); impSel.clear();
+    setStatus(`Fiche ${ficheNom(fid)} : ${docs.length} ville${docs.length > 1 ? "s" : ""} supprimée${docs.length > 1 ? "s" : ""}.`, async () => { for (const d of docs){ const {id, ...rest} = d; await db.doc(`fiches/${fid}/villes/${id}`).set(rest); } setStatus("Villes remises."); }); }
+  catch(err){ setStatus("Suppression interrompue : " + (err.message || err.code)); }
+  renderImpVilles(); });
 
 /* ---------- vue binôme ---------- */
 const allCities = {}; const subsFiche = {};
@@ -3869,7 +3950,7 @@ const LAZY_SUBS = {barons:[startBarons, startResa], ennemis:[startSuivi], mainte
 const lazyOn = new Set();
 function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (!lazyOn.has(f)){ lazyOn.add(f); f(); } }); }
 function showView(v){
-  if (!["maintenant","fiche","alliance","allvue","allvilles","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
+  if (!["maintenant","fiche","alliance","allvue","allvilles","imports","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
   const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
   curView = v; lazyStart(v); renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
@@ -3879,7 +3960,7 @@ function showView(v){
   document.querySelectorAll(".subin .vgrp").forEach(g => { g.hidden = g.dataset.sec !== sec; });
   document.querySelector(".subbar").hidden = !sec;
   if (sec){ secLast[sec] = v; try { localStorage.setItem("secLast", JSON.stringify(secLast)); } catch {} }
-  ["maintenant","fiche","alliance","allvue","allvilles","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
+  ["maintenant","fiche","alliance","allvue","allvilles","imports","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
   if (v === "attaques") renderAttaques();
@@ -3889,6 +3970,7 @@ function showView(v){
   if (v === "carteatk") renderAtkMap();
   if (v === "plans") renderPlans();
   if (v === "c33") renderTc();
+  if (v === "imports"){ try { renderImpFor(); renderImpVilles(); } catch {} }
   if (v === "allvue"){ renderAllVue(); lazyStart("c33"); }
   if (v === "allvilles"){ renderAllVilles(); lazyStart("c33"); }
   if (v === "classements") renderClassements();
@@ -3931,7 +4013,7 @@ $("quickImport").addEventListener("click", () => {
   if (!moi){ setStatus("Choisis d'abord qui tu es dans « Je suis »."); avOpen(true); $("meSel").focus(); return; }
   avOpen(false);
   if (currentFiche !== moi) selectFiche(moi);
-  showView("outils"); $("csvInput").click();
+  impNewOpen = false; showView("imports"); $("csvInput").click();
 });
 
 /* ---------- vue carte : réservations et terrain ---------- */
@@ -5255,7 +5337,7 @@ function memShow(g){ memPending = g; $("memPrev").innerHTML = memPrevHtml(g); $(
 function renderMembres(){
   if (!$("memNoms")) return;
   $("memNoms").innerHTML = fiches.map(f => `<option value="${esc(f.nom)}">`).join("");
-  renderAlliance(); renderRegComptes(); renderAllVue(); renderAllVilles();
+  renderAlliance(); renderRegComptes(); renderAllVue(); renderAllVilles(); try { renderImpVilles(); } catch {}
 }
 $("mem-add").addEventListener("click", async () => {
   const nom = $("mem-nom").value.trim(); if (!nom){ $("mem-addInfo").textContent = "Indique le pseudo."; return; }
