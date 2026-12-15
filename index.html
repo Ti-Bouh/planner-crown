@@ -2397,18 +2397,20 @@ $("newFiche").addEventListener("submit", async e => {
 });
 
 /* ---------- 151226 26 : Paramètres → Imports et villes, villes du joueur choisi (suppression des villes mal attribuées) ---------- */
+function impQuand(d){ if (!d) return "—"; const t = typeof d === "number" ? d : d.toDate ? d.toDate().getTime() : d.seconds ? d.seconds * 1000 : new Date(d).getTime(); return isFinite(t) ? depuis(new Date(t).toISOString()) : "—"; }
 function renderImpVilles(){
   if (!$("impVTable") || curView !== "imports") return;
   const f = fiches.find(x => x.id === currentFiche); $("impVNom").textContent = f ? f.nom : "—";
   const all = f ? (allCities[f.id] || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "fr", {numeric:true})) : [];
   for (const id of [...impSel]) if (!all.some(c => c.id === id)) impSel.delete(id);
+  if (f && !impNewOpen) $("impForInfo").textContent = `${f.membre ? "Membre ajouté à la main" : "Compte du site"} · ${all.length} ville${all.length > 1 ? "s" : ""} enregistrée${all.length > 1 ? "s" : ""}.`;
   const q = tcKey(impVQ), L = all.filter(c => !q || tcKey(c.name).includes(q) || (hasXY(c) && `${c.x}:${c.y}`.includes(impVQ.trim())));
   $("impVNb").textContent = f ? `(${all.length} ville${all.length > 1 ? "s" : ""}${impSel.size ? ` · ${impSel.size} cochée${impSel.size > 1 ? "s" : ""}` : ""})` : "";
   $("impVDel").disabled = !impSel.size; $("impVDel").textContent = impSel.size ? `Supprimer ${impSel.size} ville${impSel.size > 1 ? "s" : ""}` : "Supprimer les villes cochées"; delete $("impVDel").dataset.arm;
   const tr = c => (c.units ? Object.entries(c.units).filter(([, x]) => +x.total > 0).sort((a, b) => b[1].total - a[1].total).slice(0, 2).map(([t, x]) => tChip(t, `${esc(t)} ${nC(+x.total)}`)).join(" ") : "") || `<span class="note">—</span>`;
   $("impVTable").innerHTML = !f ? `<tbody><tr><td class="empty">Choisis un joueur en 1.</td></tr></tbody>` : !all.length ? `<tbody><tr><td class="empty">Aucune ville pour ${esc(f.nom)} : importe ses fichiers en 2.</td></tr></tbody>`
     : `<thead><tr><th style="width:34px"></th><th>Ville</th><th>Coord.</th><th>Château</th><th>Troupes</th><th class="num">TS</th><th>Mise à jour</th></tr></thead><tbody>`
-      + L.map(c => `<tr class="${impSel.has(c.id) ? "sel" : ""}"><td><input type="checkbox" data-impv="${esc(c.id)}" aria-label="Cocher ${esc(c.name || "")}"${impSel.has(c.id) ? " checked" : ""}></td><td>${esc(c.name || "")}</td><td class="mono">${hasXY(c) ? `C${contOf(+c.x, +c.y)} · ${c.x}:${c.y}` : cityCont(c) != null ? `C${cityCont(c)} · coord. ?` : "à préciser"}</td><td>${c.castle ? "♜" : ""}</td><td>${tr(c)}</td><td class="num">${nC(cityTs(c))}</td><td>${esc(depuis(c.updatedAt || c.majMembre || ""))}</td></tr>`).join("")
+      + L.map(c => `<tr class="${impSel.has(c.id) ? "sel" : ""}"><td><input type="checkbox" data-impv="${esc(c.id)}" aria-label="Cocher ${esc(c.name || "")}"${impSel.has(c.id) ? " checked" : ""}></td><td>${esc(c.name || "")}</td><td class="mono">${hasXY(c) ? `C${contOf(+c.x, +c.y)} · ${c.x}:${c.y}` : cityCont(c) != null ? `C${cityCont(c)} · coord. ?` : "à préciser"}</td><td>${c.castle ? "♜" : ""}</td><td>${tr(c)}</td><td class="num">${nC(cityTs(c))}</td><td>${esc(impQuand(c.updatedAt || c.majMembre))}</td></tr>`).join("")
       + (L.length ? "" : `<tr><td colspan="7" class="empty">Aucune ville ne correspond.</td></tr>`) + `</tbody>`;
 }
 $("impVQ").addEventListener("input", e => { impVQ = e.target.value; renderImpVilles(); });
