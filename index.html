@@ -1605,8 +1605,14 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <div class="cside">
         <section class="acc-card ccase" aria-label="Case sélectionnée"><h2 id="cCaseT">Case sélectionnée</h2><div id="cCell"><p class="chint">Clique une case de la carte : son terrain, sa réservation et ses actions s'affichent ici.</p></div><div class="cbaron" id="cBaronRow" hidden><button type="button" class="primary" id="cBaron">Noter un baron envoyé ici</button></div></section>
         <details class="madet" open><summary>Réservations du continent</summary><ul class="clist" id="cList"></ul></details>
+        <details class="madet" id="cReleveBox"><summary>Relevé des villes (CSV)</summary>
+          <p class="chint">Dépose le CSV du relevé (colonnes Ville, Joueur, Alliance, X, Y, Type…). Chaque ville va sur la carte de son continent, avec son joueur, son alliance et château ou ville. Un nouveau relevé remplace l'ancien sur la même zone ; la saisie à la main est gardée.</p>
+          <input type="file" id="cReleveFile" accept=".csv,text/csv" multiple>
+          <div id="cReleveMsg" class="chint" style="margin-top:6px"></div>
+          <div class="crow"><button type="button" class="primary" id="cReleveApply" hidden>Mettre sur la carte</button><button type="button" id="cReleveCancel" hidden>Annuler</button></div>
+        </details>
         <details class="madet"><summary>Autres villes (saisie à la main)</summary>
-          <p class="chint">Villes des autres joueurs sur ce continent, une par ligne : « 350:328 LordDoritos ».</p>
+          <p class="chint">Villes des autres joueurs sur ce continent, une par ligne : « 350:328 LordDoritos ». Les villes du relevé CSV apparaissent aussi ici.</p>
           <textarea id="cAutres" rows="5" style="width:100%"></textarea>
           <div class="crow"><button type="button" id="cAutresSave">Enregistrer</button></div>
         </details>
@@ -4047,7 +4053,7 @@ try { ["cShowRelief","cShowStyle"].forEach(id => { const v = localStorage.getIte
     if (cx < 0 || cy < 0 || cx > 99 || cy > 99 || carteCont == null) return null; return {x:(carteCont % 10) * 100 + cx, y:Math.floor(carteCont / 10) * 100 + cy}; };
   cv.addEventListener("pointermove", ev => { const c = at(ev); if (!c){ $("cHover").textContent = "Survolez la carte pour voir les coordonnées."; return; }
     const k = ck(c.x, c.y), r = resa[k], t = terrain[k], ci = cityMap()[k], au = carteAu(c.x, c.y);
-    $("cHover").textContent = `${c.x}:${c.y}` + (t ? ` · ${TERR[t].n}` : "") + (ci ? ` · ville de ${ficheNom(ci.fid)} (${ci.name || ""})` : "") + (au ? ` · ${au.name || "autre ville"}` : "") + (r ? ` · réservée par ${ficheNom(r.fiche)} (${r.type})` : "") + barons.filter(b => bnLive(b) && +b.x === c.x && +b.y === c.y).map(b => ` · baron de ${ficheNom(b.fiche)} en route`).join("");
+    $("cHover").textContent = `${c.x}:${c.y}` + (t ? ` · ${TERR[t].n}` : "") + (ci ? ` · ville de ${ficheNom(ci.fid)} (${ci.name || ""})` : "") + (au ? ` · ${auLabel(au)}` : "") + (r ? ` · réservée par ${ficheNom(r.fiche)} (${r.type})` : "") + barons.filter(b => bnLive(b) && +b.x === c.x && +b.y === c.y).map(b => ` · baron de ${ficheNom(b.fiche)} en route`).join("");
     if (painting && carteMode === "terr") paint(c); });
   const wrap = $("cWrap"), pts = new Map(); let drag = null, pinch = null;
   cv.addEventListener("contextmenu", ev => ev.preventDefault());
@@ -4080,8 +4086,75 @@ try { ["cShowRelief","cShowStyle"].forEach(id => { const v = localStorage.getIte
     if (!pa || !pb){ setStatus("Indiquez deux coordonnées, par exemple 348:320 et 355:330."); return; }
     const a = {x:+pa[1], y:+pa[2]}, b = {x:+pb[1], y:+pb[2]}; if (contOf(a.x, a.y) !== carteCont) setCarteCont(contOf(a.x, a.y)); fillArea(a, b); };
   $("cAutresSave").onclick = async () => { if (!db || carteCont == null) return;
-    const list = []; $("cAutres").value.split(/\n/).forEach(l => { const m = l.match(/(\d{1,3})\s*[:;,\s]\s*(\d{1,3})\s*(.*)/); if (m && +m[1] < 600 && +m[2] < 600) list.push({x:+m[1], y:+m[2], name:m[3].trim()}); });
+    const list = [], prev = {}; autres.forEach(a => prev[ck(a.x, a.y)] = a);
+    $("cAutres").value.split(/\n/).forEach(l => { const m = l.match(/(\d{1,3})\s*[:;,\s]\s*(\d{1,3})\s*(.*)/); if (!m || +m[1] >= 600 || +m[2] >= 600) return; const x = +m[1], y = +m[2], name = m[3].trim(), o = prev[ck(x, y)];
+      list.push(o && (o.name || "") === name ? o : {x, y, name}); });
     try { await db.doc(`carte/autres_C${carteCont}`).set({list}); setStatus(`${list.length} autres villes enregistrées.`); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } };
+})();
+/* ---------- 161226 28 : relevé des villes en CSV (script de l'ami) → carte/autres_Cxx ----------
+   Colonnes reconnues (séparateur ; ou ,) : Ville, Joueur, Score, Alliance, Alliance (nom complet), X, Y, Continent, Type, Image, Date relevé.
+   Par continent : les anciennes entrées du relevé dans la zone couverte (rectangle des X/Y du fichier) sont remplacées ; la saisie à la main est gardée,
+   sauf aux coordonnées que le relevé donne (le relevé est plus précis). « Annuler » remet les listes d'avant. */
+let releve = null;
+function releveParse(txt){
+  txt = txt.replace(/^﻿/, ""); const lines = txt.split(/\r?\n/).filter(l => l.trim()); if (!lines.length) return {err:"Fichier vide."};
+  const sep = (lines[0].match(/;/g) || []).length >= (lines[0].match(/,/g) || []).length ? ";" : ",";
+  const cells = l => { const out = []; let cur = "", q = false; for (let i = 0; i < l.length; i++){ const ch = l[i]; if (q){ if (ch === '"'){ if (l[i + 1] === '"'){ cur += '"'; i++; } else q = false; } else cur += ch; } else if (ch === '"') q = true; else if (ch === sep){ out.push(cur); cur = ""; } else cur += ch; } out.push(cur); return out.map(v => v.trim()); };
+  const h = cells(lines[0]).map(v => v.toLowerCase()), col = (...names) => { for (const n of names){ const i = h.indexOf(n); if (i >= 0) return i; } return -1; };
+  const I = {ville:col("ville","city"), joueur:col("joueur","player"), score:col("score"), alt:col("alliance"), al:col("alliance (nom complet)"), x:col("x"), y:col("y"), type:col("type"), img:col("image"), vu:col("date relevé","date releve","date")};
+  if (I.joueur < 0 || I.x < 0 || I.y < 0) return {err:"Ce fichier n'est pas un relevé de villes : il faut au moins les colonnes Joueur, X et Y."};
+  const rows = [], vus = []; let bad = 0;
+  for (const l of lines.slice(1)){ const c = cells(l), x = parseInt(c[I.x], 10), y = parseInt(c[I.y], 10);
+    if (!(x >= 0 && x < 600 && y >= 0 && y < 600)){ bad++; continue; }
+    const ty = ((I.type >= 0 ? c[I.type] : "") + " " + (I.img >= 0 ? c[I.img] : "")).toLowerCase(), castle = /ch[aâ]teau|castle|castl/.test(ty) ? true : /ville|city/.test(ty) ? false : null;
+    const r = {x, y, name:c[I.joueur] || "", ville:I.ville >= 0 ? c[I.ville] || "" : "", al:(I.al >= 0 && c[I.al]) || (I.alt >= 0 ? c[I.alt] || "" : ""), alt:I.alt >= 0 ? c[I.alt] || "" : "", src:"releve"};
+    if (castle !== null) r.castle = castle; const sc = I.score >= 0 ? parseInt(String(c[I.score]).replace(/[^\d]/g, ""), 10) : NaN; if (Number.isFinite(sc)) r.score = sc;
+    if (I.vu >= 0 && c[I.vu]){ r.vu = c[I.vu]; vus.push(c[I.vu]); } rows.push(r); }
+  if (!rows.length) return {err:"Aucune ville avec des coordonnées valides dans ce fichier."};
+  return {rows, bad, vus};
+}
+function releveSummary(rows){
+  const na = notreAl(), byC = {}, byAl = {};
+  rows.forEach(r => { const c = contOf(r.x, r.y); byC[c] = (byC[c] || 0) + 1; const a = r.al || "sans alliance"; byAl[a] = (byAl[a] || 0) + 1; });
+  return {byC, byAl, na};
+}
+function releveShow(){
+  const box = $("cReleveMsg"); if (!releve){ box.innerHTML = ""; $("cReleveApply").hidden = $("cReleveCancel").hidden = true; return; }
+  const {rows, bad, vus, files} = releve, {byC, byAl, na} = releveSummary(rows), dates = vus.slice().sort();
+  const al = Object.entries(byAl).sort((a, b) => b[1] - a[1]).map(([a, n]) => `${esc(a)}${na && a === na ? " (nous)" : ""} ${n}`).join(" · ");
+  const ch = rows.filter(r => r.castle === true).length;
+  box.innerHTML = `<b>${rows.length} villes</b> dans ${files} fichier${files > 1 ? "s" : ""} · ${Object.keys(byC).sort((a, b) => a - b).map(c => `C${String(c).padStart(2, "0")} : ${byC[c]}`).join(", ")}`
+    + `<br>${ch} château${ch > 1 ? "x" : ""}, ${rows.length - ch} ville${rows.length - ch > 1 ? "s" : ""}<br>${al}`
+    + (dates.length ? `<br>Relevé du ${esc(dates[0].slice(0, 16))}${dates[dates.length - 1].slice(0, 16) !== dates[0].slice(0, 16) ? " au " + esc(dates[dates.length - 1].slice(0, 16)) : ""}` : "")
+    + (bad ? `<br>${bad} ligne${bad > 1 ? "s" : ""} sans coordonnées ignorée${bad > 1 ? "s" : ""}.` : "")
+    + (na ? `<br>Les villes de ${esc(na)} sont dessinées en bleu (alliés) et ne sont jamais proposées comme cibles.` : `<br>Choisis « Notre alliance » dans Renseignement → Classements pour que nos alliés ne soient pas comptés comme ennemis.`);
+  $("cReleveApply").hidden = $("cReleveCancel").hidden = false;
+}
+async function releveApply(){
+  if (!releve || !db) return; const btn = $("cReleveApply"); btn.disabled = true;
+  const byC = {}; releve.rows.forEach(r => { (byC[contOf(r.x, r.y)] ||= []).push(r); });
+  const before = {}; let nAdd = 0, nOld = 0;
+  try {
+    for (const c in byC){ const L = byC[c], xs = L.map(r => r.x), ys = L.map(r => r.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const ref = db.doc(`carte/autres_C${c}`), d = await ref.get(), list = (d.exists && d.data().list) || []; before[c] = list;
+      const neu = {}; L.forEach(r => { neu[ck(r.x, r.y)] = r; });
+      const keep = list.filter(a => { const k = ck(a.x, a.y); if (neu[k]) return false; if (a.src === "releve" && a.x >= x0 && a.x <= x1 && a.y >= y0 && a.y <= y1){ nOld++; return false; } return true; });
+      const out = [...keep, ...Object.values(neu)]; nAdd += Object.keys(neu).length; await ref.set({list:out}); }
+    const n = releve.rows.length, cs = Object.keys(byC).map(c => "C" + String(c).padStart(2, "0")).join(", ");
+    releve = null; $("cReleveFile").value = ""; releveShow();
+    if (carteCont == null || !byC[carteCont]){ const c = +Object.keys(byC).sort((a, b) => byC[b].length - byC[a].length)[0]; if (Number.isFinite(c)) setCarteCont(c); }
+    setStatus(`Relevé mis sur la carte : ${nAdd} villes (${cs})${nOld ? `, ${nOld} anciennes du relevé retirées` : ""}.`, async () => { for (const c in before) await db.doc(`carte/autres_C${c}`).set({list:before[c]}); setStatus("Relevé annulé : la carte est revenue comme avant."); });
+  } catch(err){ setStatus("Relevé non enregistré : " + (err.message || err.code)); }
+  btn.disabled = false;
+}
+(function initReleve(){
+  $("cReleveFile").addEventListener("change", async e => { const fs = [...e.target.files]; if (!fs.length) return; const rows = [], vus = []; let bad = 0, errs = [];
+    for (const f of fs){ const r = releveParse(await f.text()); if (r.err){ errs.push(`${f.name} : ${r.err}`); continue; } rows.push(...r.rows); vus.push(...r.vus); bad += r.bad; }
+    const m = {}; rows.forEach(r => { const k = ck(r.x, r.y), o = m[k]; if (!o || String(r.vu || "") >= String(o.vu || "")) m[k] = r; });
+    releve = Object.keys(m).length ? {rows:Object.values(m), vus, bad, files:fs.length - errs.length} : null; releveShow();
+    if (errs.length) $("cReleveMsg").insertAdjacentHTML("afterbegin", `<span style="color:var(--danger,#c62828)">${errs.map(esc).join("<br>")}</span>${releve ? "<br>" : ""}`); });
+  $("cReleveApply").onclick = releveApply;
+  $("cReleveCancel").onclick = () => { releve = null; $("cReleveFile").value = ""; releveShow(); };
 })();
 function zoomStep(dir, mx, my){
   const sel = $("cZoom"), i = sel.selectedIndex + dir; if (i < 0 || i >= sel.options.length) return;
@@ -4153,6 +4226,10 @@ var cLay = {resa:true, enn:true, bar:true};
 try { Object.assign(cLay, JSON.parse(localStorage.getItem("carteCalques") || "{}")); } catch {}
 /* villes ennemies connues (import de la carte d'attaque, bibliothèque de rapports) sur le continent affiché — lecture seule */
 function carteIntel(){ if (carteCont == null || typeof enIntel !== "function") return []; try { return enIntel().filter(c => contOf(c.x, c.y) === carteCont); } catch { return []; } }
+/* 161226 28 : relevé des villes (CSV de l'ami) — entrées src:"releve" de carte/autres_Cxx : {x, y, name:joueur, ville, al, alt, castle, score, vu} */
+const notreAl = () => { try { return clNotre() || (v => v.length === 1 ? v[0] : "")([...new Set(Object.values((cl.meta || {}).notre || {}))]); } catch { return ""; } };
+const auAllie = a => !!(a && a.al && notreAl() && a.al === notreAl());
+const auLabel = a => a ? [a.name || (a.src === "releve" ? "" : "autre ville"), a.alt || a.al ? `[${a.alt || a.al}]` : "", a.ville ? `« ${a.ville} »` : "", a.castle === true ? "château" : a.castle === false && a.src === "releve" ? "ville" : "", auAllie(a) ? "(allié)" : ""].filter(Boolean).join(" ") || "autre ville" : "";
 const carteAu = (x, y) => autres.find(a => a.x === x && a.y === y) || (c => c ? {x, y, name:[c.player, c.alliance ? "[" + c.alliance + "]" : "", c.city].filter(Boolean).join(" ") || "ville ennemie"} : null)(carteIntel().find(c => c.x === x && c.y === y));
 function drawCarte(){
   const cv = $("cMap"); if (carteCont == null) return; cCell = +$("cZoom").value;
@@ -4177,6 +4254,8 @@ function drawCarte(){
     g.globalAlpha = 1; }
   /* 121226 23 : mêmes repères que la carte d'attaque — châteaux dessinés sur le relief / la carte dessinée, sinon cases colorées */
   const icon = (rel || styl) && cCell >= 9, lw = Math.max(1.5, cCell / 9);
+  if (cLay.enn) maAllies().forEach(a => { if (icon){ if (a.castle) maCastle(g, px(a.x), py(a.y), cCell, ALLIE_COL, false, true); else maTown(g, px(a.x), py(a.y), cCell, ALLIE_COL); return; }
+    if (!fond){ g.globalAlpha = .3; g.fillStyle = ALLIE_COL; g.fillRect(px(a.x), py(a.y), cCell, cCell); g.globalAlpha = 1; } g.strokeStyle = ALLIE_COL; g.lineWidth = Math.max(1.5, cCell / 8); g.strokeRect(px(a.x) + 1, py(a.y) + 1, cCell - 2, cCell - 2); });
   if (cLay.enn) maEnemies().forEach(a => { const col = maEnemyCol(a);
     if (icon){ if (a.castle) maCastle(g, px(a.x), py(a.y), cCell, col, true, true); else maTown(g, px(a.x), py(a.y), cCell, col); return; }
     if (!fond){ g.globalAlpha = .38; g.fillStyle = col; g.fillRect(px(a.x), py(a.y), cCell, cCell); g.globalAlpha = 1; }
@@ -4233,7 +4312,7 @@ function renderCarteCell(cm){
   if (t) h += TERR[t].ok ? `<span><i class="csw" style="background:${TERR[t].c}"></i> Case maritime : constructible, port possible</span>` : `<span><i class="csw" style="background:${TERR[t].c}"></i> ${TERR[t].n} : case non constructible</span>`;
   else if (!ci && !au) h += `<span class="chint">Case terrestre</span>`;
   if (ci) h += `<span>Ville de ${pName(ci.fid)} : ${esc(ci.name || "")}${t === "mer" ? " · maritime" : ""}</span>`;
-  if (au) h += `<span>Autre joueur : ${esc(au.name || "ville")}</span>`;
+  if (au) h += `<span>${auAllie(au) ? "Allié" : "Autre joueur"} : ${esc(auLabel(au))}${au.score ? ` · score ${fmt(au.score)}` : ""}${au.vu ? ` · relevé ${esc(String(au.vu).slice(0, 16))}` : ""}</span>`;
   barons.filter(b => bnLive(b) && +b.x === x && +b.y === y).forEach(b => { h += `<span><strong>Baron envoyé</strong> : ${pName(b.fiche)}${b.date || b.heure ? ` · arrivée ${b.date ? dDate(b.date) + " " : ""}${b.heure ? hhmm(b.heure) : ""}` : ""}${b.note ? ` · ${esc(b.note)}` : ""}</span>`; });
   if (!r && !ci && !au) h += `<span><strong>Non réservée</strong></span>`;
   if (r) h += `<span><strong>${resaStatut(r, cm) === "fondee" ? "Fondée" : "Réservée"} par ${pName(r.fiche)}</strong> · ${esc(r.type)}</span>` + (r.note ? `<span class="lbl">${esc(r.note)}</span>` : "") + (r.date ? `<span class="lbl">le ${new Date(r.date).toLocaleDateString("fr-FR")}</span>` : "");
@@ -4620,6 +4699,7 @@ function maDraw(){
   maDrawZones(g, px, py, C, lab, N);
   const lw = Math.max(1.5, C / 9);
   const icon = styl && C >= 9;
+  maAllies().forEach(a => { if (icon){ if (a.castle) maCastle(g, px(a.x), py(a.y), C, ALLIE_COL, false, true); else maTown(g, px(a.x), py(a.y), C, ALLIE_COL); return; } g.globalAlpha = .3; g.fillStyle = ALLIE_COL; g.fillRect(px(a.x), py(a.y), C, C); g.globalAlpha = 1; g.strokeStyle = ALLIE_COL; g.lineWidth = lw; g.strokeRect(px(a.x) + 1, py(a.y) + 1, C - 2, C - 2); });
   maEnemies().forEach(a => { const col = maEnemyCol(a); if (icon){ if (a.castle) maCastle(g, px(a.x), py(a.y), C, col, true, true); else maTown(g, px(a.x), py(a.y), C, col); return; } g.globalAlpha = .38; g.fillStyle = col; g.fillRect(px(a.x), py(a.y), C, C); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(a.x) + lw / 2, py(a.y) + lw / 2, C - lw, C - lw); });
   const prop = maSel && inC(maSel.x, maSel.y) ? maProposals(maSel) : null;
   if (prop){ const cx = px(maSel.x) + C / 2, cy = py(maSel.y) + C / 2; g.lineWidth = Math.max(1.5, C / 8); g.setLineDash([Math.max(4, C / 2), Math.max(3, C / 3)]);
@@ -4844,12 +4924,18 @@ function maRuleIdx(e){
 /* villes ennemies du continent : « autres villes » de Carte et barons + villes vues dans les rapports */
 function maEnemies(){
   const m = {}, x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100, inC = (x, y) => x >= x0 && x < x0 + 100 && y >= y0 && y < y0 + 100;
-  autres.forEach(a => { if (inC(a.x, a.y)) m[ck(a.x, a.y)] = {x:a.x, y:a.y, player:a.name || "", def:[], atk:[]}; });
-  for (const k in intel){ const v = intel[k]; if (inC(v.x, v.y)) m[k] = {...(m[k] || {}), ...v, player:v.player || (m[k] || {}).player || "", def:v.def || [], atk:v.atk || []}; }
-  const cm = cityMap(); for (const k in m) if (cm[k]) delete m[k];
+  autres.forEach(a => { if (inC(a.x, a.y)) m[ck(a.x, a.y)] = {x:a.x, y:a.y, player:a.name || "", alliance:a.al || "", city:a.ville || "", ...(typeof a.castle === "boolean" ? {castle:a.castle} : {}), def:[], atk:[]}; });
+  for (const k in intel){ const v = intel[k]; if (inC(v.x, v.y)) m[k] = {...(m[k] || {}), ...v, player:v.player || (m[k] || {}).player || "", alliance:v.alliance || (m[k] || {}).alliance || "", def:v.def || [], atk:v.atk || []}; }
+  const cm = cityMap(), na = notreAl(); for (const k in m) if (cm[k] || (na && m[k].alliance === na)) delete m[k];
   return Object.values(m);
 }
-function maEnemyAt(x, y){ const k = ck(x, y), v = intel[k], a = autres.find(o => o.x === x && o.y === y); if (!v && !a) return null; return {x, y, player:(v && v.player) || (a && a.name) || "", def:[], atk:[], ...(v || {})}; }
+function maEnemyAt(x, y){ const k = ck(x, y), v = intel[k], a = autres.find(o => o.x === x && o.y === y); if (!v && !a) return null; const e = {x, y, player:(v && v.player) || (a && a.name) || "", alliance:(a && a.al) || "", city:(a && a.ville) || "", ...(a && typeof a.castle === "boolean" ? {castle:a.castle} : {}), def:[], atk:[], ...(v || {})}; if (!e.alliance && a && a.al) e.alliance = a.al; const na = notreAl(); return na && e.alliance === na ? null : e; }
+/* villes alliées hors fiches (relevé CSV ou rapports) : dessinées en bleu, jamais proposées comme cibles */
+const ALLIE_COL = "#3f8fd8";
+function maAllies(){ const na = notreAl(); if (!na || carteCont == null) return []; const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100, inC = (x, y) => x >= x0 && x < x0 + 100 && y >= y0 && y < y0 + 100, cm = cityMap(), m = {};
+  autres.forEach(a => { if (a.al === na && inC(a.x, a.y)) m[ck(a.x, a.y)] = {x:a.x, y:a.y, castle:a.castle === true}; });
+  for (const k in intel){ const v = intel[k]; if (v.alliance === na && inC(v.x, v.y)) m[k] = {x:v.x, y:v.y, castle:v.castle === true || (m[k] || {}).castle === true}; }
+  for (const k in m) if (cm[k]) delete m[k]; return Object.values(m); }
 function maEnemyCol(e){ const i = maRuleIdx(e); return i >= 0 ? (maRules[i].color || "#c62828") : "#c62828"; }
 /* ---- zones ---- */
 function maZoneSource(){
