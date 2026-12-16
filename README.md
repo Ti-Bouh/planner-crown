@@ -334,3 +334,10 @@ Le menu de l'avatar « Importer mes CSV » ouvre directement cet onglet.
 ## Thème automatique (151226 27)
 
 Avec le thème « Automatique (comme l'ordinateur) » et un ordinateur en mode sombre, une partie des règles du mode sombre ne s'appliquait pas (elles ne visaient que le thème « Sombre » choisi à la main) : villes sans rôle en case claire avec texte illisible, onglet actif peu visible, montants off pâles, etc. Désormais `applyTheme()` pose `data-theme="dark"` ou `"light"` selon l'ordinateur (et suit son changement) ; le réglage enregistré reste « Automatique ». Ajout aussi des couleurs sombres pour « pas encore de fiche » (Réglages) et « dispo à temps » (plan d'attaque).
+
+## Relevé des villes en CSV (161226 28)
+
+Continent → Carte, panneau **Relevé des villes (CSV)** : on dépose le CSV du relevé (colonnes Ville, Joueur, Score, Alliance, Alliance (nom complet), X, Y, Continent, Type, Image, Date relevé ; séparateur ; ou ,). Aperçu (villes par continent, châteaux/villes, alliances), puis « Mettre sur la carte ».
+- Chaque ville va dans `carte/autres_Cxx` de son continent avec joueur, alliance, nom de ville, château ou ville, score et date (`src:"releve"`).
+- Un nouveau relevé remplace l'ancien sur la même zone ; la saisie à la main est gardée (sauf aux coordonnées que le relevé redonne). « Annuler » remet la carte d'avant.
+- Les villes de notre alliance (choisie dans Classements) sont dessinées en bleu sur la carte des barons et la carte d'attaque, et ne sont jamais proposées comme cibles ; les autres apparaissent comme ennemies, avec leur alliance et le nom de la ville au survol et dans la case.
