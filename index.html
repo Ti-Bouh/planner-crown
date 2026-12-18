@@ -5045,7 +5045,7 @@ function maImportReports(reports){
     if (s.city) c.city = s.city; if (s.player && !s.player.includes(",")) c.player = s.player; touched.add(k); return c; };
   const sorted = reports.slice().sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
   for (const r of sorted){
-    for (const s of [r.attacker, r.defender]) if (s && s.player && !s.player.includes(",") && s.alliance) ali[s.player] = s.alliance;
+    /* les alliances écrites dans les rapports ne sont pas fiables : ignorées */
     const D = r.defender, cd = get(D);
     /* types seulement, rangés par classe (off / def) selon le TYPE ; un type vu une fois reste en place ; date = dernier rapport qui le montre */
     const addT = (c, troops) => { const us = Object.keys(troops || {}).map(tn); if (!c || !r.hasDetail || !us.length) return;
@@ -5055,10 +5055,10 @@ function maImportReports(reports){
     addT(cd, D && D.troops);
     for (const a of (r.attacks && r.attacks.length ? r.attacks : [r.attacker])) addT(get(a), a && a.troops);
     /* renforts : leur ville (coordonnées) reçoit ses propres types, quelle que soit l'alliance du joueur */
-    for (const f of (r.reinforcers || [])){ if (f && f.player && f.alliance) ali[f.player] = f.alliance; addT(get(f), f.troops); }
+    for (const f of (r.reinforcers || [])){ addT(get(f), f.troops); }
   }
   let am; try { am = maAlMap(); } catch { am = new Map(); }
-  for (const k in cities){ const c = cities[k], n = String(c.player || "").toLowerCase().trim(), a = am.ranked ? (am.get(n) || "") : (ali[c.player] || (!c.alliance && n ? am.get(n) : ""));
+  for (const k in cities){ const c = cities[k], n = String(c.player || "").toLowerCase().trim(), a = am.ranked ? (am.get(n) || "") : (!c.alliance && n ? am.get(n) : "");
     if ((a || (am.ranked && c.alliance)) && c.alliance !== a){ c.alliance = a; touched.add(k); } }
   const nous = cityMap(); return [...touched].filter(k => !nous[k]).map(k => [k, cities[k]]);
 }
