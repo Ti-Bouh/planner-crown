@@ -5022,14 +5022,20 @@ async function maSaveRules(){ if (!db) return; try { await db.doc("reglages/coul
 const maClsOf = u => TROOP_CLASS[u] || "neu";
 function maBucket(types){ const d = [], o = []; [...new Set(types)].forEach(u => (maClsOf(u) === "def" ? d : o).push(u)); return {def:d, atk:o}; }
 /* alliance d'un joueur retrouvée automatiquement : relevé de villes, classements, rapports déjà connus */
+/* alliance d'un joueur : le classement Empire (score) fait foi. Joueur présent sans alliance = aucune ("-").
+   Joueur absent du classement : repli sur les rapports / relevé / renseignements. */
 function maAlMap(){ const m = new Map(), add = (p, a) => { if (p && a && a !== "-" && !String(p).includes(",")) m.set(String(p).toLowerCase().trim(), a); };
-  try { (cl.raw || []).forEach(r => { if (r.sc === "p") add(r.n, r.al); }); } catch {}
+  for (const k in intel) add(intel[k].player, intel[k].alliance);
   try { autres.forEach(a => add(a.name, a.al)); } catch {}
-  for (const k in intel) add(intel[k].player, intel[k].alliance); return m; }
+  const rk = new Set(); m.rk = rk;
+  try { const w = cl.world || worlds[worlds.length - 1] || "", rec = (cl.raw || []).filter(r => r.sc === "p" && r.w === w);
+    rec.sort((a, b) => (a.c === "all" ? 1 : 0) - (b.c === "all" ? 1 : 0));
+    rec.forEach(r => { const n = String(r.n || "").toLowerCase().trim(); if (!n) return; rk.add(n); if (r.al && r.al !== "-") m.set(n, r.al); else m.set(n, "-"); }); } catch {}
+  return m; }
 function maNormIntel(v, am){ if (!v) return;
   const b = maBucket([...(v.def || []), ...(v.atk || [])]); v.def = b.def; v.atk = b.atk;
   if (!v.cls){ const d = [v.defDate, v.atkDate].filter(Boolean).sort().pop() || ""; if (d){ v.defDate = d; v.atkDate = d; } delete v.defN; delete v.atkN; v.cls = 1; }
-  if (!v.alliance && v.player){ const a = am.get(String(v.player).toLowerCase().trim()); if (a) v.alliance = a; } }
+  if (v.player){ const n = String(v.player).toLowerCase().trim(), a = am.get(n); if (a && (am.rk.has(n) || !v.alliance)) v.alliance = a; } }
 function maNormAll(){ const am = maAlMap(); for (const k in intel) maNormIntel(intel[k], am); }
 function maImportReports(reports){
   const cities = {}; for (const k in intel) cities[k] = JSON.parse(JSON.stringify(intel[k]));
@@ -5052,7 +5058,7 @@ function maImportReports(reports){
     for (const f of (r.reinforcers || [])){ if (f && f.player && f.alliance) ali[f.player] = f.alliance; addT(get(f), f.troops); }
   }
   let am; try { am = maAlMap(); } catch { am = new Map(); }
-  for (const k in cities){ const c = cities[k], a = ali[c.player] || (!c.alliance && c.player ? am.get(String(c.player).toLowerCase().trim()) : "");
+  for (const k in cities){ const c = cities[k], n = String(c.player || "").toLowerCase().trim(), a = (am.rk && am.rk.has(n) ? am.get(n) : "") || ali[c.player] || (!c.alliance && n ? am.get(n) : "");
     if (a && c.alliance !== a){ c.alliance = a; touched.add(k); } }
   const nous = cityMap(); return [...touched].filter(k => !nous[k]).map(k => [k, cities[k]]);
 }
