@@ -641,6 +641,7 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 .adds details.tpou{border:none;border-top:1px solid var(--line);border-radius:0;padding:10px 0 0}.tplist{max-height:250px!important}
 .mrj{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.mrh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mrh select{width:auto;min-height:0;padding:4px 26px 4px 8px;font-size:13px}
 .mrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px}.mrg .tile{cursor:pointer;--tc:var(--muted)}.mrg .tile.mratk{--tc:var(--off)}.mrg .tile.mrdef{--tc:var(--def)}.mrg .tile.on{background:var(--def-soft);box-shadow:0 0 0 2px var(--def)}.mrg .tile small{grid-column:1/-1;color:var(--muted);font-size:11px}.mrg .tile small.dif{color:var(--brass)}
+#env-dateL.manque input{border-color:var(--off);box-shadow:0 0 0 2px var(--off-soft)}#env-dateL.manque .lbl{color:var(--off)}
 .etd summary{cursor:pointer;font-size:13px;color:var(--muted)}.etd .etx{margin-top:6px}
 .vmode{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
 .vmode button{font:inherit;font-size:13px;border:none;background:none;color:var(--ink);padding:6px 13px;cursor:pointer;box-shadow:none;min-height:0;border-radius:0}
@@ -1454,6 +1455,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <h2 style="margin:0"><span class="step">3</span>Envois par joueur</h2>
       <div class="row">
         <label class="field w-sel"><span class="lbl">Joueur</span><select id="env-fiche"></select></label>
+        <label class="field w-sel" id="env-dateL"><span class="lbl">Jour d'arrivée</span><input id="env-date" type="date"></label>
         <button type="button" id="env-copy" style="align-self:end" title="Le même texte que le fichier, à coller dans un message en jeu">Copier le message</button>
         <button type="button" id="env-msg" style="align-self:end" title="Fichier texte avec uniquement les envois de ce joueur">Télécharger (.txt)</button>
         <button type="button" id="env-msgall" style="align-self:end" title="Un fichier texte par joueur, chacun ne contient que ses propres envois">Tous les joueurs (.zip)</button>
@@ -1466,9 +1468,9 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <div class="shares" id="shareList"></div>
     </details>
     <details class="madet" id="msgPanel"><summary>Aperçu du message en jeu de ce joueur</summary>
-      <p class="chint">Uniquement les envois de ce joueur, château par château : heure d'arrivée, type, cibles réelles puis fakes.</p>
+      <p class="chint">Uniquement les envois de ce joueur, en anglais, château par château : heure d'arrivée, type, cibles réelles puis fakes.</p>
       <label class="chk"><input type="checkbox" id="msgCodes"> Ajouter les sharestrings (un code par heure et par type d'envoi)</label>
-      <p class="warn" id="msgCodesW" hidden>Renseigne le jour d'arrivée de l'opé, en haut de la page : sans lui, les sharestrings ne sont pas ajoutés.</p>
+      <p class="warn" id="msgCodesW" hidden>Choisis le « Jour d'arrivée » à côté du joueur : sans lui, pas de sharestrings.</p>
       <textarea id="msgText" rows="14" readonly class="manote" style="font-family:var(--f-mono);font-size:12.5px"></textarea>
     </details>
   </section>
@@ -2781,7 +2783,8 @@ function renderAttaques(){
   $("op-sel").innerHTML = ops.length ? ops.map(o => { const cs = o.id === curOp ? opConts() : opContsOf(o);
       return `<option value="${esc(o.id)}"${o.id===curOp?" selected":""}>${esc(o.nom)}${cs.length ? " · " + cs.map(n => "C" + String(n).padStart(2, "0")).join(", ") : ""}</option>`; }).join("") : `<option value="">Aucune opération</option>`;
   const op = ops.find(o => o.id === curOp);
-  $("op-del").hidden = !op; $("op-date").disabled = !op;
+  $("op-del").hidden = !op; $("op-date").disabled = $("env-date").disabled = !op; $("env-dateL").classList.toggle("manque", !!op && !op.date);
+  if (document.activeElement?.id !== "env-date") $("env-date").value = op?.date || "";
   if (document.activeElement?.id !== "op-date") $("op-date").value = op?.date || "";
   $("op-dfmt").value = op?.dfmt || "mdy"; $("op-dfmt").disabled = !op;
   $("env-fiche").innerHTML = fiches.map(f => `<option value="${esc(f.id)}"${f.id===($("env-fiche").value||moi||currentFiche)?" selected":""}>${esc(f.nom)}</option>`).join("") || `<option value="">Aucune fiche</option>`;
@@ -2975,7 +2978,7 @@ $("op-new").addEventListener("submit", async e => {
   try { const ref = await db.collection("operations").add({nom, date:"", creeLe:new Date().toISOString()}); $("op-nom").value = ""; subscribeOp(ref.id); setStatus("Opération créée : " + nom); }
   catch(err){ setStatus("Opération non créée : " + (err.message||err.code)); }
 });
-$("op-date").addEventListener("change", async e => { if (db && curOp) try { await db.doc("operations/" + curOp).update({date:e.target.value}); } catch(err){ setStatus("Date non enregistrée : " + (err.message||err.code)); } });
+["op-date", "env-date"].forEach(id => $(id).addEventListener("change", async e => { if (db && curOp) try { await db.doc("operations/" + curOp).update({date:e.target.value}); } catch(err){ setStatus("Date non enregistrée : " + (err.message||err.code)); } }));
 $("op-del").addEventListener("click", e => armDelete(e.currentTarget, async () => {
   const id = curOp; if (!db || !id) return;
   try {
@@ -3162,7 +3165,7 @@ $("shareList").addEventListener("click", async e => {
 });
 $("op-dfmt").addEventListener("change", async e => { if (db && curOp) try { await db.doc("operations/" + curOp).update({dfmt:e.target.value}); } catch(err){ setStatus("Format non enregistré : " + (err.message||err.code)); } });
 $("env-copy").addEventListener("click", async () => {
-  const txt = msgText($("env-fiche").value);
+  if (!msgPret()) return; const txt = msgText($("env-fiche").value);
   try { await navigator.clipboard.writeText(txt); setStatus("Message copié : colle-le dans le jeu."); }
   catch { const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); setStatus("Message copié : colle-le dans le jeu."); } catch { setStatus("Copie refusée : sélectionne la liste à la main."); } ta.remove(); }
 });
@@ -5499,28 +5502,35 @@ function envChateaux(fid){ const m = {};
   return Object.values(m).map(h => ({city:h.city, blocs:Object.keys(h.blocs).sort().map(k => { const b = h.blocs[k]; b.list.sort((p, q) => !!p.a.fake - !!q.a.fake); return b; })}))
     .sort((p, q) => p.blocs[0].t.localeCompare(q.blocs[0].t)); }
 let msgCodes = true; try { msgCodes = localStorage.getItem("msgCodes") !== "0"; } catch {}
-/* message en jeu (texte simple) : résumé, puis un paragraphe par château de départ ; avec les sharestrings si l'opé a son jour d'arrivée */
+/* message en jeu, en anglais pour les joueurs : résumé, puis un paragraphe par château de départ ; cibles en <coords>X:Y</coords> (cliquables dans le jeu) ;
+   un sharestring sous chaque bloc (il contient le jour d'arrivée, donc il faut l'avoir rempli) */
+const MSG_MOIS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const msgTyp = t => t.replace("SIÈGE", "SIEGE").replace("ASSAUT", "ASSAULT").replace("SÉNATEUR", "SENATOR");
 function msgText(fid){
   const op = ops.find(o => o.id === curOp); if (!op) return "";
   const H = envChateaux(fid), date = shareDate(op.date, op.dfmt || "mdy"), all = H.flatMap(h => h.blocs.flatMap(b => b.list)), nf = all.filter(r => r.a.fake).length, pl = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
-  let t = `${op.nom} · ${ficheNom(fid)}\n` + (op.date ? `Arrivée le ${op.date.split("-").reverse().join("/")}\n` : "");
-  if (!all.length) return t;
-  t += `${pl(all.length, "envoi")} depuis ${H.length} château${H.length > 1 ? "x" : ""} : ${all.length - nf} RÉEL${all.length - nf > 1 ? "S" : ""}, ${pl(nf, "fake")}\n`;
-  const cible = r => { const e = maEnemyAt(+r.c.x, +r.c.y), xy = `${r.c.x}:${r.c.y}`, nm = String((e && e.city) || r.c.joueur || "").replace(new RegExp(`\\s*\\(?${xy}\\)?`), "").trim(); return xy + (nm ? ` (${nm})` : ""); };
-  H.forEach((h, i) => { t += `\n[${i + 1}/${H.length}] DEPUIS ${!h.city ? "ville supprimée" : hasXY(h.city) ? `${h.city.x}:${h.city.y} (${h.city.name})` : h.city.name}\n`;
+  const [an, mo, jo] = (op.date || "").split("-");
+  let t = `${String(op.nom).replace(/^op[ée]ration\b|^op[ée](?=\s|\d|$)/i, "Op")} - ${ficheNom(fid)}\n` + (op.date ? `Arrival date: ${+jo} ${MSG_MOIS[+mo - 1]} ${an}\n` : "");
+  if (!all.length) return t + "No attacks assigned.\n";
+  t += `${pl(all.length, "attack")} from ${pl(H.length, "castle")}: ${all.length - nf} REAL, ${pl(nf, "fake")}\n`;
+  const cible = r => { const e = maEnemyAt(+r.c.x, +r.c.y), xy = `${r.c.x}:${r.c.y}`, nm = String((e && e.city) || r.c.joueur || "").replace(new RegExp(`\\s*\\(?${xy}\\)?`), "").trim(); return `<coords>${xy}</coords>` + (nm ? ` (${nm})` : ""); };
+  H.forEach((h, i) => { t += `\n[${i + 1}/${H.length}] FROM ${!h.city ? "deleted city" : hasXY(h.city) ? `${h.city.x}:${h.city.y}${h.city.name && h.city.name !== `${h.city.x}:${h.city.y}` ? ` (${h.city.name})` : ""}` : h.city.name}\n`;
     h.blocs.forEach(b => { const re = b.list.filter(r => !r.a.fake), fk = b.list.filter(r => r.a.fake);
-      t += `${b.t} · ${b.typ}\n` + (re.length ? `  RÉEL : ${re.map(cible).join(", ")}\n` : "") + (fk.length ? `  Fake : ${fk.map(cible).join(", ")}\n` : "");
-      if (msgCodes && date && h.city) t += `  Sharestring :\n${buildShare(b.list, b.t, date)}\n`; }); });
+      t += `Arrival ${b.t} - ${msgTyp(b.typ)}\n` + (re.length ? `  REAL: ${re.map(cible).join(", ")}\n` : "") + (fk.length ? `  Fake: ${fk.map(cible).join(", ")}\n` : "");
+      if (msgCodes && date && h.city) t += `  Sharestring:\n${buildShare(b.list, b.t, date)}\n`; }); });
   return t;
 }
+/* pas d'export sans le jour d'arrivée quand les sharestrings sont demandés : il manquerait les codes */
+function msgPret(){ const op = ops.find(o => o.id === curOp); if (!op || op.date || !msgCodes) return true;
+  setStatus("Choisis d'abord le jour d'arrivée : il est dans les sharestrings."); const d = $("env-date"); d.focus(); try { d.showPicker(); } catch {} return false; }
 const msgFile = fid => `${(ops.find(o => o.id === curOp) || {}).nom || "operation"} - ${ficheNom(fid)}.txt`.replace(/[\\/:*?"<>|]+/g, "-");
 function msgDownload(name, text){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + text], {type:"text/plain;charset=utf-8"})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 function renderMsg(){ const fid = $("env-fiche").value; if ($("msgText")) $("msgText").value = curOp && fid ? msgText(fid) : "";
   $("msgCodes").checked = msgCodes; $("msgCodesW").hidden = !curOp || !msgCodes || !!(ops.find(o => o.id === curOp) || {}).date; }
 $("msgCodes").addEventListener("change", e => { msgCodes = e.target.checked; try { localStorage.setItem("msgCodes", msgCodes ? "1" : "0"); } catch {} renderMsg(); });
-$("env-msg").addEventListener("click", () => { const fid = $("env-fiche").value; if (!curOp || !fid) return; msgDownload(msgFile(fid), msgText(fid)); setStatus(`Message de ${ficheNom(fid)} téléchargé.`); });
+$("env-msg").addEventListener("click", () => { const fid = $("env-fiche").value; if (!curOp || !fid || !msgPret()) return; msgDownload(msgFile(fid), msgText(fid)); setStatus(`Message de ${ficheNom(fid)} téléchargé.`); });
 $("env-msgall").addEventListener("click", async () => {
-  if (!curOp) return; const who = fiches.filter(f => msgRows(f.id).length); if (!who.length){ setStatus("Aucun envoi attribué dans cette opération."); return; }
+  if (!curOp || !msgPret()) return; const who = fiches.filter(f => msgRows(f.id).length); if (!who.length){ setStatus("Aucun envoi attribué dans cette opération."); return; }
   try { if (!window.JSZip) await new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
     const z = new JSZip(); who.forEach(f => z.file(msgFile(f.id), "﻿" + msgText(f.id)));
     const blob = await z.generateAsync({type:"blob"}), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = msgFile("_").replace(/ - _\.txt$/, "") + " - messages.zip"; a.click();
