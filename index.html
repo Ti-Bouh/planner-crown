@@ -642,7 +642,7 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 .mrj{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.mrh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mrh select{width:auto;min-height:0;padding:4px 26px 4px 8px;font-size:13px}
 .mrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px}.mrg .tile{cursor:pointer;--tc:var(--muted)}.mrg .tile.mratk{--tc:var(--off)}.mrg .tile.mrdef{--tc:var(--def)}.mrg .tile.on{background:var(--def-soft);box-shadow:0 0 0 2px var(--def)}.mrg .tile small{grid-column:1/-1;color:var(--muted);font-size:11px}.mrg .tile small.dif{color:var(--brass)}
 #env-dateL.manque input{border-color:var(--off);box-shadow:0 0 0 2px var(--off-soft)}#env-dateL.manque .lbl{color:var(--off)}
-.esv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.esb{min-height:0;padding:4px 10px;font-size:13px;font-weight:500;border-radius:99px;box-shadow:none;background:var(--panel);color:var(--ink);border:1px solid var(--line)}.esb.mod{background:var(--off-soft);border-color:var(--off);color:var(--off);font-weight:700}.esb.non{color:var(--muted)}.esb.ok::before{content:"✓ "}.esb.mod::before{content:"⚠ "}.esb.cur{box-shadow:0 0 0 2px var(--brass)}.esv #env-mod{min-height:0;padding:5px 12px;font-size:13px}
+.esv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.esb{min-height:0;padding:4px 10px;font-size:13px;font-weight:500;border-radius:99px;box-shadow:none;background:var(--panel);color:var(--ink);border:1px solid var(--line)}.esb.mod{background:var(--off-soft);border-color:var(--off);color:var(--off);font-weight:700}.esb.non{color:var(--muted)}.esb.ok::before{content:"✓ "}.esb.mod::before{content:"⚠ "}.esb.cur{box-shadow:0 0 0 2px var(--brass)}.esv #env-mod{min-height:0;padding:5px 12px;font-size:13px}.ectl{margin:0 0 10px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);font-size:13.5px}.ectl.ko{border-color:var(--off);background:var(--off-soft)}.ectl ul{margin:4px 0 0;padding-left:20px}
 .esd{border-left:4px solid var(--off);background:var(--off-soft);border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:13.5px}.esd ul{margin:4px 0 0;padding:0;list-style:none;font-family:var(--f-mono);font-size:12.5px}.esd .plus{color:var(--def)}.esd .moins{color:var(--off)}
 .etd summary{cursor:pointer;font-size:13px;color:var(--muted)}.etd .etx{margin-top:6px}
 .vmode{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
@@ -1465,6 +1465,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       </div>
     </div>
     <div id="envSuivi"></div>
+    <div id="envCtl" aria-live="polite"></div>
     <details class="madet" id="msgPanel" open><summary>Message de ce joueur, mis à jour en direct</summary>
       <p class="chint">Uniquement les envois de ce joueur, en anglais, château par château : heure d'arrivée, type, cibles réelles puis fakes.</p>
       <label class="chk"><input type="checkbox" id="msgCodes"> Ajouter les sharestrings (un code par heure et par type d'envoi)</label>
@@ -3164,13 +3165,13 @@ $("cellEditor").addEventListener("click", async e => {
 });
 $("env-fiche").addEventListener("change", renderEnvois);
 $("shareList").addEventListener("click", async e => {
-  const b = e.target.closest("[data-share]"); if (!b) return; const code = $("shareList")._codes?.[+b.dataset.share]; if (!code) return;
+  const b = e.target.closest("[data-share]"); if (!b) return; const code = $("shareList")._codes?.[+b.dataset.share]; if (!code || !msgSur([$("env-fiche").value])) return;
   try { await navigator.clipboard.writeText(code); b.textContent = "Copié"; setTimeout(() => b.textContent = "Copier le code", 1500); }
   catch { const c = b.closest(".share").querySelector("code"); const r = document.createRange(); r.selectNodeContents(c); const s = getSelection(); s.removeAllRanges(); s.addRange(r); setStatus("Code sélectionné : copie-le avec Ctrl+C."); }
 });
 $("op-dfmt").addEventListener("change", async e => { if (db && curOp) try { await db.doc("operations/" + curOp).update({dfmt:e.target.value}); } catch(err){ setStatus("Format non enregistré : " + (err.message||err.code)); } });
 $("env-copy").addEventListener("click", async () => {
-  if (!msgPret()) return; const fid = $("env-fiche").value, txt = msgText(fid);
+  const fid = $("env-fiche").value; if (!msgPret() || !msgSur([fid])) return; const txt = msgText(fid);
   try { await navigator.clipboard.writeText(txt); envMarque([fid]); setStatus("Message copié : colle-le dans le jeu."); }
   catch { const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { if (!document.execCommand("copy")) throw 0; envMarque([fid]); setStatus("Message copié : colle-le dans le jeu."); } catch { setStatus("Copie refusée : sélectionne la liste à la main."); } ta.remove(); }
 });
@@ -5562,14 +5563,37 @@ function renderSuivi(){ const box = $("envSuivi"); if (!box) return; const L = c
   box.innerHTML = `<div class="esv"><span class="lbl">Messages</span>${L.map(x => { const ch = envChange(x.d); return `<button type="button" class="esb ${ch ? "mod" : x.d ? "ok" : "non"}${x.f.id === cur ? " cur" : ""}" data-esf="${esc(x.f.id)}"><b>${esc(ficheNom(x.f.id))}</b> ${ch ? "à renvoyer" : x.d ? `à jour · ${h(x.d.le)}` : "pas exporté"}</button>`; }).join("")}${mod.length ? `<button type="button" class="primary" id="env-mod">Exporter les ${mod.length > 1 ? mod.length + " messages modifiés" : "modifications"} (.zip)</button>` : ""}</div>`
     + (envChange(d) ? `<div class="esd"><b>Changé pour ${esc(ficheNom(cur))} depuis l'export de ${h(d.le)} :</b><ul>${d.jour ? `<li class="plus">Jour d'arrivée modifié</li>` : ""}${lig(d.plus, "plus", "+")}${lig(d.moins, "moins", "−")}</ul></div>` : ""); }
 $("envSuivi").addEventListener("click", e => { const b = e.target.closest("[data-esf]"); if (b){ $("env-fiche").value = b.dataset.esf; renderEnvois(); return; } if (e.target.closest("#env-mod")) msgZip(envJoueurs().filter(x => envChange(x.d)).map(x => x.f)); });
-function renderMsg(){ const fid = $("env-fiche").value; if ($("msgText")) $("msgText").value = curOp && fid ? msgText(fid) : "";
-  renderSuivi();
+/* contrôle avant copie : le texte fini est relu et comparé aux données brutes de l'opé par src/controle-export.js (code indépendant de l'export) ; un écart bloque la copie */
+function msgControle(fid, texte){ const op = ops.find(o => o.id === curOp) || {};
+  if (!window.controleExport) return {attendus:0, justes:0, ecarts:["Le contrôle n'est pas chargé : recharge la page"]};
+  try { return controleExport({texte:texte ?? msgText(fid), fid, cibles:opCibles, vagues:opVagues, affectations:opAff, villes:allCities[fid] || [], date:op.date || "", dfmt:op.dfmt || "mdy", codes:msgCodes}); }
+  catch (e){ return {attendus:0, justes:0, ecarts:["Contrôle impossible : " + (e.message || e)]}; } }
+function msgSur(fids){ const ko = fids.filter(f => msgControle(f).ecarts.length); if (!ko.length) return true;
+  setStatus(`Export bloqué : le texte de ${ko.map(ficheNom).join(", ")} ne correspond pas au planner.`); $("env-fiche").value = ko[0]; renderEnvois(); $("envCtl").scrollIntoView({block:"center"}); return false; }
+/* erreurs du plan lui-même : signalées, jamais corrigées ni bloquantes */
+function planAlertes(fid){ const V = {}, out = []; msgRows(fid).forEach(r => { if (!r.isSen) (V[r.a.villeId] ||= {city:r.city, l:[]}).l.push(r); });
+  const coup = l => l.map(r => `${r.t} ${r.v.type} ${r.c.id}`).sort().join("|"), n = l => `${l.length} envoi${l.length > 1 ? "s" : ""}`, perdus = chCalc().filter(o => o.sens === "perdue");
+  Object.entries(V).forEach(([id, {city, l}]) => {
+    if (!city){ out.push(`${n(l)} depuis une ville supprimée de la fiche`); return; }
+    if (!hasXY(city)){ const j = Object.entries(V).find(([k, o]) => k !== id && o.city && coup(o.l) === coup(l)); out.push(`${n(l)} depuis un château sans coordonnées (${city.name || "sans nom"})` + (j ? ` : mêmes cibles et mêmes heures que ${xyTxt(j[1].city)}, doublon possible` : "")); return; }
+    const p = perdus.find(o => o.f.id === fid && o.x === +city.x && o.y === +city.y); if (p) out.push(`${n(l)} depuis ${xyTxt(city)}, qui appartient à ${p.a} d'après le ${p.src} du ${p.date.slice(8, 10)}/${p.date.slice(5, 7)}`);
+    const au = fiches.filter(f => f.id !== fid && (allCities[f.id] || []).some(c => hasXY(c) && +c.x === +city.x && +c.y === +city.y)); if (au.length) out.push(`${n(l)} depuis ${xyTxt(city)}, château aussi présent dans la fiche de ${au.map(f => f.nom).join(", ")}`); });
+  return out; }
+function renderControle(fid, c){ const box = $("envCtl"); if (!curOp || !fid || (!c.attendus && !c.ecarts.length)){ box.innerHTML = ""; return; }
+  const li = l => `<ul>${l.slice(0, 15).map(x => `<li>${esc(x)}</li>`).join("")}${l.length > 15 ? `<li class="lbl">… et ${l.length - 15} de plus</li>` : ""}</ul>`, al = planAlertes(fid);
+  box.innerHTML = (c.ecarts.length ? `<div class="ectl ko" role="alert"><b>✗ Copie bloquée : le texte ne correspond pas au planner</b>${li(c.ecarts)}</div>` : `<div class="ectl"><b>✓ ${c.justes}/${c.attendus} envois conformes au planner</b></div>`)
+    + (al.length ? `<div class="ectl"><b>⚠ À vérifier dans le plan</b>${li(al)}</div>` : ""); }
+function renderMsg(){ const fid = $("env-fiche").value, txt = curOp && fid ? msgText(fid) : "", ctl = txt ? msgControle(fid, txt) : {attendus:0, justes:0, ecarts:[]};
+  if ($("msgText")) $("msgText").value = ctl.ecarts.length ? "Message bloqué : il ne correspond pas au planner. Le détail est affiché au-dessus." : txt;
+  if (curOp && curView === "attaques" && !mrAutres) mrCharge().then(() => { if (mrAutres && curOp) renderControle($("env-fiche").value, msgControle($("env-fiche").value)); });   /* relevés : pour repérer les châteaux perdus */
+  renderControle(fid, ctl); renderSuivi();
   $("msgCodes").checked = msgCodes; $("msgCodesW").hidden = !curOp || !msgCodes || !!(ops.find(o => o.id === curOp) || {}).date; }
 $("msgCodes").addEventListener("change", e => { msgCodes = e.target.checked; try { localStorage.setItem("msgCodes", msgCodes ? "1" : "0"); } catch {} renderMsg(); });
-$("env-msg").addEventListener("click", () => { const fid = $("env-fiche").value; if (!curOp || !fid || !msgPret()) return; msgDownload(msgFile(fid), msgText(fid)); envMarque([fid]); setStatus(`Message de ${ficheNom(fid)} téléchargé.`); });
+$("env-msg").addEventListener("click", () => { const fid = $("env-fiche").value; if (!curOp || !fid || !msgPret() || !msgSur([fid])) return; msgDownload(msgFile(fid), msgText(fid)); envMarque([fid]); setStatus(`Message de ${ficheNom(fid)} téléchargé.`); });
 $("env-msgall").addEventListener("click", () => msgZip(fiches.filter(f => msgRows(f.id).length)));
 async function msgZip(who){
   if (!curOp || !msgPret()) return; if (!who.length){ setStatus("Aucun envoi attribué dans cette opération."); return; }
+  if (!msgSur(who.map(f => f.id))) return;
   try { if (!window.JSZip) await new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
     const z = new JSZip(); who.forEach(f => z.file(msgFile(f.id), "﻿" + msgText(f.id)));
     const blob = await z.generateAsync({type:"blob"}), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = msgFile("_").replace(/ - _\.txt$/, "") + " - messages.zip"; a.click();
@@ -6976,4 +7000,5 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
 })();
 </script>
 
+<script src="src/controle-export.js?v=19122650"></script>
 <script src="src/planner-addons.js"></script>
