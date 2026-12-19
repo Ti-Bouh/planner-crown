@@ -631,6 +631,12 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 /* Mes villes : vignettes compactes, continents repliables, Compact / Détaillé / Tableau */
 .vtool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .vcount{font-size:14px;color:var(--muted)}.vcount b{color:var(--ink)}
+.etgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px;align-items:start}.etp{margin:0;display:grid;gap:7px}
+.etn{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.etn .fplink{font-size:17px;font-weight:700}.etn [data-etcopy]{margin-left:auto;min-height:0;padding:4px 12px;font-size:13px}
+.eth{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:2px solid;padding-bottom:2px;margin-top:4px}.eth.off{color:var(--off)}.eth.def{color:var(--def)}
+.etl{display:grid;grid-template-columns:128px 1fr;gap:8px;align-items:start}.ett{font-weight:600;font-size:13.5px;padding-top:3px;white-space:nowrap}.ett small,.etd small{font-weight:500;color:var(--muted)}
+.etx{display:flex;flex-wrap:wrap;gap:4px}.etc{font-size:12.5px;padding:2px 7px;min-height:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);box-shadow:none;cursor:pointer}.etc:hover{border-color:var(--brass)}
+.etd summary{cursor:pointer;font-size:13px;color:var(--muted)}.etd .etx{margin-top:6px}
 .vmode{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
 .vmode button{font:inherit;font-size:13px;border:none;background:none;color:var(--ink);padding:6px 13px;cursor:pointer;box-shadow:none;min-height:0;border-radius:0}
 .vmode button[aria-selected="true"]{background:#162233;color:#f0c674;font-weight:600}
@@ -1734,10 +1740,16 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
 
   <div class="view" id="view-ennemis" hidden>
   <div class="vtool">
-    <div class="vmode" id="enMode" role="tablist" aria-label="Affichage"><button type="button" role="tab" data-enm="cartes">Par alliance</button><button type="button" role="tab" data-enm="joueur">Fiche d'un joueur</button><button type="button" role="tab" data-enm="suivi">Suivi</button><button type="button" role="tab" data-enm="liste">Liste des villes</button></div>
+    <div class="vmode" id="enMode" role="tablist" aria-label="Affichage"><button type="button" role="tab" data-enm="troupes">Troupes par joueur</button><button type="button" role="tab" data-enm="cartes">Par alliance</button><button type="button" role="tab" data-enm="joueur">Fiche d'un joueur</button><button type="button" role="tab" data-enm="suivi">Suivi</button><button type="button" role="tab" data-enm="liste">Liste des villes</button></div>
     <div class="vmode" id="enContSel" role="tablist" aria-label="Continent"></div>
   </div>
   <div id="enCartes" class="enpane"></div>
+  <div id="enTroupes" class="enpane" hidden>
+    <div class="clbar"><label class="field" style="flex:1 1 220px"><span class="lbl">Chercher un joueur</span><input id="et-q" placeholder="pseudo"></label>
+      <label class="field"><span class="lbl">Troupe</span><select id="et-u"></select></label></div>
+    <div id="etList"></div>
+    <p class="note">Types de troupes vus dans les rapports, sans quantité. Une ville peut apparaître sous plusieurs troupes. « Def » peut contenir des renforts d'autres joueurs. ★ : un sénateur est déjà parti de cette ville. Clique des coordonnées pour ouvrir la fiche de la ville.</p>
+  </div>
   <div id="enJoueur" class="enpane" hidden></div>
   <div id="enSuivi" class="enpane" hidden></div>
   <section class="panel enpane" id="enListe" aria-label="Villes ennemies découvertes">
@@ -6399,7 +6411,7 @@ $("set-srv").addEventListener("change", async e => { if (!db) return; try { awai
 /* ---------- Renseignement → Alliances ennemies : cartes par alliance (option 3), fiche d'un joueur (option 2), suivi en colonnes (option 4) ----------
    Chiffres : classements relevés (score, militaire, joueurs, villes, unités tuées ; le jeu cache défense / offense / militaire des joueurs hors alliance)
    et villes connues par les rapports (intel). Suivi commun : reglages/suivi {j:{nom:{col, note, t, par}}}. */
-var enMode = "cartes", enJ = "", enC = "", suivi = {};
+var enMode = "troupes", enJ = "", enC = "", suivi = {};
 try { const u = JSON.parse(localStorage.getItem("enUi2") || "{}"); if (u.m) enMode = u.m; if (typeof u.j === "string") enJ = u.j; if (typeof u.c === "string") enC = u.c; } catch {}
 const enSave2 = () => { try { localStorage.setItem("enUi2", JSON.stringify({m:enMode, j:enJ, c:enC})); } catch {} };
 const EN_COLS = [["surveiller", "À surveiller", "#a8741a"], ["cible", "Cible possible", "#7a1a16"], ["ope", "Dans une opé", "#7a4fb0"], ["cote", "Mis de côté", "#8a7d64"]];
@@ -6419,17 +6431,43 @@ function enSpark(r, k, col){ const p = accSerie(r && r.s && r.s[k]); if (p.lengt
   return `<svg class="ensp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`; }
 function enConts(){ const s = new Set((cl.raw || []).filter(r => r.w === enWorld() && r.c !== "all").map(r => r.c)); Object.values(intel).forEach(c => { if (Number.isFinite(c.x)) s.add(String(contOf(c.x, c.y))); }); return [...s].sort((a, b) => a - b); }
 function enIntel(){ const nous = cityMap(); return Object.values(intel).filter(c => c && Number.isFinite(c.x) && Number.isFinite(c.y) && !nous[ck(c.x, c.y)]); }
+/* troupes par joueur : pour chaque joueur ennemi, ses villes rangées par type de troupe vu (attaque ou défense), avec les coordonnées */
+var etQ = "", etU = "";
+const ET_OFF = ["Vanquisher","Sorcerer","Horseman","Druid","Ram","Scorpion","Warship"], ET_DEF = ["Ranger","Triari","Priestess","Arbalist","Praetor","Ballista","Stinger"];
+function etData(c){ const na = notreAl(), P = {};
+  enIntel().forEach(v => { if (!v.player || (na && v.alliance === na) || (c !== "all" && String(contOf(v.x, v.y)) !== c)) return;
+    const p = P[v.player] ||= {nom:v.player, al:v.alliance || "", n:0, t:{}, scout:[], sans:[]}, vu = new Set([...(v.atk || []), ...(v.def || [])]); p.n++;
+    const ok = [...ET_OFF, ...ET_DEF].filter(t => vu.has(t)), it = {x:v.x, y:v.y, sen:(v.atk || []).includes("Senator")};
+    if (ok.length) ok.forEach(t => (p.t[t] ||= []).push(it)); else (vu.has("Scout") ? p.scout : p.sans).push(it); });
+  return Object.values(P).map(p => { Object.values(p.t).concat([p.scout, p.sans]).forEach(l => l.sort((a, b) => a.x - b.x || a.y - b.y)); return p; }).sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom)); }
+function etTexte(p){ const l = t => `${t} : ${p.t[t].map(i => `${i.x}:${i.y}${i.sen ? "*" : ""}`).join(", ")}`, bloc = (n, T) => { const k = T.filter(t => p.t[t]); return k.length ? `${n}\n${k.map(l).join("\n")}\n` : ""; };
+  const o = bloc("OFF", ET_OFF) + bloc("DEF", ET_DEF); return `${p.nom}${p.al ? ` (${p.al})` : ""}\n${o}${/\*/.test(o) ? "* sénateur déjà vu" : ""}`.trim(); }
+function renderEnTroupes(c){
+  const D = etData(c), us = [...ET_OFF, ...ET_DEF].filter(t => D.some(p => p.t[t])); if (etU && !us.includes(etU)) etU = "";
+  $("et-u").innerHTML = `<option value="">Toutes</option>` + us.map(t => `<option${t === etU ? " selected" : ""}>${t}</option>`).join("");
+  const L = D.filter(p => (!etQ || p.nom.toLowerCase().includes(etQ.trim().toLowerCase())) && (!etU || p.t[etU]));
+  const co = i => `<button type="button" class="etc mono" data-fxy="${i.x}:${i.y}">${i.x}:${i.y}${i.sen ? "★" : ""}</button>`;
+  const lig = (p, t, k) => `<div class="etl"><span class="ett ${k}">${uIco(t)}${esc(t)} <small>${p.t[t].length}</small></span><span class="etx">${p.t[t].map(co).join("")}</span></div>`;
+  const bloc = (p, n, T, k) => { const l = T.filter(t => p.t[t] && (!etU || t === etU)); return l.length ? `<div class="eth ${k}">${n}</div>${l.map(t => lig(p, t, k)).join("")}` : ""; };
+  const autre = (n, l) => l.length && !etU ? `<details class="etd"><summary>${n} <small>${l.length}</small></summary><span class="etx">${l.map(co).join("")}</span></details>` : "";
+  $("etList").innerHTML = L.length ? `<div class="etgrid">${L.map(p => `<article class="panel etp"><div class="etn"><button type="button" class="link fplink" data-fp="${esc(p.nom)}">${esc(p.nom)}</button><span class="lbl">${esc(p.al || "alliance inconnue")} · ${p.n} ville${p.n > 1 ? "s" : ""} connue${p.n > 1 ? "s" : ""}</span>${Object.keys(p.t).length ? `<button type="button" data-etcopy="${esc(p.nom)}">Copier</button>` : ""}</div>
+    ${bloc(p, "Off", ET_OFF, "off")}${bloc(p, "Def", ET_DEF, "def")}${autre("Seulement des éclaireurs vus", p.scout)}${autre("Troupes pas encore vues", p.sans)}</article>`).join("")}</div>` : `<p class="chint">${D.length ? "Aucun joueur ne correspond." : "Aucune ville ennemie connue par les rapports sur ce continent."}</p>`;
+  $("etList")._d = D; }
+$("et-q").addEventListener("input", e => { etQ = e.target.value; renderEnPanes(); });
+$("et-u").addEventListener("change", e => { etU = e.target.value; renderEnPanes(); });
+$("etList").addEventListener("click", async e => { const b = e.target.closest("[data-etcopy]"); if (!b) return; const p = ($("etList")._d || []).find(x => x.nom === b.dataset.etcopy); if (!p) return;
+  try { await navigator.clipboard.writeText(etTexte(p)); setStatus(`Villes et troupes de ${p.nom} copiées.`); } catch { setStatus("Copie refusée par le navigateur."); } });
 function renderEnPanes(){
   if (curView !== "ennemis" || enMode === undefined) return;
   document.querySelectorAll("[data-enm]").forEach(b => b.setAttribute("aria-selected", b.dataset.enm === enMode));
-  ["cartes", "joueur", "suivi"].forEach(m => { $("en" + m[0].toUpperCase() + m.slice(1)).hidden = enMode !== m; });
+  ["troupes", "cartes", "joueur", "suivi"].forEach(m => { $("en" + m[0].toUpperCase() + m.slice(1)).hidden = enMode !== m; });
   $("enListe").hidden = enMode !== "liste";
   const cs = enConts(); if (enC && enC !== "all" && !cs.includes(enC)) enC = "";
   const cur = enC || (gCont != null && cs.includes(String(gCont)) ? String(gCont) : cs.includes("34") ? "34" : cs[0] || "all");
   $("enContSel").hidden = enMode === "liste" || enMode === "suivi";
   $("enContSel").innerHTML = cs.map(c => `<button type="button" role="tab" data-enc="${c}" aria-selected="${c === cur}">C${esc(c)}</button>`).join("") + `<button type="button" role="tab" data-enc="all" aria-selected="${cur === "all"}">Tous les continents</button>`;
   if (!cl.loaded){ const m = `<p class="note">${cl.loading ? "Lecture des classements…" : "Classements pas encore lus."}</p>`; if (enMode === "cartes") $("enCartes").innerHTML = m; }
-  if (enMode === "cartes") renderEnCartes(cur); else if (enMode === "joueur") renderEnJoueur(cur); else if (enMode === "suivi") renderEnSuivi();
+  if (enMode === "troupes") renderEnTroupes(cur); else if (enMode === "cartes") renderEnCartes(cur); else if (enMode === "joueur") renderEnJoueur(cur); else if (enMode === "suivi") renderEnSuivi();
 }
 function renderEnCartes(c){
   if (!cl.loaded) return;
