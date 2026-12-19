@@ -5533,7 +5533,7 @@ function msgText(fid){
   if (!all.length) return t + "No attacks assigned.\n";
   t += `${pl(all.length, "attack")} from ${pl(H.length, "castle")}: ${all.length - nf} REAL, ${pl(nf, "fake")}\n`;
   const cible = r => { const nm = String(r.c.joueur || "").trim(); return `<coords>${r.c.x}:${r.c.y}</coords>` + (nm ? ` (${nm})` : ""); };   /* même nom que dans le planner */
-  H.forEach((h, i) => { t += `\n[${i + 1}/${H.length}] FROM ${!h.city ? "deleted city" : hasXY(h.city) ? `${h.city.x}:${h.city.y}${h.city.name && h.city.name !== `${h.city.x}:${h.city.y}` ? ` (${h.city.name})` : ""}` : `castle without coordinates${troopTypes(h.city).length ? ` (${troopTypes(h.city).join(", ")})` : ""}`}\n`;
+  H.forEach((h, i) => { t += `\n[${i + 1}/${H.length}] FROM ${!h.city ? "deleted city" : hasXY(h.city) ? `${h.city.x}:${h.city.y}${h.city.name && h.city.name !== `${h.city.x}:${h.city.y}` ? ` (${h.city.name})` : ""}` : `castle without coordinates${/^(aucune|troupes) /.test(troopTypes(h.city)) ? "" : ` (${troopTypes(h.city)})`}`}\n`;
     h.blocs.forEach(b => { const re = b.list.filter(r => !r.a.fake), fk = b.list.filter(r => r.a.fake);
       t += `Arrival ${b.t} - ${msgTyp(b.typ)}\n` + (re.length ? `  REAL: ${re.map(cible).join(", ")}\n` : "") + (fk.length ? `  Fake: ${fk.map(cible).join(", ")}\n` : "");
       b.list.forEach(r => { const no = r.isSen ? "" : String(r.a.note || "").replace(/\s+/g, " ").trim(); if (no) t += `  Note for ${r.c.x}:${r.c.y}: ${no}\n`; });
