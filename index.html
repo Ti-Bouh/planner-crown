@@ -450,6 +450,7 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 td.dz-ok{background:rgba(60,150,80,.12);outline:2px dashed rgba(60,150,80,.6);outline-offset:-3px}td.dz-warn{background:rgba(200,140,40,.10)}td.dz-no{opacity:.45}
 .ctab{transition:background .15s,color .15s}.ctabx{margin-left:8px;opacity:.6;font-weight:700}.ctabx:hover{opacity:1}.ctabadd{margin:0 0 4px 6px;align-self:center;width:auto;padding:4px 8px;font-size:13px}.conttabs{position:sticky;top:0;z-index:3;background:var(--panel)}
 .tile{border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:7px;background:var(--panel);padding:4px 8px;font-size:11.5px;min-width:130px;cursor:grab;user-select:none;line-height:1.3}
+.tlmode{display:grid;grid-template-columns:1fr 1fr;flex:none}.tlmode button{min-height:32px}.tlmode button[data-tlm="off"][aria-selected="true"]{background:var(--off);color:#fff}.tlmode button[data-tlm="def"][aria-selected="true"]{background:var(--def);color:#fff}
 .tile:active{cursor:grabbing}.tile b{font-size:12px}.tile .tt{color:var(--muted)}.tile .tu{font-size:10.5px;color:var(--brass)}
 .tile.used{opacity:.6}#tilePanel.fakemode .tile{border-style:dashed;background:repeating-linear-gradient(135deg,var(--panel) 0 8px,rgba(180,60,60,.08) 8px 16px)}#tilePanel.fakemode .tile::after{content:"fake";float:right;font-size:10px;color:#b3261e;font-weight:700;margin-left:6px}.cellbtn[draggable=true]{cursor:grab}body.moving .tiles{outline:2px dashed var(--line)}.dropok{outline:2px dashed var(--brass);outline-offset:-2px;background:rgba(200,160,60,.12)}
 .conttabs{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0 0;border-bottom:2px solid var(--line)}.ctab{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:transparent;padding:6px 14px;font-weight:600;cursor:pointer;margin-bottom:-2px}.ctab.on{background:var(--navy,#16213e);color:#fff;border-color:var(--navy,#16213e)}
@@ -1375,8 +1376,9 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       </details>
     </div>
     <div class="planlayout pvtab">
-    <aside class="tilecol" id="tilePanel" aria-label="Châteaux off à glisser">
+    <aside class="tilecol" id="tilePanel" aria-label="Châteaux à glisser">
       <div class="tilehead"><b>Tuiles des châteaux</b><span class="chint" id="tl-count"></span></div>
+      <div class="seg tlmode" id="tl-mode" role="tablist" aria-label="Châteaux off ou def"><button type="button" role="tab" data-tlm="off" aria-selected="true">⚔ Off</button><button type="button" role="tab" data-tlm="def" aria-selected="false">🛡 Def</button></div>
       <div class="tilefilt">
         <label class="field"><span class="lbl">Joueur</span><select id="tl-fiche"></select></label>
         <label class="field"><span class="lbl">Continent</span><select id="tl-cont"></select></label>
@@ -2634,18 +2636,22 @@ document.addEventListener("mouseover", e => { if (document.body.classList.contai
   const cell = tr.querySelector("[data-drop]"); if (!cell) return; const cid = cell.dataset.drop.split("__")[0]; if (cid === tileFocus) return;
   clearTimeout(tileFocusT); tileFocusT = setTimeout(() => { if (document.querySelector(".dropok") ) return; tileFocus = cid; renderTiles(); }, 250); });
 let tlWant = "";   /* joueur à présélectionner dans les tuiles (bouton « Voir dans le planner » d'Alliance) */
+let tlMode = "off"; try { if (localStorage.getItem("tlMode") === "def") tlMode = "def"; } catch {}   /* tuiles : châteaux off ou def (les mixtes sont dans les deux) */
+$("tl-mode").addEventListener("click", e => { const b = e.target.closest("[data-tlm]"); if (!b || b.dataset.tlm === tlMode) return; tlMode = b.dataset.tlm; try { localStorage.setItem("tlMode", tlMode); } catch {} renderTiles(); $("tileList").scrollTop = 0; });
 function renderTiles(st){
   const box = $("tileList"); if (!box) return; st = st || opStats();
+  document.querySelectorAll("#tl-mode [data-tlm]").forEach(b => b.setAttribute("aria-selected", b.dataset.tlm === tlMode));
+  const bonRole = x => [tlMode, "mixte"].includes(effRole(x));
   const conts = typeof pfCont === "number" ? [pfCont] : opConts();   /* « Tous » : tous les continents de l'opé (cibles + onglets ajoutés) */
   const keep = (id, html) => { const el = $(id), v = el.value; if (el.dataset.h !== html){ const had = !!el.dataset.h; el.innerHTML = html; el.dataset.h = html; if (had && [...el.options].some(o => o.value === v)) el.value = v; } };
   keep("tl-fiche", `<option value="">Tous</option>` + fiches.map(f => `<option value="${esc(f.id)}">${esc(f.nom)}</option>`).join(""));
   if (tlWant && [...$("tl-fiche").options].some(o => o.value === tlWant)){ $("tl-fiche").value = tlWant; tlWant = ""; }
   keep("tl-cont", `<option value="cibles">Cibles${conts.length ? " (" + conts.map(n => "C" + String(n).padStart(2, "0")).join(", ") + ")" : ""}</option><option value="">Tous</option>` + [...Array(56).keys()].filter(n => n % 10 < 6).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join(""));
   const fF = $("tl-fiche").value, fC = $("tl-cont").value;
-  /* choix « Troupe » : toutes les troupes offensives présentes dans les villes off du continent choisi */
+  /* choix « Troupe » : toutes les troupes off (ou def) présentes dans les villes du continent choisi */
   const inPlace = x => !((fC === "cibles" && conts.length && hasXY(x) && !conts.includes(contOf(+x.x, +x.y))) || (fC !== "" && fC !== "cibles" && cityCont(x) !== +fC));
-  const OFFU = [...TROOPS.off, "Scout", "Senator"], seen = new Set();
-  fiches.filter(f => !fF || f.id === fF).forEach(f => (allCities[f.id] || []).forEach(x => { if (!inPlace(x) || !["off", "mixte"].includes(effRole(x))) return;
+  const OFFU = tlMode === "def" ? TROOPS.def.filter(t => t !== "Guard") : [...TROOPS.off, "Scout", "Senator"], seen = new Set();
+  fiches.filter(f => !fF || f.id === fF).forEach(f => (allCities[f.id] || []).forEach(x => { if (!inPlace(x) || !bonRole(x)) return;
     OFFU.forEach(t => { if (x.units ? +((x.units[t] || {}).total) > 0 : (x.troops || []).includes(t)) seen.add(t); }); }));
   keep("tl-unit", `<option value="">Toutes</option>` + OFFU.filter(t => seen.has(t)).map(t => `<option value="${t}">${esc(t)}</option>`).join(""));
   const fU = $("tl-unit").value;
@@ -2654,13 +2660,13 @@ function renderTiles(st){
     if (fC === "cibles" && conts.length && hasXY(x) && !conts.includes(contOf(+x.x, +x.y))) return false;
     if (fC !== "" && fC !== "cibles" && cityCont(x) !== +fC) return false;
     if (fU && !has(x, fU)) return false;
-    if (!["off", "mixte"].includes(effRole(x))) return false;   /* tuiles : villes off seulement (les def, hubs et villes vides ne servent pas à attaquer) */
+    if (!bonRole(x)) return false;   /* selon le choix Off / Def ; jamais les hubs ni les villes vides */
     return x.units ? Object.entries(x.units).some(([t, u]) => t !== "Guard" && +((u || {}).total) > 0) : (x.troops || []).some(t => t !== "Guard"); });
   const ft = tileFocus && opCibles.find(c => c.id === tileFocus);
   if (ft) list.sort((p, q) => (hasXY(p.x) ? dist(p.x, ft) : 1e6) - (hasXY(q.x) ? dist(q.x, ft) : 1e6));
   const html = (ft ? `<p class="chint" style="margin:0 0 2px">Triés par distance à <b>${esc(ft.joueur)}</b> ${ft.x}:${ft.y}</p>` : "") + (list.length ? list.map(({f, x}) => { const n = st.used[f.id + "/" + x.id] || 0, dd = ft && hasXY(x) ? dist(x, ft) : null;
     return `<div class="tile${n ? " used" : ""}" draggable="true" data-tile="${esc(f.id)}|${esc(x.id)}" style="--tc:${pCol(f.id)}" title="${esc(x.name)} · ${esc(troopTxt(x, 6))}"><b>${esc(f.nom)}</b> <span class="tt">${hasXY(x) ? x.x + ":" + x.y : esc(x.name)}</span><br><span>${troopTypes(x).split(" · ").map(t => uIco(t) + esc(t)).join(" · ")}</span>${dd != null ? `<br><span class="tt">${dd.toFixed(1)} cases</span>` : ""}${n ? `<br><span class="tu">déjà ${n}×</span>` : ""}</div>`; }).join("")
-    : `<p class="chint" style="margin:0">Aucun château ne correspond aux filtres.</p>`);
+    : `<p class="chint" style="margin:0">Aucun château ${tlMode} ne correspond aux filtres.</p>`);
   if (box.dataset.h !== html){ box.innerHTML = html; box.dataset.h = html; }
   $("tl-count").textContent = list.length ? `${list.length} château${list.length > 1 ? "x" : ""}` : "";
 }

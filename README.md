@@ -2,6 +2,9 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Tuiles Off / Def (19/12/26)
+- **Guerre → Attaques** : bouton Off / Def au-dessus des tuiles ; la liste « Troupe » suit le choix (troupes off ou def). Les villes mixtes sont dans les deux. Choix gardé dans le navigateur (localStorage.tlMode).
+
 ## Alliances selon les classements (19/12/26)
 - **Renseignement et cartes** : l'alliance d'un joueur vient d'abord des classements relevés (`alOff`), puis des rapports. Les rapports plaçaient des alliés chez l'ennemi. Corrigé à l'affichage ; la base est mise à jour au fil des rapports.
 - **Relevé CSV** : les villes sans alliance la reçoivent des classements ; si le relevé est plus récent qu'un rapport et que la ville a changé de main, le relevé l'emporte. Les lignes sans joueur (un nombre à la place du pseudo) sont ignorées.
