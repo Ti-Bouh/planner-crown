@@ -1429,9 +1429,9 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <h2 style="margin:0"><span class="step">3</span>Envois par joueur</h2>
       <div class="row">
         <label class="field w-sel"><span class="lbl">Joueur</span><select id="env-fiche"></select></label>
-        <button type="button" id="env-copy" style="align-self:end">Copier la liste</button>
-        <button type="button" id="env-msg" style="align-self:end" title="Fichier texte avec uniquement les envois de ce joueur, à coller dans un message en jeu">Message en jeu (.txt)</button>
-        <button type="button" id="env-msgall" style="align-self:end" title="Un fichier texte par joueur, chacun ne contient que ses propres envois">Un fichier par joueur (.zip)</button>
+        <button type="button" id="env-copy" style="align-self:end" title="Le même texte que le fichier, à coller dans un message en jeu">Copier le message</button>
+        <button type="button" id="env-msg" style="align-self:end" title="Fichier texte avec uniquement les envois de ce joueur">Télécharger (.txt)</button>
+        <button type="button" id="env-msgall" style="align-self:end" title="Un fichier texte par joueur, chacun ne contient que ses propres envois">Tous les joueurs (.zip)</button>
       </div>
     </div>
     <div class="scroll"><table class="env" id="envTable"></table></div>
@@ -1441,9 +1441,10 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <div class="shares" id="shareList"></div>
     </details>
     <details class="madet" id="msgPanel"><summary>Aperçu du message en jeu de ce joueur</summary>
-      <p class="chint">Uniquement les envois de ce joueur : nom de l'opération, puis une ligne par envoi « ville de départ / ville d'arrivée / heure / réelle ou fake », classé par heure d'arrivée.</p>
+      <p class="chint">Uniquement les envois de ce joueur, château par château : heure d'arrivée, type, cibles réelles puis fakes.</p>
+      <label class="chk"><input type="checkbox" id="msgCodes"> Ajouter les sharestrings (un code par heure et par type d'envoi)</label>
+      <p class="warn" id="msgCodesW" hidden>Renseigne le jour d'arrivée de l'opé, en haut de la page : sans lui, les sharestrings ne sont pas ajoutés.</p>
       <textarea id="msgText" rows="14" readonly class="manote" style="font-family:var(--f-mono);font-size:12.5px"></textarea>
-      <div class="crow"><button type="button" id="msgCopy">Copier le message</button></div>
     </details>
   </section>
   </div>
@@ -2912,7 +2913,7 @@ function renderEnvois(){
     : !rows.length ? `<tbody><tr><td class="empty">Aucun envoi attribué à ce joueur pour cette opération.</td></tr></tbody>`
     : `<thead><tr><th>Arrivée</th><th>Vague</th><th>Cible</th><th>Depuis</th><th>Distance</th></tr></thead><tbody>` + rows.map(r =>
       `<tr><td class="mono">${hhmm(r.t)}</td><td><span class="vt vt-${esc(r.v.type)}">${VT_LABEL[r.v.type]||""}</span> ${r.isSen ? `Sénateur${r.a.senN ? " ×" + r.a.senN : ""} (après la frappe)` : esc(r.v.unite||"")}${r.a.fake ? ' <span class="fake">fake</span>' : ""}</td><td><b>${esc(r.c.joueur)}</b> <span class="mono">${r.c.x}:${r.c.y}</span></td><td>${r.city ? esc(r.city.name) + ` <span class="mono">${xyTxt(r.city)}</span><br><span class="lbl">${esc(troopTxt(r.city))}</span>` : "ville supprimée"}</td><td class="mono">${hasXY(r.city) ? dist(r.city, r.c).toFixed(1) + " cases" : "—"}</td></tr>`).join("") + `</tbody>`;
-  $("env-copy").disabled = !rows.length; $("env-copy")._rows = rows; $("env-msg").disabled = !rows.length; $("env-msgall").disabled = !curOp;
+  $("env-copy").disabled = !rows.length; $("env-msg").disabled = !rows.length; $("env-msgall").disabled = !curOp;
   renderShares(rows); renderMsg();
 }
 function shareDate(iso, fmt){ if (!iso) return ""; const [y,m,d] = iso.split("-"); return fmt === "dmy" ? `${d}/${m}/${y}` : `${m}/${d}/${y}`; }
@@ -2926,14 +2927,13 @@ function renderShares(rows){
   if (!op || !live.length){ el.innerHTML = `<p class="note" style="margin:0">Aucun envoi à convertir pour ce joueur.</p>`; return; }
   /* le code du jeu ne dit que réelle / fake : on fait donc un code par type d'envoi (siège, assaut, cata),
      chacun étiqueté, pour que le joueur choisisse le bon type d'attaque en l'important */
-  const SH_T = r => (r.isSen ? "sen-" : "") + (r.v.type || "assaut");
-  const groups = {}; live.forEach(r => { const k = r.a.villeId + "|" + r.t + "|" + SH_T(r); (groups[k] ||= []).push(r); });
+  const groups = envChateaux($("env-fiche").value).filter(h => h.city).flatMap(h => h.blocs.map(b => b.list));
   const SH_LBL = {siege:["SIÈGE","#7a4fb0"], assaut:["ASSAUT","#b3402e"], cata:["CATA","#a8741a"]};
   const shTag = r => { const [l, col] = SH_LBL[r.v.type] || [(VT_LABEL[r.v.type] || "").toUpperCase(), "#666"]; return `<span class="shtag" style="background:${col}">${l}${r.isSen ? " + SÉNATEUR" : ""}</span>`; };
   const date = shareDate(op.date, op.dfmt || "mdy");
-  el.innerHTML = Object.values(groups).map((g, i) => { const code = buildShare(g, g[0].t, date); const nf = g.filter(r => r.a.fake).length;
+  el.innerHTML = groups.map((g, i) => { const code = buildShare(g, g[0].t, date); const nf = g.filter(r => r.a.fake).length;
     return `<div class="share"><div class="sh"><span>${shTag(g[0])} <b>${esc(g[0].city.name)}</b> <span class="mono">${xyTxt(g[0].city)}</span> · arrivée <span class="mono">${hhmm(g[0].t)}</span> · ${g.length - nf} réelle${g.length-nf>1?"s":""}, ${nf} fake${nf>1?"s":""}</span><button type="button" data-share="${i}">Copier le code</button></div><code>${esc(code)}</code>${date ? "" : `<p class="warn">Renseigne la date de l'opération en haut : sans elle, le code est incomplet.</p>`}</div>`; }).join("");
-  el._codes = Object.values(groups).map(g => buildShare(g, g[0].t, date));
+  el._codes = groups.map(g => buildShare(g, g[0].t, date));
 }
 
 /* événements */
@@ -3024,10 +3024,9 @@ $("shareList").addEventListener("click", async e => {
 });
 $("op-dfmt").addEventListener("change", async e => { if (db && curOp) try { await db.doc("operations/" + curOp).update({dfmt:e.target.value}); } catch(err){ setStatus("Format non enregistré : " + (err.message||err.code)); } });
 $("env-copy").addEventListener("click", async () => {
-  const rows = $("env-copy")._rows || []; const op = ops.find(o => o.id === curOp);
-  const txt = `${op?.nom || "Opération"}${op?.date ? " · " + op.date : ""} · ${ficheNom($("env-fiche").value)}\n` + rows.map(r => `${hhmm(r.t)} · ${VT_LABEL[r.v.type]||""} ${r.v.unite||""} → ${r.c.joueur} ${r.c.x}:${r.c.y} · depuis ${r.city ? r.city.name + " " + xyTxt(r.city) : "?"}`).join("\n");
-  try { await navigator.clipboard.writeText(txt); setStatus("Liste copiée."); }
-  catch { const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); setStatus("Liste copiée."); } catch { setStatus("Copie refusée : sélectionne la liste à la main."); } ta.remove(); }
+  const txt = msgText($("env-fiche").value);
+  try { await navigator.clipboard.writeText(txt); setStatus("Message copié : colle-le dans le jeu."); }
+  catch { const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); setStatus("Message copié : colle-le dans le jeu."); } catch { setStatus("Copie refusée : sélectionne la liste à la main."); } ta.remove(); }
 });
 function startAttaques(){
   db.collection("operations").orderBy("creeLe").onSnapshot(s => {
@@ -5346,22 +5345,35 @@ function msgRows(fid){ const out = [];
       out.push({c, v:{...v, unite:"Senator"}, a:{...a, fake:false}, isSen:true, city, t:st_, arr:sarr, tr:str, dep:sarr && str != null ? new Date(Math.floor((sarr - str * 6e4) / 6e4) * 6e4) : null}); } })));   /* départ arrondi à la minute inférieure */
   return out.sort((p, q) => ((p.dep || p.arr || 0) - (q.dep || q.arr || 0)));
 }
-/* message en jeu : nom de l'opération, puis une ligne par envoi
-   « ville de départ (X:Y) / ville d'arrivée (X:Y) / 10:00:00 / SIÈGE, ASSAUT, CATA ou SIÈGE + SÉNATEUR / réelle ou fake », classé par heure d'arrivée */
+/* envois d'un joueur rangés comme il les saisit en jeu : un château de départ après l'autre, puis un bloc par heure et par type
+   (siège, assaut, cata, + sénateur) ; les envois réels avant les fakes. Même ordre pour le texte et les sharestrings. */
+const ENV_TYP = {siege:"SIÈGE", assaut:"ASSAUT", cata:"CATA"};
+const envTyp = r => { const w = ENV_TYP[r.v.type] || (VT_LABEL[r.v.type] || "").toUpperCase(); return r.isSen ? (w ? w + " + " : "") + "SÉNATEUR" : w; };
+function envChateaux(fid){ const m = {};
+  msgRows(fid).sort((p, q) => p.t.localeCompare(q.t)).forEach(r => { const h = m[r.a.villeId] ||= {city:r.city, blocs:{}};
+    (h.blocs[r.t + "|" + (r.isSen ? "z" : "") + r.v.type] ||= {t:r.t, typ:envTyp(r), list:[]}).list.push(r); });
+  return Object.values(m).map(h => ({city:h.city, blocs:Object.keys(h.blocs).sort().map(k => { const b = h.blocs[k]; b.list.sort((p, q) => !!p.a.fake - !!q.a.fake); return b; })}))
+    .sort((p, q) => p.blocs[0].t.localeCompare(q.blocs[0].t)); }
+let msgCodes = true; try { msgCodes = localStorage.getItem("msgCodes") !== "0"; } catch {}
+/* message en jeu (texte simple) : résumé, puis un paragraphe par château de départ ; avec les sharestrings si l'opé a son jour d'arrivée */
 function msgText(fid){
   const op = ops.find(o => o.id === curOp); if (!op) return "";
-  const rows = msgRows(fid).sort((p, q) => p.t.localeCompare(q.t));
-  const dep = r => r.city ? `${r.city.name}${hasXY(r.city) ? ` (${r.city.x}:${r.city.y})` : ""}` : "ville supprimée";
-  const arr = r => { const e = maEnemyAt(+r.c.x, +r.c.y), nm = (e && e.city) || r.c.joueur || ""; return `${nm} (${r.c.x}:${r.c.y})`; };
-  let t = `${op.nom}\n`;
-  if (!rows.length) return t;
-  const typ = r => { const w = {siege:"SIÈGE", assaut:"ASSAUT", cata:"CATA"}[r.v.type] || (VT_LABEL[r.v.type] || "").toUpperCase(); return r.isSen ? (w ? w + " + " : "") + "SÉNATEUR" : w; };
-  rows.forEach(r => { t += `${dep(r)} / ${arr(r)} / ${normT(r.t)} / ${typ(r)} / ${r.a.fake ? "fake" : "réelle"}\n`; });
+  const H = envChateaux(fid), date = shareDate(op.date, op.dfmt || "mdy"), all = H.flatMap(h => h.blocs.flatMap(b => b.list)), nf = all.filter(r => r.a.fake).length, pl = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+  let t = `${op.nom} · ${ficheNom(fid)}\n` + (op.date ? `Arrivée le ${op.date.split("-").reverse().join("/")}\n` : "");
+  if (!all.length) return t;
+  t += `${pl(all.length, "envoi")} depuis ${H.length} château${H.length > 1 ? "x" : ""} : ${all.length - nf} RÉEL${all.length - nf > 1 ? "S" : ""}, ${pl(nf, "fake")}\n`;
+  const cible = r => { const e = maEnemyAt(+r.c.x, +r.c.y), xy = `${r.c.x}:${r.c.y}`, nm = String((e && e.city) || r.c.joueur || "").replace(new RegExp(`\\s*\\(?${xy}\\)?`), "").trim(); return xy + (nm ? ` (${nm})` : ""); };
+  H.forEach((h, i) => { t += `\n[${i + 1}/${H.length}] DEPUIS ${!h.city ? "ville supprimée" : hasXY(h.city) ? `${h.city.x}:${h.city.y} (${h.city.name})` : h.city.name}\n`;
+    h.blocs.forEach(b => { const re = b.list.filter(r => !r.a.fake), fk = b.list.filter(r => r.a.fake);
+      t += `${b.t} · ${b.typ}\n` + (re.length ? `  RÉEL : ${re.map(cible).join(", ")}\n` : "") + (fk.length ? `  Fake : ${fk.map(cible).join(", ")}\n` : "");
+      if (msgCodes && date && h.city) t += `  Sharestring :\n${buildShare(b.list, b.t, date)}\n`; }); });
   return t;
 }
 const msgFile = fid => `${(ops.find(o => o.id === curOp) || {}).nom || "operation"} - ${ficheNom(fid)}.txt`.replace(/[\\/:*?"<>|]+/g, "-");
 function msgDownload(name, text){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + text], {type:"text/plain;charset=utf-8"})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-function renderMsg(){ const fid = $("env-fiche").value; if ($("msgText")) $("msgText").value = curOp && fid ? msgText(fid) : ""; }
+function renderMsg(){ const fid = $("env-fiche").value; if ($("msgText")) $("msgText").value = curOp && fid ? msgText(fid) : "";
+  $("msgCodes").checked = msgCodes; $("msgCodesW").hidden = !curOp || !msgCodes || !!(ops.find(o => o.id === curOp) || {}).date; }
+$("msgCodes").addEventListener("change", e => { msgCodes = e.target.checked; try { localStorage.setItem("msgCodes", msgCodes ? "1" : "0"); } catch {} renderMsg(); });
 $("env-msg").addEventListener("click", () => { const fid = $("env-fiche").value; if (!curOp || !fid) return; msgDownload(msgFile(fid), msgText(fid)); setStatus(`Message de ${ficheNom(fid)} téléchargé.`); });
 $("env-msgall").addEventListener("click", async () => {
   if (!curOp) return; const who = fiches.filter(f => msgRows(f.id).length); if (!who.length){ setStatus("Aucun envoi attribué dans cette opération."); return; }
@@ -5475,7 +5487,6 @@ $("mem-save").addEventListener("click", async () => { if (!memPending) return; $
   try { const r = await memSave(memPending); setStatus(`${memPending.players.length} joueur(s) enregistré(s) : ${r.nf} nouvelle(s) fiche(s), ${r.nv} château(x).`); $("memPrev").textContent = `Enregistré : ${r.nv} château(x), ${r.nf} nouveau(x) joueur(s).`; $("mem-save").hidden = true; memPending = null; }
   catch(e){ setStatus("Import non enregistré : " + (e.message || e.code)); }
   $("mem-save").disabled = false; });
-$("msgCopy").addEventListener("click", async () => { const txt = $("msgText").value; try { await navigator.clipboard.writeText(txt); setStatus("Message copié."); } catch { $("msgText").select(); setStatus("Sélectionne le texte et copie-le avec Ctrl+C."); } });
 
 setInterval(renderAge, 60000);
 

@@ -2,6 +2,9 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Export par joueur (19/12/26)
+- **Guerre → Attaques → Envois par joueur** : le message (copié, .txt ou .zip) est rangé par château de départ (`envChateaux`), puis par heure et type ; envois réels avant les fakes, total en haut. Les sharestrings sont sous chaque bloc (case à cocher, localStorage.msgCodes), seulement si l'opé a son jour d'arrivée. Remplace le format « une ligne par envoi » décrit plus bas.
+
 ## Tuiles Off / Def (19/12/26)
 - **Guerre → Attaques** : bouton Off / Def au-dessus des tuiles ; la liste « Troupe » suit le choix (troupes off ou def). Les villes mixtes sont dans les deux. Choix gardé dans le navigateur (localStorage.tlMode).
 
