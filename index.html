@@ -1761,6 +1761,10 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       </div>
     </div>
     <details class="madet" id="clFraisPanel"><summary>Fraîcheur des données</summary><div id="clFrais"></div></details>
+    <details class="madet" id="clResetPanel"><summary>Réinitialiser les classements</summary>
+      <p class="chint">Efface tous les relevés de classement du monde choisi, pour tous les continents. Ton alliance (« Notre alliance ») est conservée. Les autres onglets (cartes, villes, renseignements) ne sont pas touchés. Pense à effacer aussi la base de l'extension « Base unités » avant, sinon les anciens relevés reviendront.</p>
+      <button type="button" id="clReset" class="danger">Réinitialiser les classements de ce monde</button> <span class="chint" id="clResetMsg"></span>
+    </details>
     <p class="note">Les chiffres viennent de l'extension « Base de données des unités » (version 2.3 ou plus) : dans le jeu, coche les continents puis clique « Tout relever ». Si le planner est ouvert dans le même navigateur, les relevés arrivent ici tout seuls et sont partagés avec l'alliance. Rien n'est lu dans le jeu par le site, et cet onglet ne touche ni aux attaques ni à la carte d'attaque.</p>
   </section>
   </div>
@@ -6053,6 +6057,29 @@ $("clQ").addEventListener("input", e => { cl.q = e.target.value; renderClassemen
 $("clAlly").addEventListener("change", e => { cl.ally = e.target.value; cl.sel[cl.sc] = []; renderClassements(); });
 $("clNotre").addEventListener("change", async e => { if (!db || !cl.world) return;
   try { await db.doc("reglages/classements").set({notre:{[cl.world]:e.target.value}}, {merge:true}); setStatus(e.target.value ? `Notre alliance : ${e.target.value}.` : "Notre alliance retirée."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } });
+$("clReset").addEventListener("click", async () => {
+  const w = cl.world, msg = $("clResetMsg");
+  const mine = cl.raw.filter(r => r.w === w);
+  if (!db || !w || !mine.length){ msg.textContent = "Aucun relevé à effacer."; return; }
+  if (cl.syncing){ msg.textContent = "Réception en cours : réessaie dans un instant."; return; }
+  if (!confirm(`Effacer définitivement les ${mine.length} relevé(s) de classement du monde ${w} (tous les continents) pour toute l'équipe ?\n\nC'est irréversible. Ton alliance choisie est conservée.`)) return;
+  cl.syncing = "write"; msg.textContent = "Effacement…";
+  let done = 0, fail = 0;
+  const queue = mine.slice();
+  const worker = async () => { for (let r; (r = queue.shift()); ){ try { await db.doc("classements/" + r.id).delete(); done++; } catch(err){ fail++; if (fail === 1) msg.textContent = "Échec : " + (err.message || err.code); } } };
+  await Promise.all([...Array(Math.min(8, queue.length))].map(worker));
+  if (!fail){
+    try {   /* la fraîcheur du monde repart de zéro ; « notre alliance » et les libellés restent */
+      const ref = db.doc("reglages/classements"), d = await ref.get(), m = (d.exists && d.data()) || {};
+      const frais = {...(m.frais || {})}; delete frais[w];
+      if (m.frais && m.frais[w]) await ref.update({frais});   /* update remplace tout le champ « frais » (sans ce monde) */
+    } catch {}
+    try { const sn = clSince(); delete sn[w]; localStorage.setItem("clSince", JSON.stringify(sn)); } catch {}
+    msg.textContent = `${done} relevé(s) effacé(s).`; setStatus(`Classements de ${w} réinitialisés (${done} relevé(s)).`);
+  }
+  cl.syncing = false;
+  await clLoad(true);
+});
 $("clRefresh").addEventListener("click", () => { window.postMessage({__CUQ__:"ping"}, location.origin); clLoad(true); });
 $("view-classements").addEventListener("click", e => {
   const f = e.target.closest("[data-clf]"); if (f){ cl.fiche = f.dataset.clf; renderClassements(); requestAnimationFrame(() => $("clFiche").scrollIntoView({block:"nearest", behavior:"smooth"})); return; }
