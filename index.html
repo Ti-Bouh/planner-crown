@@ -1252,7 +1252,7 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
     </section>
   <section class="panel" aria-label="Troupes vues dans les rapports" id="mrPanel">
     <div class="toolbar"><h2 style="margin:0">Troupes vues dans les rapports</h2><div class="row" style="gap:8px"><button type="button" class="primary" id="mr-ok" disabled>Mettre à jour</button></div></div>
-    <p class="note" style="margin-top:0">Ce que les rapports disent des villes de nos joueurs : seulement le type de troupes, jamais la quantité. <b>Partie en attaque</b> : les troupes viennent de cette ville, c'est sûr. <b>Vue sur place</b> : les troupes étaient dans la ville attaquée ou espionnée, ça peut être un renfort d'un autre joueur. Clique une tuile pour la choisir ou l'enlever.</p>
+    <p class="note" style="margin-top:0">Ce que les rapports disent des villes de nos joueurs : seulement le type de troupes, jamais la quantité. <b>Partie en attaque</b> ou <b>en renfort</b> : les troupes viennent de cette ville, c'est sûr. <b>Vue sur place</b> : les troupes étaient dans la ville attaquée ou espionnée, ça peut être un renfort d'un autre joueur. Clique une tuile pour la choisir ou l'enlever.</p>
     <p class="chint" data-cbetat></p>
     <div id="mrList"></div>
   </section>
@@ -3006,11 +3006,11 @@ function mrCalc(){ const na = notreAl(), nous = cityMap(), P = {}; if (!na) retu
   const utile = l => (l || []).filter(t => t !== "Guard"), vrai = l => utile(l).some(t => t !== "Scout" && t !== "Senator");
   Object.values(intel).forEach(v => { if (!v.player || v.alliance !== na) return; const k = ck(v.x, v.y), ch = nous[k], f = ch && fiches.find(x => x.id === ch.fid); if (f && !f.membre) return;
     const p = P[v.player] ||= {nom:v.player, fid:"", voix:{}, props:[], egal:0, prises:[]}; if (f) p.voix[f.id] = (p.voix[f.id] || 0) + 1;
-    const atk = vrai(v.atk), src = atk ? v.atk : vrai(v.def) ? v.def : null; if (!src) return;
-    const a = (mrAutres || {})[k], date = atk ? v.atkDate : v.defDate; if (a && alNorm(a.name) !== alNorm(v.player) && String(a.vu || "") > String(date || "")){ p.prises.push(`${v.x}:${v.y} (${a.name})`); return; }
+    const parti = [...new Set([...(v.atk || []), ...(v.renf || [])])], atk = vrai(parti), src = atk ? parti : vrai(v.def) ? v.def : null; if (!src) return;   /* parti en attaque ou en renfort : ville d'origine, sûr */
+    const a = (mrAutres || {})[k], date = atk ? [v.atkDate, v.renfDate].map(d => String(d || "")).sort().pop() : v.defDate, enR = atk && !vrai(v.atk); if (a && alNorm(a.name) !== alNorm(v.player) && String(a.vu || "") > String(date || "")){ p.prises.push(`${v.x}:${v.y} (${a.name})`); return; }
     const t = utile(src), ville = ch && (allCities[ch.fid] || []).find(c => +c.x === v.x && +c.y === v.y), av = ville ? cityTroops(ville).filter(x => x !== "Guard") : [];
     const etat = !ville ? "neuve" : !av.length ? "vide" : av.slice().sort().join() === t.slice().sort().join() ? "egal" : "dif"; if (etat === "egal"){ p.egal++; return; }
-    p.props.push({k, x:v.x, y:v.y, t, av, etat, atk, date:String(date || ""), ville, nom:String(v.city || "").replace(`(${v.x}:${v.y})`, "").trim()}); });
+    p.props.push({k, x:v.x, y:v.y, t, av, etat, atk, enR, date:String(date || ""), ville, nom:String(v.city || "").replace(`(${v.x}:${v.y})`, "").trim()}); });
   const mem = fiches.filter(f => f.membre);
   return Object.values(P).filter(p => p.props.length || p.prises.length).map(p => { const meme = fiches.find(f => tcKey(f.nom) === tcKey(p.nom)), vx = Object.entries(p.voix).sort((a, b) => b[1] - a[1])[0];
     p.compte = !!(meme && !meme.membre); p.auto = meme ? meme.id : vx && vx[1] >= 2 ? vx[0] : ""; p.fid = mrFiche[p.nom] !== undefined ? mrFiche[p.nom] : p.auto; p.mem = mem; p.props.sort((a, b) => a.x - b.x || a.y - b.y); return p; })
@@ -3022,8 +3022,8 @@ const chProp = k => { const a = (mrAutres || {})[k], v = intel[k], dv = v && v.p
 function chCalc(){ const na = notreAl(); if (!na || !mrAutres) return []; const mem = fiches.filter(f => f.membre), nous = cityMap(), jeu = {}, out = [];
   const engage = c => Object.values(opAff || {}).some(a => a && a.villeId === c.id);
   mem.forEach(f => { const vx = {}; (allCities[f.id] || []).filter(hasXY).forEach(c => { const p = chProp(ck(+c.x, +c.y)); if (p) vx[p.nom] = (vx[p.nom] || 0) + 1; });
-    const top = Object.entries(vx).sort((a, b) => b[1] - a[1])[0], nom = Object.keys(vx).find(n => tcKey(n) === tcKey(f.nom)) || (top && top[1] >= 2 && alOff(top[0]) === na ? top[0] : f.nom); jeu[tcKey(nom)] = f;
-    (allCities[f.id] || []).filter(hasXY).forEach(c => { const k = ck(+c.x, +c.y), p = chProp(k); if (!p || tcKey(p.nom) === tcKey(nom)) return;
+    const top = Object.entries(vx).sort((a, b) => b[1] - a[1])[0], nom = Object.keys(vx).find(n => tcKey(n) === tcKey(f.nom)) || (top && top[1] >= 2 && alOff(top[0]) === na ? top[0] : f.nom), sur = Object.keys(vx).some(n => tcKey(n) === tcKey(nom)); jeu[tcKey(nom)] = f;
+    (allCities[f.id] || []).filter(hasXY).forEach(c => { const k = ck(+c.x, +c.y), p = chProp(k); if (!p || tcKey(p.nom) === tcKey(nom) || (!sur && alOff(p.nom) === na)) return;   /* pseudo en jeu pas encore reconnu : peut-être le même joueur sous un autre nom */
       out.push({id:"-" + f.id + "|" + k, sens:"perdue", f, ville:c, x:+c.x, y:+c.y, de:nom, a:p.nom, ami:alOff(p.nom) === na, date:p.date, src:p.src, engage:engage(c), recent:String(c.majMembre || "").slice(0, 10) > p.date.slice(0, 10)}); }); });
   new Set([...Object.keys(mrAutres), ...Object.keys(intel)]).forEach(k => { if (nous[k]) return; const p = chProp(k); if (!p || !p.avant || alOff(p.nom) !== na) return; const f = jeu[tcKey(p.nom)], [x, y] = k.split("_").map(Number);
     out.push({id:"+" + k, sens:"gagnée", f, x, y, de:p.avant, a:p.nom, ami:alOff(p.avant) === na, date:p.date, src:p.src, nomV:p.src === "relevé" ? (mrAutres[k] || {}).ville : (intel[k] || {}).city, cible:opCibles.some(t => +t.x === x && +t.y === y)}); });
@@ -3042,7 +3042,7 @@ function renderMemRap(){ const box = $("mrList"); if (!box || curView !== "allia
   const ch = chHtml(); n += chSel.size;
   box.innerHTML = ch + (mrProps.length ? mrProps.map((p, i) => { const on = p.props.filter(o => mrOn(p, o)).length; n += on;
     return `<div class="mrj"><div class="mrh"><b>${esc(p.nom)}</b><span class="lbl">fiche</span><select data-mrf="${i}" aria-label="Fiche de ${esc(p.nom)}"><option value="">— à choisir —</option>${p.mem.map(f => `<option value="${esc(f.id)}"${f.id === p.fid ? " selected" : ""}>${esc(f.nom)}</option>`).join("")}<option value="__new"${p.fid === "__new" ? " selected" : ""}>+ Créer « ${esc(p.nom)} »</option></select><span class="lbl">${on} choisie${on > 1 ? "s" : ""} sur ${p.props.length}${p.egal ? ` · ${p.egal} déjà à jour` : ""}${p.prises.length ? ` · <span title="${esc(p.prises.join(", "))}">${p.prises.length} écartée${p.prises.length > 1 ? "s" : ""} (prise${p.prises.length > 1 ? "s" : ""} par un autre joueur)</span>` : ""}</span></div>
-    <div class="mrg">${p.props.map(o => `<div class="tile ${o.atk ? "mratk" : "mrdef"}${mrOn(p, o) ? " on" : ""}" data-mr="${i}|${o.k}" tabindex="0" role="checkbox" aria-checked="${mrOn(p, o)}"><b>${o.x}:${o.y}</b> <span class="tt">${o.etat === "neuve" ? "nouvelle" : o.etat === "vide" ? "sans troupe" : "différent"}</span><span>${o.t.map(t => uIco(t) + esc(t)).join(" · ")}</span><small>${o.atk ? "Partie en attaque" : "Vue sur place"} le ${j(o.date)}</small>${o.etat === "dif" ? `<small class="dif">Fiche : ${o.av.map(esc).join(", ")}</small>` : ""}</div>`).join("")}</div></div>`; }).join("") : ch ? "" : `<p class="chint">${notreAl() ? "Rien à mettre à jour : les fiches correspondent aux rapports." : "Choisis d'abord « Notre alliance » dans Renseignement → Classements."}</p>`);
+    <div class="mrg">${p.props.map(o => `<div class="tile ${o.atk ? "mratk" : "mrdef"}${mrOn(p, o) ? " on" : ""}" data-mr="${i}|${o.k}" tabindex="0" role="checkbox" aria-checked="${mrOn(p, o)}"><b>${o.x}:${o.y}</b> <span class="tt">${o.etat === "neuve" ? "nouvelle" : o.etat === "vide" ? "sans troupe" : "différent"}</span><span>${o.t.map(t => uIco(t) + esc(t)).join(" · ")}</span><small>${o.enR ? "Partie en renfort" : o.atk ? "Partie en attaque" : "Vue sur place"} le ${j(o.date)}</small>${o.etat === "dif" ? `<small class="dif">Fiche : ${o.av.map(esc).join(", ")}</small>` : ""}</div>`).join("")}</div></div>`; }).join("") : ch ? "" : `<p class="chint">${notreAl() ? "Rien à mettre à jour : les fiches correspondent aux rapports." : "Choisis d'abord « Notre alliance » dans Renseignement → Classements."}</p>`);
   $("mr-ok").disabled = !n; $("mr-ok").textContent = n ? `Mettre à jour ${n} ville${n > 1 ? "s" : ""}` : "Mettre à jour"; }
 $("mrList").addEventListener("change", e => { const i = e.target.dataset.mrf; if (i === undefined) return; mrFiche[mrProps[+i].nom] = e.target.value; renderMemRap(); });
 $("mrList").addEventListener("click", e => { const h = e.target.closest("[data-ch]"); if (h){ const id = h.dataset.ch, o = chProps.find(x => x.id === id); if (o && !o.f){ setStatus(`Choisis d'abord ou crée la fiche de ${o.a}.`); return; } if (!chSel.delete(id)) chSel.add(id); renderMemRap(); return; }
@@ -3055,12 +3055,12 @@ $("mr-ok").addEventListener("click", async () => { if (!db) return; $("mr-ok").d
       for (const o of L){ const vid = o.ville ? o.ville.id : `${o.x}-${o.y}`, path = `fiches/${id}/villes/${vid}`, {id:_i, units:_u, ...reste} = o.ville || {};
         if (o.ville && !(allCities[id] || []).some(c => c.id === vid)) continue;   /* ville rangée dans une autre fiche : on n'y touche pas */
         avant.push([path, o.ville ? (({id:_x, ...d}) => d)(o.ville) : null]);
-        await db.doc(path).set({...reste, name:reste.name || o.nom || `${o.x}:${o.y}`, x:o.x, y:o.y, cont:"", ts:0, troops:o.t, troopSource:`Rapport du ${o.date.slice(0, 10) || "?"} (${o.atk ? "partie en attaque" : "vue sur place"})`, majMembre:new Date().toISOString()}); mrSel.delete(o.k); n++; } }
+        await db.doc(path).set({...reste, name:reste.name || o.nom || `${o.x}:${o.y}`, x:o.x, y:o.y, cont:"", ts:0, troops:o.t, troopSource:`Rapport du ${o.date.slice(0, 10) || "?"} (${o.enR ? "partie en renfort" : o.atk ? "partie en attaque" : "vue sur place"})`, majMembre:new Date().toISOString()}); mrSel.delete(o.k); n++; } }
     setStatus(`Rapports : ${n} ville${n > 1 ? "s" : ""} mise${n > 1 ? "s" : ""} à jour.`, annule); }
   catch(err){ setStatus("Mise à jour interrompue : " + (err.message || err.code), avant.length ? annule : undefined); }
   renderMemRap(); });
 /* villes ennemies connues : filtres et ajout pour « Ajouter une cible » (cocher ou glisser) */
-const cibVu = v => [...ET_OFF, ...ET_DEF].filter(t => (v.atk || []).includes(t) || (v.def || []).includes(t));
+const cibVu = v => [...ET_OFF, ...ET_DEF].filter(t => (v.atk || []).includes(t) || (v.def || []).includes(t) || (v.renf || []).includes(t));
 function cibListe(ids, vide){ const na = notreAl(), all = enIntel().filter(v => v.player && !(na && v.alliance === na)), C = v => String(contOf(v.x, v.y));
   const opts = (id, html, def) => { const el = $(id), v = el.dataset.h ? el.value : def; if (el.dataset.h !== html){ el.innerHTML = html; el.dataset.h = html; el.value = [...el.options].some(o => o.value === v) ? v : ""; } return el.value; };
   const cs = [...new Set(all.map(C))].sort((a, b) => a - b), oc = opConts();
@@ -5070,7 +5070,7 @@ function autresAl(){ let n = 0; autres.forEach(a => { const o = a.name && alOff(
 function maAJour(v, a){
   if (!v || !a || a.src !== "releve" || !a.vu || !a.name || !v.player || alNorm(a.name) === alNorm(v.player)) return v;
   const vu = [v.defDate, v.atkDate].map(d => String(d || "")).sort().pop(); if (vu && String(a.vu) <= vu) return v;
-  return {...v, player:a.name, alliance:a.al || "", city:a.ville || "", def:[], atk:[], defN:{}, atkN:{}, defDate:"", atkDate:""}; }
+  return {...v, player:a.name, alliance:a.al || "", city:a.ville || "", def:[], atk:[], defN:{}, atkN:{}, defDate:"", atkDate:"", renf:[], renfDate:""}; }
 const autreEn = () => { const m = {}; autres.forEach(a => { m[ck(a.x, a.y)] = a; }); return m; };
 function startIntel(){
   clLoad();
@@ -5193,9 +5193,9 @@ function maImportReports(reports){
   const get = (s, dt) => { if (!s || !/^\d+:\d+$/.test(s.coords || "")) return null; const [x, y] = s.coords.split(":").map(Number), k = ck(x, y);
     let c = cities[k]; if (!c) c = cities[k] = {x, y, city:"", player:"", alliance:"", castle:null, def:[], atk:[], defDate:"", atkDate:"", note:""};
     if (!c.atkN || typeof c.atkN !== "object") c.atkN = {};
-    const vu = c.vuLe || [c.defDate, c.atkDate].map(d => String(d || "")).sort().pop(), d = String(dt || "");
+    const vu = c.vuLe || [c.defDate, c.atkDate, c.renfDate].map(d => String(d || "")).sort().pop(), d = String(dt || "");
     if (d >= vu){   /* un vieux rapport relu ne remet jamais l'ancien propriétaire */
-      if (s.player && !s.player.includes(",")){ if (c.player && alNorm(c.player) !== alNorm(s.player)){ c.def = []; c.defN = {}; c.defDate = ""; c.atk = []; c.atkN = {}; c.atkDate = ""; } c.player = s.player; c.vuLe = d; }   /* la ville a changé de main : les troupes vues étaient celles de l'ancien joueur */
+      if (s.player && !s.player.includes(",")){ if (c.player && alNorm(c.player) !== alNorm(s.player)){ c.def = []; c.defN = {}; c.defDate = ""; c.atk = []; c.atkN = {}; c.atkDate = ""; delete c.renf; delete c.renfDate; } c.player = s.player; c.vuLe = d; }   /* la ville a changé de main : les troupes vues étaient celles de l'ancien joueur */
       if (s.city) c.city = s.city; }
     touched.add(k); c._ok = !s.player || s.player.includes(",") || alNorm(c.player) === alNorm(s.player); return c; };
   const sorted = reports.slice().sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
@@ -5204,9 +5204,12 @@ function maImportReports(reports){
     const D = r.defender, cd = get(D, r.date);
     if (cd && cd._ok && r.hasDetail && D.troops && Object.keys(D.troops).length && String(r.date || "") >= String(cd.defDate || "")){
       const rest = Object.entries(D.troops).map(([k, v]) => [tn(k), Math.max(0, Math.round(v - ((D.lost || {})[k] || 0)))]).filter(([, n]) => n > 0);
-      cd.def = rest.map(([u]) => u); cd.defN = Object.fromEntries(rest); cd.defDate = r.date || ""; }
+      cd.def = rest.map(([u]) => u); if (r.types) delete cd.defN; else cd.defN = Object.fromEntries(rest); cd.defDate = r.date || ""; }
     for (const a of (r.attacks && r.attacks.length ? r.attacks : [r.attacker])){ const ca = get(a, r.date);
-      if (ca && ca._ok && r.hasDetail && a.troops){ for (const k of Object.keys(a.troops)){ const u = tn(k), n = Math.round(+a.troops[k] || 0); if (!ca.atk.includes(u)) ca.atk.push(u); if (n > (ca.atkN[u] || 0)) ca.atkN[u] = n; } if (String(r.date || "") > String(ca.atkDate || "")) ca.atkDate = r.date || ""; } }
+      if (ca && ca._ok && r.hasDetail && a.troops){ for (const k of Object.keys(a.troops)){ const u = tn(k), n = Math.round(+a.troops[k] || 0); if (!ca.atk.includes(u)) ca.atk.push(u); if (!r.types && n > (ca.atkN[u] || 0)) ca.atkN[u] = n; } if (r.types && Object.keys(a.troops).length) ca.atkN = {}; if (String(r.date || "") > String(ca.atkDate || "")) ca.atkDate = r.date || ""; } }
+    /* renforts : les troupes viennent de la ville du joueur qui renforce (c'est sûr), pas de la ville défendue */
+    for (const z of r.reinforcers || []){ const cz = get(z, r.date); if (!cz || !cz._ok) continue; const t = Object.keys(z.troops || {}).map(tn); if (!t.length) continue;
+      cz.renf = [...new Set([...(cz.renf || []), ...t])]; if (String(r.date || "") > String(cz.renfDate || "")) cz.renfDate = r.date || ""; }
   }
   for (const k in cities){ const a = alOff(cities[k].player) || ali[cities[k].player]; if (a && cities[k].alliance !== a){ cities[k].alliance = a; touched.add(k); } }
   for (const k in cities) delete cities[k]._ok;
@@ -5252,14 +5255,15 @@ function cbSide(s){
 }
 async function cbReceive(res){
   if (!db || !res || res.ok !== true || !Array.isArray(res.reports)){ cbk.syncing = false; if (res && res.error) setStatus("Bibliothèque de rapports : " + String(res.error).slice(0, 160)); return; }
-  cbk.syncing = "write";
+  cbk.syncing = "write"; const [vM, vm] = String(res.v || cbk.bridge || "").split(".").map(Number), typesSeuls = vM > 0 || vm >= 5;   /* extension 0.5 et plus : types de troupes seulement (valeur 1 = présent), pas de quantités */
   let maxT = +localStorage.getItem("cbSince") || 0;
   const reps = [];
   for (const r of res.reports){
     if (!r || typeof r !== "object" || !/^[0-9a-f]{16}$/.test(r.id || "")) continue;
     const A = cbSide(r.attacker), D = cbSide(r.defender); if (!A && !D) continue;
     reps.push({id:r.id, date:/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(r.date || "") ? r.date : "", hasDetail:r.hasDetail === true, attacker:A || {}, defender:D || {},
-      attacks:Array.isArray(r.attacks) ? r.attacks.slice(0, 50).map(cbSide).filter(Boolean) : null});
+      attacks:Array.isArray(r.attacks) ? r.attacks.slice(0, 50).map(cbSide).filter(Boolean) : null,
+      reinforcers:Array.isArray(r.reinforcers) ? r.reinforcers.slice(0, 100).map(cbSide).filter(x => x && x.coords) : [], types:typesSeuls});
     if (Number.isFinite(+r.t)) maxT = Math.max(maxT, +r.t);
   }
   let n = 0, fail = 0;
@@ -6621,7 +6625,7 @@ var etQ = "", etU = "";
 const ET_OFF = ["Vanquisher","Sorcerer","Horseman","Druid","Ram","Scorpion","Warship"], ET_DEF = ["Ranger","Triari","Priestess","Arbalist","Praetor","Ballista","Stinger"];
 function etData(c){ const na = notreAl(), P = {};
   enIntel().forEach(v => { if (!v.player || (na && v.alliance === na) || (c !== "all" && String(contOf(v.x, v.y)) !== c)) return;
-    const p = P[v.player] ||= {nom:v.player, al:v.alliance || "", n:0, t:{}, scout:[], sans:[]}, vu = new Set([...(v.atk || []), ...(v.def || [])]); p.n++;
+    const p = P[v.player] ||= {nom:v.player, al:v.alliance || "", n:0, t:{}, scout:[], sans:[]}, vu = new Set([...(v.atk || []), ...(v.def || []), ...(v.renf || [])]); p.n++;
     const ok = [...ET_OFF, ...ET_DEF].filter(t => vu.has(t)), it = {x:v.x, y:v.y, sen:(v.atk || []).includes("Senator")};
     if (ok.length) ok.forEach(t => (p.t[t] ||= []).push(it)); else (vu.has("Scout") ? p.scout : p.sans).push(it); });
   return Object.values(P).map(p => { Object.values(p.t).concat([p.scout, p.sans]).forEach(l => l.sort((a, b) => a.x - b.x || a.y - b.y)); return p; }).sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom)); }

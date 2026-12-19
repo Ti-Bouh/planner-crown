@@ -239,7 +239,7 @@ cible, arrivée, trajet, fake, note, puis ses sharestrings.
   fiche (déf. 40 / 10 / 25 / 15).
 
 ### Liaison avec la bibliothèque de rapports
-Depuis le 19/12/26, le site redemande les nouveaux rapports toutes les 30 s et au retour sur l'onglet (`cbVeille`) ; l'état de la liaison s'affiche aussi dans Troupes par joueur et dans Alliance → Membres ajoutés.
+Extension 0.5 et plus : types de troupes seulement (plus de quantités) et renforts (`reinforcers`) rangés à leur ville d'origine (`renf`, `renfDate`). Depuis le 19/12/26, le site redemande les nouveaux rapports toutes les 30 s et au retour sur l'onglet (`cbVeille`) ; l'état de la liaison s'affiche aussi dans Troupes par joueur et dans Alliance → Membres ajoutés.
 
 L'extension « CotG Battle Library » (0.3 et plus) range les rapports de combat que le joueur ouvre dans le jeu (lecture
 des seules réponses de rapports, aucune requête envoyée au serveur). Si le planner est ouvert dans le même navigateur, sa
