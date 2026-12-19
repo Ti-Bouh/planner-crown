@@ -7,6 +7,9 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 ## Cibles depuis le renseignement (19/12/26)
 - **Guerre → Attaques → Ajouter une cible** : on choisit un joueur ennemi, ses villes connues s'affichent une par ligne (coordonnées, off, def, sénateur), filtrables par troupe et continent ; on en coche une ou plusieurs et elles deviennent des cibles de l'opé, avec le pseudo, les coordonnées et les troupes vues en défense. Les villes déjà ciblées sont grisées. La saisie à la main reste en dessous. « Ajouter une vague » est sous « Ajouter une cible », sur toute la largeur.
 
+## Tuiles des cibles (19/12/26)
+- **Guerre → Attaques**, colonne de gauche : bouton « Cibles » à côté de Off / Def. Les villes ennemies connues s'affichent en tuiles (joueur, continent, troupe) ; glissées sur le tableau, ou ajoutées avec « + », elles deviennent des cibles (`cibAjoute`, commun avec « Ajouter une cible »).
+
 ## Troupes par joueur (19/12/26)
 - **Renseignement → Alliances ennemies → Troupes par joueur** (affichage par défaut) : pour chaque joueur ennemi du continent, les coordonnées de ses villes rangées par type de troupe vu dans les rapports, sans quantité (`etData`). ★ = sénateur déjà parti de la ville. « Copier » donne le texte d'un joueur.
 
