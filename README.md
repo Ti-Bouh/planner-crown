@@ -2,6 +2,12 @@
 Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, données dans Cloud Firestore
 (`src/firebase-shim.js`, partagé par les deux pages ; accès limité aux comptes autorisés par les règles Firestore).
 
+## Alliances selon les classements (19/12/26)
+- **Renseignement et cartes** : l'alliance d'un joueur vient d'abord des classements relevés (`alOff`), puis des rapports. Les rapports plaçaient des alliés chez l'ennemi. Corrigé à l'affichage ; la base est mise à jour au fil des rapports.
+- **Relevé CSV** : les villes sans alliance la reçoivent des classements ; si le relevé est plus récent qu'un rapport et que la ville a changé de main, le relevé l'emporte. Les lignes sans joueur (un nombre à la place du pseudo) sont ignorées.
+- **Membres ajoutés** : « horse » est reconnu (Horseman) ; message si une ligne n'a pas de troupe reconnue ou si des lignes de même nom sont regroupées.
+- **Tuiles du planner** : un château sans coordonnées mais au continent noté répond au filtre Continent.
+
 ## Fiche partout et aide « ? » (12/12/26)
 - **Fiche partout** : un clic sur un nom de joueur ([data-fp]) ou des coordonnées ([data-fxy]) ouvre une fiche à droite sans quitter la page — joueur du site ou membre (villes, TS, envois de l'opé), joueur ennemi (alliance, villes connues, défense vue, classements, opés, note partagée reglages/notesJoueurs), case (ville, défense vue, opés, Attaquer / cartes). Branché sur les en-têtes de cibles du plan, la liste des villes ennemies et dans la fiche elle-même.
 - **Aide « ? »** : les longs textes d'explication fixes des blocs sont repliés derrière un « ? » à côté du titre ; Réglages → Apparence → Aide des blocs pour les laisser affichés.
