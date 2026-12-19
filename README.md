@@ -7,6 +7,12 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 ## Cibles depuis le renseignement (19/12/26)
 - **Guerre → Attaques → Ajouter une cible** : on choisit un joueur ennemi, ses villes connues s'affichent en tuiles, au même format que nos châteaux, filtrables par troupe et continent ; on en clique une ou plusieurs et elles deviennent des cibles de l'opé (bouton Ajouter, ou tuile glissée sur le tableau : `cibAjoute`), avec le pseudo, les coordonnées et les troupes vues en défense. Les villes déjà ciblées sont grisées. La saisie à la main est repliée en dessous. La colonne des tuiles reste réservée à nos châteaux (Off / Def). « Ajouter une vague » est sous « Ajouter une cible », sur toute la largeur.
 
+## Nos joueurs vus dans les rapports (19/12/26)
+- **Alliance → Membres ajoutés → Troupes vues dans les rapports** (`mrCalc`) : compare les rapports aux fiches des membres. Types seulement. Troupes parties en attaque : ville de départ (sûr) ; troupes vues sur place : ville visée (renfort possible). Villes prises par un autre joueur d'après le dernier relevé : écartées. Villes nouvelles ou sans troupe choisies d'office, différences à valider. « Annuler » remet les fiches comme avant.
+- **Châteaux perdus / gagnés** (`chCalc`) : dernier propriétaire connu (relevé CSV ou rapport, le plus récent) comparé aux fiches des membres. Jamais appliqué d'office.
+- Une ville = ses coordonnées : relire un rapport ne crée pas de doublon, et un rapport plus ancien ne remet pas l'ancien propriétaire (`vuLe`).
+- Les rapports mettent désormais à jour les renseignements des villes des membres (avant, toute ville présente dans une fiche était ignorée). Les comptes du site gardent leurs propres imports.
+
 ## Troupes par joueur (19/12/26)
 - **Renseignement → Alliances ennemies → Troupes par joueur** (affichage par défaut) : pour chaque joueur ennemi du continent, les coordonnées de ses villes rangées par type de troupe vu dans les rapports, sans quantité (`etData`). ★ = sénateur déjà parti de la ville. « Copier » donne le texte d'un joueur.
 

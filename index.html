@@ -639,6 +639,8 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 .etx{display:flex;flex-wrap:wrap;gap:4px}.etc{font-size:12.5px;padding:2px 7px;min-height:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);box-shadow:none;cursor:pointer}.etc:hover{border-color:var(--brass)}
 .tpick{display:grid;gap:10px;margin-bottom:12px}.tplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px;max-height:320px;overflow:auto;padding:3px}.tplist>.chint{grid-column:1/-1;margin:0}.tplist .ctile{--tc:#8a5a12}.tplist .ctile.on{background:var(--off-soft);box-shadow:0 0 0 2px var(--off)}.tplist .ctile.used{cursor:default}.tplist .ctile>:nth-child(3){white-space:normal}
 .adds details.tpou{border:none;border-top:1px solid var(--line);border-radius:0;padding:10px 0 0}.tplist{max-height:250px!important}
+.mrj{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.mrh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mrh select{width:auto;min-height:0;padding:4px 26px 4px 8px;font-size:13px}
+.mrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px}.mrg .tile{cursor:pointer;--tc:var(--muted)}.mrg .tile.mratk{--tc:var(--off)}.mrg .tile.mrdef{--tc:var(--def)}.mrg .tile.on{background:var(--def-soft);box-shadow:0 0 0 2px var(--def)}.mrg .tile small{grid-column:1/-1;color:var(--muted);font-size:11px}.mrg .tile small.dif{color:var(--brass)}
 .etd summary{cursor:pointer;font-size:13px;color:var(--muted)}.etd .etx{margin-top:6px}
 .vmode{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
 .vmode button{font:inherit;font-size:13px;border:none;background:none;color:var(--ink);padding:6px 13px;cursor:pointer;box-shadow:none;min-height:0;border-radius:0}
@@ -1245,6 +1247,11 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
       <p class="note" style="margin-top:0">Joueurs ajoutés à la main ou par import, sans compte ni adresse mail : vous tenez leurs villes à leur place. Leurs châteaux sont utilisables comme vos fiches : tuiles du planner, Envois par joueur (son propre texte), Binôme, Défense et Troupes C33. Les joueurs qui se connectent au site sont dans Registre.</p>
       <div class="altabw"><table class="altab" id="alTable"></table></div>
     </section>
+  <section class="panel" aria-label="Troupes vues dans les rapports" id="mrPanel">
+    <div class="toolbar"><h2 style="margin:0">Troupes vues dans les rapports</h2><div class="row" style="gap:8px"><button type="button" class="primary" id="mr-ok" disabled>Mettre à jour</button></div></div>
+    <p class="note" style="margin-top:0">Ce que les rapports disent des villes de nos joueurs : seulement le type de troupes, jamais la quantité. <b>Partie en attaque</b> : les troupes viennent de cette ville, c'est sûr. <b>Vue sur place</b> : les troupes étaient dans la ville attaquée ou espionnée, ça peut être un renfort d'un autre joueur. Clique une tuile pour la choisir ou l'enlever.</p>
+    <div id="mrList"></div>
+  </section>
   <section class="panel" aria-label="Ajouter ou importer des membres" id="alAddPanel">
     <div class="toolbar"><h2 style="margin:0">Ajouter ou importer des membres</h2></div>
     <details class="madet" id="memAddPanel"><summary>Ajouter un joueur à la main</summary>
@@ -2979,6 +2986,71 @@ $("op-del").addEventListener("click", e => armDelete(e.currentTarget, async () =
 
 function resetTgt(){ editTgt = null; if (!$("tgtForm")) return; $("tgtForm").reset(); $("t-save").textContent = "Ajouter la cible"; $("t-cancel").hidden = true; $("tgtTitle").textContent = "Ajouter une cible"; renderTPick(); }
 function resetWav(){ editWav = null; if (!$("wavForm")) return; $("wavForm").reset(); fillUnitSelect(""); $("w-save").textContent = "Ajouter la vague"; $("w-cancel").hidden = true; $("wavTitle").textContent = "Ajouter une vague"; }
+/* ---- troupes de nos joueurs vues dans les rapports (Alliance → Membres ajoutés) ----
+   Localisation : attaque → ville de départ (sûr) ; défense ou espionnage → ville visée (peut être un renfort). Types seulement.
+   Une ville que le dernier relevé donne à un autre joueur est écartée (elle a changé de main). */
+const mrSel = new Map(), mrFiche = {}; let mrAutres = null, mrLoad = false, mrProps = [];
+async function mrCharge(){ if (mrAutres || mrLoad || !db) return; mrLoad = true; const m = {}, na = notreAl();
+  const cs = [...new Set(Object.values(intel).filter(v => v.alliance === na).map(v => contOf(v.x, v.y)))];
+  try { for (const c of cs){ const d = await db.doc(`carte/autres_C${c}`).get(); ((d.exists && d.data().list) || []).forEach(a => { if (a.src === "releve" && a.name && !pasVille(a)) m[ck(a.x, a.y)] = a; }); } } catch {}
+  mrAutres = m; mrLoad = false; renderMemRap(); }
+function mrCalc(){ const na = notreAl(), nous = cityMap(), P = {}; if (!na) return [];
+  const utile = l => (l || []).filter(t => t !== "Guard"), vrai = l => utile(l).some(t => t !== "Scout" && t !== "Senator");
+  Object.values(intel).forEach(v => { if (!v.player || v.alliance !== na) return; const k = ck(v.x, v.y), ch = nous[k], f = ch && fiches.find(x => x.id === ch.fid); if (f && !f.membre) return;
+    const p = P[v.player] ||= {nom:v.player, fid:"", voix:{}, props:[], egal:0, prises:[]}; if (f) p.voix[f.id] = (p.voix[f.id] || 0) + 1;
+    const atk = vrai(v.atk), src = atk ? v.atk : vrai(v.def) ? v.def : null; if (!src) return;
+    const a = (mrAutres || {})[k], date = atk ? v.atkDate : v.defDate; if (a && alNorm(a.name) !== alNorm(v.player) && String(a.vu || "") > String(date || "")){ p.prises.push(`${v.x}:${v.y} (${a.name})`); return; }
+    const t = utile(src), ville = ch && (allCities[ch.fid] || []).find(c => +c.x === v.x && +c.y === v.y), av = ville ? cityTroops(ville).filter(x => x !== "Guard") : [];
+    const etat = !ville ? "neuve" : !av.length ? "vide" : av.slice().sort().join() === t.slice().sort().join() ? "egal" : "dif"; if (etat === "egal"){ p.egal++; return; }
+    p.props.push({k, x:v.x, y:v.y, t, av, etat, atk, date:String(date || ""), ville, nom:String(v.city || "").replace(`(${v.x}:${v.y})`, "").trim()}); });
+  const mem = fiches.filter(f => f.membre);
+  return Object.values(P).filter(p => p.props.length || p.prises.length).map(p => { const meme = fiches.find(f => tcKey(f.nom) === tcKey(p.nom)), vx = Object.entries(p.voix).sort((a, b) => b[1] - a[1])[0];
+    p.compte = !!(meme && !meme.membre); p.auto = meme ? meme.id : vx && vx[1] >= 2 ? vx[0] : ""; p.fid = mrFiche[p.nom] !== undefined ? mrFiche[p.nom] : p.auto; p.mem = mem; p.props.sort((a, b) => a.x - b.x || a.y - b.y); return p; })
+    .filter(p => !p.compte && p.props.length).sort((a, b) => !a.fid - !b.fid || b.props.length - a.props.length); }
+/* châteaux qui ont changé de main : dernier propriétaire connu (relevé CSV ou rapport, le plus récent des deux) comparé aux fiches des membres */
+const chSel = new Set(); let chProps = [];
+const chProp = k => { const a = (mrAutres || {})[k], v = intel[k], dv = v && v.player ? v.vuLe || [v.defDate, v.atkDate].map(d => String(d || "")).sort().pop() : "";
+  return a && String(a.vu || "") >= dv ? {nom:a.name, date:String(a.vu || ""), src:"relevé", avant:v && v.player && alNorm(v.player) !== alNorm(a.name) ? v.player : ""} : dv ? {nom:v.player, date:dv, src:"rapport", avant:a && alNorm(a.name) !== alNorm(v.player) ? a.name : ""} : null; };
+function chCalc(){ const na = notreAl(); if (!na || !mrAutres) return []; const mem = fiches.filter(f => f.membre), nous = cityMap(), jeu = {}, out = [];
+  const engage = c => Object.values(opAff || {}).some(a => a && a.villeId === c.id);
+  mem.forEach(f => { const vx = {}; (allCities[f.id] || []).filter(hasXY).forEach(c => { const p = chProp(ck(+c.x, +c.y)); if (p) vx[p.nom] = (vx[p.nom] || 0) + 1; });
+    const top = Object.entries(vx).sort((a, b) => b[1] - a[1])[0], nom = Object.keys(vx).find(n => tcKey(n) === tcKey(f.nom)) || (top && top[1] >= 2 && alOff(top[0]) === na ? top[0] : f.nom); jeu[tcKey(nom)] = f;
+    (allCities[f.id] || []).filter(hasXY).forEach(c => { const k = ck(+c.x, +c.y), p = chProp(k); if (!p || tcKey(p.nom) === tcKey(nom)) return;
+      out.push({id:"-" + f.id + "|" + k, sens:"perdue", f, ville:c, x:+c.x, y:+c.y, de:nom, a:p.nom, ami:alOff(p.nom) === na, date:p.date, src:p.src, engage:engage(c), recent:String(c.majMembre || "").slice(0, 10) > p.date.slice(0, 10)}); }); });
+  new Set([...Object.keys(mrAutres), ...Object.keys(intel)]).forEach(k => { if (nous[k]) return; const p = chProp(k); if (!p || !p.avant || alOff(p.nom) !== na) return; const f = jeu[tcKey(p.nom)], [x, y] = k.split("_").map(Number);
+    out.push({id:"+" + k, sens:"gagnée", f, x, y, de:p.avant, a:p.nom, ami:alOff(p.avant) === na, date:p.date, src:p.src, nomV:p.src === "relevé" ? (mrAutres[k] || {}).ville : (intel[k] || {}).city, cible:opCibles.some(t => +t.x === x && +t.y === y)}); });
+  return out.sort((a, b) => a.sens.localeCompare(b.sens) || b.date.localeCompare(a.date)); }
+function chHtml(){ chProps = chCalc(); const j = d => d ? d.slice(8, 10) + "/" + d.slice(5, 7) : "?"; const ids = new Set(chProps.map(o => o.id)); [...chSel].forEach(i => { if (!ids.has(i)) chSel.delete(i); }); if (!chProps.length) return "";
+  const bloc = (titre, L) => L.length ? `<div class="mrj"><div class="mrh"><b>${titre}</b><span class="lbl">${L.length}</span></div><div class="mrg">${L.map(o => `<div class="tile ${o.sens === "perdue" ? "mratk" : "mrdef"}${chSel.has(o.id) ? " on" : ""}" data-ch="${esc(o.id)}" tabindex="0" role="checkbox" aria-checked="${chSel.has(o.id)}"><b>${o.x}:${o.y}</b> <span class="tt">${o.sens}</span><span>${esc(o.de)} → <b>${esc(o.a)}</b></span><small>${o.src === "relevé" ? "Relevé" : "Rapport"} du ${j(o.date)}${o.ami ? " · entre nous" : ""}</small>${o.engage ? `<small class="dif">⚠ engagée dans l'opé</small>` : ""}${o.cible ? `<small class="dif">⚠ encore une cible de l'opé</small>` : ""}${o.recent ? `<small class="dif">Fiche modifiée depuis : à vérifier</small>` : ""}${o.sens === "gagnée" && !o.f ? `<small class="dif">Pas encore de fiche pour ${esc(o.a)}</small>` : ""}</div>`).join("")}</div></div>` : "";
+  return bloc("Châteaux perdus : à retirer de la fiche", chProps.filter(o => o.sens === "perdue")) + bloc("Châteaux gagnés : à ajouter à la fiche", chProps.filter(o => o.sens === "gagnée")); }
+async function chApplique(avant){ let n = 0; for (const o of chProps.filter(o => chSel.has(o.id))){ if (!o.f) continue;
+    const path = `fiches/${o.f.id}/villes/${o.ville ? o.ville.id : `${o.x}-${o.y}`}`;
+    if (o.sens === "perdue"){ avant.push([path, (({id:_i, ...d}) => d)(o.ville)]); await db.doc(path).delete(); }
+    else { avant.push([path, null]); await db.doc(path).set({name:o.nomV || `${o.x}:${o.y}`, x:o.x, y:o.y, cont:"", ts:0, troops:[], troopSource:`Château gagné (${o.src} du ${o.date.slice(0, 10)})`, majMembre:new Date().toISOString()}); }
+    chSel.delete(o.id); n++; } return n; }
+const mrOn = (p, o) => !!p.fid && (mrSel.has(o.k) ? mrSel.get(o.k) : o.etat !== "dif");   /* cochées d'office : villes nouvelles ou sans troupe ; les différences restent à vérifier */
+function renderMemRap(){ const box = $("mrList"); if (!box || curView !== "alliance") return; if (!mrAutres){ box.innerHTML = `<p class="chint">Lecture des rapports…</p>`; mrCharge(); return; }
+  mrProps = mrCalc(); let n = 0; const j = d => d ? d.slice(8, 10) + "/" + d.slice(5, 7) : "date inconnue";
+  const ch = chHtml(); n += chSel.size;
+  box.innerHTML = ch + (mrProps.length ? mrProps.map((p, i) => { const on = p.props.filter(o => mrOn(p, o)).length; n += on;
+    return `<div class="mrj"><div class="mrh"><b>${esc(p.nom)}</b><span class="lbl">fiche</span><select data-mrf="${i}" aria-label="Fiche de ${esc(p.nom)}"><option value="">— à choisir —</option>${p.mem.map(f => `<option value="${esc(f.id)}"${f.id === p.fid ? " selected" : ""}>${esc(f.nom)}</option>`).join("")}<option value="__new"${p.fid === "__new" ? " selected" : ""}>+ Créer « ${esc(p.nom)} »</option></select><span class="lbl">${on} choisie${on > 1 ? "s" : ""} sur ${p.props.length}${p.egal ? ` · ${p.egal} déjà à jour` : ""}${p.prises.length ? ` · <span title="${esc(p.prises.join(", "))}">${p.prises.length} écartée${p.prises.length > 1 ? "s" : ""} (prise${p.prises.length > 1 ? "s" : ""} par un autre joueur)</span>` : ""}</span></div>
+    <div class="mrg">${p.props.map(o => `<div class="tile ${o.atk ? "mratk" : "mrdef"}${mrOn(p, o) ? " on" : ""}" data-mr="${i}|${o.k}" tabindex="0" role="checkbox" aria-checked="${mrOn(p, o)}"><b>${o.x}:${o.y}</b> <span class="tt">${o.etat === "neuve" ? "nouvelle" : o.etat === "vide" ? "sans troupe" : "différent"}</span><span>${o.t.map(t => uIco(t) + esc(t)).join(" · ")}</span><small>${o.atk ? "Partie en attaque" : "Vue sur place"} le ${j(o.date)}</small>${o.etat === "dif" ? `<small class="dif">Fiche : ${o.av.map(esc).join(", ")}</small>` : ""}</div>`).join("")}</div></div>`; }).join("") : ch ? "" : `<p class="chint">${notreAl() ? "Rien à mettre à jour : les fiches correspondent aux rapports." : "Choisis d'abord « Notre alliance » dans Renseignement → Classements."}</p>`);
+  $("mr-ok").disabled = !n; $("mr-ok").textContent = n ? `Mettre à jour ${n} ville${n > 1 ? "s" : ""}` : "Mettre à jour"; }
+$("mrList").addEventListener("change", e => { const i = e.target.dataset.mrf; if (i === undefined) return; mrFiche[mrProps[+i].nom] = e.target.value; renderMemRap(); });
+$("mrList").addEventListener("click", e => { const h = e.target.closest("[data-ch]"); if (h){ const id = h.dataset.ch, o = chProps.find(x => x.id === id); if (o && !o.f){ setStatus(`Choisis d'abord ou crée la fiche de ${o.a}.`); return; } if (!chSel.delete(id)) chSel.add(id); renderMemRap(); return; }
+  const b = e.target.closest("[data-mr]"); if (!b) return; const [i, k] = b.dataset.mr.split("|"), p = mrProps[+i]; if (!p.fid){ setStatus(`Choisis d'abord la fiche de ${p.nom}.`); return; } mrSel.set(k, !mrOn(p, p.props.find(o => o.k === k))); renderMemRap(); });
+$("mrList").addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && (e.target.dataset.mr || e.target.dataset.ch)){ e.preventDefault(); e.target.click(); } });
+$("mr-ok").addEventListener("click", async () => { if (!db) return; $("mr-ok").disabled = true; const avant = [], cree = []; let n = 0;
+  const annule = async () => { for (const [path, d] of avant) d ? await db.doc(path).set(d) : await db.doc(path).delete(); for (const id of cree) await db.doc("fiches/" + id).delete(); };
+  try { n += await chApplique(avant); for (const p of mrProps){ const L = p.props.filter(o => mrOn(p, o)); if (!L.length) continue; let id = p.fid;
+      if (id === "__new"){ id = memSlug(p.nom) || "joueur"; if (fiches.some(f => f.id === id)) id += "-" + Math.random().toString(36).slice(2, 6); await db.doc("fiches/" + id).set({nom:p.nom, creeLe:new Date().toISOString(), membre:true}); cree.push(id); mrFiche[p.nom] = id; }
+      for (const o of L){ const vid = o.ville ? o.ville.id : `${o.x}-${o.y}`, path = `fiches/${id}/villes/${vid}`, {id:_i, units:_u, ...reste} = o.ville || {};
+        if (o.ville && !(allCities[id] || []).some(c => c.id === vid)) continue;   /* ville rangée dans une autre fiche : on n'y touche pas */
+        avant.push([path, o.ville ? (({id:_x, ...d}) => d)(o.ville) : null]);
+        await db.doc(path).set({...reste, name:reste.name || o.nom || `${o.x}:${o.y}`, x:o.x, y:o.y, cont:"", ts:0, troops:o.t, troopSource:`Rapport du ${o.date.slice(0, 10) || "?"} (${o.atk ? "partie en attaque" : "vue sur place"})`, majMembre:new Date().toISOString()}); mrSel.delete(o.k); n++; } }
+    setStatus(`Rapports : ${n} ville${n > 1 ? "s" : ""} mise${n > 1 ? "s" : ""} à jour.`, annule); }
+  catch(err){ setStatus("Mise à jour interrompue : " + (err.message || err.code), avant.length ? annule : undefined); }
+  renderMemRap(); });
 /* villes ennemies connues : filtres et ajout pour « Ajouter une cible » (cocher ou glisser) */
 const cibVu = v => [...ET_OFF, ...ET_DEF].filter(t => (v.atk || []).includes(t) || (v.def || []).includes(t));
 function cibListe(ids, vide){ const na = notreAl(), all = enIntel().filter(v => v.player && !(na && v.alliance === na)), C = v => String(contOf(v.x, v.y));
@@ -4052,7 +4124,7 @@ function showView(v){
   if (v === "allvilles"){ renderAllVilles(); lazyStart("c33"); }
   if (v === "classements") renderClassements();
   if (v === "ennemis") renderEnnemis();
-  if (v === "alliance"){ renderAlliance(); clLoad(); }
+  if (v === "alliance"){ renderAlliance(); clLoad(); mrAutres = null; renderMemRap(); }
   if (v === "maintenant"){ renderAccueil(); clLoad(); }
   if (v === "ennemis"){ renderEnPanes(); clLoad(); }
   pinState();
@@ -4994,7 +5066,7 @@ function maAJour(v, a){
 const autreEn = () => { const m = {}; autres.forEach(a => { m[ck(a.x, a.y)] = a; }); return m; };
 function startIntel(){
   clLoad();
-  db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); intelAl(); renderAtkMap(); renderTPick(); renderEnnemis(); if (curView === "carte") renderCarte();
+  db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); intelAl(); renderAtkMap(); renderTPick(); renderMemRap(); renderEnnemis(); if (curView === "carte") renderCarte();
     if (!s.metadata || !s.metadata.fromCache){ if (!cbk.ready){ cbk.ready = true; cbAsk(); } } }, () => {});
   db.doc("reglages/bibliotheque").onSnapshot(d => { cbk.meta = (d.exists && d.data()) || {}; cbEtat(); }, () => {});
   window.postMessage({__CBQ__:"ping"}, location.origin);
@@ -5110,22 +5182,28 @@ async function maSaveRules(){ if (!db) return; try { await db.doc("reglages/coul
 function maImportReports(reports){
   const cities = {}; for (const k in intel) cities[k] = JSON.parse(JSON.stringify(intel[k]));
   const touched = new Set(), ali = {}, tn = id => MA_TROOP_IDS[+id] || String(id);
-  const get = s => { if (!s || !/^\d+:\d+$/.test(s.coords || "")) return null; const [x, y] = s.coords.split(":").map(Number), k = ck(x, y);
+  const get = (s, dt) => { if (!s || !/^\d+:\d+$/.test(s.coords || "")) return null; const [x, y] = s.coords.split(":").map(Number), k = ck(x, y);
     let c = cities[k]; if (!c) c = cities[k] = {x, y, city:"", player:"", alliance:"", castle:null, def:[], atk:[], defDate:"", atkDate:"", note:""};
     if (!c.atkN || typeof c.atkN !== "object") c.atkN = {};
-    if (s.city) c.city = s.city; if (s.player && !s.player.includes(",")) c.player = s.player; touched.add(k); return c; };
+    const vu = c.vuLe || [c.defDate, c.atkDate].map(d => String(d || "")).sort().pop(), d = String(dt || "");
+    if (d >= vu){   /* un vieux rapport relu ne remet jamais l'ancien propriétaire */
+      if (s.player && !s.player.includes(",")){ if (c.player && alNorm(c.player) !== alNorm(s.player)){ c.def = []; c.defN = {}; c.defDate = ""; c.atk = []; c.atkN = {}; c.atkDate = ""; } c.player = s.player; c.vuLe = d; }   /* la ville a changé de main : les troupes vues étaient celles de l'ancien joueur */
+      if (s.city) c.city = s.city; }
+    touched.add(k); c._ok = !s.player || s.player.includes(",") || alNorm(c.player) === alNorm(s.player); return c; };
   const sorted = reports.slice().sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
   for (const r of sorted){
     for (const s of [r.attacker, r.defender]) if (s && s.player && !s.player.includes(",") && s.alliance) ali[s.player] = s.alliance;
-    const D = r.defender, cd = get(D);
-    if (cd && r.hasDetail && D.troops && Object.keys(D.troops).length && String(r.date || "") >= String(cd.defDate || "")){
+    const D = r.defender, cd = get(D, r.date);
+    if (cd && cd._ok && r.hasDetail && D.troops && Object.keys(D.troops).length && String(r.date || "") >= String(cd.defDate || "")){
       const rest = Object.entries(D.troops).map(([k, v]) => [tn(k), Math.max(0, Math.round(v - ((D.lost || {})[k] || 0)))]).filter(([, n]) => n > 0);
       cd.def = rest.map(([u]) => u); cd.defN = Object.fromEntries(rest); cd.defDate = r.date || ""; }
-    for (const a of (r.attacks && r.attacks.length ? r.attacks : [r.attacker])){ const ca = get(a);
-      if (ca && r.hasDetail && a.troops){ for (const k of Object.keys(a.troops)){ const u = tn(k), n = Math.round(+a.troops[k] || 0); if (!ca.atk.includes(u)) ca.atk.push(u); if (n > (ca.atkN[u] || 0)) ca.atkN[u] = n; } if (String(r.date || "") > String(ca.atkDate || "")) ca.atkDate = r.date || ""; } }
+    for (const a of (r.attacks && r.attacks.length ? r.attacks : [r.attacker])){ const ca = get(a, r.date);
+      if (ca && ca._ok && r.hasDetail && a.troops){ for (const k of Object.keys(a.troops)){ const u = tn(k), n = Math.round(+a.troops[k] || 0); if (!ca.atk.includes(u)) ca.atk.push(u); if (n > (ca.atkN[u] || 0)) ca.atkN[u] = n; } if (String(r.date || "") > String(ca.atkDate || "")) ca.atkDate = r.date || ""; } }
   }
   for (const k in cities){ const a = alOff(cities[k].player) || ali[cities[k].player]; if (a && cities[k].alliance !== a){ cities[k].alliance = a; touched.add(k); } }
-  const nous = cityMap(); return [...touched].filter(k => !nous[k]).map(k => [k, cities[k]]);
+  for (const k in cities) delete cities[k]._ok;
+  const nous = cityMap(), compte = k => nous[k] && !(fiches.find(f => f.id === nous[k].fid) || {}).membre;   /* nos comptes importent leurs propres exports ; les villes des membres sont suivies par les rapports */
+  return [...touched].filter(k => !compte(k)).map(k => [k, cities[k]]);
 }
 /* ---- liaison directe avec l'extension « CotG Battle Library » (0.3 et plus) ----
    Quand le planner est ouvert dans le même navigateur, la passerelle de l'extension (bridge.js) donne les rapports
@@ -5526,7 +5604,7 @@ function memShow(g){ memPending = g; $("memPrev").innerHTML = memPrevHtml(g); $(
 function renderMembres(){
   if (!$("memNoms")) return;
   $("memNoms").innerHTML = fiches.map(f => `<option value="${esc(f.nom)}">`).join("");
-  renderAlliance(); renderRegComptes(); renderAllVue(); renderAllVilles(); try { renderImpVilles(); } catch {}
+  renderAlliance(); renderMemRap(); renderRegComptes(); renderAllVue(); renderAllVilles(); try { renderImpVilles(); } catch {}
 }
 $("mem-add").addEventListener("click", async () => {
   const nom = $("mem-nom").value.trim(); if (!nom){ $("mem-addInfo").textContent = "Indique le pseudo."; return; }
@@ -5604,7 +5682,7 @@ async function clLoad(force){
   cl.loading = true; renderClassements();
   try { const q = await db.collection("classements").get(); cl.raw = q.docs.map(d => clRec(d.id, d.data())).filter(Boolean); cl.loaded = true; }
   catch(err){ setStatus("Classements non lus : " + (err.message || err.code)); }
-  cl.loading = false; clBuild(); if (intelAl() + autresAl()){ renderAtkMap(); if (curView === "carte") renderCarte(); } renderClassements(); renderAlSugg(); if (curView === "maintenant") renderAccueil(); if (curView === "ennemis") renderEnPanes();
+  cl.loading = false; clBuild(); if (intelAl() + autresAl()){ renderAtkMap(); if (curView === "carte") renderCarte(); } renderClassements(); renderAlSugg(); if (curView === "maintenant") renderAccueil(); if (curView === "ennemis") renderEnPanes(); if (curView === "alliance") renderMemRap();
 }
 /* enregistrements du monde et du continent choisis, plus les sommes par alliance calculées à partir des joueurs */
 function clBuild(){
