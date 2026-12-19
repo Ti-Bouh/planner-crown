@@ -3007,19 +3007,42 @@ function mrCalc(){ const na = notreAl(), nous = cityMap(), P = {}; if (!na) retu
   return Object.values(P).filter(p => p.props.length || p.prises.length).map(p => { const meme = fiches.find(f => tcKey(f.nom) === tcKey(p.nom)), vx = Object.entries(p.voix).sort((a, b) => b[1] - a[1])[0];
     p.compte = !!(meme && !meme.membre); p.auto = meme ? meme.id : vx && vx[1] >= 2 ? vx[0] : ""; p.fid = mrFiche[p.nom] !== undefined ? mrFiche[p.nom] : p.auto; p.mem = mem; p.props.sort((a, b) => a.x - b.x || a.y - b.y); return p; })
     .filter(p => !p.compte && p.props.length).sort((a, b) => !a.fid - !b.fid || b.props.length - a.props.length); }
+/* châteaux qui ont changé de main : dernier propriétaire connu (relevé CSV ou rapport, le plus récent des deux) comparé aux fiches des membres */
+const chSel = new Set(); let chProps = [];
+const chProp = k => { const a = (mrAutres || {})[k], v = intel[k], dv = v && v.player ? v.vuLe || [v.defDate, v.atkDate].map(d => String(d || "")).sort().pop() : "";
+  return a && String(a.vu || "") >= dv ? {nom:a.name, date:String(a.vu || ""), src:"relevé", avant:v && v.player && alNorm(v.player) !== alNorm(a.name) ? v.player : ""} : dv ? {nom:v.player, date:dv, src:"rapport", avant:a && alNorm(a.name) !== alNorm(v.player) ? a.name : ""} : null; };
+function chCalc(){ const na = notreAl(); if (!na || !mrAutres) return []; const mem = fiches.filter(f => f.membre), nous = cityMap(), jeu = {}, out = [];
+  const engage = c => Object.values(opAff || {}).some(a => a && a.villeId === c.id);
+  mem.forEach(f => { const vx = {}; (allCities[f.id] || []).filter(hasXY).forEach(c => { const p = chProp(ck(+c.x, +c.y)); if (p) vx[p.nom] = (vx[p.nom] || 0) + 1; });
+    const top = Object.entries(vx).sort((a, b) => b[1] - a[1])[0], nom = Object.keys(vx).find(n => tcKey(n) === tcKey(f.nom)) || (top && top[1] >= 2 && alOff(top[0]) === na ? top[0] : f.nom); jeu[tcKey(nom)] = f;
+    (allCities[f.id] || []).filter(hasXY).forEach(c => { const k = ck(+c.x, +c.y), p = chProp(k); if (!p || tcKey(p.nom) === tcKey(nom)) return;
+      out.push({id:"-" + f.id + "|" + k, sens:"perdue", f, ville:c, x:+c.x, y:+c.y, de:nom, a:p.nom, ami:alOff(p.nom) === na, date:p.date, src:p.src, engage:engage(c), recent:String(c.majMembre || "").slice(0, 10) > p.date.slice(0, 10)}); }); });
+  new Set([...Object.keys(mrAutres), ...Object.keys(intel)]).forEach(k => { if (nous[k]) return; const p = chProp(k); if (!p || !p.avant || alOff(p.nom) !== na) return; const f = jeu[tcKey(p.nom)], [x, y] = k.split("_").map(Number);
+    out.push({id:"+" + k, sens:"gagnée", f, x, y, de:p.avant, a:p.nom, ami:alOff(p.avant) === na, date:p.date, src:p.src, nomV:p.src === "relevé" ? (mrAutres[k] || {}).ville : (intel[k] || {}).city, cible:opCibles.some(t => +t.x === x && +t.y === y)}); });
+  return out.sort((a, b) => a.sens.localeCompare(b.sens) || b.date.localeCompare(a.date)); }
+function chHtml(){ chProps = chCalc(); const j = d => d ? d.slice(8, 10) + "/" + d.slice(5, 7) : "?"; const ids = new Set(chProps.map(o => o.id)); [...chSel].forEach(i => { if (!ids.has(i)) chSel.delete(i); }); if (!chProps.length) return "";
+  const bloc = (titre, L) => L.length ? `<div class="mrj"><div class="mrh"><b>${titre}</b><span class="lbl">${L.length}</span></div><div class="mrg">${L.map(o => `<div class="tile ${o.sens === "perdue" ? "mratk" : "mrdef"}${chSel.has(o.id) ? " on" : ""}" data-ch="${esc(o.id)}" tabindex="0" role="checkbox" aria-checked="${chSel.has(o.id)}"><b>${o.x}:${o.y}</b> <span class="tt">${o.sens}</span><span>${esc(o.de)} → <b>${esc(o.a)}</b></span><small>${o.src === "relevé" ? "Relevé" : "Rapport"} du ${j(o.date)}${o.ami ? " · entre nous" : ""}</small>${o.engage ? `<small class="dif">⚠ engagée dans l'opé</small>` : ""}${o.cible ? `<small class="dif">⚠ encore une cible de l'opé</small>` : ""}${o.recent ? `<small class="dif">Fiche modifiée depuis : à vérifier</small>` : ""}${o.sens === "gagnée" && !o.f ? `<small class="dif">Pas encore de fiche pour ${esc(o.a)}</small>` : ""}</div>`).join("")}</div></div>` : "";
+  return bloc("Châteaux perdus : à retirer de la fiche", chProps.filter(o => o.sens === "perdue")) + bloc("Châteaux gagnés : à ajouter à la fiche", chProps.filter(o => o.sens === "gagnée")); }
+async function chApplique(avant){ let n = 0; for (const o of chProps.filter(o => chSel.has(o.id))){ if (!o.f) continue;
+    const path = `fiches/${o.f.id}/villes/${o.ville ? o.ville.id : `${o.x}-${o.y}`}`;
+    if (o.sens === "perdue"){ avant.push([path, (({id:_i, ...d}) => d)(o.ville)]); await db.doc(path).delete(); }
+    else { avant.push([path, null]); await db.doc(path).set({name:o.nomV || `${o.x}:${o.y}`, x:o.x, y:o.y, cont:"", ts:0, troops:[], troopSource:`Château gagné (${o.src} du ${o.date.slice(0, 10)})`, majMembre:new Date().toISOString()}); }
+    chSel.delete(o.id); n++; } return n; }
 const mrOn = (p, o) => !!p.fid && (mrSel.has(o.k) ? mrSel.get(o.k) : o.etat !== "dif");   /* cochées d'office : villes nouvelles ou sans troupe ; les différences restent à vérifier */
 function renderMemRap(){ const box = $("mrList"); if (!box || curView !== "alliance") return; if (!mrAutres){ box.innerHTML = `<p class="chint">Lecture des rapports…</p>`; mrCharge(); return; }
   mrProps = mrCalc(); let n = 0; const j = d => d ? d.slice(8, 10) + "/" + d.slice(5, 7) : "date inconnue";
-  box.innerHTML = mrProps.length ? mrProps.map((p, i) => { const on = p.props.filter(o => mrOn(p, o)).length; n += on;
+  const ch = chHtml(); n += chSel.size;
+  box.innerHTML = ch + (mrProps.length ? mrProps.map((p, i) => { const on = p.props.filter(o => mrOn(p, o)).length; n += on;
     return `<div class="mrj"><div class="mrh"><b>${esc(p.nom)}</b><span class="lbl">fiche</span><select data-mrf="${i}" aria-label="Fiche de ${esc(p.nom)}"><option value="">— à choisir —</option>${p.mem.map(f => `<option value="${esc(f.id)}"${f.id === p.fid ? " selected" : ""}>${esc(f.nom)}</option>`).join("")}<option value="__new"${p.fid === "__new" ? " selected" : ""}>+ Créer « ${esc(p.nom)} »</option></select><span class="lbl">${on} choisie${on > 1 ? "s" : ""} sur ${p.props.length}${p.egal ? ` · ${p.egal} déjà à jour` : ""}${p.prises.length ? ` · <span title="${esc(p.prises.join(", "))}">${p.prises.length} écartée${p.prises.length > 1 ? "s" : ""} (prise${p.prises.length > 1 ? "s" : ""} par un autre joueur)</span>` : ""}</span></div>
-    <div class="mrg">${p.props.map(o => `<div class="tile ${o.atk ? "mratk" : "mrdef"}${mrOn(p, o) ? " on" : ""}" data-mr="${i}|${o.k}" tabindex="0" role="checkbox" aria-checked="${mrOn(p, o)}"><b>${o.x}:${o.y}</b> <span class="tt">${o.etat === "neuve" ? "nouvelle" : o.etat === "vide" ? "sans troupe" : "différent"}</span><span>${o.t.map(t => uIco(t) + esc(t)).join(" · ")}</span><small>${o.atk ? "Partie en attaque" : "Vue sur place"} le ${j(o.date)}</small>${o.etat === "dif" ? `<small class="dif">Fiche : ${o.av.map(esc).join(", ")}</small>` : ""}</div>`).join("")}</div></div>`; }).join("") : `<p class="chint">${notreAl() ? "Rien à mettre à jour : les fiches correspondent aux rapports." : "Choisis d'abord « Notre alliance » dans Renseignement → Classements."}</p>`;
+    <div class="mrg">${p.props.map(o => `<div class="tile ${o.atk ? "mratk" : "mrdef"}${mrOn(p, o) ? " on" : ""}" data-mr="${i}|${o.k}" tabindex="0" role="checkbox" aria-checked="${mrOn(p, o)}"><b>${o.x}:${o.y}</b> <span class="tt">${o.etat === "neuve" ? "nouvelle" : o.etat === "vide" ? "sans troupe" : "différent"}</span><span>${o.t.map(t => uIco(t) + esc(t)).join(" · ")}</span><small>${o.atk ? "Partie en attaque" : "Vue sur place"} le ${j(o.date)}</small>${o.etat === "dif" ? `<small class="dif">Fiche : ${o.av.map(esc).join(", ")}</small>` : ""}</div>`).join("")}</div></div>`; }).join("") : ch ? "" : `<p class="chint">${notreAl() ? "Rien à mettre à jour : les fiches correspondent aux rapports." : "Choisis d'abord « Notre alliance » dans Renseignement → Classements."}</p>`);
   $("mr-ok").disabled = !n; $("mr-ok").textContent = n ? `Mettre à jour ${n} ville${n > 1 ? "s" : ""}` : "Mettre à jour"; }
 $("mrList").addEventListener("change", e => { const i = e.target.dataset.mrf; if (i === undefined) return; mrFiche[mrProps[+i].nom] = e.target.value; renderMemRap(); });
-$("mrList").addEventListener("click", e => { const b = e.target.closest("[data-mr]"); if (!b) return; const [i, k] = b.dataset.mr.split("|"), p = mrProps[+i]; if (!p.fid){ setStatus(`Choisis d'abord la fiche de ${p.nom}.`); return; } mrSel.set(k, !mrOn(p, p.props.find(o => o.k === k))); renderMemRap(); });
-$("mrList").addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && e.target.dataset.mr){ e.preventDefault(); e.target.click(); } });
+$("mrList").addEventListener("click", e => { const h = e.target.closest("[data-ch]"); if (h){ const id = h.dataset.ch, o = chProps.find(x => x.id === id); if (o && !o.f){ setStatus(`Choisis d'abord ou crée la fiche de ${o.a}.`); return; } if (!chSel.delete(id)) chSel.add(id); renderMemRap(); return; }
+  const b = e.target.closest("[data-mr]"); if (!b) return; const [i, k] = b.dataset.mr.split("|"), p = mrProps[+i]; if (!p.fid){ setStatus(`Choisis d'abord la fiche de ${p.nom}.`); return; } mrSel.set(k, !mrOn(p, p.props.find(o => o.k === k))); renderMemRap(); });
+$("mrList").addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && (e.target.dataset.mr || e.target.dataset.ch)){ e.preventDefault(); e.target.click(); } });
 $("mr-ok").addEventListener("click", async () => { if (!db) return; $("mr-ok").disabled = true; const avant = [], cree = []; let n = 0;
   const annule = async () => { for (const [path, d] of avant) d ? await db.doc(path).set(d) : await db.doc(path).delete(); for (const id of cree) await db.doc("fiches/" + id).delete(); };
-  try { for (const p of mrProps){ const L = p.props.filter(o => mrOn(p, o)); if (!L.length) continue; let id = p.fid;
+  try { n += await chApplique(avant); for (const p of mrProps){ const L = p.props.filter(o => mrOn(p, o)); if (!L.length) continue; let id = p.fid;
       if (id === "__new"){ id = memSlug(p.nom) || "joueur"; if (fiches.some(f => f.id === id)) id += "-" + Math.random().toString(36).slice(2, 6); await db.doc("fiches/" + id).set({nom:p.nom, creeLe:new Date().toISOString(), membre:true}); cree.push(id); mrFiche[p.nom] = id; }
       for (const o of L){ const vid = o.ville ? o.ville.id : `${o.x}-${o.y}`, path = `fiches/${id}/villes/${vid}`, {id:_i, units:_u, ...reste} = o.ville || {};
         if (o.ville && !(allCities[id] || []).some(c => c.id === vid)) continue;   /* ville rangée dans une autre fiche : on n'y touche pas */
@@ -5159,21 +5182,26 @@ async function maSaveRules(){ if (!db) return; try { await db.doc("reglages/coul
 function maImportReports(reports){
   const cities = {}; for (const k in intel) cities[k] = JSON.parse(JSON.stringify(intel[k]));
   const touched = new Set(), ali = {}, tn = id => MA_TROOP_IDS[+id] || String(id);
-  const get = s => { if (!s || !/^\d+:\d+$/.test(s.coords || "")) return null; const [x, y] = s.coords.split(":").map(Number), k = ck(x, y);
+  const get = (s, dt) => { if (!s || !/^\d+:\d+$/.test(s.coords || "")) return null; const [x, y] = s.coords.split(":").map(Number), k = ck(x, y);
     let c = cities[k]; if (!c) c = cities[k] = {x, y, city:"", player:"", alliance:"", castle:null, def:[], atk:[], defDate:"", atkDate:"", note:""};
     if (!c.atkN || typeof c.atkN !== "object") c.atkN = {};
-    if (s.city) c.city = s.city; if (s.player && !s.player.includes(",")) c.player = s.player; touched.add(k); return c; };
+    const vu = c.vuLe || [c.defDate, c.atkDate].map(d => String(d || "")).sort().pop(), d = String(dt || "");
+    if (d >= vu){   /* un vieux rapport relu ne remet jamais l'ancien propriétaire */
+      if (s.player && !s.player.includes(",")){ if (c.player && alNorm(c.player) !== alNorm(s.player)){ c.def = []; c.defN = {}; c.defDate = ""; c.atk = []; c.atkN = {}; c.atkDate = ""; } c.player = s.player; c.vuLe = d; }   /* la ville a changé de main : les troupes vues étaient celles de l'ancien joueur */
+      if (s.city) c.city = s.city; }
+    touched.add(k); c._ok = !s.player || s.player.includes(",") || alNorm(c.player) === alNorm(s.player); return c; };
   const sorted = reports.slice().sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
   for (const r of sorted){
     for (const s of [r.attacker, r.defender]) if (s && s.player && !s.player.includes(",") && s.alliance) ali[s.player] = s.alliance;
-    const D = r.defender, cd = get(D);
-    if (cd && r.hasDetail && D.troops && Object.keys(D.troops).length && String(r.date || "") >= String(cd.defDate || "")){
+    const D = r.defender, cd = get(D, r.date);
+    if (cd && cd._ok && r.hasDetail && D.troops && Object.keys(D.troops).length && String(r.date || "") >= String(cd.defDate || "")){
       const rest = Object.entries(D.troops).map(([k, v]) => [tn(k), Math.max(0, Math.round(v - ((D.lost || {})[k] || 0)))]).filter(([, n]) => n > 0);
       cd.def = rest.map(([u]) => u); cd.defN = Object.fromEntries(rest); cd.defDate = r.date || ""; }
-    for (const a of (r.attacks && r.attacks.length ? r.attacks : [r.attacker])){ const ca = get(a);
-      if (ca && r.hasDetail && a.troops){ for (const k of Object.keys(a.troops)){ const u = tn(k), n = Math.round(+a.troops[k] || 0); if (!ca.atk.includes(u)) ca.atk.push(u); if (n > (ca.atkN[u] || 0)) ca.atkN[u] = n; } if (String(r.date || "") > String(ca.atkDate || "")) ca.atkDate = r.date || ""; } }
+    for (const a of (r.attacks && r.attacks.length ? r.attacks : [r.attacker])){ const ca = get(a, r.date);
+      if (ca && ca._ok && r.hasDetail && a.troops){ for (const k of Object.keys(a.troops)){ const u = tn(k), n = Math.round(+a.troops[k] || 0); if (!ca.atk.includes(u)) ca.atk.push(u); if (n > (ca.atkN[u] || 0)) ca.atkN[u] = n; } if (String(r.date || "") > String(ca.atkDate || "")) ca.atkDate = r.date || ""; } }
   }
   for (const k in cities){ const a = alOff(cities[k].player) || ali[cities[k].player]; if (a && cities[k].alliance !== a){ cities[k].alliance = a; touched.add(k); } }
+  for (const k in cities) delete cities[k]._ok;
   const nous = cityMap(), compte = k => nous[k] && !(fiches.find(f => f.id === nous[k].fid) || {}).membre;   /* nos comptes importent leurs propres exports ; les villes des membres sont suivies par les rapports */
   return [...touched].filter(k => !compte(k)).map(k => [k, cities[k]]);
 }

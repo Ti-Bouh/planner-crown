@@ -9,6 +9,8 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 
 ## Nos joueurs vus dans les rapports (19/12/26)
 - **Alliance → Membres ajoutés → Troupes vues dans les rapports** (`mrCalc`) : compare les rapports aux fiches des membres. Types seulement. Troupes parties en attaque : ville de départ (sûr) ; troupes vues sur place : ville visée (renfort possible). Villes prises par un autre joueur d'après le dernier relevé : écartées. Villes nouvelles ou sans troupe choisies d'office, différences à valider. « Annuler » remet les fiches comme avant.
+- **Châteaux perdus / gagnés** (`chCalc`) : dernier propriétaire connu (relevé CSV ou rapport, le plus récent) comparé aux fiches des membres. Jamais appliqué d'office.
+- Une ville = ses coordonnées : relire un rapport ne crée pas de doublon, et un rapport plus ancien ne remet pas l'ancien propriétaire (`vuLe`).
 - Les rapports mettent désormais à jour les renseignements des villes des membres (avant, toute ville présente dans une fiche était ignorée). Les comptes du site gardent leurs propres imports.
 
 ## Troupes par joueur (19/12/26)
