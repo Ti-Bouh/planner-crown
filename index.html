@@ -2643,7 +2643,7 @@ function renderTiles(st){
   keep("tl-cont", `<option value="cibles">Cibles${conts.length ? " (" + conts.map(n => "C" + String(n).padStart(2, "0")).join(", ") + ")" : ""}</option><option value="">Tous</option>` + [...Array(56).keys()].filter(n => n % 10 < 6).map(n => `<option value="${n}">C${String(n).padStart(2, "0")}</option>`).join(""));
   const fF = $("tl-fiche").value, fC = $("tl-cont").value;
   /* choix « Troupe » : toutes les troupes offensives présentes dans les villes off du continent choisi */
-  const inPlace = x => !((fC === "cibles" && conts.length && hasXY(x) && !conts.includes(contOf(+x.x, +x.y))) || (fC !== "" && fC !== "cibles" && (!hasXY(x) || contOf(+x.x, +x.y) !== +fC)));
+  const inPlace = x => !((fC === "cibles" && conts.length && hasXY(x) && !conts.includes(contOf(+x.x, +x.y))) || (fC !== "" && fC !== "cibles" && cityCont(x) !== +fC));
   const OFFU = [...TROOPS.off, "Scout", "Senator"], seen = new Set();
   fiches.filter(f => !fF || f.id === fF).forEach(f => (allCities[f.id] || []).forEach(x => { if (!inPlace(x) || !["off", "mixte"].includes(effRole(x))) return;
     OFFU.forEach(t => { if (x.units ? +((x.units[t] || {}).total) > 0 : (x.troops || []).includes(t)) seen.add(t); }); }));
@@ -2652,7 +2652,7 @@ function renderTiles(st){
   const has = (x, g) => { const parts = unitParts(g); return x.units ? parts.some(t => +((x.units[t] || {}).total) > 0) : parts.some(t => (x.troops || []).includes(t)); };
   const list = fiches.filter(f => !fF || f.id === fF).flatMap(f => (allCities[f.id] || []).map(x => ({f, x}))).filter(({x}) => {
     if (fC === "cibles" && conts.length && hasXY(x) && !conts.includes(contOf(+x.x, +x.y))) return false;
-    if (fC !== "" && fC !== "cibles" && (!hasXY(x) || contOf(+x.x, +x.y) !== +fC)) return false;
+    if (fC !== "" && fC !== "cibles" && cityCont(x) !== +fC) return false;
     if (fU && !has(x, fU)) return false;
     if (!["off", "mixte"].includes(effRole(x))) return false;   /* tuiles : villes off seulement (les def, hubs et villes vides ne servent pas à attaquer) */
     return x.units ? Object.entries(x.units).some(([t, u]) => t !== "Guard" && +((u || {}).total) > 0) : (x.troops || []).some(t => t !== "Guard"); });
@@ -4103,15 +4103,16 @@ function releveParse(txt){
   const h = cells(lines[0]).map(v => v.toLowerCase()), col = (...names) => { for (const n of names){ const i = h.indexOf(n); if (i >= 0) return i; } return -1; };
   const I = {ville:col("ville","city"), joueur:col("joueur","player"), score:col("score"), alt:col("alliance"), al:col("alliance (nom complet)"), x:col("x"), y:col("y"), type:col("type"), img:col("image"), vu:col("date relevé","date releve","date")};
   if (I.joueur < 0 || I.x < 0 || I.y < 0) return {err:"Ce fichier n'est pas un relevé de villes : il faut au moins les colonnes Joueur, X et Y."};
-  const rows = [], vus = []; let bad = 0;
+  const rows = [], vus = []; let bad = 0, sansJ = 0;
   for (const l of lines.slice(1)){ const c = cells(l), x = parseInt(c[I.x], 10), y = parseInt(c[I.y], 10);
     if (!(x >= 0 && x < 600 && y >= 0 && y < 600)){ bad++; continue; }
     const ty = ((I.type >= 0 ? c[I.type] : "") + " " + (I.img >= 0 ? c[I.img] : "")).toLowerCase(), castle = /ch[aâ]teau|castle|castl/.test(ty) ? true : /ville|city/.test(ty) ? false : null;
     const r = {x, y, name:c[I.joueur] || "", ville:I.ville >= 0 ? c[I.ville] || "" : "", al:(I.al >= 0 && c[I.al]) || (I.alt >= 0 ? c[I.alt] || "" : ""), alt:I.alt >= 0 ? c[I.alt] || "" : "", src:"releve"};
+    if (pasVille(r)){ sansJ++; continue; } r.al = r.al || alOff(r.name);
     if (castle !== null) r.castle = castle; const sc = I.score >= 0 ? parseInt(String(c[I.score]).replace(/[^\d]/g, ""), 10) : NaN; if (Number.isFinite(sc)) r.score = sc;
     if (I.vu >= 0 && c[I.vu]){ r.vu = c[I.vu]; vus.push(c[I.vu]); } rows.push(r); }
   if (!rows.length) return {err:"Aucune ville avec des coordonnées valides dans ce fichier."};
-  return {rows, bad, vus};
+  return {rows, bad, vus, sansJ};
 }
 function releveSummary(rows){
   const na = notreAl(), byC = {}, byAl = {};
@@ -4120,13 +4121,14 @@ function releveSummary(rows){
 }
 function releveShow(){
   const box = $("cReleveMsg"); if (!releve){ box.innerHTML = ""; $("cReleveApply").hidden = $("cReleveCancel").hidden = true; return; }
-  const {rows, bad, vus, files} = releve, {byC, byAl, na} = releveSummary(rows), dates = vus.slice().sort();
+  const {rows, bad, vus, files, sansJ} = releve, {byC, byAl, na} = releveSummary(rows), dates = vus.slice().sort();
   const al = Object.entries(byAl).sort((a, b) => b[1] - a[1]).map(([a, n]) => `${esc(a)}${na && a === na ? " (nous)" : ""} ${n}`).join(" · ");
   const ch = rows.filter(r => r.castle === true).length;
   box.innerHTML = `<b>${rows.length} villes</b> dans ${files} fichier${files > 1 ? "s" : ""} · ${Object.keys(byC).sort((a, b) => a - b).map(c => `C${String(c).padStart(2, "0")} : ${byC[c]}`).join(", ")}`
     + `<br>${ch} château${ch > 1 ? "x" : ""}, ${rows.length - ch} ville${rows.length - ch > 1 ? "s" : ""}<br>${al}`
     + (dates.length ? `<br>Relevé du ${esc(dates[0].slice(0, 16))}${dates[dates.length - 1].slice(0, 16) !== dates[0].slice(0, 16) ? " au " + esc(dates[dates.length - 1].slice(0, 16)) : ""}` : "")
     + (bad ? `<br>${bad} ligne${bad > 1 ? "s" : ""} sans coordonnées ignorée${bad > 1 ? "s" : ""}.` : "")
+    + (sansJ ? `<br>${sansJ} ligne${sansJ > 1 ? "s" : ""} sans joueur (un nombre à la place du pseudo) ignorée${sansJ > 1 ? "s" : ""}.` : "")
     + (na ? `<br>Les villes de ${esc(na)} sont dessinées en bleu (alliés) et ne sont jamais proposées comme cibles.` : `<br>Choisis « Notre alliance » dans Renseignement → Classements pour que nos alliés ne soient pas comptés comme ennemis.`);
   $("cReleveApply").hidden = $("cReleveCancel").hidden = false;
 }
@@ -4148,10 +4150,10 @@ async function releveApply(){
   btn.disabled = false;
 }
 (function initReleve(){
-  $("cReleveFile").addEventListener("change", async e => { const fs = [...e.target.files]; if (!fs.length) return; const rows = [], vus = []; let bad = 0, errs = [];
-    for (const f of fs){ const r = releveParse(await f.text()); if (r.err){ errs.push(`${f.name} : ${r.err}`); continue; } rows.push(...r.rows); vus.push(...r.vus); bad += r.bad; }
+  $("cReleveFile").addEventListener("change", async e => { const fs = [...e.target.files]; if (!fs.length) return; await clLoad(); const rows = [], vus = []; let bad = 0, sansJ = 0, errs = [];
+    for (const f of fs){ const r = releveParse(await f.text()); if (r.err){ errs.push(`${f.name} : ${r.err}`); continue; } rows.push(...r.rows); vus.push(...r.vus); bad += r.bad; sansJ += r.sansJ; }
     const m = {}; rows.forEach(r => { const k = ck(r.x, r.y), o = m[k]; if (!o || String(r.vu || "") >= String(o.vu || "")) m[k] = r; });
-    releve = Object.keys(m).length ? {rows:Object.values(m), vus, bad, files:fs.length - errs.length} : null; releveShow();
+    releve = Object.keys(m).length ? {rows:Object.values(m), vus, bad, sansJ, files:fs.length - errs.length} : null; releveShow();
     if (errs.length) $("cReleveMsg").insertAdjacentHTML("afterbegin", `<span style="color:var(--danger,#c62828)">${errs.map(esc).join("<br>")}</span>${releve ? "<br>" : ""}`); });
   $("cReleveApply").onclick = releveApply;
   $("cReleveCancel").onclick = () => { releve = null; $("cReleveFile").value = ""; releveShow(); };
@@ -4194,7 +4196,7 @@ function setCarteCont(c){
     carteSubs.push(db.collection(`carte/fond_C${c}/tuiles`).onSnapshot(async sn => { const next = {};
       for (const d of sn.docs){ const v = d.data(); if (!v || !v.img) continue; const old = fondTiles[d.id]; next[d.id] = old && old.src === v.img ? old : {src:v.img, img:await loadImg(v.img), p:v.p}; }
       if (carteCont === c){ fondTiles = next; renderCarte(); } }, () => {}));
-    carteSubs.push(db.doc(`carte/autres_C${c}`).onSnapshot(d => { autres = ((d.exists && d.data().list) || []).filter(a => typeof a.x === "number"); if (document.activeElement?.id !== "cAutres") $("cAutres").value = autres.map(a => `${a.x}:${a.y}${a.name ? " " + a.name : ""}`).join("\n"); renderCarte(); }, () => {}));
+    carteSubs.push(db.doc(`carte/autres_C${c}`).onSnapshot(d => { autres = ((d.exists && d.data().list) || []).filter(a => typeof a.x === "number" && !pasVille(a)); autresAl(); if (document.activeElement?.id !== "cAutres") $("cAutres").value = autres.map(a => `${a.x}:${a.y}${a.name ? " " + a.name : ""}`).join("\n"); renderCarte(); }, () => {}));
   }
   renderCarte();
 }
@@ -4903,8 +4905,25 @@ var MA_ZCOL = {Vanquisher:"#e53935", Sorcerer:"#8e24aa", Ranger:"#43a047", Triar
 var maZ = {on:false, from:0, to:3, atk:true, off:{}};
 try { Object.assign(maZ, JSON.parse(localStorage.getItem("maZones") || "{}")); } catch {}
 function maZSave(){ try { localStorage.setItem("maZones", JSON.stringify(maZ)); } catch {} }
+/* alliance d'un joueur selon les classements du jeu (fiables) : passe avant celle lue dans les rapports, parfois fausse ; "" si inconnue */
+function alOff(nom){
+  if (cl.alSrc !== cl.raw || cl.alWorld !== cl.world){ cl.alSrc = cl.raw; cl.alWorld = cl.world; cl.alOf = {};
+    cl.raw.forEach(r => { if (r.sc !== "p" || r.w !== cl.world || !r.al || r.al === "-" || r.al === "null") return; const k = alNorm(r.n); if (r.c === "all" || !cl.alOf[k]) cl.alOf[k] = r.al; }); }
+  return cl.alOf[alNorm(nom)] || ""; }
+function intelAl(){ let n = 0; for (const k in intel){ const v = intel[k], a = v.player && alOff(v.player); if (a && v.alliance !== a){ v.alliance = a; n++; } } return n; }
+/* le relevé contient aussi des lignes sans joueur (un simple nombre, 11 à 20, à la place du pseudo) : ce ne sont pas des villes de joueurs */
+function pasVille(a){ return a.src === "releve" && /^\d+$/.test(String(a.name || "").trim()) && /^\d*$/.test(String(a.ville || "").trim()); }
+/* villes du relevé CSV : beaucoup d'exports n'ont pas l'alliance, on la prend dans les classements */
+function autresAl(){ let n = 0; autres.forEach(a => { const o = a.name && alOff(a.name); if (o && a.al !== o){ a.al = o; n++; } }); return n; }
+/* le relevé est plus récent que le dernier rapport et la ville a changé de main : le relevé l'emporte, les troupes vues étaient celles de l'ancien joueur */
+function maAJour(v, a){
+  if (!v || !a || a.src !== "releve" || !a.vu || !a.name || !v.player || alNorm(a.name) === alNorm(v.player)) return v;
+  const vu = [v.defDate, v.atkDate].map(d => String(d || "")).sort().pop(); if (vu && String(a.vu) <= vu) return v;
+  return {...v, player:a.name, alliance:a.al || "", city:a.ville || "", def:[], atk:[], defN:{}, atkN:{}, defDate:"", atkDate:""}; }
+const autreEn = () => { const m = {}; autres.forEach(a => { m[ck(a.x, a.y)] = a; }); return m; };
 function startIntel(){
-  db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); renderAtkMap(); renderEnnemis(); if (curView === "carte") renderCarte();
+  clLoad();
+  db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); intelAl(); renderAtkMap(); renderEnnemis(); if (curView === "carte") renderCarte();
     if (!s.metadata || !s.metadata.fromCache){ if (!cbk.ready){ cbk.ready = true; cbAsk(); } } }, () => {});
   db.doc("reglages/bibliotheque").onSnapshot(d => { cbk.meta = (d.exists && d.data()) || {}; cbEtat(); }, () => {});
   window.postMessage({__CBQ__:"ping"}, location.origin);
@@ -4925,16 +4944,16 @@ function maRuleIdx(e){
 function maEnemies(){
   const m = {}, x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100, inC = (x, y) => x >= x0 && x < x0 + 100 && y >= y0 && y < y0 + 100;
   autres.forEach(a => { if (inC(a.x, a.y)) m[ck(a.x, a.y)] = {x:a.x, y:a.y, player:a.name || "", alliance:a.al || "", city:a.ville || "", ...(typeof a.castle === "boolean" ? {castle:a.castle} : {}), def:[], atk:[]}; });
-  for (const k in intel){ const v = intel[k]; if (inC(v.x, v.y)) m[k] = {...(m[k] || {}), ...v, player:v.player || (m[k] || {}).player || "", alliance:v.alliance || (m[k] || {}).alliance || "", def:v.def || [], atk:v.atk || []}; }
+  const au = autreEn(); for (const k in intel){ const v = maAJour(intel[k], au[k]); if (inC(v.x, v.y)) m[k] = {...(m[k] || {}), ...v, player:v.player || (m[k] || {}).player || "", alliance:v.alliance || (m[k] || {}).alliance || "", def:v.def || [], atk:v.atk || []}; }
   const cm = cityMap(), na = notreAl(); for (const k in m) if (cm[k] || (na && m[k].alliance === na)) delete m[k];
   return Object.values(m);
 }
-function maEnemyAt(x, y){ const k = ck(x, y), v = intel[k], a = autres.find(o => o.x === x && o.y === y); if (!v && !a) return null; const e = {x, y, player:(v && v.player) || (a && a.name) || "", alliance:(a && a.al) || "", city:(a && a.ville) || "", ...(a && typeof a.castle === "boolean" ? {castle:a.castle} : {}), def:[], atk:[], ...(v || {})}; if (!e.alliance && a && a.al) e.alliance = a.al; const na = notreAl(); return na && e.alliance === na ? null : e; }
+function maEnemyAt(x, y){ const k = ck(x, y), a = autres.find(o => o.x === x && o.y === y), v = maAJour(intel[k], a); if (!v && !a) return null; const e = {x, y, player:(v && v.player) || (a && a.name) || "", alliance:(a && a.al) || "", city:(a && a.ville) || "", ...(a && typeof a.castle === "boolean" ? {castle:a.castle} : {}), def:[], atk:[], ...(v || {})}; if (!e.alliance && a && a.al) e.alliance = a.al; const na = notreAl(); return na && e.alliance === na ? null : e; }
 /* villes alliées hors fiches (relevé CSV ou rapports) : dessinées en bleu, jamais proposées comme cibles */
 const ALLIE_COL = "#3f8fd8";
 function maAllies(){ const na = notreAl(); if (!na || carteCont == null) return []; const x0 = (carteCont % 10) * 100, y0 = Math.floor(carteCont / 10) * 100, inC = (x, y) => x >= x0 && x < x0 + 100 && y >= y0 && y < y0 + 100, cm = cityMap(), m = {};
   autres.forEach(a => { if (a.al === na && inC(a.x, a.y)) m[ck(a.x, a.y)] = {x:a.x, y:a.y, castle:a.castle === true}; });
-  for (const k in intel){ const v = intel[k]; if (v.alliance === na && inC(v.x, v.y)) m[k] = {x:v.x, y:v.y, castle:v.castle === true || (m[k] || {}).castle === true}; }
+  const au = autreEn(); for (const k in intel){ const v = maAJour(intel[k], au[k]); if (au[k] && v.alliance !== na) delete m[k]; if (v.alliance === na && inC(v.x, v.y)) m[k] = {x:v.x, y:v.y, castle:v.castle === true || (m[k] || {}).castle === true}; }
   for (const k in m) if (cm[k]) delete m[k]; return Object.values(m); }
 function maEnemyCol(e){ const i = maRuleIdx(e); return i >= 0 ? (maRules[i].color || "#c62828") : "#c62828"; }
 /* ---- zones ---- */
@@ -5034,7 +5053,7 @@ function maImportReports(reports){
     for (const a of (r.attacks && r.attacks.length ? r.attacks : [r.attacker])){ const ca = get(a);
       if (ca && r.hasDetail && a.troops){ for (const k of Object.keys(a.troops)){ const u = tn(k), n = Math.round(+a.troops[k] || 0); if (!ca.atk.includes(u)) ca.atk.push(u); if (n > (ca.atkN[u] || 0)) ca.atkN[u] = n; } if (String(r.date || "") > String(ca.atkDate || "")) ca.atkDate = r.date || ""; } }
   }
-  for (const k in cities) if (ali[cities[k].player] && cities[k].alliance !== ali[cities[k].player]){ cities[k].alliance = ali[cities[k].player]; touched.add(k); }
+  for (const k in cities){ const a = alOff(cities[k].player) || ali[cities[k].player]; if (a && cities[k].alliance !== a){ cities[k].alliance = a; touched.add(k); } }
   const nous = cityMap(); return [...touched].filter(k => !nous[k]).map(k => [k, cities[k]]);
 }
 /* ---- liaison directe avec l'extension « CotG Battle Library » (0.3 et plus) ----
@@ -5101,7 +5120,7 @@ async function cbReceive(res){
 var maPending = null, maSheets = [];
 const maNorm = v => String(v ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const MA_UNIT_ALIAS = {zerk:"Vanquisher", zerks:"Vanquisher", vanq:"Vanquisher", vanquisher:"Vanquisher", sorcerer:"Sorcerer", sorciere:"Sorcerer", sorc:"Sorcerer", mage:"Sorcerer", ranger:"Ranger", triari:"Triari", triaire:"Triari", tri:"Triari",
-  priestess:"Priestess", pretresse:"Priestess", priest:"Priestess", horseman:"Horseman", horsemen:"Horseman", horsemans:"Horseman", cavalier:"Horseman", cavaliers:"Horseman", triarii:"Triari", ballistae:"Ballista", priestesse:"Priestess", cava:"Horseman", druid:"Druid", druide:"Druid", arbalist:"Arbalist", arbaletrier:"Arbalist", arb:"Arbalist", praetor:"Praetor", pretorien:"Praetor", pret:"Praetor",
+  priestess:"Priestess", pretresse:"Priestess", priest:"Priestess", horse:"Horseman", horseman:"Horseman", horsemen:"Horseman", horsemans:"Horseman", cavalier:"Horseman", cavaliers:"Horseman", triarii:"Triari", ballistae:"Ballista", priestesse:"Priestess", cava:"Horseman", druid:"Druid", druide:"Druid", arbalist:"Arbalist", arbaletrier:"Arbalist", arb:"Arbalist", praetor:"Praetor", pretorien:"Praetor", pret:"Praetor",
   scout:"Scout", eclaireur:"Scout", ram:"Ram", belier:"Ram", scorpion:"Scorpion", scorp:"Scorpion", ballista:"Ballista", baliste:"Ballista", guard:"Guard", garde:"Guard", senator:"Senator", senateur:"Senator", baron:"Senator",
   galley:"Galley", galere:"Galley", stinger:"Stinger", warship:"Warship", ws:"Warship", naviredeguerre:"Warship"};
 function maUnits(v){ if (Array.isArray(v)) v = v.join(","); const out = [];
@@ -5434,9 +5453,10 @@ $("mem-add").addEventListener("click", async () => {
     rest.trim().split(/\s+/).forEach(w => { if (!xy && cont === "" && /^C\d{1,2}$/i.test(w)) cont = +w.slice(1); else if (!troupe && memTroop(w)) troupe = w; else if (!nombre && /^\d[\d.,]*k?$/i.test(w)) nombre = w; else left.push(w); });
     return {joueur:nom, xy:xy ? xy.x + ":" + xy.y : "", troupe, nombre, cont, nom:left.join(" ")}; });
   if (!lines.length) lines.push({joueur:nom, xy:""});
-  const g = memGroup(lines);
+  const g = memGroup(lines), sansT = lines.filter(l => !l.troupe && (l.nombre || l.nom)).length, dbl = lines.filter(l => l.nom && !l.xy).map(l => alNorm(l.nom)).filter((n, i, a) => a.indexOf(n) !== i).length;
+  const alerte = (sansT ? ` ⚠ ${sansT} ligne(s) sans troupe reconnue : ces châteaux n'apparaîtront pas dans les tuiles du planner.` : "") + (dbl ? ` ⚠ Lignes de même nom regroupées en un seul château : donne un nom différent à chacun.` : "");
   if (!g.players.length){ try { await memSave({players:[{nom, villes:{}}]}); $("mem-addInfo").textContent = `${nom} ajouté, sans château : ajoute ses coordonnées pour pouvoir lui attribuer des attaques.`; } catch(e){ $("mem-addInfo").textContent = "Non enregistré : " + (e.message || e.code); } return; }
-  try { const r = await memSave(g); const sans = Object.values(g.players[0].villes).filter(v => v.sans).length; $("mem-addInfo").textContent = (blk ? `Liste du jeu reconnue (TS converti en nombre d'unités). ` : "") + `${nom} : ${r.nv} château(x) enregistré(s)` + (sans ? `, dont ${sans} sans coordonnées (pas de calcul de trajet tant qu'elles manquent).` : ".") + (r.del ? ` Ancien « Château à préciser » vide retiré.` : ""); $("mem-villes").value = ""; setStatus(`Membre ${nom} enregistré.`); }
+  try { const r = await memSave(g); const sans = Object.values(g.players[0].villes).filter(v => v.sans).length; $("mem-addInfo").textContent = (blk ? `Liste du jeu reconnue (TS converti en nombre d'unités). ` : "") + `${nom} : ${r.nv} château(x) enregistré(s)` + (sans ? `, dont ${sans} sans coordonnées (pas de calcul de trajet tant qu'elles manquent).` : ".") + (r.del ? ` Ancien « Château à préciser » vide retiré.` : "") + alerte; $("mem-villes").value = ""; setStatus(`Membre ${nom} enregistré.`); }
   catch(e){ $("mem-addInfo").textContent = "Non enregistré : " + (e.message || e.code); }
 });
 $("mem-file").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; memShow(memGroup(memRowsToLines(maParseCsvText(await f.text())))); e.target.value = ""; });
@@ -5501,7 +5521,7 @@ async function clLoad(force){
   cl.loading = true; renderClassements();
   try { const q = await db.collection("classements").get(); cl.raw = q.docs.map(d => clRec(d.id, d.data())).filter(Boolean); cl.loaded = true; }
   catch(err){ setStatus("Classements non lus : " + (err.message || err.code)); }
-  cl.loading = false; clBuild(); renderClassements(); renderAlSugg(); if (curView === "maintenant") renderAccueil(); if (curView === "ennemis") renderEnPanes();
+  cl.loading = false; clBuild(); if (intelAl() + autresAl()){ renderAtkMap(); if (curView === "carte") renderCarte(); } renderClassements(); renderAlSugg(); if (curView === "maintenant") renderAccueil(); if (curView === "ennemis") renderEnPanes();
 }
 /* enregistrements du monde et du continent choisis, plus les sommes par alliance calculées à partir des joueurs */
 function clBuild(){
