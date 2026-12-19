@@ -1253,6 +1253,7 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
   <section class="panel" aria-label="Troupes vues dans les rapports" id="mrPanel">
     <div class="toolbar"><h2 style="margin:0">Troupes vues dans les rapports</h2><div class="row" style="gap:8px"><button type="button" class="primary" id="mr-ok" disabled>Mettre à jour</button></div></div>
     <p class="note" style="margin-top:0">Ce que les rapports disent des villes de nos joueurs : seulement le type de troupes, jamais la quantité. <b>Partie en attaque</b> : les troupes viennent de cette ville, c'est sûr. <b>Vue sur place</b> : les troupes étaient dans la ville attaquée ou espionnée, ça peut être un renfort d'un autre joueur. Clique une tuile pour la choisir ou l'enlever.</p>
+    <p class="chint" data-cbetat></p>
     <div id="mrList"></div>
   </section>
   <section class="panel" aria-label="Ajouter ou importer des membres" id="alAddPanel">
@@ -1773,6 +1774,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <div class="clbar"><label class="field" style="flex:1 1 220px"><span class="lbl">Chercher un joueur</span><input id="et-q" placeholder="pseudo"></label>
       <label class="field"><span class="lbl">Troupe</span><select id="et-u"></select></label></div>
     <div id="etList"></div>
+    <p class="chint" data-cbetat></p>
     <p class="note">Types de troupes vus dans les rapports, sans quantité. Une ville peut apparaître sous plusieurs troupes. « Def » peut contenir des renforts d'autres joueurs. ★ : un sénateur est déjà parti de cette ville. Clique des coordonnées pour ouvrir la fiche de la ville.</p>
   </div>
   <div id="enJoueur" class="enpane" hidden></div>
@@ -5225,10 +5227,17 @@ window.addEventListener("message", e => {
   else if (m === "data") cbReceive(e.data.res);
 });
 function cbEtat(){
-  const el = $("cbEtat"); if (!el) return; const r = cbk.meta.recu;
-  el.innerHTML = `Bibliothèque de rapports : ${cbk.bridge ? `<span style="color:var(--ref)">extension ${esc(cbk.bridge)} reliée</span>, les rapports ouverts dans le jeu arrivent tout seuls` : "extension non détectée dans ce navigateur"}`
+  const r = cbk.meta.recu;
+  const html = `Bibliothèque de rapports : ${cbk.bridge ? `<span style="color:var(--ref)">extension ${esc(cbk.bridge)} reliée</span>, les rapports ouverts dans le jeu arrivent tout seuls` : "extension non détectée dans ce navigateur"}`
     + (r && r.t ? ` · dernier envoi ${new Date(r.t).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"})} par ${esc(r.par || "?")} (${+r.villes || 0} ville(s) mise(s) à jour)` : "") + ".";
+  document.querySelectorAll("#cbEtat,[data-cbetat]").forEach(el => { if (el.innerHTML !== html) el.innerHTML = html; });
 }
+/* liaison continue : on redemande les nouveaux rapports toutes les 30 s et au retour sur l'onglet, au cas où le signal « nouveau » de l'extension serait perdu
+   (onglet en veille, extension rechargée). L'extension ne répond que les rapports plus récents que cbSince : rien n'est relu ni récrit pour rien. */
+function cbVeille(){ if (!cbk.ready) return; if (cbk.bridge) cbAsk(); else window.postMessage({__CBQ__:"ping"}, location.origin); }
+setInterval(cbVeille, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) cbVeille(); });
+window.addEventListener("focus", cbVeille);
 function cbAsk(){
   if (!db || !cbk.bridge || !cbk.ready) return;
   if (cbk.syncing){ cbk.again = true; return; }
