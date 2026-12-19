@@ -5532,8 +5532,8 @@ function msgText(fid){
   let t = `${String(op.nom).replace(/^op[ée]ration\b|^op[ée](?=\s|\d|$)/i, "Op")} - ${ficheNom(fid)}\n` + (op.date ? `Arrival date: ${+jo} ${MSG_MOIS[+mo - 1]} ${an}\n` : "");
   if (!all.length) return t + "No attacks assigned.\n";
   t += `${pl(all.length, "attack")} from ${pl(H.length, "castle")}: ${all.length - nf} REAL, ${pl(nf, "fake")}\n`;
-  const cible = r => { const e = maEnemyAt(+r.c.x, +r.c.y), xy = `${r.c.x}:${r.c.y}`, nm = String((e && e.city) || r.c.joueur || "").replace(new RegExp(`\\s*\\(?${xy}\\)?`), "").trim(); return `<coords>${xy}</coords>` + (nm ? ` (${nm})` : ""); };
-  H.forEach((h, i) => { t += `\n[${i + 1}/${H.length}] FROM ${!h.city ? "deleted city" : hasXY(h.city) ? `${h.city.x}:${h.city.y}${h.city.name && h.city.name !== `${h.city.x}:${h.city.y}` ? ` (${h.city.name})` : ""}` : h.city.name}\n`;
+  const cible = r => { const nm = String(r.c.joueur || "").trim(); return `<coords>${r.c.x}:${r.c.y}</coords>` + (nm ? ` (${nm})` : ""); };   /* même nom que dans le planner */
+  H.forEach((h, i) => { t += `\n[${i + 1}/${H.length}] FROM ${!h.city ? "deleted city" : hasXY(h.city) ? `${h.city.x}:${h.city.y}${h.city.name && h.city.name !== `${h.city.x}:${h.city.y}` ? ` (${h.city.name})` : ""}` : `castle without coordinates${troopTypes(h.city).length ? ` (${troopTypes(h.city).join(", ")})` : ""}`}\n`;
     h.blocs.forEach(b => { const re = b.list.filter(r => !r.a.fake), fk = b.list.filter(r => r.a.fake);
       t += `Arrival ${b.t} - ${msgTyp(b.typ)}\n` + (re.length ? `  REAL: ${re.map(cible).join(", ")}\n` : "") + (fk.length ? `  Fake: ${fk.map(cible).join(", ")}\n` : "");
       b.list.forEach(r => { const no = r.isSen ? "" : String(r.a.note || "").replace(/\s+/g, " ").trim(); if (no) t += `  Note for ${r.c.x}:${r.c.y}: ${no}\n`; });
