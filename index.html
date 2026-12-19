@@ -1935,7 +1935,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </details>
   </div>
 
-<script src="src/firebase-shim.js"></script>
+<script src="src/firebase-shim.js?v=19122647"></script>
 <script>
 const TROOPS = {
   off: ["Vanquisher","Sorcerer","Horseman","Druid","Ram","Scorpion","Warship"],
@@ -5075,7 +5075,9 @@ const autreEn = () => { const m = {}; autres.forEach(a => { m[ck(a.x, a.y)] = a;
 function startIntel(){
   clLoad();
   db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); intelAl(); renderAtkMap(); renderTPick(); renderMemRap(); renderEnnemis(); if (curView === "carte") renderCarte();
-    if (!s.metadata || !s.metadata.fromCache){ if (!cbk.ready){ cbk.ready = true; cbAsk(); } } }, () => {});
+    if (!s.metadata || !s.metadata.fromCache) cbPret(); }, () => {});
+  const ren = db.collection("renseignements"); if (ren.onSync) ren.onSync(cbPret);   /* page rechargée sans changement : seule la copie locale est annoncée, il faut la confirmation du serveur */
+  setTimeout(() => { if (!cbk.ready) ren.get().then(s => { if (!s.metadata || !s.metadata.fromCache) cbPret(); }).catch(() => {}); }, 15000);
   db.doc("reglages/bibliotheque").onSnapshot(d => { cbk.meta = (d.exists && d.data()) || {}; cbEtat(); }, () => {});
   window.postMessage({__CBQ__:"ping"}, location.origin);
   db.doc("reglages/couleursCarte").onSnapshot(d => { maRules = (d.exists && d.data().rules) || []; if (!$("maRules").contains(document.activeElement)) maRenderRules(); renderAtkMap(); }, () => {});
@@ -5237,6 +5239,7 @@ function cbEtat(){
 }
 /* liaison continue : on redemande les nouveaux rapports toutes les 30 s et au retour sur l'onglet, au cas où le signal « nouveau » de l'extension serait perdu
    (onglet en veille, extension rechargée). L'extension ne répond que les rapports plus récents que cbSince : rien n'est relu ni récrit pour rien. */
+function cbPret(){ if (cbk.ready) return; cbk.ready = true; cbVeille(); }   /* renseignements à jour : on peut recevoir les rapports sans écraser une info plus récente */
 function cbVeille(){ if (!cbk.ready) return; if (cbk.bridge) cbAsk(); else window.postMessage({__CBQ__:"ping"}, location.origin); }
 setInterval(cbVeille, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) cbVeille(); });
