@@ -636,8 +636,8 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 .eth{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:2px solid;padding-bottom:2px;margin-top:4px}.eth.off{color:var(--off)}.eth.def{color:var(--def)}
 .etl{display:grid;grid-template-columns:128px 1fr;gap:8px;align-items:start}.ett{font-weight:600;font-size:13.5px;padding-top:3px;white-space:nowrap}.ett small,.etd small{font-weight:500;color:var(--muted)}
 .etx{display:flex;flex-wrap:wrap;gap:4px}.etc{font-size:12.5px;padding:2px 7px;min-height:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);box-shadow:none;cursor:pointer}.etc:hover{border-color:var(--brass)}
-.tpick{display:grid;gap:10px;margin-bottom:12px}.tplist{display:grid;gap:10px;max-height:320px;overflow:auto;padding-right:4px}.tpg{display:grid;gap:4px}.tpc small{color:var(--muted)}
-.tpc[aria-pressed="true"]{background:var(--off-soft);border-color:var(--off);box-shadow:inset 0 0 0 1px var(--off)}.tpc:disabled{opacity:.5;cursor:default}.tpou{margin:4px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+.tpick{display:grid;gap:10px;margin-bottom:12px}.tplist{display:grid;gap:10px;max-height:320px;overflow:auto;padding-right:4px}.tptab{width:100%}#tpList .tptab thead th,#tpList .tptab thead{position:sticky;top:0!important;z-index:1}.tptab td,.tptab th{padding:6px 8px}.tptab tr[data-tp]{cursor:pointer}.tptab tr.on td{background:var(--off-soft)}.tptab tr.dis{opacity:.55;cursor:default}.tpt{font-weight:600;font-size:13px}.tpt.off{color:var(--off)}.tpt.def{color:var(--def)}
+.tpou{margin:4px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
 .etd summary{cursor:pointer;font-size:13px;color:var(--muted)}.etd .etx{margin-top:6px}
 .vmode{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
 .vmode button{font:inherit;font-size:13px;border:none;background:none;color:var(--ink);padding:6px 13px;cursor:pointer;box-shadow:none;min-height:0;border-radius:0}
@@ -1363,7 +1363,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <details id="tgtPanel">
         <summary id="tgtTitle">Ajouter une cible</summary>
         <div class="tpick" id="tPick">
-          <div class="clbar"><label class="field"><span class="lbl">Joueur ennemi</span><select id="tp-j"></select></label>
+          <div class="clbar"><label class="field"><span class="lbl">Joueur à attaquer</span><select id="tp-j"></select></label>
             <label class="field"><span class="lbl">Troupe vue</span><select id="tp-u"></select></label>
             <label class="field"><span class="lbl">Continent</span><select id="tp-c"></select></label></div>
           <div class="tplist" id="tpList"></div>
@@ -2987,18 +2987,19 @@ function renderTPick(){
   const cs = [...new Set(all.map(C))].sort((a, b) => a - b), oc = opConts();
   const c = opts("tp-c", `<option value="">Tous</option>` + cs.map(n => `<option value="${n}">C${n.padStart(2, "0")}</option>`).join(""), oc.length === 1 ? String(oc[0]) : "");
   const inC = all.filter(v => !c || C(v) === c), nb = {}; inC.forEach(v => { nb[v.player] = (nb[v.player] || 0) + 1; });
-  const j = opts("tp-j", `<option value="">Tous</option>` + Object.keys(nb).sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}">${esc(n)} (${nb[n]})</option>`).join(""), "");
-  const inJ = inC.filter(v => !j || v.player === j), us = [...ET_OFF, ...ET_DEF].filter(t => inJ.some(v => vu(v).includes(t)));
+  const j = opts("tp-j", `<option value="">Choisir un joueur…</option>` + Object.keys(nb).sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}">${esc(n)} (${nb[n]})</option>`).join(""), "");
+  const inJ = inC.filter(v => v.player === j), us = [...ET_OFF, ...ET_DEF].filter(t => inJ.some(v => vu(v).includes(t)));
   const u = opts("tp-u", `<option value="">Toutes</option>` + us.map(t => `<option>${t}</option>`).join(""), "");
-  const L = inJ.filter(v => !u || vu(v).includes(u)), deja = new Set(opCibles.map(t => ck(+t.x, +t.y))), G = {};
-  L.forEach(v => (G[v.player] ||= []).push(v)); [...tpSel].forEach(k => { if (deja.has(k) || !intel[k]) tpSel.delete(k); });
-  box.innerHTML = !curOp ? `<p class="chint">Choisis d'abord une opération.</p>` : L.length ? Object.keys(G).sort((a, b) => G[b].length - G[a].length || a.localeCompare(b)).map(n => `<div class="tpg"><b>${esc(n)}</b><span class="etx">` + G[n].sort((a, b) => !vu(a).length - !vu(b).length || a.x - b.x || a.y - b.y).map(v => { const k = ck(v.x, v.y), t = vu(v), d = deja.has(k);
-      return `<button type="button" class="etc tpc" data-tp="${k}" aria-pressed="${tpSel.has(k)}"${d ? ` disabled title="Déjà une cible de cette opé"` : ""}><span class="mono">${v.x}:${v.y}</span> <small>${d ? "déjà ciblée" : t.length ? t.map(esc).join(", ") + ((v.atk || []).includes("Senator") ? " ★" : "") : "troupes inconnues"}</small></button>`; }).join("") + `</span></div>`).join("")
-    : `<p class="chint">Aucune ville ennemie connue avec ces filtres.</p>`;
+  const L = inJ.filter(v => !u || vu(v).includes(u)).sort((a, b) => !vu(a).length - !vu(b).length || a.x - b.x || a.y - b.y), deja = new Set(opCibles.map(t => ck(+t.x, +t.y)));
+  [...tpSel].forEach(k => { if (deja.has(k) || !intel[k]) tpSel.delete(k); });
+  const tr = (v, T, k) => { const l = vu(v).filter(t => T.includes(t)); return l.length ? `<span class="tpt ${k}">${l.map(t => uIco(t) + esc(t)).join(" · ")}</span>` : `<span class="lbl">—</span>`; };
+  box.innerHTML = !curOp ? `<p class="chint">Choisis d'abord une opération.</p>` : !j ? `<p class="chint">Choisis un joueur : ses villes connues s'affichent ici, une par ligne.</p>` : !L.length ? `<p class="chint">Aucune ville connue de ce joueur avec ces filtres.</p>`
+    : `<table class="env tptab"><thead><tr><th></th><th>Coordonnées</th><th>Off</th><th>Def</th><th>Sénateur</th></tr></thead><tbody>${L.map(v => { const k = ck(v.x, v.y), d = deja.has(k), on = tpSel.has(k), sen = (v.atk || []).includes("Senator");
+      return `<tr data-tp="${k}" class="${d ? "dis" : on ? "on" : ""}"><td><input type="checkbox" aria-label="Choisir ${v.x}:${v.y}"${on || d ? " checked" : ""}${d ? " disabled" : ""}></td><td class="mono"><b>${v.x}:${v.y}</b></td>${d ? `<td colspan="3"><span class="lbl">déjà une cible de l'opé</span></td>` : `<td>${tr(v, ET_OFF, "off")}</td><td>${tr(v, ET_DEF, "def")}</td><td>${sen ? "★ vu" : `<span class="lbl">—</span>`}</td>`}</tr>`; }).join("")}</tbody></table>`;
   const n = tpSel.size; $("tp-add").disabled = !n || !curOp; $("tp-add").textContent = n ? `Ajouter ${n} cible${n > 1 ? "s" : ""} à l'opé` : "Ajouter les cibles choisies"; $("tp-none").hidden = !n; }
 $("tgtPanel").addEventListener("toggle", renderTPick);
 ["tp-j", "tp-u", "tp-c"].forEach(id => $(id).addEventListener("change", renderTPick));
-$("tpList").addEventListener("click", e => { const b = e.target.closest("[data-tp]"); if (!b || b.disabled) return; const k = b.dataset.tp; if (!tpSel.delete(k)) tpSel.add(k); renderTPick(); });
+$("tpList").addEventListener("click", e => { const b = e.target.closest("[data-tp]"); if (!b || b.classList.contains("dis")) return; const k = b.dataset.tp; if (!tpSel.delete(k)) tpSel.add(k); renderTPick(); });
 $("tp-none").addEventListener("click", () => { tpSel.clear(); renderTPick(); });
 $("tp-add").addEventListener("click", async () => { if (!db || !curOp || !tpSel.size) return; const op = curOp, base = opPath("cibles"), ids = []; $("tp-add").disabled = true;
   const annule = async () => { for (const id of ids) await db.doc(`${base}/${id}`).delete(); };
