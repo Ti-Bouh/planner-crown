@@ -637,7 +637,7 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 .eth{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:2px solid;padding-bottom:2px;margin-top:4px}.eth.off{color:var(--off)}.eth.def{color:var(--def)}
 .etl{display:grid;grid-template-columns:128px 1fr;gap:8px;align-items:start}.ett{font-weight:600;font-size:13.5px;padding-top:3px;white-space:nowrap}.ett small,.etd small{font-weight:500;color:var(--muted)}
 .etx{display:flex;flex-wrap:wrap;gap:4px}.etc{font-size:12.5px;padding:2px 7px;min-height:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);box-shadow:none;cursor:pointer}.etc:hover{border-color:var(--brass)}
-.tpick{display:grid;gap:10px;margin-bottom:12px}.tplist{display:grid;gap:10px;max-height:320px;overflow:auto;padding-right:4px}.tptab{width:100%}#tpList .tptab thead th,#tpList .tptab thead{position:sticky;top:0!important;z-index:1}.tptab td,.tptab th{padding:6px 8px}.tptab tr[data-ctile]{cursor:grab}.tptab td:first-child{white-space:nowrap}.tpgrip{color:var(--muted);margin-right:8px}.tptab tr.dis .tpgrip{visibility:hidden}.tptab tr.on td{background:var(--off-soft)}.tptab tr.dis{opacity:.55;cursor:default}.tpt{font-weight:600;font-size:13px}.tpt.off{color:var(--off)}.tpt.def{color:var(--def)}
+.tpick{display:grid;gap:10px;margin-bottom:12px}.tplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px;max-height:320px;overflow:auto;padding:3px}.tplist>.chint{grid-column:1/-1;margin:0}.tplist .ctile{--tc:#8a5a12}.tplist .ctile.on{background:var(--off-soft);box-shadow:0 0 0 2px var(--off)}.tplist .ctile.used{cursor:default}.tplist .ctile>:nth-child(3){white-space:normal}
 .adds details.tpou{border:none;border-top:1px solid var(--line);border-radius:0;padding:10px 0 0}.tplist{max-height:250px!important}
 .etd summary{cursor:pointer;font-size:13px;color:var(--muted)}.etd .etx{margin-top:6px}
 .vmode{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
@@ -1368,7 +1368,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
             <label class="field"><span class="lbl">Troupe vue</span><select id="tp-u"></select></label>
             <label class="field"><span class="lbl">Continent</span><select id="tp-c"></select></label></div>
           <div class="tplist" id="tpList"></div>
-          <p class="chint" style="margin:0">Glisse une ligne sur le tableau de l'opé, ou coche plusieurs villes puis « Ajouter ».</p>
+          <p class="chint" style="margin:0">Glisse une tuile sur la ligne bleue des cibles, ou clique plusieurs tuiles puis « Ajouter ».</p>
           <div class="crow"><button type="button" class="primary" id="tp-add" disabled>Ajouter les cibles choisies</button><button type="button" class="link" id="tp-none" hidden>Tout décocher</button></div>
         </div>
         <details class="tpou" id="tpOu"><summary>Saisir une cible à la main</summary>
@@ -3010,14 +3010,15 @@ function renderTPick(){
   $("tPick").hidden = !!editTgt; if (editTgt){ $("tpOu").open = true; return; }
   const {j, L, deja} = cibListe({j:"tp-j", u:"tp-u", c:"tp-c"}, "Choisir un joueur…"), vu = cibVu;
   [...tpSel].forEach(k => { if (deja.has(k) || !intel[k]) tpSel.delete(k); });
-  const tr = (v, T, k) => { const l = vu(v).filter(t => T.includes(t)); return l.length ? `<span class="tpt ${k}">${l.map(t => uIco(t) + esc(t)).join(" · ")}</span>` : `<span class="lbl">—</span>`; };
-  box.innerHTML = !curOp ? `<p class="chint">Choisis d'abord une opération.</p>` : !j ? `<p class="chint">Choisis un joueur : ses villes connues s'affichent ici, une par ligne.</p>` : !L.length ? `<p class="chint">Aucune ville connue de ce joueur avec ces filtres.</p>`
-    : `<table class="env tptab"><thead><tr><th></th><th>Coordonnées</th><th>Off</th><th>Def</th><th>Sénateur</th></tr></thead><tbody>${L.map(v => { const k = ck(v.x, v.y), d = deja.has(k), on = tpSel.has(k), sen = (v.atk || []).includes("Senator");
-      return `<tr data-tp="${k}"${d ? "" : ` draggable="true" data-ctile="${k}"`} class="${d ? "dis" : on ? "on" : ""}"><td><span class="tpgrip" aria-hidden="true">⠿</span><input type="checkbox" aria-label="Choisir ${v.x}:${v.y}"${on || d ? " checked" : ""}${d ? " disabled" : ""}></td><td class="mono"><b>${v.x}:${v.y}</b></td>${d ? `<td colspan="3"><span class="lbl">déjà une cible de l'opé</span></td>` : `<td>${tr(v, ET_OFF, "off")}</td><td>${tr(v, ET_DEF, "def")}</td><td>${sen ? "★ vu" : `<span class="lbl">—</span>`}</td>`}</tr>`; }).join("")}</tbody></table>`;
+  /* mêmes tuiles que nos châteaux (renderTiles) : pseudo, coordonnées, troupes vues */
+  box.innerHTML = !curOp ? `<p class="chint">Choisis d'abord une opération.</p>` : !j ? `<p class="chint">Choisis un joueur : les tuiles de ses villes s'affichent ici.</p>` : !L.length ? `<p class="chint">Aucune ville connue de ce joueur avec ces filtres.</p>`
+    : L.map(v => { const k = ck(v.x, v.y), d = deja.has(k), on = tpSel.has(k), t = vu(v);
+      return `<div class="tile ctile${d ? " used" : ""}${on ? " on" : ""}" data-tp="${k}"${d ? ` aria-disabled="true"` : ` draggable="true" data-ctile="${k}" tabindex="0" role="checkbox" aria-checked="${on}"`} title="${esc(v.city || "")}"><b>${esc(v.player)}</b> <span class="tt">${v.x}:${v.y}</span><span>${t.length ? t.map(x => uIco(x) + esc(x)).join(" · ") : `<span class="lbl">troupes inconnues</span>`}${(v.atk || []).includes("Senator") ? ` <span title="Un sénateur est déjà parti de cette ville">★</span>` : ""}</span>${d ? `<span class="tu">déjà ciblée</span>` : ""}</div>`; }).join("");
   const n = tpSel.size; $("tp-add").disabled = !n || !curOp; $("tp-add").textContent = n ? `Ajouter ${n} cible${n > 1 ? "s" : ""} à l'opé` : "Ajouter les cibles choisies"; $("tp-none").hidden = !n; }
 $("tgtPanel").addEventListener("toggle", renderTPick);
 ["tp-j", "tp-u", "tp-c"].forEach(id => $(id).addEventListener("change", renderTPick));
-$("tpList").addEventListener("click", e => { const b = e.target.closest("[data-tp]"); if (!b || b.classList.contains("dis")) return; const k = b.dataset.tp; if (!tpSel.delete(k)) tpSel.add(k); renderTPick(); });
+$("tpList").addEventListener("click", e => { const b = e.target.closest("[data-tp]"); if (!b || b.classList.contains("used")) return; const k = b.dataset.tp; if (!tpSel.delete(k)) tpSel.add(k); renderTPick(); });
+$("tpList").addEventListener("keydown", e => { const b = (e.key === " " || e.key === "Enter") && e.target.closest("[data-ctile]"); if (!b) return; e.preventDefault(); const k = b.dataset.tp; b.click(); const n = $("tpList").querySelector(`[data-tp="${k}"]`); if (n) n.focus(); });
 $("tp-none").addEventListener("click", () => { tpSel.clear(); renderTPick(); });
 $("tp-add").addEventListener("click", async () => { if (!tpSel.size) return; $("tp-add").disabled = true; await cibAjoute([...tpSel]); renderTPick(); });
 $("t-cancel").addEventListener("click", resetTgt); $("w-cancel").addEventListener("click", resetWav);
