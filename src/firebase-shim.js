@@ -121,7 +121,9 @@
         add: async d => { try { const r = await F.addDoc(c, d); return docRef(r.path); } catch(e){ throw mapErr(e); } },
         orderBy: f => colRef(path, f),
         get: async () => { try { return wrapQuery(await F.getDocs(q())); } catch(e){ throw mapErr(e); } },
-        onSnapshot: (next, err) => F.onSnapshot(q(), s => next(wrapQuery(s)), e => err && err(mapErr(e)))
+        onSnapshot: (next, err) => F.onSnapshot(q(), s => next(wrapQuery(s)), e => err && err(mapErr(e))),
+        /* appelle fn une seule fois, dès que la copie locale est confirmée par le serveur (même si rien n'a changé : onSnapshot ne prévient pas dans ce cas) */
+        onSync: fn => { let fini = false, stop = null; stop = F.onSnapshot(q(), { includeMetadataChanges: true }, s => { if (fini || s.metadata.fromCache) return; fini = true; if (stop) stop(); fn(); }, () => {}); if (fini) stop(); }
       };
     }
     const dbApi = { doc: docRef, collection: p => colRef(p), email: (currentUser && currentUser.email || "").toLowerCase() };
