@@ -4,6 +4,11 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 
 ## Export par joueur (19/12/26)
 - **Guerre → Attaques → Envois par joueur** : le message (copié, .txt ou .zip) est rangé par château de départ (`envChateaux`), puis par heure et type ; envois réels avant les fakes, total en haut. Les sharestrings sont sous chaque bloc (case à cocher, localStorage.msgCodes), seulement si l'opé a son jour d'arrivée. Remplace le format « une ligne par envoi » décrit plus bas.
+## Cibles depuis le renseignement (19/12/26)
+- **Guerre → Attaques → Ajouter une cible** : liste des villes ennemies connues (joueur, troupe, continent) ; on en coche une ou plusieurs et elles deviennent des cibles de l'opé, avec le pseudo, les coordonnées et les troupes vues en défense. Les villes déjà ciblées sont grisées. La saisie à la main reste en dessous.
+
+## Troupes par joueur (19/12/26)
+- **Renseignement → Alliances ennemies → Troupes par joueur** (affichage par défaut) : pour chaque joueur ennemi du continent, les coordonnées de ses villes rangées par type de troupe vu dans les rapports, sans quantité (`etData`). ★ = sénateur déjà parti de la ville. « Copier » donne le texte d'un joueur.
 
 ## Tuiles Off / Def (19/12/26)
 - **Guerre → Attaques** : bouton Off / Def au-dessus des tuiles ; la liste « Troupe » suit le choix (troupes off ou def). Les villes mixtes sont dans les deux. Choix gardé dans le navigateur (localStorage.tlMode).
