@@ -2621,7 +2621,7 @@ const SEN_DELAI = 1;
 function addSec(t, n){ t = normT(t); if (!t) return ""; const [h, m, s_] = t.split(":").map(Number), x = ((h * 3600 + m * 60 + s_ + n) % 86400 + 86400) % 86400;
   return [Math.floor(x / 3600), Math.floor(x / 60) % 60, x % 60].map(v => String(v).padStart(2, "0")).join(":"); }
 const senH = (a, v) => normT(a.senH) || addSec(a.heure || v.heure, SEN_DELAI);
-const senRow = r => ({...r, v:{...r.v, unite:"Senator"}, a:{...r.a, fake:false}, t:senH(r.a, r.v), isSen:true});
+const senRow = r => ({...r, v:{...r.v, unite:"Senator"}, t:senH(r.a, r.v), isSen:true});
 const cityByRef = (fid, vid) => (allCities[fid]||[]).find(c => c.id === vid);
 const ficheNom = fid => (fiches.find(f => f.id === fid)||{}).nom || fid;
 const pIdx = fid => { const i = fiches.findIndex(f => f.id === fid); return (i < 0 ? 0 : i) % 4; };
@@ -5508,7 +5508,7 @@ function msgRows(fid){ const out = [];
     const tr = hasXY(city) && vit && contOf(+city.x, +city.y) === contOf(+c.x, +c.y) ? dist(city, c) * vit : null;
     out.push({c, v, a, city, t, arr, tr, dep:arr && tr != null ? new Date(Math.floor((arr - tr * 6e4) / 6e4) * 6e4) : null});
     if (a.sen){ const st_ = senH(a, v), sarr = atkArrAt(op, st_), str = hasXY(city) && contOf(+city.x, +city.y) === contOf(+c.x, +c.y) ? dist(city, c) * MA_VIT.Senator : null;
-      out.push({c, v:{...v, unite:"Senator"}, a:{...a, fake:false}, isSen:true, city, t:st_, arr:sarr, tr:str, dep:sarr && str != null ? new Date(Math.floor((sarr - str * 6e4) / 6e4) * 6e4) : null}); } })));   /* départ arrondi à la minute inférieure */
+      out.push({c, v:{...v, unite:"Senator"}, a, isSen:true, city, t:st_, arr:sarr, tr:str, dep:sarr && str != null ? new Date(Math.floor((sarr - str * 6e4) / 6e4) * 6e4) : null}); } })));   /* départ arrondi à la minute inférieure */
   return out.sort((p, q) => ((p.dep || p.arr || 0) - (q.dep || q.arr || 0)));
 }
 /* envois d'un joueur rangés comme il les saisit en jeu : un château de départ après l'autre, puis un bloc par heure et par type
@@ -5532,8 +5532,8 @@ function msgText(fid){
   let t = `${String(op.nom).replace(/^op[ée]ration\b|^op[ée](?=\s|\d|$)/i, "Op")} - ${ficheNom(fid)}\n` + (op.date ? `Arrival date: ${+jo} ${MSG_MOIS[+mo - 1]} ${an}\n` : "");
   if (!all.length) return t + "No attacks assigned.\n";
   t += `${pl(all.length, "attack")} from ${pl(H.length, "castle")}: ${all.length - nf} REAL, ${pl(nf, "fake")}\n`;
-  const cible = r => { const e = maEnemyAt(+r.c.x, +r.c.y), xy = `${r.c.x}:${r.c.y}`, nm = String((e && e.city) || r.c.joueur || "").replace(new RegExp(`\\s*\\(?${xy}\\)?`), "").trim(); return `<coords>${xy}</coords>` + (nm ? ` (${nm})` : ""); };
-  H.forEach((h, i) => { t += `\n[${i + 1}/${H.length}] FROM ${!h.city ? "deleted city" : hasXY(h.city) ? `${h.city.x}:${h.city.y}${h.city.name && h.city.name !== `${h.city.x}:${h.city.y}` ? ` (${h.city.name})` : ""}` : h.city.name}\n`;
+  const cible = r => { const nm = String(r.c.joueur || "").trim(); return `<coords>${r.c.x}:${r.c.y}</coords>` + (nm ? ` (${nm})` : ""); };   /* même nom que dans le planner */
+  H.forEach((h, i) => { t += `\n[${i + 1}/${H.length}] FROM ${!h.city ? "deleted city" : hasXY(h.city) ? `${h.city.x}:${h.city.y}${h.city.name && h.city.name !== `${h.city.x}:${h.city.y}` ? ` (${h.city.name})` : ""}` : `castle without coordinates${troopTypes(h.city).length ? ` (${troopTypes(h.city).join(", ")})` : ""}`}\n`;
     h.blocs.forEach(b => { const re = b.list.filter(r => !r.a.fake), fk = b.list.filter(r => r.a.fake);
       t += `Arrival ${b.t} - ${msgTyp(b.typ)}\n` + (re.length ? `  REAL: ${re.map(cible).join(", ")}\n` : "") + (fk.length ? `  Fake: ${fk.map(cible).join(", ")}\n` : "");
       b.list.forEach(r => { const no = r.isSen ? "" : String(r.a.note || "").replace(/\s+/g, " ").trim(); if (no) t += `  Note for ${r.c.x}:${r.c.y}: ${no}\n`; });
