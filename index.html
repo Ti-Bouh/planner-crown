@@ -642,6 +642,8 @@ body.wide .topin,body.wide .subin{max-width:1880px}
 .mrj{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.mrh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mrh select{width:auto;min-height:0;padding:4px 26px 4px 8px;font-size:13px}
 .mrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px}.mrg .tile{cursor:pointer;--tc:var(--muted)}.mrg .tile.mratk{--tc:var(--off)}.mrg .tile.mrdef{--tc:var(--def)}.mrg .tile.on{background:var(--def-soft);box-shadow:0 0 0 2px var(--def)}.mrg .tile small{grid-column:1/-1;color:var(--muted);font-size:11px}.mrg .tile small.dif{color:var(--brass)}
 #env-dateL.manque input{border-color:var(--off);box-shadow:0 0 0 2px var(--off-soft)}#env-dateL.manque .lbl{color:var(--off)}
+.esv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.esb{min-height:0;padding:4px 10px;font-size:13px;font-weight:500;border-radius:99px;box-shadow:none;background:var(--panel);color:var(--ink);border:1px solid var(--line)}.esb.mod{background:var(--off-soft);border-color:var(--off);color:var(--off);font-weight:700}.esb.non{color:var(--muted)}.esb.ok::before{content:"✓ "}.esb.mod::before{content:"⚠ "}.esb.cur{box-shadow:0 0 0 2px var(--brass)}.esv #env-mod{min-height:0;padding:5px 12px;font-size:13px}
+.esd{border-left:4px solid var(--off);background:var(--off-soft);border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:13.5px}.esd ul{margin:4px 0 0;padding:0;list-style:none;font-family:var(--f-mono);font-size:12.5px}.esd .plus{color:var(--def)}.esd .moins{color:var(--off)}
 .etd summary{cursor:pointer;font-size:13px;color:var(--muted)}.etd .etx{margin-top:6px}
 .vmode{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
 .vmode button{font:inherit;font-size:13px;border:none;background:none;color:var(--ink);padding:6px 13px;cursor:pointer;box-shadow:none;min-height:0;border-radius:0}
@@ -1461,17 +1463,18 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
         <button type="button" id="env-msgall" style="align-self:end" title="Un fichier texte par joueur, chacun ne contient que ses propres envois">Tous les joueurs (.zip)</button>
       </div>
     </div>
+    <div id="envSuivi"></div>
+    <details class="madet" id="msgPanel" open><summary>Message de ce joueur, mis à jour en direct</summary>
+      <p class="chint">Uniquement les envois de ce joueur, en anglais, château par château : heure d'arrivée, type, cibles réelles puis fakes.</p>
+      <label class="chk"><input type="checkbox" id="msgCodes"> Ajouter les sharestrings (un code par heure et par type d'envoi)</label>
+      <p class="warn" id="msgCodesW" hidden>Choisis le « Jour d'arrivée » à côté du joueur : sans lui, pas de sharestrings.</p>
+      <textarea id="msgText" rows="14" readonly class="manote" style="font-family:var(--f-mono);font-size:12.5px"></textarea>
+    </details>
     <div class="scroll"><table class="env" id="envTable"></table></div>
     <p class="note">Ce qu'il faut saisir en jeu : la cible et l'heure d'arrivée. Le jeu calcule lui-même l'heure de départ.</p>
     <details class="madet" id="sharePanel"><summary>Sharestrings à importer (codes pour le jeu)</summary>
     <p class="note" style="margin-top:0">Un code par ville de départ et par heure d'arrivée, au format de ta Feuille 7 : coordonnées des cibles, 1 = réelle / 0 = fake, heure et date d'arrivée.</p>
     <div class="shares" id="shareList"></div>
-    </details>
-    <details class="madet" id="msgPanel"><summary>Aperçu du message en jeu de ce joueur</summary>
-      <p class="chint">Uniquement les envois de ce joueur, en anglais, château par château : heure d'arrivée, type, cibles réelles puis fakes.</p>
-      <label class="chk"><input type="checkbox" id="msgCodes"> Ajouter les sharestrings (un code par heure et par type d'envoi)</label>
-      <p class="warn" id="msgCodesW" hidden>Choisis le « Jour d'arrivée » à côté du joueur : sans lui, pas de sharestrings.</p>
-      <textarea id="msgText" rows="14" readonly class="manote" style="font-family:var(--f-mono);font-size:12.5px"></textarea>
     </details>
   </section>
   </div>
@@ -3165,9 +3168,9 @@ $("shareList").addEventListener("click", async e => {
 });
 $("op-dfmt").addEventListener("change", async e => { if (db && curOp) try { await db.doc("operations/" + curOp).update({dfmt:e.target.value}); } catch(err){ setStatus("Format non enregistré : " + (err.message||err.code)); } });
 $("env-copy").addEventListener("click", async () => {
-  if (!msgPret()) return; const txt = msgText($("env-fiche").value);
-  try { await navigator.clipboard.writeText(txt); setStatus("Message copié : colle-le dans le jeu."); }
-  catch { const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); setStatus("Message copié : colle-le dans le jeu."); } catch { setStatus("Copie refusée : sélectionne la liste à la main."); } ta.remove(); }
+  if (!msgPret()) return; const fid = $("env-fiche").value, txt = msgText(fid);
+  try { await navigator.clipboard.writeText(txt); envMarque([fid]); setStatus("Message copié : colle-le dans le jeu."); }
+  catch { const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { if (!document.execCommand("copy")) throw 0; envMarque([fid]); setStatus("Message copié : colle-le dans le jeu."); } catch { setStatus("Copie refusée : sélectionne la liste à la main."); } ta.remove(); }
 });
 function startAttaques(){
   db.collection("operations").orderBy("creeLe").onSnapshot(s => {
@@ -5526,18 +5529,37 @@ function msgPret(){ const op = ops.find(o => o.id === curOp); if (!op || op.date
   setStatus("Choisis d'abord le jour d'arrivée : il est dans les sharestrings."); const d = $("env-date"); d.focus(); try { d.showPicker(); } catch {} return false; }
 const msgFile = fid => `${(ops.find(o => o.id === curOp) || {}).nom || "operation"} - ${ficheNom(fid)}.txt`.replace(/[\\/:*?"<>|]+/g, "-");
 function msgDownload(name, text){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + text], {type:"text/plain;charset=utf-8"})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+/* suivi des messages exportés : on garde, dans ce navigateur, la liste des envois de chaque message copié ou téléchargé, et on la compare à l'opé en direct */
+let envMem = {}; try { envMem = JSON.parse(localStorage.getItem("msgEnvoyes") || "{}") || {}; } catch {}
+const envSig = fid => msgRows(fid).map(r => `${r.t} ${envTyp(r)} · ${r.city ? (hasXY(r.city) ? `${r.city.x}:${r.city.y}` : r.city.name) : "ville supprimée"} → ${r.c.x}:${r.c.y} · ${r.a.fake ? "fake" : "réel"}${r.a.note && !r.isSen ? ` · note « ${String(r.a.note).replace(/\s+/g, " ").trim()} »` : ""}`).sort();
+const envJour = () => { const o = ops.find(x => x.id === curOp) || {}; return `${o.date || ""} ${o.dfmt || "mdy"}`; };
+function envMarque(fids){ const m = envMem[curOp] ||= {}; fids.forEach(f => { m[f] = {le:new Date().toISOString(), jour:envJour(), l:envSig(f)}; });
+  for (const o of Object.keys(envMem)) if (ops.length && !ops.some(x => x.id === o)) delete envMem[o];
+  try { localStorage.setItem("msgEnvoyes", JSON.stringify(envMem)); } catch {} renderSuivi(); }
+/* null = jamais exporté ; sinon lignes ajoutées et retirées depuis l'export */
+function envDiff(fid){ const m = (envMem[curOp] || {})[fid]; if (!m) return null; const a = envSig(fid), av = m.l.slice(), plus = []; a.forEach(x => { const i = av.indexOf(x); i < 0 ? plus.push(x) : av.splice(i, 1); }); return {le:m.le, plus, moins:av, jour:m.jour !== envJour()}; }
+const envChange = d => !!d && !!(d.plus.length || d.moins.length || d.jour);
+function envJoueurs(){ const m = envMem[curOp] || {}; return fiches.map(f => ({f, n:msgRows(f.id).length, d:envDiff(f.id)})).filter(x => x.n || (m[x.f.id] && m[x.f.id].l.length)); }
+function renderSuivi(){ const box = $("envSuivi"); if (!box) return; const L = curOp ? envJoueurs() : [], cur = $("env-fiche").value; if (!L.length){ box.innerHTML = ""; return; }
+  const h = d => { const t = new Date(d); return (t.toDateString() === new Date().toDateString() ? "" : t.toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit"}) + " ") + t.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}); };
+  const mod = L.filter(x => envChange(x.d)), me = L.find(x => x.f.id === cur), d = me && me.d, lig = (l, c, sg) => l.slice(0, 12).map(x => `<li class="${c}">${sg} ${esc(x)}</li>`).join("") + (l.length > 12 ? `<li class="lbl">… et ${l.length - 12} de plus</li>` : "");
+  box.innerHTML = `<div class="esv"><span class="lbl">Messages</span>${L.map(x => { const ch = envChange(x.d); return `<button type="button" class="esb ${ch ? "mod" : x.d ? "ok" : "non"}${x.f.id === cur ? " cur" : ""}" data-esf="${esc(x.f.id)}"><b>${esc(ficheNom(x.f.id))}</b> ${ch ? "à renvoyer" : x.d ? `à jour · ${h(x.d.le)}` : "pas exporté"}</button>`; }).join("")}${mod.length ? `<button type="button" class="primary" id="env-mod">Exporter les ${mod.length > 1 ? mod.length + " messages modifiés" : "modifications"} (.zip)</button>` : ""}</div>`
+    + (envChange(d) ? `<div class="esd"><b>Changé pour ${esc(ficheNom(cur))} depuis l'export de ${h(d.le)} :</b><ul>${d.jour ? `<li class="plus">Jour d'arrivée modifié</li>` : ""}${lig(d.plus, "plus", "+")}${lig(d.moins, "moins", "−")}</ul></div>` : ""); }
+$("envSuivi").addEventListener("click", e => { const b = e.target.closest("[data-esf]"); if (b){ $("env-fiche").value = b.dataset.esf; renderEnvois(); return; } if (e.target.closest("#env-mod")) msgZip(envJoueurs().filter(x => envChange(x.d)).map(x => x.f)); });
 function renderMsg(){ const fid = $("env-fiche").value; if ($("msgText")) $("msgText").value = curOp && fid ? msgText(fid) : "";
+  renderSuivi();
   $("msgCodes").checked = msgCodes; $("msgCodesW").hidden = !curOp || !msgCodes || !!(ops.find(o => o.id === curOp) || {}).date; }
 $("msgCodes").addEventListener("change", e => { msgCodes = e.target.checked; try { localStorage.setItem("msgCodes", msgCodes ? "1" : "0"); } catch {} renderMsg(); });
-$("env-msg").addEventListener("click", () => { const fid = $("env-fiche").value; if (!curOp || !fid || !msgPret()) return; msgDownload(msgFile(fid), msgText(fid)); setStatus(`Message de ${ficheNom(fid)} téléchargé.`); });
-$("env-msgall").addEventListener("click", async () => {
-  if (!curOp || !msgPret()) return; const who = fiches.filter(f => msgRows(f.id).length); if (!who.length){ setStatus("Aucun envoi attribué dans cette opération."); return; }
+$("env-msg").addEventListener("click", () => { const fid = $("env-fiche").value; if (!curOp || !fid || !msgPret()) return; msgDownload(msgFile(fid), msgText(fid)); envMarque([fid]); setStatus(`Message de ${ficheNom(fid)} téléchargé.`); });
+$("env-msgall").addEventListener("click", () => msgZip(fiches.filter(f => msgRows(f.id).length)));
+async function msgZip(who){
+  if (!curOp || !msgPret()) return; if (!who.length){ setStatus("Aucun envoi attribué dans cette opération."); return; }
   try { if (!window.JSZip) await new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
     const z = new JSZip(); who.forEach(f => z.file(msgFile(f.id), "﻿" + msgText(f.id)));
     const blob = await z.generateAsync({type:"blob"}), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = msgFile("_").replace(/ - _\.txt$/, "") + " - messages.zip"; a.click();
-    setStatus(`${who.length} fichier(s) : un par joueur.`); }
-  catch { who.forEach((f, i) => setTimeout(() => msgDownload(msgFile(f.id), msgText(f.id)), i * 400)); setStatus(`${who.length} fichier(s) téléchargé(s) un par un.`); }
-});
+    envMarque(who.map(f => f.id)); setStatus(`${who.length} fichier(s) : un par joueur.`); }
+  catch { who.forEach((f, i) => setTimeout(() => msgDownload(msgFile(f.id), msgText(f.id)), i * 400)); envMarque(who.map(f => f.id)); setStatus(`${who.length} fichier(s) téléchargé(s) un par un.`); }
+}
 /* ---------- membres de l'alliance sans fiche : pseudo + châteaux (X:Y, troupe, nombre) → fiche « membre » et ses villes ---------- */
 function memNum(v){ let t = String(v ?? "").toLowerCase().replace(/\s| | /g, ""); const k = /k$/.test(t); t = t.replace(/k$/, "");
   if (/^\d{1,3}([.,]\d{3})+$/.test(t)) t = t.replace(/[.,]/g, ""); else t = t.replace(",", ".");

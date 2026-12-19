@@ -16,6 +16,9 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 ## Troupes par joueur (19/12/26)
 - **Renseignement → Alliances ennemies → Troupes par joueur** (affichage par défaut) : pour chaque joueur ennemi du continent, les coordonnées de ses villes rangées par type de troupe vu dans les rapports, sans quantité (`etData`). ★ = sénateur déjà parti de la ville. « Copier » donne le texte d'un joueur.
 
+## Suivi des messages exportés (19/12/26)
+- **Envois par joueur** : l'aperçu du message suit l'opé en direct (ouvert d'office). Chaque copie ou téléchargement garde la liste des envois dans le navigateur (`localStorage.msgEnvoyes`, rien dans la base) ; si l'opé change ensuite, le joueur passe « à renvoyer », avec le détail, et « Exporter les messages modifiés » ne sort que ceux-là.
+
 ## Tuiles Off / Def (19/12/26)
 - **Guerre → Attaques** : bouton Off / Def au-dessus des tuiles ; la liste « Troupe » suit le choix (troupes off ou def). Les villes mixtes sont dans les deux. Choix gardé dans le navigateur (localStorage.tlMode).
 
