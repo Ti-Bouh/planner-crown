@@ -1910,6 +1910,11 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <button type="submit">Créer la fiche</button>
     </form>
     <p class="fmsg" id="nf-msg" role="status"></p>
+    <form class="newfiche" id="renFiche" autocomplete="off">
+      <label class="field"><span class="lbl">Renommer ma fiche</span><input id="rn-name" maxlength="30" placeholder="Ton pseudo en jeu" required></label>
+      <button type="submit">Renommer</button>
+    </form>
+    <p class="fmsg" id="rn-msg" role="status"></p>
     <div class="plist" id="playerList"></div>
     <p class="note">Une fiche par joueur. Une fois créée, choisis-la dans « Je suis » en haut à droite : imports et ordres iront à ton nom.</p>
   </section>
@@ -2433,6 +2438,28 @@ $("playerList").addEventListener("click", e => {
       setStatus("Fiche supprimée : " + nom); nfMsg("Fiche « " + nom + " » supprimée avec ses villes et ses envois.", true);
     } catch(err){ btn.disabled = false; btn.textContent = "Supprimer"; nfMsg("Suppression impossible : " + (err.message || err.code), false); }
   });
+});
+function rnMsg(t, ok){ $("rn-msg").textContent = t; $("rn-msg").className = "fmsg " + (ok ? "ok" : "ko"); }
+/* renomme la fiche choisie dans « Je suis » (les villes, ordres et envois sont liés à l'identifiant de la fiche, pas au nom) */
+$("renFiche").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!db){ rnMsg("Base indisponible : recharge la page.", false); return; }
+  if (!moi){ rnMsg("Choisis d'abord ta fiche dans « Je suis » en haut à droite.", false); return; }
+  const nom = $("rn-name").value.trim(); if (!nom) return;
+  const ancien = ficheNom(moi); if (tcKey(nom) === tcKey(ancien) && nom === ancien){ rnMsg("C'est déjà ton pseudo.", false); return; }
+  const autre = fiches.find(f => f.id !== moi && tcKey(f.nom) === tcKey(nom));
+  if (autre){
+    const liees = (allCities[autre.id] || []).length + renforts.filter(r => r.fiche === autre.id).length + Object.values(opAll).reduce((n, o) => n + (o.aff || []).filter(a => a.fiche === autre.id).length, 0);
+    if (!autre.membre || liees){ rnMsg(`Une fiche « ${autre.nom} » existe déjà${liees ? " et contient des villes ou des ordres" : ""} : impossible de renommer sans mélanger les deux. Supprime-la ou fusionne-la d'abord.`, false); return; }
+    if (!confirm(`Une fiche membre vide « ${autre.nom} » existe déjà (aucune ville, aucun ordre). Elle sera supprimée pour laisser la place à ta fiche renommée « ${nom} ». Continuer ?`)) return;
+  } else if (!confirm(`Renommer ta fiche « ${ancien} » en « ${nom} » ? Tes villes et tes ordres sont conservés.`)) return;
+  const btn = e.submitter || $("renFiche").querySelector("button"); btn.disabled = true;
+  try {
+    if (autre) await deleteFiche(autre.id);
+    await db.doc("fiches/" + moi).update({nom});
+    $("rn-name").value = ""; rnMsg(`Fiche renommée : « ${ancien} » → « ${nom} ».`, true);
+  } catch(err){ rnMsg("Renommage impossible (" + (err?.message || err?.code || "erreur inconnue") + ").", false); }
+  btn.disabled = false;
 });
 $("newFiche").addEventListener("submit", async e => {
   e.preventDefault();
