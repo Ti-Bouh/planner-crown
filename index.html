@@ -1764,6 +1764,13 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <details class="madet" id="clResetPanel"><summary>Réinitialiser les classements</summary>
       <p class="chint">Efface tous les relevés de classement du monde choisi, pour tous les continents. Ton alliance (« Notre alliance ») est conservée. Les autres onglets (cartes, villes, renseignements) ne sont pas touchés. Pense à effacer aussi la base de l'extension « Base unités » avant, sinon les anciens relevés reviendront.</p>
       <button type="button" id="clReset" class="danger">Réinitialiser les classements de ce monde</button> <span class="chint" id="clResetMsg"></span>
+      <h4 style="margin:14px 0 4px">Retrait ciblé</h4>
+      <p class="chint">Retire seulement les relevés pris à partir d'une date, pour un continent du monde choisi (ex. un relevé mélangé avec « Tous les continents »). Tout ce qui est plus ancien est gardé. Heure de ton ordinateur.</p>
+      <div class="clbar" style="margin:0">
+        <label class="field"><span class="lbl">Continent</span><select id="clCutCont"></select></label>
+        <label class="field"><span class="lbl">À partir de</span><input type="datetime-local" id="clCutFrom"></label>
+        <button type="button" id="clCut" class="danger">Retirer ces relevés</button> <span class="chint" id="clCutMsg"></span>
+      </div>
     </details>
     <p class="note">Les chiffres viennent de l'extension « Base de données des unités » (version 2.3 ou plus) : dans le jeu, coche les continents puis clique « Tout relever ». Si le planner est ouvert dans le même navigateur, les relevés arrivent ici tout seuls et sont partagés avec l'alliance. Rien n'est lu dans le jeu par le site, et cet onglet ne touche ni aux attaques ni à la carte d'attaque.</p>
   </section>
@@ -6106,6 +6113,33 @@ $("clReset").addEventListener("click", async () => {
   }
   cl.syncing = false;
   await clLoad(true);
+});
+/* retrait ciblé : enlève les points de mesure pris à partir d'une date, pour un continent du monde choisi */
+$("clResetPanel").addEventListener("toggle", () => { $("clCutCont").innerHTML = (cl.conts || []).map(c => `<option value="${esc(c)}"${c === cl.cont ? " selected" : ""}>${esc(clContTxt(c))}</option>`).join(""); });
+$("clCut").addEventListener("click", async () => {
+  const msg = $("clCutMsg"), w = cl.world, c = $("clCutCont").value, v = $("clCutFrom").value, since = v ? Math.floor(new Date(v).getTime() / 1000) : NaN;
+  if (!db || !w || !c){ msg.textContent = "Rien à retirer ici."; return; }
+  if (!isFinite(since)){ msg.textContent = "Choisis la date et l'heure de début."; return; }
+  if (cl.syncing){ msg.textContent = "Réception en cours : réessaie dans un instant."; return; }
+  const cibles = cl.raw.filter(r => r.w === w && r.c === c && Object.values(r.s).some(pts => pts.some(p => p[0] >= since)));
+  let nb = 0; cibles.forEach(r => Object.values(r.s).forEach(pts => { nb += pts.filter(p => p[0] >= since).length; }));
+  if (!cibles.length){ msg.textContent = "Aucun relevé à partir de cette date pour " + clContTxt(c) + "."; return; }
+  if (!confirm(`Retirer ${nb} point(s) de mesure sur ${cibles.length} fiche(s) du classement de ${clContTxt(c)} (monde ${w}), pris à partir du ${new Date(since * 1000).toLocaleString("fr-FR")} ?\n\nLes relevés plus anciens sont gardés. C'est irréversible et ça vaut pour toute l'équipe.`)) return;
+  cl.syncing = "write"; msg.textContent = "Retrait…";
+  let done = 0, fail = 0; const queue = cibles.slice(), restes = {};
+  const worker = async () => { for (let r; (r = queue.shift()); ){
+    const s = {}; for (const k in r.s){ const m = {}; r.s[k].filter(p => p[0] < since).forEach(p => { m[String(Math.round(p[0]))] = p[1]; }); if (Object.keys(m).length){ s[k] = m; restes[c + "|" + r.sc + ":" + k] = Math.max(restes[c + "|" + r.sc + ":" + k] || 0, Math.max(...Object.keys(m).map(Number))); } }
+    try { const ref = db.doc("classements/" + r.id); if (Object.keys(s).length) await ref.update({s}); else await ref.delete(); done++; } catch(err){ fail++; if (fail === 1) msg.textContent = "Échec : " + (err.message || err.code); } } };
+  await Promise.all([...Array(Math.min(8, queue.length))].map(worker));
+  if (!fail){
+    try {   /* fraîcheur : le dernier relevé restant de ce continent (ou rien) */
+      const ref = db.doc("reglages/classements"), d = await ref.get(), m = (d.exists && d.data()) || {}, fr = {...((m.frais || {})[w] || {})};
+      Object.keys(fr).filter(k => k.startsWith(c + "|") && fr[k] && fr[k].t >= since).forEach(k => { if (restes[k]) fr[k] = {...fr[k], t:restes[k]}; else delete fr[k]; });
+      if (m.frais && m.frais[w]) await ref.update({["frais." + w]: fr});
+    } catch {}
+    msg.textContent = `${nb} point(s) retiré(s) sur ${done} fiche(s).`; setStatus(`Classements : relevés de ${clContTxt(c)} retirés à partir du ${new Date(since * 1000).toLocaleString("fr-FR")}.`);
+  }
+  cl.syncing = false; await clLoad(true);
 });
 $("clRefresh").addEventListener("click", () => { window.postMessage({__CUQ__:"ping"}, location.origin); clLoad(true); });
 $("view-classements").addEventListener("click", e => {
