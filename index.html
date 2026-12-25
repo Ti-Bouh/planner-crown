@@ -864,6 +864,28 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .dgrid>.panel>:first-child .chk,.dgrid>.panel>:first-child label{color:#f1e7d0}
 .dgrid>.panel>:first-child button:not(.primary){background:transparent;color:#f0c674;border-color:#8a6a2f}
 @media (max-width:1100px){.dgrid{grid-template-columns:1fr}}
+/* Défense : attaques entrantes (src/entrantes.js) */
+#entr{padding:0;overflow:hidden;margin-bottom:14px}#entr.over{outline:3px dashed var(--brass);outline-offset:-3px}
+.ae-head{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:9px 16px;background:#4c1516;border-bottom:2px solid #8a6a2f}.ae-head h2{margin:0;padding:0;border:none;font-size:16px;color:#f0c674}.ae-head .msub{color:#f1e7d0}.ae-head .tright{margin-left:auto}
+.ae-head button{background:transparent;color:#f0c674;border-color:#8a6a2f}.ae-imp{position:relative;background:var(--teal);color:#f6efdd;border:1px solid #2c5657;border-radius:6px;padding:7px 14px;font-weight:600;cursor:pointer}.ae-imp input{position:absolute;opacity:0;inset:0;width:100%;cursor:pointer}.ae-imp:focus-within{outline:2px solid #f0c674;outline-offset:2px}
+#enBody{padding:14px 16px;display:grid;gap:12px}#enBody p{margin:0}.ae-top{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:end}.ae-top h3{margin:0;font-size:20px}
+.ae-chips{display:flex;flex-wrap:wrap;gap:8px}.ae-chips>button{border-radius:99px;padding:6px 14px;font-weight:600;display:flex;align-items:center;gap:8px}.ae-chips>button[aria-pressed="true"],.ae-dec button[aria-pressed="true"]{background:#162233;color:#f0c674;border-color:#162233}[data-theme="dark"] .ae-chips>button[aria-pressed="true"],[data-theme="dark"] .ae-dec button[aria-pressed="true"]{background:#f0c674;color:#0b0f1c}
+.ae-chips>button span{display:inline-flex;align-items:center;gap:3px;background:#8a1c12;color:#ffe7b0;border-radius:99px;padding:0 8px;font-size:12.5px}.ae-chips svg{width:13px;height:13px}
+#entr svg path{stroke-linecap:round;stroke-linejoin:round}.ae-j svg,.ae-chips svg,.ae-leg svg{fill:none;stroke:currentColor;stroke-width:2}
+.ae-bar{display:flex;height:30px;border-radius:6px;overflow:hidden;font-weight:600}.ae-bar span{min-width:30px;display:flex;align-items:center;justify-content:center}.ae-bar .sen,.ae-leg i.sen{background:#8a1c12;color:#ffe7b0}.ae-bar .cible,.ae-leg i.cible{background:#1d2a44;color:#f1e7d0}.ae-bar .disp,.ae-leg i.disp{background:#d3c29b;color:#4b3d28}
+.ae-leg{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13px}.ae-leg span{display:flex;align-items:center;gap:6px}.ae-leg i{width:13px;height:13px;border-radius:3px;border:1px solid var(--line)}.ae-leg i.disp{border:1px dashed #5b4b33}.ae-leg .chk{margin-left:auto;font-weight:600}.ae-leg.ico{color:var(--muted)}.ae-leg svg{width:18px;height:18px}
+.ae-cols{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px;align-items:start}.ae-main{display:grid;gap:12px;min-width:0}
+.ae-bl{border:1px solid var(--line);border-radius:10px;overflow:hidden}.ae-bt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:8px 14px;font-size:13px}.ae-bt b{font-size:15px}.ae-bl.b1 .ae-bt{background:#8a1c12;color:#ffe7b0}.ae-bl.b2 .ae-bt{background:#1d2a44;color:#f1e7d0}.ae-bl.b3 .ae-bt{background:#d3c29b;color:#3b2f1c}
+.ae-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:10px;padding:12px}
+.ae-card{text-align:left;display:flex;flex-direction:column;gap:7px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);box-shadow:none;align-items:stretch;justify-content:flex-start}.ae-card:hover,.ae-card.on{border-color:var(--brass)}.ae-card.on{background:var(--panel)}.ae-l{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;font-size:13px}.ae-l>b{font-size:15px}.ae-l .mono{font-size:13px}.ae-xy{color:var(--brass)}
+.ae-js{display:flex;flex-wrap:wrap;gap:4px;min-height:30px;align-items:center}.ae-j{flex:none;min-width:30px;height:30px;box-sizing:border-box;padding:0 5px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:13px}.ae-j svg{width:19px;height:19px}.ae-j.sen{background:#8a1c12;color:#ffd98a}.ae-j.cible{background:#1d2a44;color:#f1e7d0;border:1px solid #34476b}.ae-j.disp{border:2px dashed #8a7a5a;color:var(--muted)}.ae-j.disp.dou{color:var(--off)}
+.ae-det{border:1px solid var(--line);border-radius:10px;overflow:hidden}.ae-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:#162233;color:#f0c674;padding:10px 14px;font-size:18px}.ae-h .mono{font-size:16px;color:#f1e7d0}.ae-b{padding:12px 14px;display:grid;gap:11px}.ae-lec{font-size:15px;font-weight:600}
+.ae-att{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}.ae-att li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.ae-att .g{flex:1;min-width:0;display:grid}.ae-att .d{text-align:right;display:grid}
+.ae-dec{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}.ae-dec button{padding:7px 2px;font-size:13px;font-weight:600}
+.ae-map{position:relative;width:100%;aspect-ratio:1;overflow:hidden;background:#7f9a55}.ae-b .ae-map{border-radius:8px}.ae-map img{position:absolute;max-width:none}.ae-map>svg{position:absolute;inset:0;width:100%;height:100%}.ae-map .l{fill:none}.ae-map i{position:absolute;font:12px var(--f-mono);background:#0b0f1c;color:#f1e7d0;padding:0 5px;border-radius:3px}
+.ae-v{position:absolute;transform:translate(-50%,-50%);padding:0;min-height:0;border:1px solid #fff8e6;border-radius:4px;display:flex;align-items:center;justify-content:center;z-index:2}.ae-v svg{width:78%;height:78%;fill:currentColor}.ae-v.b1{background:#8a1c12;color:#ffd98a;z-index:4}.ae-v.b2{background:#1d2a44;color:#f1e7d0;z-index:3}.ae-v.b3{background:#efe5cd;color:#4b3d28}.ae-v.on{border:3px solid #f0c674;z-index:5}
+.ae-nom{position:absolute;z-index:6;transform:translate(-50%,18px);background:#162233;color:#f0c674;border-radius:4px;padding:2px 9px;font-weight:600;white-space:nowrap;pointer-events:none}.ae-zs{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}.ae-zs button{background:transparent;color:#f0c674;border-color:#8a6a2f;border-radius:99px;padding:4px 12px;font-size:13px}.ae-zs button[aria-pressed="true"]{background:#f0c674;color:#0b0f1c}.ae-pied{padding:8px 14px}
+@media (max-width:1000px){.ae-cols{grid-template-columns:minmax(0,1fr)}}
 .bgrid2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start;margin-bottom:14px}
 #view-binome .acc-card{margin-bottom:14px}
 #view-binome .bopts{margin-top:12px}#view-binome .bopts .row{flex-wrap:wrap}#view-binome .bopts .field{min-width:0}
@@ -1555,6 +1577,11 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </div>
 
   <div class="view" id="view-defense" hidden>
+  <section class="panel" id="entr" aria-label="Attaques entrantes">
+    <div class="ae-head"><h2>Attaques entrantes</h2><span class="msub" id="enInfo"></span>
+      <div class="tright"><button type="button" id="enVider" hidden>Retirer</button><label class="ae-imp">Importer un export du jeu<input type="file" id="enFile" accept=".csv,text/csv"></label></div></div>
+    <div id="enBody"></div>
+  </section>
   <div class="dgrid">
   <section class="panel" aria-label="Menaces">
     <div class="toolbar">
@@ -3371,7 +3398,7 @@ function defAnalyse(m){
   }).sort((a,b) => (b.dispo.n > 0) - (a.dispo.n > 0) || b.ratio - a.ratio);   /* d'abord ce qu'on a en ville, puis le meilleur rendement */
   const defNow = rows.reduce((n, r) => n + r.v * unitsFor(r.N, r.cap), 0);
   /* plan : on comble ce qui manque pour égaler l'attaque, unité conseillée d'abord, villes les plus proches d'abord, en écartant celles qui partiraient trop tard */
-  const impact = m.date && m.heure ? new Date(`${m.date}T${normT(m.heure)}`) : null, now = Date.now();
+  const impact = m.impactMs && m.impactCle === `${m.date}T${normT(m.heure)}` ? new Date(m.impactMs) : m.date && m.heure ? new Date(`${m.date}T${normT(m.heure)}`) : null, now = Date.now();
   let manque = tot - defNow; const plan = [];
   for (const r of rows){
     if (manque <= 0) break;
@@ -4142,7 +4169,7 @@ function startAcc(){
 
 /* ---------- vues ---------- */
 /* données propres à une page : abonnement à la première ouverture de cette page, puis gardé */
-const LAZY_SUBS = {barons:[startBarons, startResa], ennemis:[startSuivi], maintenant:[startBarons, startResa, startAccueil], outils:[startAcc, startAccueil], carte:[startBarons, startResa], plans:[startPlans], c33:[startTc]};
+const LAZY_SUBS = {defense:[() => startEntrantes()], barons:[startBarons, startResa], ennemis:[startSuivi], maintenant:[startBarons, startResa, startAccueil], outils:[startAcc, startAccueil], carte:[startBarons, startResa], plans:[startPlans], c33:[startTc]};
 const lazyOn = new Set();
 function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (!lazyOn.has(f)){ lazyOn.add(f); f(); } }); }
 function showView(v){
@@ -4160,7 +4187,7 @@ function showView(v){
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
   if (v === "attaques") renderAttaques();
-  if (v === "defense") renderDefense();
+  if (v === "defense"){ renderDefense(); if (typeof renderEntrantes === "function") renderEntrantes(); }
   if (v === "carte"){ renderCarte(); renderBarons(); }
   if (v === "barons") renderBarons();
   if (v === "carteatk") renderAtkMap();
@@ -7128,3 +7155,4 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
 
 <script src="src/controle-export.js?v=19122650"></script>
 <script src="src/planner-addons.js"></script>
+<script src="src/entrantes.js?v=25122601"></script>

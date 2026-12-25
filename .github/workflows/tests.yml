@@ -16,3 +16,4 @@ jobs:
           python-version: "3.12"
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python tests/test_export.py
+      - run: python tests/test_entrantes.py
