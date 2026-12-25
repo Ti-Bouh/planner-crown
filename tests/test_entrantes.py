@@ -8,27 +8,32 @@ const fire=()=>L.forEach(f=>setTimeout(f,0)),on=g=>{L.push(g);setTimeout(g,0);re
 const doc=p=>({id:p.split('/').pop(),path:p,get:async()=>sd(p),set:async(v,o)=>{S[p]=o&&o.merge?mg(S[p]||{},cl(v)):cl(v);fire()},update:async v=>{Object.assign(S[p]||(S[p]={}),cl(v));fire()},delete:async()=>{delete S[p];fire()},onSnapshot:f=>on(()=>f(sd(p)))});
 const col=p=>({orderBy(){return this},where(){return this},limit(){return this},get:async()=>sc(p),add:async v=>{const i='n'+Math.random();S[p+'/'+i]=cl(v);fire();return doc(p+'/'+i)},onSnapshot:f=>on(()=>f(sc(p)))});
 window.__S=S;window.claude={use:async k=>k==='db'?{doc,collection:col,email:'x@y.z'}:null};})();""" % json.dumps({
-  "fiches/ana": {"nom": "Ana", "creeLe": "2026-01-01"}, "fiches/ana/villes/v1": {"x": 250, "y": 440, "name": "Alpha", "units": {}}})
+  "fiches/ana": {"nom": "Ana", "creeLe": "2026-01-01"}, "fiches/ana/villes/v1": {"x": 250, "y": 440, "name": "Alpha", "units": {}},
+  "renseignements/230_430": {"x": 230, "y": 430, "player": "Zed", "alliance": "Ennemis", "atk": ["Vanquisher", "Senator"], "def": [], "atkDate": "2026-01-10 10:00:00"},
+  "renseignements/244_425": {"x": 244, "y": 425, "player": "Wil", "alliance": "Ennemis", "atk": ["Horseman"], "def": [], "atkDate": "2025-12-20 10:00:00"}})
 TETE = '"","Type","Defender","Target","Coordinates","Arrives","Attacker","Alliance","Source","Coordinates","Spotted","Defending TS","Attacking TS","Senator Claim"'
-def ligne(cible, dep, joueur, base, bonus, arr=36000, typ="-", tsatt=0, claim=0, defenseur="AnaJeu", mer=False):
+def ligne(cible, dep, joueur, base, bonus, arr=36000, typ="-", tsatt=0, claim=0, defenseur="AnaJeu", mer=False, al="Ennemis"):
     d = math.dist(cible, dep); vu = arr - round((d * base / (1 + bonus / 100) + (60 if mer else 0)) * 60)
     hms = lambda s: f"{s//3600:02}:{s%3600//60:02}:{s%60:02}"; c = lambda p: f"C{p[1]//100}{p[0]//100} ({p[0]}:{p[1]})"
     v = hms(vu) if vu >= 0 else hms(vu + 86400) + " 01/09"
-    return f'"","{typ}","{defenseur}","V{cible[0]}","{c(cible)}","{hms(arr)}","{joueur}","Ennemis","ville","{c(dep)}","{v}","1000","{tsatt}","{claim}"'
+    return f'"","{typ}","{defenseur}","V{cible[0]}","{c(cible)}","{hms(arr)}","{joueur}","{al}","ville","{c(dep)}","{v}","1000","{tsatt}","{claim}"'
 A, B, C, D, E = (250, 440), (255, 441), (258, 445), (252, 447), (247, 443)
 L1 = [ligne(A, (230, 430), "Zed", 40, 72), ligne(A, (232, 420), "Yan", 20, 61),        # sénateur (tranché) + infanterie ciblée
       ligne(B, (235, 431), "Zed", 30, 66),                                              # siège certain à un autre bonus
       ligne(C, (240, 260), "Max", 5, 32, mer=True),                                     # flotte
       *[ligne(p, (244, 425), "Wil", 10, 46) for p in (B, D, E)],                        # un château, trois villes
       ligne(D, (250, 451), "Zed", 8, 3, arr=36000),                                     # éclaireurs
-      ligne((120, 110), (125, 118), "Ami", 20, 0, typ="Internal Attack")]
-L2 = [ligne(A, (230, 430), "Zed", 40, 72, typ="Siege", tsatt=25000, claim=10), ligne(A, (232, 421), "Yan", 20, 61, arr=39600)]
+      ligne((120, 110), (125, 118), "Ami", 20, 0, typ="Internal Attack", al="Nous")]
+SI = dict(typ="Sieging", arr=39600)   # après l'impact : le jeu donne l'heure du prochain tic
+L2 = [ligne(A, (230, 430), "Zed", 40, 72, tsatt=229852, claim=24, **SI), ligne(A, (232, 421), "Yan", 20, 61, arr=39600),
+      ligne(B, (244, 425), "Wil", 10, 46, tsatt=221650, **SI), *[ligne(p, (244, 425), "Wil", 10, 46, tsatt=3000, **SI) for p in (D, E)],
+      ligne((120, 110), (125, 118), "Ami", 20, 0, al="Nous", tsatt=1001, claim=23, **SI), ligne((121, 110), (125, 118), "Ami", 20, 0, typ="Internal Attack", al="Nous")]
 rate = []
 def verifie(nom, ok, detail=""):
     print(("ok   " if ok else "RATÉ ") + nom + ("" if ok else f"\n{detail}")); rate.append(nom) if not ok else None
 with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     f = lambda n, l: (pathlib.Path(t, n).write_text("\n".join([TETE] + l), encoding="utf-8"), str(pathlib.Path(t, n)))[1]
-    f1, f2, f3 = f("Alliance_Incoming-155010012026.csv", L1), f("Alliance_Incoming-160510012026.csv", L2), f("autre.csv", [])
+    f1, f2, f3 = f("Alliance_Incoming-155010012026.csv", L1), f("Alliance_Incoming-16510012026.csv", L2), f("autre.csv", [])
     pathlib.Path(f3).write_text("a,b\n1,2")
     b = p.chromium.launch(**({"executable_path": sys.argv[1]} if len(sys.argv) > 1 else {})); pg = b.new_context(viewport={"width": 1300, "height": 900}, timezone_id="Europe/Paris").new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/*", lambda r: r.fulfill(body=MOCK, content_type="text/javascript; charset=utf-8") if "firebase-shim" in r.request.url else r.continue_() if r.request.url.startswith("file") else r.abort())
@@ -42,8 +47,14 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     pg.click("[data-enrf]"); pg.wait_for_function("menaces.length===1"); m = pg.evaluate("menaces[0]")
     verifie("menace à l'heure du jeu, sur ma ville", (m["heure"], m["date"], m["villeId"]) == ("10:00:00", "2026-01-10", "v1"), m)
     for v in ("carte", "liste"): pg.click(f"[data-envue={v}]")
-    pg.click("[data-enj='*']"); pg.set_input_files("#enFile", f2); pg.wait_for_function("enVilles.length===1"); v = pg.evaluate("[enDoc.off,enDoc.diff,enLecture(enVilles[0]),enVilles[0].att[0].attTs]")
-    verifie("2e export : comparaison et claim", v == [-5, "1 nouvelle, 7 disparues depuis l'export précédent", "Prise en cours : claim à 10 %.", 25000], v)
-    pg.set_input_files("#enFile", f3); pg.wait_for_timeout(300); verifie("mauvais fichier refusé, données gardées", pg.evaluate("enVilles.length") == 1 and "Import impossible" in pg.inner_text("#toasts"))
+    pg.click("[data-enj='*']"); pg.set_input_files("#enFile", f2); pg.wait_for_function("enVilles.length===4 && enVilles[0].claim===24"); v = pg.evaluate("[enDoc.off,enDoc.diff,enLecture(enVilles[0]),enNoms(enVilles[0].att[0])]")
+    verifie("2e export : comparaison et claim", v == [-5, "1 nouvelle, 4 disparues depuis l'export précédent", "Prise en cours : claim à 24 %, siège de 229\u202f852 TS.", "Sénateur + Vanquisher (zerk)"], v)
+    k = pg.evaluate("Object.fromEntries(enVilles.map(v=>[v.x+':'+v.y,[v.sc,v.att.map(a=>a.g+(a.fake?'!':'')).join(' ')]]))")
+    verifie("TS réels : le vrai siège ressort, les 3 000 TS sont des fakes", k["255:441"] == [4, "cible"] and k["247:443"] == k["252:447"] == [5, "disp!"], k)
+    verifie("siège interne écarté", "120:110" not in k, k); verifie("rapport ancien : à confirmer", "à confirmer" in pg.evaluate("enSource(enVilles.find(v=>v.x===255).att[0])"))
+    pg.check("#enMasque"); verifie("masquer les fakes garde le vrai siège", pg.evaluate("enVu(enVilles.find(v=>v.x===255).att).length") == 1 and pg.evaluate("enVu(enVilles.find(v=>v.x===247).att).length") == 0); pg.uncheck("#enMasque")
+    pg.evaluate("intel['244_425'].atkDate='2026-01-10 10:00:00';enRenseigne()"); verifie("nouveau rapport : confirmé", pg.evaluate("enSource(enVilles.find(v=>v.x===255).att[0])") == "vu en rapport")
+    if len(sys.argv) > 2: pg.screenshot(path=sys.argv[2], full_page=True)
+    pg.set_input_files("#enFile", f3); pg.wait_for_timeout(300); verifie("mauvais fichier refusé, données gardées", pg.evaluate("enVilles.length") == 4 and "Import impossible" in pg.inner_text("#toasts"))
     verifie("aucune erreur de page", not errs, errs); b.close()
 print(f"\n{len(rate)} échec(s)"); sys.exit(1 if rate else 0)
