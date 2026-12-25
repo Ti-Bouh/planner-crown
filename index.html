@@ -878,7 +878,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .ae-bl{border:1px solid var(--line);border-radius:10px;overflow:hidden}.ae-bt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:5px 10px;font-size:12.5px}.ae-bt b{font-size:14px}.ae-bl.b1 .ae-bt{background:#8a1c12;color:#ffe7b0}.ae-bl.b2 .ae-bt{background:#1d2a44;color:#f1e7d0}.ae-bl.b3 .ae-bt{background:#d3c29b;color:#3b2f1c}
 .ae-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:6px;padding:8px}
 .ae-card{text-align:left;display:flex;flex-direction:column;gap:3px;padding:5px 7px;min-height:0;line-height:1.25;border:2px solid var(--line);border-radius:6px;background:var(--bg);box-shadow:none;align-items:stretch;justify-content:flex-start}.ae-card:hover,.ae-card.on{border-color:var(--brass)}.ae-card.on{background:var(--panel)}.ae-l{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 5px;font-size:11.5px}.ae-l>b{font-size:12.5px}.ae-l .mono{font-size:11.5px}.ae-card .msub{font-size:11px}.ae-card .pill{font-size:10.5px;padding:0 6px}.ae-xy{color:var(--brass)}
-.ae-js{display:flex;flex-wrap:wrap;gap:3px;align-items:center}.ae-j{flex:none;min-width:30px;height:30px;box-sizing:border-box;padding:0 5px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:13px}.ae-j svg{width:19px;height:19px}.ae-j.sen{background:#8a1c12;color:#ffd98a}.ae-j.cible{background:#1d2a44;color:#f1e7d0;border:1px solid #34476b}.ae-j.disp{border:2px dashed #8a7a5a;color:var(--muted)}.ae-j.disp.dou{color:var(--off)}.ae-card .ae-j{min-width:19px;height:19px;padding:0 2px;border-radius:4px;gap:2px;font-size:11px}.ae-card .ae-j svg{width:13px;height:13px}.ae-card .ae-j.disp{border-width:1px}
+.ae-js{display:flex;flex-wrap:wrap;gap:3px;align-items:center}.ae-j{flex:none;min-width:30px;height:30px;box-sizing:border-box;padding:0 5px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:13px}.ae-j svg{width:19px;height:19px}.ae-j.sen{background:#8a1c12;color:#ffd98a}.ae-j.cible{background:#1d2a44;color:#f1e7d0;border:1px solid #34476b}.ae-j.disp{border:2px dashed #8a7a5a;color:var(--muted)}.ae-j.disp.dou{color:var(--off)}.ae-card .ae-j{min-width:19px;height:19px;padding:0 2px;border-radius:4px;gap:2px;font-size:11px}.ae-card .ae-j svg{width:13px;height:13px}.ae-card .ae-j.disp{border-width:1px}.ae-j.flou svg:not(:first-child),.ae-j.flou.cible svg,.ae-j.flou.disp svg{opacity:.55}.ae-att .d b{white-space:nowrap}.ae-att .d{justify-items:end}
 .ae-det{border:1px solid var(--line);border-radius:10px;overflow:hidden}.ae-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:#162233;color:#f0c674;padding:10px 14px;font-size:18px}.ae-h .mono{font-size:16px;color:#f1e7d0}.ae-b{padding:12px 14px;display:grid;gap:11px}.ae-lec{font-size:15px;font-weight:600}
 .ae-att{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}.ae-att li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.ae-att .g{flex:1;min-width:0;display:grid}.ae-att .d{text-align:right;display:grid}
 .ae-dec{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}.ae-dec button{padding:7px 2px;font-size:13px;font-weight:600}
@@ -4187,7 +4187,7 @@ function showView(v){
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
   if (v === "attaques") renderAttaques();
-  if (v === "defense"){ renderDefense(); if (typeof renderEntrantes === "function") renderEntrantes(); }
+  if (v === "defense"){ renderDefense(); if (typeof renderEntrantes === "function"){ enRenseigne(); renderEntrantes(); } }
   if (v === "carte"){ renderCarte(); renderBarons(); }
   if (v === "barons") renderBarons();
   if (v === "carteatk") renderAtkMap();
@@ -5147,7 +5147,7 @@ function maAJour(v, a){
 const autreEn = () => { const m = {}; autres.forEach(a => { m[ck(a.x, a.y)] = a; }); return m; };
 function startIntel(){
   clLoad();
-  db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); maNormAll(); renderAtkMap(); renderTPick(); renderMemRap(); renderEnnemis(); if (curView === "carte") renderCarte();
+  db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); maNormAll(); if (typeof enRenseigne === "function") enRenseigne(); renderAtkMap(); renderTPick(); renderMemRap(); renderEnnemis(); if (curView === "carte") renderCarte();
     if (!s.metadata || !s.metadata.fromCache) cbPret(); }, () => {});
   const ren = db.collection("renseignements"); if (ren.onSync) ren.onSync(cbPret);   /* page rechargée sans changement : seule la copie locale est annoncée, il faut la confirmation du serveur */
   setTimeout(() => { if (!cbk.ready) ren.get().then(s => { if (!s.metadata || !s.metadata.fromCache) cbPret(); }).catch(() => {}); }, 15000);
@@ -7155,4 +7155,4 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
 
 <script src="src/controle-export.js?v=19122650"></script>
 <script src="src/planner-addons.js"></script>
-<script src="src/entrantes.js?v=25122602"></script>
+<script src="src/entrantes.js?v=25122603"></script>
