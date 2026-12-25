@@ -37,7 +37,7 @@ function enDateExport(nom, modifie){   /* Alliance_Incoming-HMJJMMAAAA : heure e
 }
 const enHeure = s => { const m = String(s).match(/^(\d{1,2}):(\d{2}):(\d{2})/); return m ? m[1] * 3600 + m[2] * 60 + +m[3] : null; };
 function enLire(texte, nom, modifie, offConnu){
-  const rows = parseCsv(texte.replace(/^\uFEFF/, "")), h = rows[0] || [];
+  const rows = parseCsv(texte.replace(/^\uFEFF/, "")), h = (rows[0] || []).map(t => t.replace(/[^A-Za-z ]/g, "").trim());   /* sans la flèche de tri (« Senator Claim ▴ ») ; les colonnes en plus (« Prediction ») ne gênent pas */
   const iD = h.indexOf("Defender"), iT = h.indexOf("Target"), iA = h.indexOf("Arrives"), iP = h.indexOf("Attacker"), iS = h.indexOf("Source"), iV = h.indexOf("Spotted");
   if ([iD, iT, iA, iP, iS, iV].includes(-1)) throw new Error("ce n'est pas un export « Alliance Incoming » du jeu");
   const iTy = h.indexOf("Type"), iAl = h.indexOf("Alliance"), iDef = h.indexOf("Defending TS"), iAtt = h.indexOf("Attacking TS"), iCl = h.indexOf("Senator Claim");

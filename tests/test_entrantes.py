@@ -28,12 +28,16 @@ SI = dict(typ="Sieging", arr=39600)   # après l'impact : le jeu donne l'heure d
 L2 = [ligne(A, (230, 430), "Zed", 40, 72, tsatt=229852, claim=24, **SI), ligne(A, (232, 421), "Yan", 20, 61, arr=39600),
       ligne(B, (244, 425), "Wil", 10, 46, tsatt=221650, **SI), *[ligne(p, (244, 425), "Wil", 10, 46, tsatt=3000, **SI) for p in (D, E)],
       ligne((120, 110), (125, 118), "Ami", 20, 0, al="Nous", tsatt=1001, claim=23, **SI), ligne((121, 110), (125, 118), "Ami", 20, 0, typ="Internal Attack", al="Nous")]
+# liste triée par claim et colonne « Prediction » d'un autre module : flèche dans le titre, milliers séparés
+TETE3 = TETE.replace('"","Type"', '"","Prediction","Type"').replace("Senator Claim", "Senator Claim ▴")
+L3 = ['"","229 8511",' + ligne(A, (230, 430), "Zed", 40, 72, tsatt=229852, claim=49, typ="Sieging", arr=43200)[3:].replace("229852", "229 852")]
 rate = []
 def verifie(nom, ok, detail=""):
     print(("ok   " if ok else "RATÉ ") + nom + ("" if ok else f"\n{detail}")); rate.append(nom) if not ok else None
 with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     f = lambda n, l: (pathlib.Path(t, n).write_text("\n".join([TETE] + l), encoding="utf-8"), str(pathlib.Path(t, n)))[1]
     f1, f2, f3 = f("Alliance_Incoming-155010012026.csv", L1), f("Alliance_Incoming-16510012026.csv", L2), f("autre.csv", [])
+    f4 = str(pathlib.Path(t, "Alliance_Incoming-17410012026.csv")); pathlib.Path(f4).write_text("\n".join([TETE3] + L3), encoding="utf-8")
     pathlib.Path(f3).write_text("a,b\n1,2")
     b = p.chromium.launch(**({"executable_path": sys.argv[1]} if len(sys.argv) > 1 else {})); pg = b.new_context(viewport={"width": 1300, "height": 900}, timezone_id="Europe/Paris").new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/*", lambda r: r.fulfill(body=MOCK, content_type="text/javascript; charset=utf-8") if "firebase-shim" in r.request.url else r.continue_() if r.request.url.startswith("file") else r.abort())
@@ -56,5 +60,6 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     pg.evaluate("intel['244_425'].atkDate='2026-01-10 10:00:00';enRenseigne()"); verifie("nouveau rapport : confirmé", pg.evaluate("enSource(enVilles.find(v=>v.x===255).att[0])") == "vu en rapport")
     if len(sys.argv) > 2: pg.screenshot(path=sys.argv[2], full_page=True)
     pg.set_input_files("#enFile", f3); pg.wait_for_timeout(300); verifie("mauvais fichier refusé, données gardées", pg.evaluate("enVilles.length") == 4 and "Import impossible" in pg.inner_text("#toasts"))
+    pg.set_input_files("#enFile", f4); pg.wait_for_function("enVilles.length===1"); v = pg.evaluate("[enVilles[0].claim,enVilles[0].att[0].attTs]"); verifie("liste triée : claim lu malgré la flèche", v == [49, 229852], v)
     verifie("aucune erreur de page", not errs, errs); b.close()
 print(f"\n{len(rate)} échec(s)"); sys.exit(1 if rate else 0)
