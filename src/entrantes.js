@@ -45,13 +45,14 @@ function enLire(texte, nom, modifie, offConnu){
   const lignes = rows.slice(1).map(r => ({r, a:coordsOf(r[iT + 1]), b:coordsOf(r[iS + 1]), arr:enHeure(r[iA]), vu:enHeure(r[iV])})).filter(l => l.a && l.b && l.arr != null && !/internal/i.test(r0(l.r[iTy])) && !nous.has(l.r[iAl]));
   function r0(v){ return String(v ?? ""); }
   if (!lignes.length) throw new Error("aucune attaque ennemie dans ce fichier");
-  /* décalage du serveur (heures par rapport à UTC) : la dernière détection est passée, la première arrivée est à venir */
+  /* décalage du serveur (heures par rapport à UTC) : la dernière détection est passée, la première arrivée est à venir.
+     Une ligne en siège porte l'heure du prochain tic, et sa détection avance d'une heure à chaque tic : elle dit seulement qu'on est dans l'heure avant ce tic. */
   const exp = enDateExport(nom, modifie), sansDate = v => !/\d+\/\d+/.test(v);
-  const maxVu = Math.max(0, ...lignes.filter(l => l.vu != null && sansDate(l.r[iV])).map(l => l.vu)), minArr = Math.min(86400, ...lignes.filter(l => sansDate(l.r[iA])).map(l => l.arr));
+  const enSiege = l => /sieg/i.test(r0(l.r[iTy])), maxVu = Math.max(0, ...lignes.filter(l => !enSiege(l) && l.vu != null && sansDate(l.r[iV])).map(l => l.vu), ...lignes.filter(l => enSiege(l) && sansDate(l.r[iA])).map(l => l.arr - 3600)), minArr = Math.min(86400, ...lignes.filter(l => sansDate(l.r[iA])).map(l => l.arr));
   const jour = off => (((exp / 1000 + off * 3600) % 86400) + 86400) % 86400;
   const apres = []; for (let o = -12; o <= 14; o++) if (jour(o) >= maxVu - 90) apres.push(o);
   const surs = apres.filter(o => jour(o) <= minArr + 60);
-  const off = surs.length === 1 ? surs[0] : offConnu != null ? offConnu : (surs.length ? surs : apres).sort((a, b) => jour(a) - jour(b))[0] ?? 0;
+  const off = surs.length === 1 ? surs[0] : offConnu != null && (!surs.length || surs.includes(offConnu)) ? offConnu : (surs.length ? surs : apres).sort((a, b) => jour(a) - jour(b))[0] ?? 0;
   const srv = new Date(+exp + off * 3600e3), base = Date.UTC(srv.getUTCFullYear(), srv.getUTCMonth(), srv.getUTCDate()) / 1000;
   const quand = (sec, txt) => { const m = String(txt).match(/(\d{1,2})\/(\d{1,2})/); if (!m) return base + sec;
     let t = Date.UTC(srv.getUTCFullYear(), m[1] - 1, +m[2]) / 1000; if (t - base > 180 * 86400) t = Date.UTC(srv.getUTCFullYear() - 1, m[1] - 1, +m[2]) / 1000; if (base - t > 180 * 86400) t = Date.UTC(srv.getUTCFullYear() + 1, m[1] - 1, +m[2]) / 1000; return t + sec; };
@@ -97,7 +98,7 @@ function enAnalyse(att, vus){
 function enLecture(v){
   const p = (n, un, des) => n === 1 ? un : `${n} ${des}`;
   if (v.siege){ const f = v.nFake ? ` ${p(v.nFake, "Un fake", "fakes")} en plus.` : "", t = `siège de ${fmt(v.tsAtt)} TS`;
-    return v.sc === 0 ? `Prise en cours : claim à ${v.claim} %, ${t}.${f}` : v.sc <= 2 ? `Sénateur sur place, claim encore à 0 % : ${t}.${f}` : `${t[0].toUpperCase() + t.slice(1)}, ${v.sc === 3 ? "sénateur possible" : "sans sénateur visible"}.${f}`; }
+    return v.sc === 0 ? `Prise en cours : claim à ${v.claim} %, ${t}.${f}` : v.sc <= 2 ? (v.att.some(a => a.g === "sen" && a.attTs) ? `Sénateur sur place, claim encore à 0 % : ${t}.${f}` : `Sénateur en route vers un ${t}.${f}`) : `${t[0].toUpperCase() + t.slice(1)}, ${v.sc === 3 ? "sénateur possible" : "sans sénateur visible"}.${f}`; }
   if (v.sc === 0) return `Prise en cours : claim à ${v.claim} %.`;
   if (v.sc === 1) return `Un sénateur probable, et ${p(v.nCible, "une autre attaque ciblée", "autres attaques ciblées")}.`;
   if (v.sc === 2) return v.nDisp ? `Un sénateur probable. ${v.nDisp === 1 ? "L'autre attaque est dispersée" : `Les ${v.nDisp} autres attaques sont dispersées`}, fake possible.` : "Un sénateur probable, sans autre attaque visible.";

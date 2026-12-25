@@ -61,5 +61,6 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     if len(sys.argv) > 2: pg.screenshot(path=sys.argv[2], full_page=True)
     pg.set_input_files("#enFile", f3); pg.wait_for_timeout(300); verifie("mauvais fichier refusé, données gardées", pg.evaluate("enVilles.length") == 4 and "Import impossible" in pg.inner_text("#toasts"))
     pg.set_input_files("#enFile", f4); pg.wait_for_function("enVilles.length===1"); v = pg.evaluate("[enVilles[0].claim,enVilles[0].att[0].attTs]"); verifie("liste triée : claim lu malgré la flèche", v == [49, 229852], v)
+    v = pg.evaluate("t=>enLire(t,'Alliance_Incoming-16510012026.csv',null,null).off", pathlib.Path(f2).read_text(encoding="utf-8")); verifie("décalage retrouvé pendant un siège, sans import précédent", v == -5, v)
     verifie("aucune erreur de page", not errs, errs); b.close()
 print(f"\n{len(rate)} échec(s)"); sys.exit(1 if rate else 0)
