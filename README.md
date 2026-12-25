@@ -156,7 +156,7 @@ Case « Relief du monde » (cochée par défaut) : fond `cartes/Cxx.webp` (une i
 des tuiles d'eau utilisée comme gabarit), lacs, forêts, collines et montagnes avec relief ombré ; graphismes originaux,
 sans ville, donjon ni boss (ce qui change dans le jeu reste dessiné par le site). Si le fichier du continent manque,
 la carte dessinée reprend le relais. Script de génération : `outils/relief_carte.py`.
-Fonds disponibles : C11, C33, C34.
+Fonds disponibles : C11, C33, C34, C42.
 Fluidité (051226 28) : les gros rendus (Attaques, Défense, Carte et barons, Plans, Troupes C33, Binôme, Carte d'attaque)
 sont regroupés à un par image affichée (requestAnimationFrame), sautés quand leur onglet est caché et refaits à son
 ouverture ; aucun rendu pendant un glisser-déposer. Mesure locale : 50 mises à jour reçues d'affilée, 7,4 s → 1,1 s.
@@ -348,7 +348,7 @@ Continent sans coordonnées (même version) : une ville sans X/Y peut porter un 
 
 ## Cartes communes (121226 22)
 
-La carte du continent (barons et réservations) reprend les fonds de la carte d'attaque : case **Relief** (image `cartes/Cxx.webp`, aujourd’hui C11, C33 et C34) et case **Carte dessinée** (terrain dessiné au lieu des aplats). Les villes ennemies importées sur la carte d'attaque (fichiers, Google Sheet, bibliothèque de rapports → `renseignements`) s'affichent aussi sur la carte des barons, calque « Villes ennemies » (cadres rouges, lecture seule, sans doublon avec les « autres villes » saisies à la main).
+La carte du continent (barons et réservations) reprend les fonds de la carte d'attaque : case **Relief** (image `cartes/Cxx.webp`, aujourd’hui C11, C33, C34 et C42) et case **Carte dessinée** (terrain dessiné au lieu des aplats). Les villes ennemies importées sur la carte d'attaque (fichiers, Google Sheet, bibliothèque de rapports → `renseignements`) s'affichent aussi sur la carte des barons, calque « Villes ennemies » (cadres rouges, lecture seule, sans doublon avec les « autres villes » saisies à la main).
 
 Repères communs (121226 23) : sur le relief ou la carte dessinée (zoom ≥ 100 %), les deux cartes dessinent les villes de la même façon (choix A1) : une ville marquée « Château » = château crénelé (`maCastle`), les autres = petit bourg de maisons aux toits colorés (`maTown`) ; pour les villes ennemies, seulement si le renseignement dit que c.est un château. Couleur du joueur (plein pour off et mixte, lettre du rôle au zoom), villes ennemies à la couleur de leur règle d'alliance (`maEnemies`, `maEnemyCol`, `maCastle`). Sans fond dessiné, cases colorées comme avant.
 
@@ -370,3 +370,15 @@ Continent → Carte, panneau **Relevé des villes (CSV)** : on dépose le CSV du
 - Chaque ville va dans `carte/autres_Cxx` de son continent avec joueur, alliance, nom de ville, château ou ville, score et date (`src:"releve"`).
 - Un nouveau relevé remplace l'ancien sur la même zone ; la saisie à la main est gardée (sauf aux coordonnées que le relevé redonne). « Annuler » remet la carte d'avant.
 - Les villes de notre alliance (choisie dans Classements) sont dessinées en bleu sur la carte des barons et la carte d'attaque, et ne sont jamais proposées comme cibles ; les autres apparaissent comme ennemies, avec leur alliance et le nom de la ville au survol et dans la case.
+
+## Attaques entrantes (251226 01)
+
+Guerre → Défense, panneau **Attaques entrantes** (`src/entrantes.js`) au-dessus des trois colonnes, inchangées. On dépose l'export du jeu « Alliance_Incoming-HHMMSSJJMMAAAA.csv » ; les attaques internes sont écartées.
+- **Unité la plus lente** : (arrivée − détection) ÷ distance donne les minutes par case ; l'unité retenue est celle dont le bonus de vitesse (0 à 100 %) tombe sur un pourcentage entier (bases 8 / 10 / 20 / 30 / 40). Autre continent = flotte, contenu caché. « Siège ou sénateur » est tranché quand le même joueur a un siège certain à un autre bonus ; ce bonus de sénateur vaut pour son alliance dans le même export. Un claim au-dessus de 0 vaut sénateur.
+- **Ciblée / dispersée** : dispersée = le château vise 3 villes ou plus (`EN_SEUIL`). C'est un indice, pas une preuve.
+- **Blocs** : Sénateur en approche, À surveiller, Attaques dispersées ; choix du joueur, décision par ville, carte du continent (`cartes/Cxx.webp`), unité précisée par les rapports de combat (`renseignements`).
+- **Heures** : le décalage du serveur se déduit de l'heure de l'export (dans le nom du fichier), modifiable par « Avance sur le serveur ». Affichage à l'heure de l'ordinateur ; « Organiser les renforts » crée une menace à l'heure du serveur (celle à régler dans le jeu).
+- **Export suivant** : attaques nouvelles et disparues, TS attaquant et claim dès que le jeu les donne. « Annuler » remet l'export précédent.
+
+Firestore : `reglages/attaquesEntrantes` {json (toutes les attaques dans un seul document), vu (clés de l'export précédent), off (UTC), exp, nom, par, diff, t} · `reglages/attaquesDecisions` {d:{x_y:décision}}.
+Test : `tests/test_entrantes.py` (données inventées).

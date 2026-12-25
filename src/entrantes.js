@@ -1,0 +1,222 @@
+/* Planner Crown — Guerre → Défense : attaques entrantes lues dans l'export « Alliance Incoming » du jeu.
+   L'unité la plus lente se déduit de la vitesse (arrivée - détection) / distance : le bonus de vitesse doit tomber sur un pourcentage entier.
+   Base : reglages/attaquesEntrantes {json, vu, off, exp, nom, par, t} · reglages/attaquesDecisions {d:{x_y:décision}}. */
+const EN_BASE = [["ecl", 8], ["cav", 10], ["inf", 20], ["siege", 30], ["sen", 40]];
+const EN_NOM = {sen:"Sénateur probable", dou:"Siège ou sénateur", siege:"Siège", inf:"Infanterie", cav:"Cavalerie", mer:"Flotte, contenu caché", ecl:"Éclaireurs", inc:"Unité inconnue"};
+const EN_UNITES = {inf:["Vanquisher","Ranger","Triari","Sorcerer","Priestess"], cav:["Horseman","Arbalist","Druid","Praetor"], siege:["Ram","Scorpion","Ballista"]};
+const EN_SEUIL = 3;            /* villes visées par un même château à partir desquelles ses attaques sont dites dispersées */
+const EN_ICO = {
+  sen:"M4 19h16M4.5 15.5L3 7l5 4 4-7 4 7 5-4-1.5 8.5z",
+  siege:"M3 20h18M6 20l3-9M18 20l-3-9M7 14h10M5 11L19 5M19 5v4M5 11a2 2 0 1 0 0-.1",
+  inf:"M19 3l-1 5-9 9-3-3 9-9zM5 13l6 6M7.5 16.5L3.5 20.5",
+  cav:"M7 20H4v-3c1-2 1-4 1-6a7 7 0 0 1 14 0c0 2 0 4 1 6v3h-3M8.5 9v.1M15.5 9v.1M8.5 13v.1M15.5 13v.1",
+  mer:"M3 15h18l-3 5H6zM12 15V3l6 9h-6M9 12V7l-4 5h4",
+  ecl:"M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  inc:"M9 9a3 3 0 1 1 4 2.8c-.8.4-1 1-1 2.2M12 18v.1"
+};
+let enDoc = null, enVilles = [], enDec = {}, enJoueur = null, enSel = "", enVue = "liste", enZoom = "zone", enMasque = false;
+try { enJoueur = localStorage.getItem("enJoueur"); enVue = localStorage.getItem("enVue") === "carte" ? "carte" : "liste"; } catch {}
+
+/* ---- lecture du fichier ---- */
+function enDateExport(nom, modifie){   /* Alliance_Incoming-HHMMSSJJMMAAAA ou HHMMJJMMAAAA */
+  const m = String(nom || "").match(/(\d{2})(\d{2})(\d{2})?(\d{2})(\d{2})(20\d{2})(?!\d)/);
+  if (m){ const d = new Date(+m[6], +m[5] - 1, +m[4], +m[1], +m[2], +(m[3] || 0)); if (!isNaN(d) && +m[5] <= 12 && +m[4] <= 31) return d; }
+  return new Date(modifie || Date.now());
+}
+const enHeure = s => { const m = String(s).match(/^(\d{1,2}):(\d{2}):(\d{2})/); return m ? m[1] * 3600 + m[2] * 60 + +m[3] : null; };
+function enLire(texte, nom, modifie, offConnu){
+  const rows = parseCsv(texte.replace(/^\uFEFF/, "")), h = rows[0] || [];
+  const iD = h.indexOf("Defender"), iT = h.indexOf("Target"), iA = h.indexOf("Arrives"), iP = h.indexOf("Attacker"), iS = h.indexOf("Source"), iV = h.indexOf("Spotted");
+  if ([iD, iT, iA, iP, iS, iV].includes(-1)) throw new Error("ce n'est pas un export « Alliance Incoming » du jeu");
+  const iTy = h.indexOf("Type"), iAl = h.indexOf("Alliance"), iDef = h.indexOf("Defending TS"), iAtt = h.indexOf("Attacking TS"), iCl = h.indexOf("Senator Claim");
+  const lignes = rows.slice(1).map(r => ({r, a:coordsOf(r[iT + 1]), b:coordsOf(r[iS + 1]), arr:enHeure(r[iA]), vu:enHeure(r[iV])})).filter(l => l.a && l.b && l.arr != null && !/internal/i.test(r0(l.r[iTy])));
+  function r0(v){ return String(v ?? ""); }
+  if (!lignes.length) throw new Error("aucune attaque ennemie dans ce fichier");
+  /* décalage du serveur (heures par rapport à UTC) : la dernière détection est passée, la première arrivée est à venir */
+  const exp = enDateExport(nom, modifie), sansDate = v => !/\d+\/\d+/.test(v);
+  const maxVu = Math.max(0, ...lignes.filter(l => l.vu != null && sansDate(l.r[iV])).map(l => l.vu)), minArr = Math.min(86400, ...lignes.filter(l => sansDate(l.r[iA])).map(l => l.arr));
+  const jour = off => (((exp / 1000 + off * 3600) % 86400) + 86400) % 86400;
+  const apres = []; for (let o = -12; o <= 14; o++) if (jour(o) >= maxVu - 90) apres.push(o);
+  const surs = apres.filter(o => jour(o) <= minArr + 60);
+  const off = surs.length === 1 ? surs[0] : offConnu != null ? offConnu : (surs.length ? surs : apres).sort((a, b) => jour(a) - jour(b))[0] ?? 0;
+  const srv = new Date(+exp + off * 3600e3), base = Date.UTC(srv.getUTCFullYear(), srv.getUTCMonth(), srv.getUTCDate()) / 1000;
+  const quand = (sec, txt) => { const m = String(txt).match(/(\d{1,2})\/(\d{1,2})/); if (!m) return base + sec;
+    let t = Date.UTC(srv.getUTCFullYear(), m[1] - 1, +m[2]) / 1000; if (t - base > 180 * 86400) t = Date.UTC(srv.getUTCFullYear() - 1, m[1] - 1, +m[2]) / 1000; if (base - t > 180 * 86400) t = Date.UTC(srv.getUTCFullYear() + 1, m[1] - 1, +m[2]) / 1000; return t + sec; };
+  const type = v => /^-?$/.test(v.trim()) ? "" : v.trim();
+  return {off, exp:exp.toISOString(), att:lignes.map(({r, a, b, arr, vu}) => [r0(r[iD]), r0(r[iT]), a.x, a.y, num(r[iDef]), r0(r[iP]), r0(r[iAl]), b.x, b.y, quand(arr, r[iA]), vu == null ? 0 : quand(vu, r[iV]), num(r[iAtt]), parseFloat(r[iCl]) || 0, type(r0(r[iTy]))])};
+}
+
+/* ---- lecture des attaques ---- */
+const enCle = a => `${a[2]}_${a[3]}|${a[7]}_${a[8]}|${a[9]}`;
+function enAnalyse(att, vus){
+  const cibles = {}, L = att.map(a => { const [def, ville, x, y, ts, joueur, al, x2, y2, arr, vu, attTs, claim, type] = a;
+    const s = ck(x2, y2); (cibles[s] ||= new Set()).add(ck(x, y));
+    const d = Math.hypot(x - x2, y - y2), min = vu ? (arr - vu) / 60 : 0, mer = contOf(x, y) !== contOf(x2, y2), u = {};
+    const teste = (n, base, m) => { if (m <= 0 || !d) return; const b = (base * d / m - 1) * 100, tol = Math.max(.05, (100 + b) * 1.5 / (m * 60)); if (b >= -tol && b <= 100 + tol && Math.abs(b - Math.round(b)) <= tol) u[n] = Math.round(b); };
+    if (!mer) EN_BASE.forEach(([n, base]) => teste(n, base, min));
+    let mm = mer; if (!mer && !Object.keys(u).length){ teste("mer", 5, min - 60); if (u.mer != null){ mm = true; delete u.mer; } }
+    return {def, ville, x, y, ts, joueur, al, x2, y2, arr, attTs, claim, type, u, mer:mm, neuf:vus ? !vus.has(enCle(a)) : false}; });
+  /* siège à +n % ou sénateur : tranché si le même joueur a par ailleurs un siège certain à un autre bonus ; ce bonus de sénateur vaut alors pour son alliance */
+  const siegeSur = {}, senSur = {};
+  L.forEach(l => { if (l.u.siege != null && l.u.sen == null) (siegeSur[l.joueur] ||= new Set()).add(l.u.siege); });
+  L.forEach(l => { if (l.u.siege != null && l.u.sen != null && siegeSur[l.joueur] && [...siegeSur[l.joueur]].every(b => Math.abs(b - l.u.siege) > 5)) (senSur[l.al] ||= new Set()).add(l.u.sen); });
+  const V = new Map();
+  L.forEach(l => { const u = l.u, k = Object.keys(u);
+    l.kind = l.mer ? "mer" : u.sen != null && (u.siege == null || (senSur[l.al] && senSur[l.al].has(u.sen))) ? "sen" : u.sen != null ? "dou" : k.length === 1 ? k[0] : k.length ? k.sort((a, b) => u[a] - u[b])[0] : "inc";
+    if (l.claim > 0) l.kind = "sen";
+    l.vise = cibles[ck(l.x2, l.y2)].size; l.g = l.kind === "sen" ? "sen" : l.vise >= EN_SEUIL ? "disp" : "cible";
+    const c = ck(l.x, l.y); if (!V.has(c)) V.set(c, {k:c, joueur:l.def, nom:l.ville, x:l.x, y:l.y, ts:l.ts, att:[]}); V.get(c).att.push(l); });
+  const og = {sen:0, cible:1, disp:2}, ok = Object.keys(EN_NOM);
+  V.forEach(v => { v.att.sort((a, b) => og[a.g] - og[b.g] || ok.indexOf(a.kind) - ok.indexOf(b.kind) || a.arr - b.arr);
+    const n = f => v.att.filter(f).length; v.claim = Math.max(0, ...v.att.map(a => a.claim));
+    v.nCible = n(a => a.g === "cible" && a.kind !== "ecl"); v.nDisp = n(a => a.g === "disp"); v.nMer = n(a => a.kind === "mer"); v.nDou = n(a => a.kind === "dou");
+    v.sc = v.claim > 0 ? 0 : n(a => a.g === "sen") ? (v.nCible ? 1 : 2) : v.nDou || v.nMer ? 3 : v.nCible ? 4 : 5; v.arr = Math.min(...v.att.map(a => a.arr)); });
+  return [...V.values()].sort((a, b) => a.sc - b.sc || (b.att.length - b.nDisp) - (a.att.length - a.nDisp) || a.ts - b.ts);
+}
+function enLecture(v){
+  const p = (n, un, des) => n === 1 ? un : `${n} ${des}`;
+  if (v.sc === 0) return `Prise en cours : claim à ${v.claim} %.`;
+  if (v.sc === 1) return `Un sénateur probable, et ${p(v.nCible, "une autre attaque ciblée", "autres attaques ciblées")}.`;
+  if (v.sc === 2) return v.nDisp ? `Un sénateur probable. ${v.nDisp === 1 ? "L'autre attaque est dispersée" : `Les ${v.nDisp} autres attaques sont dispersées`}, fake possible.` : "Un sénateur probable, sans autre attaque visible.";
+  if (v.sc === 3) return v.nDou ? "Sénateur possible : la vitesse va aussi bien à du siège." : `Sénateur possible : ${p(v.nMer, "une flotte cache son contenu", "flottes cachent leur contenu")}.`;
+  return v.sc === 4 ? `Pas de sénateur visible, mais ${p(v.nCible, "une attaque ciblée", "attaques ciblées")}.` : "Pas de sénateur visible, que des attaques dispersées.";
+}
+
+/* ---- affichage ---- */
+const enIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${EN_ICO[k === "dou" ? "sen" : k]}"/></svg>`;
+const enLocal = t => new Date((t - (enDoc.off || 0) * 3600) * 1000);
+const enHM = t => { const d = enLocal(t), j = d.toDateString() !== new Date().toDateString(); return (j ? d.toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit"}) + " " : "") + d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}); };
+const enVu = l => enMasque ? l.filter(a => a.g !== "disp" || a.kind === "dou" || a.kind === "mer") : l;   /* un sénateur possible n'est jamais masqué */
+const enListe = () => enJoueur === "*" ? enVilles : enVilles.filter(v => v.joueur === enJoueur);
+const enSelV = l => l.find(v => v.k === enSel) || l[0];
+function enUnite(a){   /* unité déduite, précisée par les rapports de combat quand ce château y a été vu */
+  const vu = typeof intel === "object" && intel[ck(a.x2, a.y2)], t = vu ? [...new Set([...(vu.atk || []), ...(vu.def || [])])].filter(u => (EN_UNITES[a.kind] || []).includes(u)) : [];
+  return EN_NOM[a.kind] + (t.length ? ` <span class="msub">${esc(t.join(", "))} vu en rapport</span>` : "");
+}
+function enJetons(v){
+  const P = {}; enVu(v.att).forEach(a => (P[a.g + a.kind] ||= []).push(a));
+  const j = (a, n) => `<span class="ae-j ${a.g} ${a.kind}" title="${esc(EN_NOM[a.kind])}${n ? `, ${n} attaques` : ", " + esc(a.joueur)}">${enIco(a.kind)}${n ? "×" + n : ""}</span>`;
+  return Object.values(P).map(q => q.length > 3 ? j(q[0], q.length) : q.map(a => j(a)).join("")).join("") || `<span class="msub">Que des fakes possibles</span>`;
+}
+function enCarte(v, sel){
+  const neuf = v.att.filter(a => a.neuf).length;
+  return `<button type="button" class="ae-card${v === sel ? " on" : ""}" data-ensel="${v.k}" aria-pressed="${v === sel}"><span class="ae-l"><b>${esc(v.nom)}</b><span class="mono">${enHM(v.arr)}</span></span>
+    <span class="ae-l"><span class="mono ae-xy">${v.x}:${v.y}</span>${enJoueur === "*" ? `<span class="msub">${esc(v.joueur)}</span>` : ""}</span><span class="ae-js">${enJetons(v)}</span>
+    <span class="ae-l"><span>Def <b>${fmt(v.ts)}</b> TS</span><span>${v.claim ? `<span class="pill p-ko">Claim ${v.claim} %</span> ` : ""}${neuf ? `<span class="pill p-none">${neuf} nouv.</span> ` : ""}${enDec[v.k] ? `<span class="pill p-ok">${esc(enDec[v.k])}</span>` : ""}</span></span></button>`;
+}
+/* carte : fenêtre carrée de « cote » cases, relief du continent dessous */
+function enPlan(villes, sel, zoom, petite){
+  const c = contOf(sel.x, sel.y), X0 = c % 10 * 100, Y0 = Math.floor(c / 10) * 100, ici = villes.filter(v => contOf(v.x, v.y) === c), W = 800;
+  const pts = (petite ? [sel] : ici).flatMap(v => [[v.x, v.y], ...enVu(v.att).filter(a => contOf(a.x2, a.y2) === c).map(a => [a.x2, a.y2])]);
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), mm = l => [Math.min(...l), Math.max(...l)], [xa, xb] = mm(xs), [ya, yb] = mm(ys);
+  const cote = zoom === "tout" ? 100 : zoom === "ville" ? 26 : Math.min(100, Math.max(xb - xa, yb - ya, 14) + 8), borne = (m, o) => Math.max(o, Math.min(o + 100 - cote, m - cote / 2));
+  const ox = borne(zoom === "ville" ? sel.x + .5 : (xa + xb + 1) / 2, X0), oy = borne(zoom === "ville" ? sel.y + .5 : (ya + yb + 1) / 2, Y0), k = W / cote;
+  const X = x => +((x + .5 - ox) * k).toFixed(1), Y = y => +((y + .5 - oy) * k).toFixed(1), pc = n => +(n / 8).toFixed(2) + "%";
+  const tr = (l, g) => l.flatMap(v => enVu(v.att).filter(a => a.g === g).map(a => `M${X(a.x2)} ${Y(a.y2)}L${X(v.x)} ${Y(v.y)}`)).join("");
+  const rd = (l, g, r) => l.flatMap(v => enVu(v.att).filter(a => a.g === g).map(a => `M${X(a.x2) - r} ${Y(a.y2)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`)).join("");
+  const S = [sel], autres = petite ? [] : ici, f = petite ? 2 : 1, pas = cote > 60 ? 10 : 5, rep = [];
+  if (!petite){ for (let n = Math.ceil((ox + 2) / pas) * pas; n < ox + cote - 1; n += pas) rep.push(`<i style="left:calc(${pc(X(n))} - 14px);top:4px">${n}</i>`);
+    for (let n = Math.ceil((oy + 3) / pas) * pas; n < oy + cote - 1; n += pas) rep.push(`<i style="left:4px;top:calc(${pc(Y(n))} - 10px)">${n}</i>`); }
+  const t = Math.max(15, Math.min(30, k * .95));
+  return `<div class="ae-map"><img src="cartes/C${String(c).padStart(2, "0")}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()" style="left:${pc((X0 - ox) * k)};top:${pc((Y0 - oy) * k)};width:${pc(100 * k)}">
+    <svg viewBox="0 0 800 800" aria-hidden="true"><path class="l" d="${tr(autres, "cible")}" stroke="#1d2a44" stroke-width="1.5" opacity=".55"/><path class="l" d="${tr(autres, "sen")}" stroke="#8a1c12" stroke-width="2.5" opacity=".7"/>
+    <path class="l" d="${tr(S, "disp")}" stroke="#2a2116" stroke-width="${2 * f}" stroke-dasharray="${6 * f} ${7 * f}"/><path class="l" d="${tr(S, "cible") + tr(S, "sen")}" stroke="#fff8e6" stroke-width="${9 * f}" opacity=".9"/>
+    <path class="l" d="${tr(S, "cible")}" stroke="#1d2a44" stroke-width="${4 * f}"/><path class="l" d="${tr(S, "sen")}" stroke="#8a1c12" stroke-width="${5 * f}"/>
+    <path d="${rd(S, "disp", 5 * f)}" fill="#efe5cd" stroke="#2a2116" stroke-width="${1.5 * f}"/><path d="${rd(petite ? S : ici, "cible", 5 * f)}" fill="#1d2a44" stroke="#fff8e6" stroke-width="${2 * f}"/><path d="${rd(petite ? S : ici, "sen", 7 * f)}" fill="#8a1c12" stroke="#fff8e6" stroke-width="${2 * f}"/>
+    ${petite ? `<circle cx="${X(sel.x)}" cy="${Y(sel.y)}" r="15" fill="#f0c674" stroke="#2a2116" stroke-width="5"/>` : ""}</svg>${rep.join("")}
+    ${petite ? "" : ici.map(v => `<button type="button" class="ae-v b${enBloc(v)}${v === sel ? " on" : ""}" data-ensel="${v.k}" title="${esc(v.nom)}, ${v.x}:${v.y}, ${esc(v.joueur)}" aria-label="${esc(v.nom)}, ${v.x}:${v.y}, ${esc(v.joueur)}" style="left:${pc(X(v.x))};top:${pc(Y(v.y))};width:${t}px;height:${t}px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V6h3v3h3V6h6v3h3V6h3v15h-6v-5a3 3 0 0 0-6 0v5z"/></svg></button>`).join("")
+      + `<span class="ae-nom" style="left:${pc(X(sel.x))};top:${pc(Y(sel.y))}">${esc(sel.nom)} · ${sel.x}:${sel.y}</span>`}</div>`;
+}
+const enBloc = v => v.sc <= 2 ? 1 : v.sc <= 4 ? 2 : 3;
+const enMenace = v => menaces.find(m => { const p = menPos(m); return m.statut !== "terminee" && p.x === v.x && p.y === v.y; });
+function enDetail(v){
+  const m = enMenace(v), rf = m ? renforts.filter(r => r.menaceId === m.id && rfLive(r)).length : 0;
+  return `<aside class="ae-det"><div class="ae-h"><b>${esc(v.nom)}</b><span class="mono">${v.x}:${v.y}</span></div><div class="ae-b">
+    <p class="msub">Ville de ${esc(v.joueur)}, def ${fmt(v.ts)} TS</p><p class="ae-lec">${enLecture(v)}</p>${enVue === "liste" ? enPlan([v], v, "zone", true) : ""}
+    <ul class="ae-att">${enVu(v.att).map(a => `<li><span class="ae-j ${a.g} ${a.kind}">${enIco(a.kind)}</span><span class="g"><b>${enUnite(a)}</b><span class="msub">${esc(a.joueur)} · C${contOf(a.x2, a.y2)} <span class="mono">${a.x2}:${a.y2}</span>${a.neuf ? " · nouvelle" : ""}</span>${a.attTs || a.claim || a.type ? `<span class="msub"><b>${[a.type && esc(a.type), a.attTs && fmt(a.attTs) + " TS", a.claim && "claim " + a.claim + " %"].filter(Boolean).join(" · ")}</b></span>` : ""}</span><span class="d"><span class="mono">${enHM(a.arr)}</span><span class="msub">vise ${a.vise} ville${a.vise > 1 ? "s" : ""}</span></span></li>`).join("")}</ul>
+    <div><span class="lbl">Décision pour cette ville</span><div class="ae-dec">${["Tenir", "Renforcer", "Évacuer", "Ignorer"].map(d => `<button type="button" data-endec="${d}" aria-pressed="${enDec[v.k] === d}">${d}</button>`).join("")}</div></div>
+    <button type="button" class="primary" data-enrf="${v.k}">${m ? `Voir les renforts (${rf})` : "Organiser les renforts"}</button></div></aside>`;
+}
+function enChoisitJoueur(){   /* par défaut : le joueur dont les villes attaquées sont dans ma fiche */
+  const js = [...new Set(enVilles.map(v => v.joueur))]; if (enJoueur === "*" || js.includes(enJoueur)) return;
+  const mes = new Set((allCities[moi] || []).map(c => ck(+c.x, +c.y))), n = {}; enVilles.forEach(v => { if (mes.has(v.k)) n[v.joueur] = (n[v.joueur] || 0) + 1; });
+  enJoueur = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "*";
+}
+function renderEntrantes(){
+  const box = $("enBody"); if (!box || $("view-defense").hidden) return;
+  $("enVider").hidden = !enVilles.length;
+  if (!enVilles.length){ $("enInfo").textContent = ""; box.innerHTML = `<p class="empty">Aucun export chargé. Dans le jeu, exporte la liste des attaques entrantes de l'alliance (fichier « Alliance_Incoming »), puis dépose-la ici ou utilise le bouton « Importer ».</p>`; return; }
+  enChoisitJoueur();
+  const L = enListe(), V = enSelV(L), js = [...new Set(enVilles.map(v => v.joueur))].sort((a, b) => a.localeCompare(b, "fr")), nS = l => l.filter(v => v.sc <= 2).length;
+  const tot = g => L.reduce((n, v) => n + v.att.filter(a => a.g === g).length, 0), exp = new Date(enDoc.exp), dec = Math.round(-exp.getTimezoneOffset() / 60 - enDoc.off), s = nS(L);
+  $("enInfo").textContent = `Export du ${exp.toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"})}${enDoc.par ? ", par " + enDoc.par : ""}${enDoc.diff ? " · " + enDoc.diff : ""}`;
+  const blocs = [[1, "Sénateur en approche", "à défendre en premier"], [2, "À surveiller", "sénateur possible ou attaques ciblées"], [3, "Attaques dispersées", "fakes possibles, sans sénateur visible"]];
+  box.innerHTML = `<div class="ae-top"><div><h3>${s} ville${s > 1 ? "s" : ""} ${enJoueur === "*" ? "de l'alliance" : "de " + esc(enJoueur)} visée${s > 1 ? "s" : ""} par un sénateur</h3>
+      <p class="msub">Première arrivée : ${enHM(Math.min(...L.map(v => v.arr)))}, à l'heure de ton ordinateur.</p></div>
+      <label class="field"><span class="lbl">Avance sur le serveur</span><select id="enOff">${Array.from({length:27}, (_, i) => i - 12).map(n => `<option value="${n}"${n === dec ? " selected" : ""}>${n > 0 ? "+" : ""}${n} h</option>`).join("")}</select></label></div>
+    <div class="ae-chips" role="group" aria-label="Joueur affiché">${[...js, "*"].map(j => `<button type="button" data-enj="${esc(j)}" aria-pressed="${j === enJoueur}">${j === "*" ? "Toute l'alliance" : esc(j)}<span title="Villes visées par un sénateur">${enIco("sen")}${nS(j === "*" ? enVilles : enVilles.filter(v => v.joueur === j))}</span></button>`).join("")}</div>
+    <div class="ae-bar">${[["sen", "Sénateur probable"], ["cible", "Attaque ciblée"], ["disp", "Attaque dispersée, fake possible"]].map(([g, t]) => { const n = tot(g); return n ? `<span class="${g}" style="flex:${n} 1 0" title="${t}">${n}</span>` : ""; }).join("")}</div>
+    <div class="ae-leg"><span><i class="sen"></i>Sénateur probable</span><span><i class="cible"></i>Attaque ciblée</span><span><i class="disp"></i>Attaque dispersée, fake possible</span>
+      <label class="chk"><input type="checkbox" id="enMasque"${enMasque ? " checked" : ""}> Masquer les fakes possibles</label></div>
+    <div class="ae-leg ico">${["sen", "siege", "inf", "cav", "mer", "ecl"].map(k => `<span>${enIco(k)}${k === "sen" ? "Sénateur" : EN_NOM[k]}</span>`).join("")}</div>
+    <div class="ae-cols"><div class="ae-main"><div class="ae-chips" role="group" aria-label="Affichage"><button type="button" data-envue="liste" aria-pressed="${enVue === "liste"}">Villes</button><button type="button" data-envue="carte" aria-pressed="${enVue === "carte"}">Carte du C${contOf(V.x, V.y)}</button></div>
+      ${enVue === "carte" ? `<section class="ae-bl b2"><div class="ae-bt"><b>Carte du C${contOf(V.x, V.y)}</b><span class="ae-zs">${[["zone", "Zone attaquée"], ["ville", "Ville choisie"], ["tout", "Continent entier"]].map(([z, t]) => `<button type="button" data-enz="${z}" aria-pressed="${z === enZoom}">${t}</button>`).join("")}</span></div>${enPlan(L, V, enZoom)}
+          <p class="msub ae-pied">Carrés : vos villes. Points : châteaux ennemis. Les attaques dispersées ne sont tracées que pour la ville choisie.</p></section>`
+        : blocs.map(([b, t, d]) => { const l = L.filter(v => enBloc(v) === b); return l.length ? `<section class="ae-bl b${b}"><div class="ae-bt"><b>${t}</b><span>${l.length} ville${l.length > 1 ? "s" : ""}, ${d}</span></div><div class="ae-gr">${l.map(v => enCarte(v, V)).join("")}</div></section>` : ""; }).join("")}</div>${enDetail(V)}</div>
+    <p class="note">La vitesse donne l'unité la plus lente de l'envoi, jamais le nombre de troupes. « Dispersée » : le château vise ${EN_SEUIL} villes ou plus, mais une de ses attaques peut être la vraie.</p>`;
+}
+
+/* ---- base ---- (menaces créées ici : date et heure du serveur, à régler telles quelles dans le jeu ; impactMs = l'instant réel, pour « partir avant ») */
+function enCharge(d){
+  try { enDoc = d && d.json ? {...d, att:JSON.parse(d.json)} : null; enVilles = enDoc ? enAnalyse(enDoc.att, d.vu ? new Set(JSON.parse(d.vu)) : null) : []; }
+  catch(e){ console.warn("Attaques entrantes illisibles", e); enDoc = null; enVilles = []; }
+  renderEntrantes();
+}
+function startEntrantes(){
+  db.doc("reglages/attaquesEntrantes").onSnapshot(d => enCharge(d.exists ? d.data() : null), err => setStatus("Attaques entrantes indisponibles : " + (err.message || err.code)));
+  db.doc("reglages/attaquesDecisions").onSnapshot(d => { enDec = (d.exists && d.data().d) || {}; renderEntrantes(); }, () => {});
+}
+const enPropre = () => enDoc ? {json:enDoc.json, vu:enDoc.vu || "", off:enDoc.off, exp:enDoc.exp, nom:enDoc.nom || "", par:enDoc.par || "", diff:enDoc.diff || "", t:enDoc.t || 0} : null;
+async function enImporte(file){
+  if (!file) return; if (!db){ setStatus("Base indisponible : recharge la page."); return; }
+  try {
+    const avant = enPropre(), r = enLire(await file.text(), file.name, file.lastModified, avant ? avant.off : srvDec || null), cles = new Set(r.att.map(enCle));
+    let vu = "", diff = "";
+    if (avant){ const old = new Set(enDoc.att.map(enCle)), n = [...cles].filter(k => !old.has(k)).length, p = [...old].filter(k => !cles.has(k)).length;
+      if (n < cles.size){ vu = JSON.stringify([...old]); diff = `${n} nouvelle${n > 1 ? "s" : ""}, ${p} disparue${p > 1 ? "s" : ""} depuis l'export précédent`; } }
+    await db.doc("reglages/attaquesEntrantes").set({json:JSON.stringify(r.att), vu, off:r.off, exp:r.exp, nom:file.name, par:(moi && ficheNom(moi)) || "", diff, t:Date.now()});
+    setStatus(`${r.att.length} attaques importées.`, avant ? () => db.doc("reglages/attaquesEntrantes").set(avant) : undefined);
+  } catch(err){ setStatus("Import impossible : " + (err.message || err.code)); }
+}
+async function enRenforts(v){
+  const m = enMenace(v), vers = () => $("menList").scrollIntoView({block:"start", behavior:"smooth"});
+  if (m){ openRf = m.id; $("rfEditor").dataset.m = ""; renderDefense(); vers(); return; }
+  if (!db) return; const c = cityMap()[v.k], ville = c && (allCities[c.fid] || []).find(x => +x.x === v.x && +x.y === v.y), srv = new Date(v.arr * 1000).toISOString(), date = srv.slice(0, 10), heure = srv.slice(11, 19), S = enVu(v.att).filter(a => a.g !== "disp");
+  const txt = [...new Set((S.length ? S : v.att).map(a => EN_NOM[a.kind]))].join(" + ").slice(0, 60);
+  try { const ref = await db.collection("menaces").add({fiche:ville ? c.fid : "", villeId:ville ? ville.id : "", nom:ville ? "" : `${v.nom} (${v.joueur})`.slice(0, 40), x:ville ? null : v.x, y:ville ? null : v.y,
+      date, heure, impactMs:+enLocal(v.arr), impactCle:date + "T" + heure, type:v.att.every(a => a.mer) ? "mer" : "terre", attaque:txt, tsVoulu:0, note:`${v.att.length} attaque${v.att.length > 1 ? "s" : ""}, heure du jeu ${heure.slice(0, 5)} = ${enHM(v.arr)} chez toi`, compo:{}, statut:"ouverte", creeLe:new Date().toISOString()});
+    openRf = ref && ref.id || null; setStatus("Menace créée : ajoute les renforts ci-dessous."); setTimeout(vers, 400); }
+  catch(err){ setStatus("Menace non enregistrée : " + (err.message || err.code)); }
+}
+$("enFile").addEventListener("change", e => { enImporte(e.target.files[0]); e.target.value = ""; });
+$("entr").addEventListener("dragover", e => { e.preventDefault(); $("entr").classList.add("over"); });
+$("entr").addEventListener("dragleave", e => { if (!$("entr").contains(e.relatedTarget)) $("entr").classList.remove("over"); });
+$("entr").addEventListener("drop", e => { e.preventDefault(); $("entr").classList.remove("over"); enImporte(e.dataTransfer.files[0]); });
+$("enVider").addEventListener("click", async () => { const avant = enPropre(); if (!avant || !db) return;
+  try { await db.doc("reglages/attaquesEntrantes").delete(); setStatus("Attaques entrantes retirées.", () => db.doc("reglages/attaquesEntrantes").set(avant)); } catch(err){ setStatus("Suppression impossible : " + (err.message || err.code)); } });
+$("enBody").addEventListener("change", async e => {
+  if (e.target.id === "enMasque"){ enMasque = e.target.checked; renderEntrantes(); }
+  if (e.target.id === "enOff" && db && enDoc){ const n = +e.target.value, exp = new Date(enDoc.exp);
+    try { await db.doc("reglages/attaquesEntrantes").update({off:-exp.getTimezoneOffset() / 60 - n}); setStatus("Décalage du serveur corrigé."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } }
+});
+$("enBody").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return; const D = b.dataset, L = enListe();
+  if (D.enj){ enJoueur = D.enj; enSel = ""; try { localStorage.setItem("enJoueur", enJoueur); } catch {} }
+  else if (D.ensel) enSel = D.ensel;
+  else if (D.envue){ enVue = D.envue; try { localStorage.setItem("enVue", enVue); } catch {} }
+  else if (D.enz) enZoom = D.enz;
+  else if (D.enrf) return enRenforts(enSelV(L));
+  else if (D.endec){ if (!db) return; const v = enSelV(L), d = enDec[v.k] === D.endec ? "" : D.endec; enDec = {...enDec, [v.k]:d};
+    try { await db.doc("reglages/attaquesDecisions").set({d:{[v.k]:d}}, {merge:true}); } catch(err){ setStatus("Décision non enregistrée : " + (err.message || err.code)); } }
+  renderEntrantes();
+});
