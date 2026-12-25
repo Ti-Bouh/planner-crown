@@ -96,13 +96,13 @@ function enUnite(a){   /* unité déduite, précisée par les rapports de combat
 function enJetons(v){
   const P = {}; enVu(v.att).forEach(a => (P[a.g + a.kind] ||= []).push(a));
   const j = (a, n) => `<span class="ae-j ${a.g} ${a.kind}" title="${esc(EN_NOM[a.kind])}${n ? `, ${n} attaques` : ", " + esc(a.joueur)}">${enIco(a.kind)}${n ? "×" + n : ""}</span>`;
-  return Object.values(P).map(q => q.length > 3 ? j(q[0], q.length) : q.map(a => j(a)).join("")).join("") || `<span class="msub">Que des fakes possibles</span>`;
+  return Object.values(P).map(q => q.length > 2 ? j(q[0], q.length) : q.map(a => j(a)).join("")).join("") || `<span class="msub">fakes seuls</span>`;
 }
+const enTs = n => n >= 1e6 ? (n / 1e6).toLocaleString("fr-FR", {maximumFractionDigits:1}) + " M" : n >= 1e4 ? Math.round(n / 1e3) + " k" : fmt(n);
 function enCarte(v, sel){
   const neuf = v.att.filter(a => a.neuf).length;
-  return `<button type="button" class="ae-card${v === sel ? " on" : ""}" data-ensel="${v.k}" aria-pressed="${v === sel}"><span class="ae-l"><b>${esc(v.nom)}</b><span class="mono">${enHM(v.arr)}</span></span>
-    <span class="ae-l"><span class="mono ae-xy">${v.x}:${v.y}</span>${enJoueur === "*" ? `<span class="msub">${esc(v.joueur)}</span>` : ""}</span><span class="ae-js">${enJetons(v)}</span>
-    <span class="ae-l"><span>Def <b>${fmt(v.ts)}</b> TS</span><span>${v.claim ? `<span class="pill p-ko">Claim ${v.claim} %</span> ` : ""}${neuf ? `<span class="pill p-none">${neuf} nouv.</span> ` : ""}${enDec[v.k] ? `<span class="pill p-ok">${esc(enDec[v.k])}</span>` : ""}</span></span></button>`;
+  return `<button type="button" class="ae-card${v === sel ? " on" : ""}" data-ensel="${v.k}" aria-pressed="${v === sel}" title="${esc(v.nom)} (${esc(v.joueur)}), def ${fmt(v.ts)} TS"><span class="ae-l"><b>${esc(v.nom)}</b><span class="mono">${enHM(v.arr)}</span></span>
+    <span class="ae-l"><span class="mono ae-xy">${v.x}:${v.y}</span><span>${enTs(v.ts)} TS</span></span><span class="ae-js">${enJetons(v)}</span>${enJoueur === "*" ? `<span class="msub">${esc(v.joueur)}</span>` : ""}${v.claim || neuf || enDec[v.k] ? `<span class="ae-js">${v.claim ? `<span class="pill p-ko">Claim ${v.claim} %</span>` : ""}${neuf ? `<span class="pill p-none">${neuf} nouv.</span>` : ""}${enDec[v.k] ? `<span class="pill p-ok">${esc(enDec[v.k])}</span>` : ""}</span>` : ""}</button>`;
 }
 /* carte : fenêtre carrée de « cote » cases, relief du continent dessous */
 function enPlan(villes, sel, zoom, petite){
