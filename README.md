@@ -371,7 +371,7 @@ Continent → Carte, panneau **Relevé des villes (CSV)** : on dépose le CSV du
 - Un nouveau relevé remplace l'ancien sur la même zone ; la saisie à la main est gardée (sauf aux coordonnées que le relevé redonne). « Annuler » remet la carte d'avant.
 - Les villes de notre alliance (choisie dans Classements) sont dessinées en bleu sur la carte des barons et la carte d'attaque, et ne sont jamais proposées comme cibles ; les autres apparaissent comme ennemies, avec leur alliance et le nom de la ville au survol et dans la case.
 
-## Attaques entrantes (251226 01)
+## Attaques entrantes (251226 01, cases compactes 251226 02)
 
 Guerre → Défense, panneau **Attaques entrantes** (`src/entrantes.js`) au-dessus des trois colonnes, inchangées. On dépose l'export du jeu « Alliance_Incoming-HHMMSSJJMMAAAA.csv » ; les attaques internes sont écartées.
 - **Unité la plus lente** : (arrivée − détection) ÷ distance donne les minutes par case ; l'unité retenue est celle dont le bonus de vitesse (0 à 100 %) tombe sur un pourcentage entier (bases 8 / 10 / 20 / 30 / 40). Autre continent = flotte, contenu caché. « Siège ou sénateur » est tranché quand le même joueur a un siège certain à un autre bonus ; ce bonus de sénateur vaut pour son alliance dans le même export. Un claim au-dessus de 0 vaut sénateur.
