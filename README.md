@@ -50,7 +50,7 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 - **Carte** : la case choisie et les panneaux sont à droite de la carte.
 
 ## Carte unique (271226 05)
-La carte d'attaque et la carte des réservations n'en font plus qu'une : **Guerre → Carte** (`#carteatk` ; l'ancienne adresse `#carte` y mène). Continent garde Barons et Plans.
+La carte des réservations est retirée, avec les réservations elles-mêmes (2 seulement en base au 27/12). Il reste une seule carte : **Guerre → Carte** (`#carteatk` ; l'ancienne adresse `#carte` y mène), qui reprend le terrain, les barons et le relevé CSV. Continent garde Barons et Plans. La collection `reservations` n'est plus lue ni écrite par les pages ; elle reste dans la sauvegarde.
 - **À qui est la case** : `maSitu()` donne une seule réponse par case du continent affiché, et tout le reste s'en sert (dessin, survol, case choisie, zones, villes de départ, fenêtre Attaquer).
   1. Le relevé CSV plus récent que la fiche donne un autre propriétaire : il l'emporte. La ville est « perdue » : dessinée au nouveau joueur, ciblable, et plus proposée au départ. La fiche n'est pas modifiée.
   2. Sinon nos fiches (date : `updatedAt` de la ville ou import des villes). La même ville dans deux fiches : celle que le relevé confirme, sinon la plus récente.
@@ -58,7 +58,7 @@ La carte d'attaque et la carte des réservations n'en font plus qu'une : **Guerr
   4. Une ville plus ancienne que le relevé, dans la zone qu'il couvre (au moins 100 villes relevées en 12 h), et qu'il ne donne pas : gardée, effacée avec un « ? ».
 - **Pseudos** : une fiche au nom différent du pseudo du jeu est reconnue quand le relevé donne plus de la moitié de ses villes (3 au moins) au même allié.
 - **À vérifier** : liste des villes perdues et des villes absentes du relevé, à côté de la carte.
-- **Calques** : nos villes, alliés, autres joueurs, réservations, barons, cibles (`localStorage.carteCalques`). Une réservation n'est dessinée que sur une case sans ville.
+- **Calques** : nos villes, alliés, autres joueurs, barons, cibles (`localStorage.carteCalques`).
 - **Dessiner le terrain** : pinceau, rectangle, cases maritimes et import d'une capture, sur la même carte ; clic droit pour se déplacer.
 
 Test : `tests/test_carte.py`.
@@ -70,7 +70,7 @@ Test : `tests/test_carte.py`.
 ## Accueil, option 3 (12/12/26)
 - **Annonce épinglée** commune (reglages/annonce {texte, par, t}), modifiable et retirable depuis l'accueil.
 - **Heure du serveur** : UTC + décalage commun choisi dans Paramètres → Réglages (reglages/serveur {decalage} ; UTC − 5 h tant que rien n'est choisi). Voir « Heure du jeu » en bas.
-- **Depuis ta dernière visite** (localStorage.derniereVisite) : relevés de classements, rapports de la bibliothèque, imports de troupes et de villes, membres mis à jour, réservations, barons, suggestions, opés créées, annonce.
+- **Depuis ta dernière visite** (localStorage.derniereVisite) : relevés de classements, rapports de la bibliothèque, imports de troupes et de villes, membres mis à jour, barons, suggestions, opés créées, annonce.
 - **Notre alliance sur 7 jours** : score et militaire de notre alliance (continent du haut, sinon le plus gros), rang, alliance rivale.
 - **Mes raccourcis** : pages épinglées avec ☆ à côté du titre (localStorage.raccourcis) ; actions rapides Signaler une menace / Noter un baron / Nouvelle opération.
 - « Mes ordres » s'affiche seulement s'il y a des envois ; suggestions en dessous. Menaces et Binôme ne sont plus sur l'accueil (toujours dans Défense et Binôme).
@@ -91,7 +91,7 @@ Test : `tests/test_carte.py`.
 
 ## Vitesse (12/12/26)
 - **Mémoire locale de la base** : le navigateur garde une copie des données (IndexedDB, plusieurs onglets possibles). La page s'affiche aussitôt avec les dernières données connues, puis se met à jour ; moins de lectures Firebase. Sans IndexedDB (certaines navigations privées), le site marche comme avant.
-- **Chargement par page** : barons et réservations (Carte, Barons), plans, troupes C33 et accès (Réglages) ne sont chargés qu'à la première ouverture de leur page, puis restent à jour. Le reste (villes, opés, défense, renseignements, classements) est chargé dès l'ouverture car plusieurs pages ou l'extension en ont besoin.
+- **Chargement par page** : barons (Carte, Barons), plans, troupes C33 et accès (Réglages) ne sont chargés qu'à la première ouverture de leur page, puis restent à jour. Le reste (villes, opés, défense, renseignements, classements) est chargé dès l'ouverture car plusieurs pages ou l'extension en ont besoin.
 
 ## Navigation (refonte 12/12/26)
 Barre du haut bleu nuit et or (police MedievalSharp, seulement dans la barre) avec 5 sections ; chaque section a ses
