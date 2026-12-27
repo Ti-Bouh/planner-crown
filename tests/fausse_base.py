@@ -8,7 +8,7 @@ MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=ut
 
 class Base:
     def __init__(self):
-        self.verrou = threading.Lock(); self.remplit({})
+        self.verrou = threading.Lock(); self.regles = None; self.remplit({})   # regles : tests/regles.py, ou None pour tout laisser passer
         base = self
         class H(BaseHTTPRequestHandler):
             def log_message(self, *a): pass
@@ -18,23 +18,29 @@ class Base:
                 try: self.wfile.write(corps)
                 except OSError: pass
             def do_GET(self):
-                u = urlparse(self.path); q = parse_qs(u.query)
+                u = urlparse(self.path); q = parse_qs(u.query); mail = q.get("mail", [None])[0]
                 with base.verrou:
-                    if u.path == "/fs/tout": return self.rep({"S": base.S, "n": len(base.ev)})
+                    if u.path == "/fs/tout": return self.rep({"S": base.S, "n": len(base.ev), "regles": bool(base.regles)})
+                    if u.path == "/fs/droit": return self.rep({"ok": base.permis(mail, "read", q["p"][0])})
                     if u.path == "/fs/depuis": n = int(q["n"][0]); return self.rep({"n": len(base.ev), "ev": [[p, base.S.get(p)] for p in dict.fromkeys(base.ev[n:])]})
-                    if u.path == "/fs/doc": p = q["p"][0]; return self.rep({"v": base.v.get(p, 0), "d": base.S.get(p)})
+                    if u.path == "/fs/col": c = q["p"][0]; return self.rep({"docs": [[p, base.S[p]] for p in base.S if p.rsplit("/", 1)[0] == c]} if base.permis(mail, "read", c + "/x") else {"err": "permission-denied"})
+                    if u.path == "/fs/doc": p = q["p"][0]; return self.rep({"v": base.v.get(p, 0), "d": base.S.get(p)} if base.permis(mail, "read", p) else {"err": "permission-denied"})
                 f = RACINE / ("index.html" if u.path == "/" else unquote(u.path).lstrip("/"))
                 return self.rep(f.read_bytes(), mime=MIME.get(f.suffix, "application/octet-stream")) if f.is_file() else self.rep(b"", 404)
             def do_POST(self):
                 ops = json.loads(self.rfile.read(int(self.headers["content-length"])))
-                with base.verrou: self.rep(base.ecris(ops))
+                with base.verrou: self.rep(base.ecris(ops, parse_qs(urlparse(self.path).query).get("mail", [None])[0]))
         self.srv = ThreadingHTTPServer(("127.0.0.1", 0), H); self.srv.daemon_threads = True; self.url = f"http://localhost:{self.srv.server_port}"
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
     def remplit(self, S):
         self.S = copy.deepcopy(S); self.v = {p: 1 for p in S}; self.ev = []
-    def ecris(self, ops):
-        """un lot est écrit en entier ou pas du tout ; {lus} : versions lues par une transaction"""
+    def permis(self, mail, action, p):
+        return not self.regles or mail == "*" or self.regles.permis(self.S, mail, action, p)
+    def ecris(self, ops, mail="*"):
+        """un lot est écrit en entier ou pas du tout ; {lus} : versions lues par une transaction ; mail « * » : le test lui-même, sans règles"""
         neuf, touches = {}, []
+        for o in ops:
+            if "lus" not in o and not self.permis(mail, "delete" if o["op"] == "delete" else "update" if o["p"] in self.S else "create", o["p"]): return {"err": "permission-denied"}
         def fusion(a, b):
             for k, x in b.items(): a[k] = fusion(a[k], x) if isinstance(x, dict) and x and isinstance(a.get(k), dict) else x
             return a

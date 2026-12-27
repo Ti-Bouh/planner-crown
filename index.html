@@ -1027,6 +1027,10 @@ th.num,td.num{text-align:right;white-space:nowrap}
 .impnew{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:10px}
 #impVTable tr.sel td{background:rgba(192,57,43,.08)}
 button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:disabled{opacity:.45}
+/* 271226 03 : lecture seule, accès, sauvegarde */
+.bandeau{background:#7a4a08;color:#fff;font-size:13.5px;padding:7px 16px;text-align:center}
+.accdroit{font-weight:600}.fmsg.att{color:var(--brass)}
+.svt{margin:10px 0}.svt td:first-child,.svt th:first-child{width:34px}.svt label{display:block;cursor:pointer}
 </style>
 
 <div class="navbar">
@@ -1063,6 +1067,7 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
     <div class="vgrp" data-sec="alli" hidden><button type="button" class="vbtn" role="tab" data-view="allvue" aria-selected="false">Vue d'ensemble</button><button type="button" class="vbtn" role="tab" data-view="allvilles" aria-selected="false">Toutes les villes</button><button type="button" class="vbtn" role="tab" data-view="alliance" aria-selected="false">Membres ajoutés</button><button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button></div>
     <div class="vgrp" data-sec="param" hidden><button type="button" class="vbtn" role="tab" data-view="imports" aria-selected="false">Imports et villes</button><button type="button" class="vbtn" role="tab" data-view="outils" aria-selected="false">Réglages</button></div>
   </div></div>
+  <div class="bandeau" id="bandeau" role="status" hidden></div>
 </div>
 
 <aside class="fpd" id="fpDrawer" hidden aria-labelledby="fpT" role="dialog"><div class="fph"><b id="fpT"></b><button type="button" id="fpX" aria-label="Fermer">×</button></div><div class="fpb" id="fpB"></div></aside>
@@ -1984,11 +1989,21 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <h2>Accès au planner</h2>
     <form class="newfiche" id="accForm" autocomplete="off" style="margin-top:0">
       <label class="field"><span class="lbl">Adresse Gmail à autoriser</span><input id="acc-mail" type="email" maxlength="120" placeholder="pseudo@gmail.com" required></label>
+      <label class="field"><span class="lbl">Droit</span><select id="acc-droit"><option value="emails">Joueur : peut tout modifier</option><option value="lecture">Lecture seule</option></select></label>
       <button type="submit">Autoriser</button>
     </form>
     <p class="fmsg" id="acc-msg" role="status"></p>
     <div class="plist" id="accList"></div>
-    <p class="note">La personne se connecte ensuite avec ce compte Google, puis tu crées sa fiche ci-dessus. Une adresse retirée perd l'accès à la prochaine action. Les adresses marquées « toujours » sont écrites dans les règles Firebase et ne peuvent pas être retirées d'ici.</p>
+    <p class="fmsg att" id="accRegles" hidden>Nouvelles règles Firebase pas encore publiées : « Lecture seule » n'est pas disponible, et la suppression des joueurs et la liste des accès ne sont réservées que par cette page.</p>
+    <p class="note" id="accInfo"></p>
+  </section>
+  <section class="panel" id="svPanel" aria-label="Sauvegarde">
+    <h2>Sauvegarde</h2>
+    <p class="note" style="margin-top:0">« Sauvegarder » met toute la base dans un fichier sur ton ordinateur : joueurs, villes, opés, renseignements, classements, cartes et réglages. Les adresses mail et la liste des accès n'y sont pas. C'est ce fichier qui permet de remettre un joueur ou une opé supprimés par erreur : fais-en un par semaine et avant chaque opé.</p>
+    <div class="btns"><button type="button" class="primary" id="svFaire">Sauvegarder</button><button type="button" id="svOuvrir">Restaurer…</button><input type="file" id="svFichier" accept=".json,application/json" hidden></div>
+    <p class="fmsg" id="svMsg" role="status"></p>
+    <p class="note" id="svDernier" style="margin-bottom:0"></p>
+    <div id="svBox" hidden></div>
   </section>
   <section class="panel imp" aria-label="Import des exports du jeu">
     <h2>Mettre à jour depuis le jeu</h2>
@@ -2007,7 +2022,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </details>
   </div>
 
-<script src="src/firebase-shim.js?v=27122602"></script>
+<script src="src/firebase-shim.js?v=27122603"></script>
 <script>
 const TROOPS = {
   off: ["Vanquisher","Sorcerer","Horseman","Druid","Ram","Scorpion","Warship"],
@@ -2480,10 +2495,11 @@ $("ficheTabs").addEventListener("click", e => { const b = e.target.closest("[dat
   if (!viewAll) selectFiche(b.dataset.fiche); render(); renderTabs(); renderRech(); });
 function nfMsg(t, ok){ $("nf-msg").textContent = t; $("nf-msg").className = "fmsg " + (ok ? "ok" : "ko"); }
 function renderPlayers(){
-  $("playerList").innerHTML = fiches.length ? fiches.map(f => `<span style="background:${pSoft(f.id)}">${pName(f.id)}${f.id===moi ? " (moi)" : ""} · ${(allCities[f.id]||[]).length} villes<button type="button" class="pdel" data-fid="${esc(f.id)}" title="Supprimer la fiche, ses villes et ses envois">Supprimer</button></span>`).join("") : "";
+  $("playerList").innerHTML = fiches.length ? fiches.map(f => `<span style="background:${pSoft(f.id)}">${pName(f.id)}${f.id===moi ? " (moi)" : ""} · ${(allCities[f.id]||[]).length} villes${estChef() ? `<button type="button" class="pdel" data-fid="${esc(f.id)}" title="Supprimer la fiche, ses villes et ses envois">Supprimer</button>` : ""}</span>`).join("") : "";
 }
 /* supprime une fiche avec ses villes, ses renforts et ses envois (Réglages et Alliance) */
 async function deleteFiche(fid){
+  if (!estChef()) throw new Error("réservé aux responsables du planner");
   const vs = await db.collection(`fiches/${fid}/villes`).get();
   for (const d of vs.docs) await db.doc(`fiches/${fid}/villes/${d.id}`).delete();
   for (const r of renforts.filter(r => r.fiche === fid)) await db.doc("renforts/" + r.id).delete();
@@ -2516,6 +2532,7 @@ $("renFiche").addEventListener("submit", async e => {
   if (autre){
     const liees = (allCities[autre.id] || []).length + renforts.filter(r => r.fiche === autre.id).length + Object.values(opAll).reduce((n, o) => n + (o.aff || []).filter(a => a.fiche === autre.id).length, 0);
     if (!autre.membre || liees){ rnMsg(`Une fiche « ${autre.nom} » existe déjà${liees ? " et contient des villes ou des ordres" : ""} : impossible de renommer sans mélanger les deux. Supprime-la ou fusionne-la d'abord.`, false); return; }
+    if (!estChef()){ rnMsg(`Une fiche membre vide « ${autre.nom} » existe déjà : demande à un responsable du planner de la supprimer d'abord.`, false); return; }
     if (!confirm(`Une fiche membre vide « ${autre.nom} » existe déjà (aucune ville, aucun ordre). Elle sera supprimée pour laisser la place à ta fiche renommée « ${nom} ». Continuer ?`)) return;
   } else if (!confirm(`Renommer ta fiche « ${ancien} » en « ${nom} » ? Tes villes et tes ordres sont conservés.`)) return;
   const btn = e.submitter || $("renFiche").querySelector("button"); btn.disabled = true;
@@ -3389,7 +3406,7 @@ function renderWelcome(){
 $("welcomeClose").addEventListener("click", () => { try { localStorage.setItem("accueilVu", "1"); } catch {} $("welcome").hidden = true; });
 $("meSel").addEventListener("change", e => {
   const f = fiches.find(x => x.id === e.target.value), me = db && db.email || "";
-  if (f && f.email && me && f.email !== me){ e.target.value = moi; setStatus(`La fiche ${f.nom} est déjà reliée à ${f.email}. Pour la libérer : Réglages → Accès.`); return; }
+  if (f && f.email && me && f.email !== me){ e.target.value = moi; setStatus(`La fiche ${f.nom} est déjà reliée à un autre compte. Pour la libérer : Réglages → Accès.`); return; }
   moi = e.target.value; try { localStorage.setItem("moi", moi); } catch {} ficheLink();
   if (moi) $("env-fiche").value = moi; renderTabs(); renderAttaques(); renderDefense(); renderWelcome(); if (curView === "rech") renderRech(); });
 
@@ -4193,38 +4210,58 @@ function startTc(){
   db.collection("troupesC33").onSnapshot(s => { tcList = s.docs.map(d => ({id:d.id, ...d.data()})); if (curView === "c33") renderTc(); if (curView === "recap") renderRecap(); renderAllVue(); renderAllVilles(); }, () => {});
 }
 
-/* ---------- accès au planner (reglages/acces.emails, lu par les règles Firestore) ---------- */
-const ACC_FIXES = ["ti.bouh.55@gmail.com", "charles.d.qc@gmail.com"];   /* recopiés des règles Firestore */
-let accMails = [];
-const accNorm = m => String(m || "").trim().toLowerCase();
+/* ---------- accès au planner : reglages/acces {emails : joueurs, lecture : lecture seule, chefs : comptes écrits dans les règles Firebase} ----------
+   Les droits sont lus par src/firebase-shim.js ; la vraie protection est dans les règles Firebase (README, « Accès »). */
+let accRegles = null;   /* true : nouvelles règles publiées, false : anciennes, null : pas de réponse */
+const accNorm = m => String(m || "").trim().toLowerCase(), accListe = k => ((db && db.acces && db.acces()[k]) || []).map(accNorm);
+function estChef(){ return !!db && (!db.role || db.role() === "chef"); }
+function lectureSeule(){ return !!db && !!db.role && db.role() === "lecture"; }
+const accMsg = (t, ok) => { $("acc-msg").className = "fmsg " + (ok ? "ok" : ok === false ? "ko" : ""); $("acc-msg").textContent = t; };
 function renderAcc(){
   if (!$("accList")) return;
-  const me = db && db.email || "";
+  const me = db && db.email || "", chef = estChef(), lectOk = accRegles === true;
+  const chefs = [...new Set([...accListe("chefs"), ...(chef && me ? [me] : [])])], joueurs = accListe("emails").filter(m => !chefs.includes(m)), lect = accListe("lecture").filter(m => !chefs.includes(m) && !joueurs.includes(m));
+  $("accForm").hidden = !chef; $("accRegles").hidden = !chef || accRegles !== false; $("svPanel").hidden = lectureSeule(); $("svOuvrir").hidden = !chef;
+  const ol = $("acc-droit").querySelector('[value="lecture"]'); ol.disabled = !lectOk; if (!lectOk) $("acc-droit").value = "emails";
+  const noms = chefs.map(m => (fiches.find(f => f.email === m) || {}).nom).filter(Boolean);
+  $("accInfo").textContent = chef ? "La personne se connecte avec ce compte Google, puis tu crées sa fiche ci-dessus. En lecture seule, elle voit tout et n'enregistre rien. « Toujours » : compte écrit dans les règles Firebase, que cette page ne peut pas retirer."
+    : `Les accès et la suppression des joueurs sont gérés par ${noms.length ? noms.join(" et ") : "les responsables du planner"}.`;
   const lien = m => { const f = fiches.find(x => x.email === m); return f ? ` → <b>${esc(f.nom)}</b> <button type="button" class="pdel" data-accunlink="${esc(f.id)}" title="Délier la fiche de cette adresse">Délier</button>` : ` <small class="acc-nofiche">→ pas encore de fiche</small>`; };
-  const row = (m, fixe) => `<span>${esc(m)}${m === me ? " (toi)" : ""}${lien(m)}${fixe ? ` <small style="color:var(--muted)">toujours</small>` : ` <button type="button" class="pdel" data-accdel="${esc(m)}">Retirer</button>`}</span>`;
-  $("accList").innerHTML = ACC_FIXES.map(m => row(m, true)).join("") + accMails.filter(m => !ACC_FIXES.includes(m)).map(m => row(m, false)).join("");
+  const row = (m, k) => `<span>${esc(m)}${m === me ? " (toi)" : ""}${lien(m)}${k === "chefs" ? ` <small style="color:var(--muted)">toujours</small>` : ` <small class="accdroit">${k === "lecture" ? "lecture seule" : "joueur"}</small>${k === "lecture" || lectOk ? ` <button type="button" class="pdel" data-accdroit="${esc(m)}">${k === "lecture" ? "Passer joueur" : "Passer en lecture seule"}</button>` : ""} <button type="button" class="pdel" data-accdel="${esc(m)}">Retirer</button>`}</span>`;
+  $("accList").innerHTML = !chef ? "" : chefs.map(m => row(m, "chefs")).join("") + joueurs.map(m => row(m, "emails")).join("") + lect.map(m => row(m, "lecture")).join("");
 }
-async function accSave(list, msg){
-  try { await db.doc("reglages/acces").set({emails:list, maj:new Date().toISOString()}); $("acc-msg").className = "fmsg ok"; $("acc-msg").textContent = msg; setStatus(msg); }
-  catch(err){ $("acc-msg").className = "fmsg ko"; $("acc-msg").textContent = "Non enregistré : " + (err.message || err.code) + ". Les règles Firebase ont-elles bien été mises à jour ?"; }
+/* la liste est relue au moment d'écrire : une liste pas encore chargée ou deux ajouts en même temps ne s'écrasent plus */
+async function accChange(fn, msg){
+  try {
+    await db.transaction(async t => { const d = await t.get("reglages/acces"), v = (d.exists && d.data()) || {}, l = {};
+      ["emails", "lecture", "chefs"].forEach(k => l[k] = [...new Set((v[k] || []).map(accNorm).filter(Boolean))]); fn(l); t.set("reglages/acces", {...v, ...l, maj:new Date().toISOString()}); });
+    if (msg){ accMsg(msg, true); setStatus("Accès mis à jour."); } return true;
+  } catch(err){ if (msg) accMsg("Non enregistré : " + (err.message || err.code) + ".", false); return false; }
+}
+const accOte = (l, m) => { l.emails = l.emails.filter(x => x !== m); l.lecture = l.lecture.filter(x => x !== m); };
+/* un compte écrit dans les règles Firebase s'inscrit lui-même : la page affiche « toujours » sans adresse dans le code public */
+function accInscrit(){ if (db && db.role && estChef() && db.acces().maj && !accListe("chefs").includes(db.email)) accChange(l => l.chefs.push(db.email)); }
+function accDroits(){   /* droits connus ou changés */
+  renderAcc(); renderPlayers(); if (curView === "alliance") renderAlliance();
+  $("bandeau").hidden = !lectureSeule(); $("bandeau").textContent = lectureSeule() ? "Lecture seule : tu peux tout consulter, mais tes changements ne sont pas enregistrés." : "";
 }
 $("accForm").addEventListener("submit", async e => {
   e.preventDefault(); if (!db) return;
-  const m = accNorm($("acc-mail").value);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ $("acc-msg").className = "fmsg ko"; $("acc-msg").textContent = "Adresse invalide."; return; }
-  if (ACC_FIXES.includes(m) || accMails.includes(m)){ $("acc-msg").className = "fmsg"; $("acc-msg").textContent = m + " a déjà accès."; return; }
-  await accSave([...accMails, m], m + " peut maintenant se connecter. Crée sa fiche dans Joueurs.");
-  $("acc-mail").value = "";
+  const m = accNorm($("acc-mail").value), k = $("acc-droit").value === "lecture" ? "lecture" : "emails";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){ accMsg("Adresse invalide.", false); return; }
+  if (m === db.email || accListe("chefs").includes(m) || accListe(k).includes(m)){ accMsg(m + " a déjà cet accès."); return; }
+  if (await accChange(l => { accOte(l, m); l[k].push(m); }, m + (k === "lecture" ? " peut maintenant tout consulter, sans rien modifier." : " peut maintenant se connecter. Crée sa fiche dans Joueurs."))) $("acc-mail").value = "";
 });
 $("accList").addEventListener("click", e => {
   const u = e.target.closest("[data-accunlink]");
   if (u){ const f = fiches.find(x => x.id === u.dataset.accunlink); if (f) db.doc("fiches/" + f.id).update({email:""}).then(() => setStatus(`Fiche ${f.nom} déliée : un joueur pourra la reprendre avec « Je suis ».`)).catch(err => setStatus("Non enregistré : " + (err.message || err.code))); return; }
+  const g = e.target.closest("[data-accdroit]");
+  if (g){ const m = g.dataset.accdroit, lire = !accListe("lecture").includes(m); armDelete(g, () => accChange(l => { accOte(l, m); l[lire ? "lecture" : "emails"].push(m); }, m + (lire ? " est maintenant en lecture seule." : " peut maintenant tout modifier."))); return; }
   const d = e.target.closest("[data-accdel]"); if (!d) return;
-  armDelete(d, () => accSave(accMails.filter(m => m !== d.dataset.accdel), d.dataset.accdel + " n'a plus accès."));
+  armDelete(d, () => accChange(l => accOte(l, d.dataset.accdel), d.dataset.accdel + " n'a plus accès."));
 });
-function startAcc(){
-  db.doc("reglages/acces").onSnapshot(d => { accMails = ((d.exists && d.data().emails) || []).map(accNorm); renderAcc(); }, () => renderAcc());
-}
+/* à l'ouverture de Réglages : les nouvelles règles Firebase sont-elles publiées ? */
+function startAcc(){ renderAcc(); if (db.reglesAJour && estChef()) db.reglesAJour().then(v => { accRegles = v; renderAcc(); }); }
 
 /* ---------- vues ---------- */
 /* données propres à une page : abonnement à la première ouverture de cette page, puis gardé */
@@ -5406,7 +5443,7 @@ setInterval(cbVeille, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) cbVeille(); });
 window.addEventListener("focus", cbVeille);
 function cbAsk(){
-  if (!db || !cbk.bridge || !cbk.ready) return;
+  if (!db || !cbk.bridge || !cbk.ready || lectureSeule()) return;
   if (cbk.syncing){ cbk.again = true; return; }
   cbk.syncing = true; window.postMessage({__CBQ__:"export", since:+localStorage.getItem("cbSince") || 0}, location.origin);
   setTimeout(() => { if (cbk.syncing === true) cbk.syncing = false; }, 60000);
@@ -5441,7 +5478,7 @@ async function cbReceive(res){
       try { await db.doc("renseignements/" + k).set(val); n++; } catch(err){ if (!fail++) setStatus("Villes ennemies non enregistrées : " + (err.message || err.code)); } }));
     if (!fail){
       try { localStorage.setItem("cbSince", String(maxT)); } catch {}
-      try { await db.doc("reglages/bibliotheque").set({recu:{t:Date.now(), par:(moi && ficheNom(moi)) || db.email || "?", n:reps.length, villes:n}}); } catch {}
+      try { await db.doc("reglages/bibliotheque").set({recu:{t:Date.now(), par:(moi && ficheNom(moi)) || db.email.split("@")[0] || "?", n:reps.length, villes:n}}); } catch {}
       if (n) setStatus(`Bibliothèque de rapports : ${n} ville(s) ennemie(s) mise(s) à jour (${reps.length} rapport(s) lus).`);
     }
   }
@@ -5981,7 +6018,7 @@ async function clReceive(res){
       if (Object.keys(s).length) recs.push({w, c, sc, n, al, s});
     }
   }
-  const par = (moi && ficheNom(moi)) || db.email || "?";
+  const par = (moi && ficheNom(moi)) || db.email.split("@")[0] || "?";
   let done = 0, fail = 0;
   if (recs.length) setStatus(`Classements : réception de ${recs.length} relevé(s) de l'extension…`);
   const queue = recs.slice();
@@ -6306,7 +6343,7 @@ const fvExt = () => { const [a, b] = String(cbk.bridge || "").split(".").map(Num
 let fvBusy = false, fvAgain = false, fvPushT = 0, fvLast = "";
 function fvLink(){ if (fvExt()){ fvAsk(); fvPush(true); } }
 function fvAsk(){
-  if (!db || !cbk.ready || !fvExt() || !fv.on) return;
+  if (!db || !cbk.ready || !fvExt() || !fv.on || lectureSeule()) return;
   if (fvBusy){ fvAgain = true; return; }
   fvBusy = true; window.postMessage({__CBQ__:"fiches", since:+localStorage.getItem("fvSince") || 0}, location.origin);
   setTimeout(() => { fvBusy = false; }, 60000);
@@ -6571,7 +6608,7 @@ function renderAlSide(){
     <div class="alkpi"><div><b>${vs.length}</b><span>châteaux</span></div><div><b class="off">${alTs(st.tsOff)}</b><span>TS off</span></div><div><b class="def">${alTs(st.tsDef)}</b><span>TS déf</span></div></div>
     ${alerts.map(a => `<p class="alwarn">⚠ ${esc(a)}</p>`).join("")}
     <div class="alcw"><table class="altab"><thead><tr><th>Coord.</th><th>Château</th><th>Troupes</th></tr></thead><tbody>${vs.length ? vs.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))).map(c => `<tr><td class="mono">${hasXY(c) ? c.x + ":" + c.y : contSel(f, c)}</td><td>${esc(c.name || "")}</td><td>${tr(c)}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">Aucun château : « Mettre à jour » pour en ajouter.</td></tr>`}</tbody></table></div>
-    <div class="alacts"><button type="button" class="primary" data-alact="maj">Mettre à jour ses châteaux</button><button type="button" data-alact="detail">Modifier ville par ville</button><button type="button" data-alact="planner">Voir dans le planner</button><button type="button" class="aldel" data-alact="del">Retirer</button></div>`;
+    <div class="alacts"><button type="button" class="primary" data-alact="maj">Mettre à jour ses châteaux</button><button type="button" data-alact="detail">Modifier ville par ville</button><button type="button" data-alact="planner">Voir dans le planner</button>${estChef() ? `<button type="button" class="aldel" data-alact="del">Retirer</button>` : ""}</div>`;
 }
 function renderAlSugg(){
   const info = $("alSuggInfo"), box = $("alSugg"); if (!box) return;
@@ -6610,7 +6647,7 @@ function renderRegComptes(){
   const cur = fiches.find(f => f.id === currentFiche && f.membre);
   const list = siteFiches().concat(cur ? [cur] : []);
   box.innerHTML = (siteFiches().length > 1 ? `<button type="button" class="regc regtous${isAll() ? " sel" : ""}" data-regc="__all"><span class="regh"><b>Tous les joueurs</b><small>${siteFiches().length} joueurs du site</small></span><span class="regs"><span><b>${siteFiches().reduce((n, f) => n + (allCities[f.id] || []).length, 0)}</b> villes</span></span></button>` : "") + list.map(f => { const vs = allCities[f.id] || [], st = statsOf(vs), t = f.importTroupes, vieux = !t || (Date.now() - new Date(t)) / 36e5 > ageMax;
-    return `<button type="button" class="regc${!isAll() && f.id === currentFiche ? " sel" : ""}" data-regc="${esc(f.id)}"><span class="regh"><b>${esc(f.nom)}${f.id === moi ? " (moi)" : ""}</b><small class="mono">${f.membre ? "membre de l'alliance, sans compte" : f.email ? "✉ " + esc(f.email) : "pas encore reliée à une adresse"}</small></span>`
+    return `<button type="button" class="regc${!isAll() && f.id === currentFiche ? " sel" : ""}" data-regc="${esc(f.id)}"><span class="regh"><b>${esc(f.nom)}${f.id === moi ? " (moi)" : ""}</b><small class="mono">${f.membre ? "membre de l'alliance, sans compte" : f.email ? "reliée à un compte" : "pas encore reliée à un compte"}</small></span>`
       + `<span class="regs"><span><b>${vs.length}</b> villes</span><span class="off">off ${alTs(st.tsOff)}</span><span class="def">déf ${alTs(st.tsDef)}</span><span class="regd">${t ? "troupes " + depuis(t) : "pas d'import daté"}</span></span>`
       + (vieux && vs.length ? `<span class="alwarn">⚠ troupes de plus de ${ageMax} h</span>` : "") + `</button>`; }).join("");
 }
@@ -6621,7 +6658,7 @@ $("regComptes").addEventListener("click", e => { const b = e.target.closest("[da
 let linkBusy = false;
 async function ficheLink(){
   const me = db && db.email || "", f = fiches.find(x => x.id === moi);
-  if (!me || !f || f.membre || f.email === me || f.email || linkBusy) return;
+  if (!me || !f || f.membre || f.email === me || f.email || linkBusy || lectureSeule()) return;
   linkBusy = true;
   try { for (const o of fiches.filter(x => x.email === me && x.id !== f.id)) await db.doc("fiches/" + o.id).update({email:""});
     await db.doc("fiches/" + f.id).update({email:me}); }
@@ -6949,7 +6986,7 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("submit", async e => { if (e.target.id !== "annForm") return; e.preventDefault(); if (!db) return;
   const t = $("annTxt").value.trim(); if (!t) return;
-  try { await db.doc("reglages/annonce").set({texte:t, par:(moi && ficheNom(moi)) || db.email || "?", t:Date.now()}); $("accAnn").innerHTML = ""; renderAccueil(); setStatus("Annonce épinglée."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } });
+  try { await db.doc("reglages/annonce").set({texte:t, par:(moi && ficheNom(moi)) || db.email.split("@")[0] || "?", t:Date.now()}); $("accAnn").innerHTML = ""; renderAccueil(); setStatus("Annonce épinglée."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } });
 /* ☆ : épingler la page courante dans les raccourcis de l'accueil */
 function pinState(){ const b = $("pinBtn"); if (!b) return;   /* déclaration de fonction : utilisable dès le début */ let pins = []; try { pins = JSON.parse(localStorage.getItem("raccourcis") || "[]"); } catch {}
   const on = pins.some(p => p.v === curView); b.textContent = on ? "★" : "☆"; b.setAttribute("aria-pressed", on); b.hidden = curView === "maintenant"; }
@@ -7146,7 +7183,7 @@ function jrnDesc(p, prev, next){
   return `a modifié l'envoi de ${qui} sur ${ou}`;
 }
 function jrnLog(p, prev, next){
-  if (jrnMute) return; const op = p.match(JRN_RE)[1], txt = jrnDesc(p, prev, next), par = (moi && ficheNom(moi)) || (db && db.email) || "?";
+  if (jrnMute) return; const op = p.match(JRN_RE)[1], txt = jrnDesc(p, prev, next), par = (moi && ficheNom(moi)) || (db && db.email.split("@")[0]) || "?";
   if (jrnBuf && jrnBuf.op === op && Date.now() - jrnBuf.last < 1500){ jrnBuf.undo.push({p, prev:prev || null}); jrnBuf.txt.push(txt); jrnBuf.last = Date.now(); return; }
   jrnFlush(); jrnBuf = {op, par, undo:[{p, prev:prev || null}], txt:[txt], last:Date.now(), t:Date.now()};
   setTimeout(() => { if (jrnBuf && Date.now() - jrnBuf.last >= 1400) jrnFlush(); }, 1600);
@@ -7215,7 +7252,7 @@ $("dup-go").addEventListener("click", async () => {
     if (wc) for (const c of d.cibles) await db.doc(`${base}/cibles/${c.id}`).set({...strip(c), note:wn ? (c.note || "") : ""});
     if (wv) for (const v of d.vagues) await db.doc(`${base}/vagues/${v.id}`).set({...strip(v), heure:shift(v.heure)});
     if (wa) for (const a of d.aff.filter(x => x.villeId)) await db.doc(`${base}/affectations/${a.id}`).set({...strip(a), heure:shift(a.heure), senH:shift(a.senH), statut:"prevu", maj:new Date().toISOString()});
-    await db.collection(`${base}/journal`).add({t:Date.now(), par:(moi && ficheNom(moi)) || db.email || "?", txt:`a créé l'opé à partir de « ${so.nom || "?"} »${delta ? ` (vagues décalées de ${delta > 0 ? "+" : "−"}${fmtS(Math.abs(delta))})` : ""}`, undo:[]});
+    await db.collection(`${base}/journal`).add({t:Date.now(), par:(moi && ficheNom(moi)) || db.email.split("@")[0] || "?", txt:`a créé l'opé à partir de « ${so.nom || "?"} »${delta ? ` (vagues décalées de ${delta > 0 ? "+" : "−"}${fmtS(Math.abs(delta))})` : ""}`, undo:[]});
     jrnMute = false; $("dupDlg").close(); subscribeOp(ref.id); setStatus(`Opé « ${nom} » créée à partir de « ${so.nom || "?"} ».`);
   } catch(err){ setStatus("Duplication impossible : " + (err.message || err.code)); }
   jrnMute = false; b.disabled = false;
@@ -7234,7 +7271,7 @@ function fpPlayer(name){
   fpNotesStart(); fpCur = {k:"p", v:name}; const low = String(name).toLowerCase();
   const f = fiches.find(x => x.nom.toLowerCase() === low);
   if (f){ const vs = allCities[f.id] || [], st = statsOf(vs), env = Object.values(opAff).filter(a => a.fiche === f.id && a.villeId);
-    fpOpen(f.nom, `<p class="fpsub">${f.membre ? "Membre de l'alliance (ajouté à la main)" : "Joueur du site"}${f.email ? " · " + esc(f.email) : ""}</p>
+    fpOpen(f.nom, `<p class="fpsub">${f.membre ? "Membre de l'alliance (ajouté à la main)" : "Joueur du site"}${f.email ? " · relié à un compte" : ""}</p>
       <div class="alkpi"><div><b>${vs.length}</b><span>villes</span></div><div><b class="off">${enM(st.tsOff)}</b><span>TS off</span></div><div><b class="def">${enM(st.tsDef)}</b><span>TS déf</span></div></div>
       <p><b>Dans l'opé en cours</b> : ${env.length} envoi${env.length > 1 ? "s" : ""}</p>
       <div class="fpacts"><button type="button" data-fpgo="villes" data-fpid="${esc(f.id)}">${f.membre ? "Ouvrir dans Alliance" : "Ouvrir ses villes"}</button>${env.length ? `<button type="button" data-fpgo="envois" data-fpid="${esc(f.id)}">Ses envois</button>` : ""}</div>`); return; }
@@ -7306,6 +7343,7 @@ buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); rende
 (async () => {
   try { db = await window.claude?.use?.("db"); if (db) db = jrnWrap(db); } catch { db = null; }
   if (!db){ setStatus("Base indisponible : recharge la page."); return; }
+  if (db.surAcces) db.surAcces(() => { accDroits(); accInscrit(); });
   db.doc("reglages/poidsTs").onSnapshot(d => { tsW = {...TS_DEFAULT, ...((d.exists && d.data().poids) || {})}; buildTsGrid(); render(); renderBinome(); renderDefense(); }, () => {});
   db.doc("reglages/foi").onSnapshot(d => { foiAlliance = (d.exists && d.data().foi) || {}; renderRech(); renderDefense(); }, () => {});
   db.doc("reglages/objectif").onSnapshot(d => { if (d.exists){ objectif = {pct:+d.data().pct||50, ts:+d.data().ts||null};
@@ -7344,3 +7382,4 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
 <script src="src/controle-export.js?v=19122650"></script>
 <script src="src/planner-addons.js"></script>
 <script src="src/entrantes.js?v=27122602"></script>
+<script src="src/sauvegarde.js?v=27122603"></script>
