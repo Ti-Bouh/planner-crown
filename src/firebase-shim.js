@@ -29,7 +29,8 @@
       #fbUser{font-size:12px;color:var(--muted,#5d6577);display:flex;gap:4px 8px;align-items:center;flex-wrap:wrap}
       #fbUser button{font:inherit;box-shadow:none;min-height:0;font-size:12px;border:none;background:none;color:var(--muted,#5d6577);text-decoration:underline;cursor:pointer;padding:0}
       #avMenu #fbUser{border-top:1px solid var(--line,#d6dae3);padding-top:10px;max-width:260px}
-      #avMenu #fbUser span{overflow-wrap:anywhere}`;
+      #avMenu #fbUser span{overflow-wrap:anywhere}
+      #bandeau{background:#7a4a08;color:#fff;font-size:13.5px;padding:7px 16px;text-align:center}`;
     document.head.appendChild(css);
   }
   function gate(){
@@ -40,6 +41,12 @@
     el.innerHTML = `<div class="box"><h2>Planner Crown</h2><p id="fbGateMsg">Connecte-toi avec ton compte Google pour ouvrir le planner.</p><button type="button" id="fbGateBtn">Se connecter avec Google</button></div>`;
     document.body.appendChild(el);
     return el;
+  }
+  /* bandeau en haut des deux pages */
+  function bandeau(texte){
+    let el = document.getElementById("bandeau"); if (!el && !texte) return;
+    if (!el){ el = document.createElement("div"); el.id = "bandeau"; el.setAttribute("role", "status"); document.body.prepend(el); }
+    styles(); el.textContent = texte; el.hidden = !texte;
   }
   /* adresse et déconnexion : dans le menu de l'avatar, pour que l'adresse ne parte pas avec les captures d'écran */
   function showUser(quitter, toutEnvoye){
@@ -183,8 +190,8 @@
       F.onSnapshot(ref, { includeMetadataChanges: true }, s => {
         if (s.metadata.fromCache && !s.exists()) return;
         const neuf = s.exists() ? s.data() : {}, change = JSON.stringify(neuf) !== JSON.stringify(acces); acces = neuf;
-        const la = dans(acces.emails) || dans(acces.lecture), previens = () => surAcces.forEach(f => f());
-        if (inscrit && !la){ doute = true; F.getDocFromServer(ref).then(() => { doute = false; previens(); }, non); }   /* retiré de la liste pendant la visite : le serveur dit s'il entre encore */
+        const la = dans(acces.emails) || dans(acces.lecture), previens = () => { bandeau(role() === "lecture" ? "Lecture seule : tu peux tout consulter, mais tes changements ne sont pas enregistrés." : ""); surAcces.forEach(f => f()); };
+        if (inscrit && !la){ doute = true; F.getDocFromServer(F.doc(fdb, "reglages/essai")).then(() => { doute = false; previens(); }, non); }   /* retiré de la liste pendant la visite : le serveur dit s'il entre encore (document jamais écouté : la réponse est toujours fraîche) */
         inscrit = la; if (change) previens();
         if (!s.metadata.fromCache) ok(true); else if (!t) t = setTimeout(() => ok(true), navigator.onLine === false ? 0 : 2500);
       }, non);

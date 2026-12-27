@@ -79,7 +79,7 @@ with sync_playwright() as p:
     Z.wait_for_selector("#fbGate", timeout=8000); verifie("accès retiré pendant la visite : l'écran se ferme", "n'a pas accès" in dit(Z, "#fbGate") and attends(Z, lambda: Z.evaluate("localStorage.copieVidee") == "1"), dit(Z, "#fbGate"))
 
     print("— Lecture seule"); base.remplit({**S, "reglages/acces": {**S["reglages/acces"], "chefs": ["ana@exemple.fr", "bob@exemple.fr"]}}); L = ouvre("lea"); L.evaluate("showView('attaques')"); L.wait_for_selector("#planTable [data-drop]"); L.wait_for_timeout(600)
-    verifie("bandeau visible, rien d'écrit en ouvrant", "Lecture seule" in dit(L, "#bandeau") and not base.ev, base.ev)
+    verifie("bandeau visible, rien d'écrit en ouvrant", "Lecture seule" in dit(L, "#bandeau") and dit(L) == "Lecture seule" and not base.ev, (dit(L), base.ev))
     L.evaluate("dropTile('a__w1','bob|v1')"); L.wait_for_timeout(300); verifie("un envoi est refusé, avec la raison", "lecture seule" in dit(L) and not base.ev, dit(L))
     L.evaluate("db.doc('barons/b1').update({statut:'pris'}).catch(e=>setStatus('Non enregistré : '+e.message))"); L.wait_for_timeout(200); verifie("message en rouge", "lecture seule" in dit(L) and L.locator(".toast.err").count() >= 1 and not base.ev, dit(L))
     reglages(L); verifie("ni accès ni sauvegarde", L.is_hidden("#accForm") and L.is_hidden("#svPanel"))
@@ -92,7 +92,7 @@ with sync_playwright() as p:
             if "@exemple.fr" in t and v != "outils": vu.append((moi, v))
     A.evaluate("fpPlayer('Ana')"); vu += [("tiroir",)] if "@" in dit(A, "#fpDrawer") else []; A.evaluate("fpClose()"); verifie(f"aucune adresse sur les {len(vues) - 1} pages, sauf Réglages", len(vues) > 15 and not vu, vu)
     A.click("#avBtn"); verifie("elle est dans le menu de l'avatar", "ana@exemple.fr" in dit(A, "#avMenu") and "Se déconnecter" in dit(A, "#avMenu"), dit(A, "#avMenu")); A.keyboard.press("Escape")
-    C = ouvre("ana", False, page="calculs.html"); C.wait_for_selector("#fbUser"); verifie("Début de serveur : déconnexion sans l'adresse", "Se déconnecter" in dit(C, "#fbUser") and "@" not in C.evaluate("document.body.innerText")); ferme(C)
+    C = ouvre("ana", False, page="calculs.html"); C.wait_for_selector("#fbUser"); verifie("Début de serveur : déconnexion sans l'adresse", "Se déconnecter" in dit(C, "#fbUser") and "@" not in C.evaluate("document.body.innerText")); ferme(C); C = ouvre("lea", False, page="calculs.html"); C.wait_for_selector("#bandeau"); verifie("Début de serveur : lecture seule annoncée", "Lecture seule" in dit(C, "#bandeau")); ferme(C)
 
     print("— Sauvegarde"); neuf = lambda: base.remplit({**S, "reglages/acces": {**S["reglages/acces"], "chefs": ["ana@exemple.fr", "bob@exemple.fr"]}}); ferme(A, B); neuf(); A = ouvre("ana"); reglages(A)
     sans = lambda S: {k: ({x: y for x, y in v.items() if x != "email"} if re.fullmatch(r"fiches/[^/]+", k) else v) for k, v in S.items() if k != "reglages/acces"}

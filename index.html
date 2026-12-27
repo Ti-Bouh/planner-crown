@@ -1027,8 +1027,7 @@ th.num,td.num{text-align:right;white-space:nowrap}
 .impnew{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:10px}
 #impVTable tr.sel td{background:rgba(192,57,43,.08)}
 button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:disabled{opacity:.45}
-/* 271226 03 : lecture seule, accès, sauvegarde */
-.bandeau{background:#7a4a08;color:#fff;font-size:13.5px;padding:7px 16px;text-align:center}
+/* 271226 03 : accès, sauvegarde */
 .accdroit{font-weight:600}.fmsg.att{color:var(--brass)}
 .svt{margin:10px 0}.svt td:first-child,.svt th:first-child{width:34px}.svt label{display:block;cursor:pointer}
 </style>
@@ -1067,7 +1066,7 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
     <div class="vgrp" data-sec="alli" hidden><button type="button" class="vbtn" role="tab" data-view="allvue" aria-selected="false">Vue d'ensemble</button><button type="button" class="vbtn" role="tab" data-view="allvilles" aria-selected="false">Toutes les villes</button><button type="button" class="vbtn" role="tab" data-view="alliance" aria-selected="false">Membres ajoutés</button><button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button></div>
     <div class="vgrp" data-sec="param" hidden><button type="button" class="vbtn" role="tab" data-view="imports" aria-selected="false">Imports et villes</button><button type="button" class="vbtn" role="tab" data-view="outils" aria-selected="false">Réglages</button></div>
   </div></div>
-  <div class="bandeau" id="bandeau" role="status" hidden></div>
+  <div id="bandeau" role="status" hidden></div>
 </div>
 
 <aside class="fpd" id="fpDrawer" hidden aria-labelledby="fpT" role="dialog"><div class="fph"><b id="fpT"></b><button type="button" id="fpX" aria-label="Fermer">×</button></div><div class="fpb" id="fpB"></div></aside>
@@ -2165,7 +2164,7 @@ function render(){
     td.colSpan = etr.children.length; td.append($("formPanel")); tr.append(td); etr.after(tr);
     if (actIn && document.contains(actIn)){ actIn.focus({preventScroll:true}); if (selS) try { actIn.setSelectionRange(...selS); } catch {} } }
   renderVilles();
-  if (curView === "fiche" && countTxt) setStatus(isAll() ? `${L.length} villes (tous les joueurs) · enregistré automatiquement` : countTxt);
+  if (curView === "fiche" && countTxt) setStatus(isAll() ? `${L.length} villes (tous les joueurs) · ${lectureSeule() ? "lecture seule" : "enregistré automatiquement"}` : countTxt);
   $("emptyState").hidden = rows.length > 0;
   $("emptyState").textContent = L.length ? "Aucune ville ne correspond à ce filtre." : (isAll() ? "Aucune ville importée pour l'instant." : "Aucune ville pour l'instant. Clique « Importer mes CSV » en haut à droite, ou « + Ajouter une ville ».");
 }
@@ -2240,7 +2239,7 @@ function setStatus(t, undo){ $("status").textContent = t; toast(t, undo); }
 function landFx(sel){ const t0 = Date.now(); let last = null; (function f(){ const el = document.querySelector(sel); if (el && el !== last){ last = el; el.classList.remove("landed"); void el.offsetWidth; el.classList.add("landed"); } if (Date.now() - t0 < 1500) setTimeout(f, 120); })(); }
 { const nb = document.querySelector(".navbar"); if (nb && window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty("--navh", nb.offsetHeight + "px")).observe(nb); }
 /* notification visible pour les actions : vert = fait, orange = à compléter, rouge = échec (reste affichée) */
-const TOAST_QUIET = /^(Chargement|Connexion au registre…|Enregistré automatiquement|Import : \d+\/)|enregistré automatiquement$|^\d+ villes?\b/;
+const TOAST_QUIET = /^(Chargement|Connexion au registre…|Enregistré automatiquement|Lecture seule$|Import : \d+\/)|enregistré automatiquement$|^\d+ villes?\b/;
 const TOAST_ERR = /impossible|non enregistr|non créée|non attribué|non programmé|non retiré|perdue|indisponible|incomplet|refusée|en échec/i;
 const TOAST_WARN = /^(Choisis|Indique|Crée une première)/;
 function toast(t, undo){
@@ -2441,7 +2440,7 @@ const VIEW_SEC = {maintenant:"accueil", fiche:"villes", alliance:"alli", allvue:
 const SEC_FIRST = {accueil:"maintenant", villes:"fiche", guerre:"attaques", rens:"ennemis", cont:"carte", alli:"allvue", param:"imports"};
 let secLast = {}; try { secLast = JSON.parse(localStorage.getItem("secLast") || "{}") || {}; } catch {}
 const COMMON_VIEWS = ["maintenant","alliance","allvue","allvilles","imports","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","fichesv","outils"];
-const countStatus = () => COMMON_VIEWS.includes(curView) ? "Enregistré automatiquement" : (countTxt || "Enregistré automatiquement");
+const countStatus = () => { const auto = lectureSeule() ? "Lecture seule" : "Enregistré automatiquement"; return COMMON_VIEWS.includes(curView) ? auto : (countTxt || auto); };
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
   const sub = curView === "rech";
@@ -2484,7 +2483,7 @@ function selectFiche(id){
   setStatus("Chargement de la fiche…");
   unsubVilles = col().onSnapshot(snap => {
     cities = snap.docs.map(villeLue);
-    countTxt = cities.length + (cities.length>1 ? " villes" : " ville") + " · enregistré automatiquement"; setStatus(countStatus());
+    countTxt = cities.length + (cities.length>1 ? " villes" : " ville") + (lectureSeule() ? " · lecture seule" : " · enregistré automatiquement"); setStatus(countStatus());
     render();
   }, err => setStatus("Connexion au registre perdue (" + (err.code||"erreur") + "). Recharge la page."));
 }
@@ -4242,8 +4241,7 @@ const accOte = (l, m) => { l.emails = l.emails.filter(x => x !== m); l.lecture =
 /* un compte écrit dans les règles Firebase s'inscrit lui-même : la page affiche « toujours » sans adresse dans le code public */
 function accInscrit(){ if (db && db.role && estChef() && db.acces().maj && !accListe("chefs").includes(db.email)) accChange(l => l.chefs.push(db.email)); }
 function accDroits(){   /* droits connus ou changés */
-  renderAcc(); renderPlayers(); if (curView === "alliance") renderAlliance();
-  $("bandeau").hidden = !lectureSeule(); $("bandeau").textContent = lectureSeule() ? "Lecture seule : tu peux tout consulter, mais tes changements ne sont pas enregistrés." : "";
+  renderAcc(); renderPlayers(); if (curView === "alliance") renderAlliance(); if ($("status").textContent === "Enregistré automatiquement") setStatus(countStatus());
 }
 $("accForm").addEventListener("submit", async e => {
   e.preventDefault(); if (!db) return;
@@ -4271,7 +4269,7 @@ function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (
 function showView(v){
   if (!["maintenant","fiche","alliance","allvue","allvilles","imports","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","fichesv","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
-  const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
+  const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement" || st === "Lecture seule";
   curView = v; lazyStart(v); renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
   document.querySelectorAll(".vbtn[data-view]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
   const sec = VIEW_SEC[v] || "";

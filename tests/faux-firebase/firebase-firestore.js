@@ -22,7 +22,7 @@ const vueDoc = (p, d = S[p]) => ({id:p.split("/").pop(), exists:() => d != null,
 const vueCol = (q, T = S) => { let l = Object.keys(T).filter(p => parent(p) === q.path); l = q.tri ? l.filter(p => T[p][q.tri] !== undefined).sort((a, b) => T[a][q.tri] < T[b][q.tri] ? -1 : 1) : l.sort(); const docs = l.map(p => vueDoc(p, T[p])); return {docs, size:docs.length, empty:!docs.length, metadata:meta}; };
 const litDoc = async r => { const x = await (await fetch(`/fs/doc?${MOI}&p=${encodeURIComponent(r.path)}`)).json(); if (x.err) throw refuse(); return x; };
 const enLigne = () => { if (navigator.onLine === false) throw erreur("unavailable", "Failed to get document from server."); };
-export const getDoc = async r => vueDoc(r.path, (await litDoc(r)).d), getDocFromServer = async r => { enLigne(); return getDoc(r); };
+export const getDoc = async r => vueDoc(r.path, (await litDoc(r)).d), getDocFromServer = async r => { enLigne(); return [...ECOUTES].some(e => e.doc && e.path === r.path) ? vueDoc(r.path) : getDoc(r); };   /* document déjà écouté : le vrai SDK rend ce qu'il a, sans revérifier les droits */
 const litCol = async q => { const x = await (await fetch(`/fs/col?${MOI}&p=${encodeURIComponent(q.path)}`)).json(); if (x.err) throw refuse(); return vueCol(q, Object.fromEntries(x.docs)); };
 export const getDocs = async q => navigator.onLine === false ? vueCol(q) : litCol(q), getDocsFromServer = async q => { enLigne(); return getDocs(q); };
 export const waitForPendingWrites = async () => {}, terminate = async () => { ECOUTES.clear(); }, clearIndexedDbPersistence = async () => { localStorage.setItem("copieVidee", String(1 + (+localStorage.getItem("copieVidee") || 0))); };

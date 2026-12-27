@@ -76,7 +76,7 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 - **Mes villes → Registre** : vignettes compactes par continent repliable (rouge off, bleu déf, violet mixte, or hub, liseré orange = troupes à mettre à jour : aucune troupe enregistrée, ou dernier import de plus de 7 jours), filtres en pastilles (rôle, troupes les plus présentes, à mettre à jour), modes Compact / Détaillé / Tableau (l'ancien registre complet, avec synthèse et formulaire), fiche de la ville sur le côté (« Modifier la ville » ouvre le formulaire en mode Tableau), « + Ville ». Les cartes de joueurs (dont « Tous les joueurs ») servent de sélecteur ; les onglets de joueurs restent pour Recherches et Hubs.
 
 ## Registre et Alliance (12/12/26)
-- **Mes villes → Registre** : seulement les joueurs qui se connectent au site. Une carte par joueur (adresse Gmail, villes, TS off et déf, âge des troupes) au-dessus du registre. « Je suis » relie la fiche choisie à l'adresse connectée (une adresse = une fiche) ; une fiche déjà reliée à une autre adresse ne peut pas être prise. Réglages → Accès montre la fiche de chaque adresse et permet de la délier.
+- **Mes villes → Registre** : seulement les joueurs qui se connectent au site. Une carte par joueur (relié ou non à un compte, villes, TS off et déf, âge des troupes) au-dessus du registre. « Je suis » relie la fiche choisie à l'adresse connectée (une adresse = une fiche) ; une fiche déjà reliée à une autre adresse ne peut pas être prise. Réglages → Accès montre la fiche de chaque adresse et permet de la délier.
 - **Mes villes → Alliance** : les membres ajoutés à la main ou par import (fiches « membre », sans compte). Tableau avec alertes (aucun château, château sans coordonnées, troupes de plus de 7 jours), filtres, fiche latérale (châteaux, mettre à jour, modifier ville par ville, voir dans le planner, retirer), ajout et import (déplacés depuis Attaques), et « Vus dans les classements, pas encore ajoutés » (joueurs de notre alliance relevés par l'extension). Leurs châteaux restent utilisables partout dans le planner.
 
 ## Vitesse (12/12/26)
@@ -393,3 +393,13 @@ Test : `tests/test_entrantes.py` (données inventées).
 - **Attaques entrantes** : si « Notre alliance » est réglée sur l'alliance qui attaque, la liste reste affichée et un message le signale.
 
 Test : `tests/test_base.py` passe par la vraie couche d'accès, avec une base partagée par plusieurs navigateurs (`tests/fausse_base.py`, `tests/faux-firebase/`) et trois fuseaux horaires. Données inventées.
+
+## Accès, sauvegarde et adresses mail (271226 03)
+
+- **Trois droits**, lus dans `reglages/acces` par `src/firebase-shim.js` : `emails` = joueurs (tout modifier), `lecture` = lecture seule (tout voir, rien enregistrer), `chefs` = responsables. Les responsables sont les deux comptes écrits dans les règles Firebase ; ils s'inscrivent eux-mêmes dans `chefs` à leur première visite, pour que la liste les affiche sans adresse dans le code public. Eux seuls changent les accès, suppriment un joueur et restaurent une sauvegarde.
+- **Règles Firebase** : `firestore.rules`, à publier à la main (Firestore Database, onglet Règles) après avoir mis les deux vraies adresses dans `chef()`. Tant que l'ancienne version est en place, Réglages le signale et « Lecture seule » reste indisponible ; les boutons sont déjà réservés, mais seulement par la page.
+- **Ajouter ou retirer une adresse** : la liste est relue au moment d'écrire (`accChange`), deux ajouts en même temps ne s'écrasent plus.
+- **Sauvegarde** (`src/sauvegarde.js`, Réglages → Sauvegarde) : toute la base dans un fichier JSON, sans adresse mail ni liste des accès. « Restaurer » compare le fichier à la base et propose, joueur par joueur et opé par opé, de remettre ce qui a disparu ; ce qui a été modifié depuis n'est remplacé que si on le demande, et la version d'avant est alors enregistrée d'abord. Une nouvelle collection doit être ajoutée à `SV_BASE` ou `SV_SOUS` : le test échoue si elle manque.
+- **Adresses mail** : visibles seulement dans le menu de l'avatar et dans Réglages → Accès. « Se déconnecter » efface aussi la copie locale des données ; un accès retiré la fait effacer à la prochaine ouverture, ou tout de suite si la page est ouverte.
+
+Test : `tests/test_acces.py` (règles comprises, lues par `tests/regles.py`).
