@@ -5357,8 +5357,10 @@ var cbk = {bridge:"", ready:false, syncing:false, again:false, meta:{}};
 window.addEventListener("message", e => {
   if (e.source !== window || e.origin !== location.origin || !e.data || typeof e.data !== "object" || !e.data.__CB__) return;
   const m = e.data.__CB__;
-  if (m === "hello" || m === "nouveau"){ cbk.bridge = String(e.data.v || "?").slice(0, 12); cbEtat(); cbAsk(); }
+  if (m === "hello" || m === "nouveau"){ cbk.bridge = String(e.data.v || "?").slice(0, 12); cbEtat(); cbAsk(); if (m === "hello") fvLink(); }
   else if (m === "data") cbReceive(e.data.res);
+  else if (m === "fiches") fvAsk();
+  else if (m === "fichesData") fvReceive(e.data.res);
 });
 function cbEtat(){
   const r = cbk.meta.recu;
@@ -5369,7 +5371,7 @@ function cbEtat(){
 /* liaison continue : on redemande les nouveaux rapports toutes les 30 s et au retour sur l'onglet, au cas où le signal « nouveau » de l'extension serait perdu
    (onglet en veille, extension rechargée). L'extension ne répond que les rapports plus récents que cbSince : rien n'est relu ni récrit pour rien. */
 function cbPret(){ if (cbk.ready) return; cbk.ready = true; cbVeille(); }   /* renseignements à jour : on peut recevoir les rapports sans écraser une info plus récente */
-function cbVeille(){ if (!cbk.ready) return; if (cbk.bridge) cbAsk(); else window.postMessage({__CBQ__:"ping"}, location.origin); }
+function cbVeille(){ if (!cbk.ready) return; if (cbk.bridge){ cbAsk(); fvAsk(); } else window.postMessage({__CBQ__:"ping"}, location.origin); }
 setInterval(cbVeille, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) cbVeille(); });
 window.addEventListener("focus", cbVeille);
@@ -6225,7 +6227,7 @@ function fvEtat(d){
 }
 function startFv(){
   if (fv.on || !db) return; fv.on = true;
-  db.collection("fichesVilles").onSnapshot(s => { fv.docs = {}; s.docs.forEach(d => { const v = d.data(); if (v && Number.isFinite(v.x)) fv.docs[d.id] = v; }); fvBadge(); if (curView === "fichesv") renderFv(); });
+  db.collection("fichesVilles").onSnapshot(s => { fv.docs = {}; s.docs.forEach(d => { const v = d.data(); if (v && Number.isFinite(v.x)) fv.docs[d.id] = v; }); fvBadge(); if (curView === "fichesv") renderFv(); fvPush(); fvAsk(); });
 }
 function fvBadge(){ const n = Object.values(fv.docs).filter(d => fvEtat(d) === "conflit").length, b = $("fvBadge"); if (b){ b.hidden = !n; b.textContent = n; b.title = `${n} ville(s) dont les fiches ne disent pas la même chose`; } }
 const fvAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `il y a ${Math.max(m, 1)} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : new Date(t).toLocaleDateString("fr-FR"); };
@@ -6261,10 +6263,62 @@ function fvCard({k, d, e}){
   const act = fv.edit === k ? "" : `<div class="act"><button type="button" class="mini" data-fvedit="${k}">Corriger…</button>${d.choix ? `<button type="button" class="mini" data-fvundo="${k}">Annuler le choix</button>` : ""}</div>`;
   return `<div class="fvc ${e === "choisi" ? "choisi" : e === "conflit" ? "" : "ok"}">${head}${rows}${ch}${ed}${act}</div>`;
 }
+/* ---- liaison avec l'extension (0.9 et plus) : fiches de villes ----
+   {__CBQ__:"fiches", since} → {__CB__:"fichesData", res:{list:[{x, y, player, city, ids, src, mt}]}} : fiches modifiées par ce membre ;
+   enregistrées dans fichesVilles/{x_y}.v[membre] (fusion : les versions des autres membres ne sont pas touchées).
+   {__CBQ__:"fichesIn", list:[{x, y, ids, kind:"choix"|"partage", maj, player, city}]} : ce que l'extension doit appliquer
+   (choix commun, sinon la fiche la plus récente ; l'extension garde sa propre fiche tant qu'aucun choix n'est fait).
+   Dernière fiche reçue de l'extension dans ce navigateur : localStorage.fvSince. */
+const fvMe = () => (moi && ficheNom(moi)) || String(db && db.email || "").split("@")[0] || "?";
+const fvExt = () => { const [a, b] = String(cbk.bridge || "").split(".").map(Number); return a > 0 || b >= 9; };
+let fvBusy = false, fvAgain = false, fvPushT = 0, fvLast = "";
+function fvLink(){ if (fvExt()){ fvAsk(); fvPush(true); } }
+function fvAsk(){
+  if (!db || !cbk.ready || !fvExt() || !fv.on) return;
+  if (fvBusy){ fvAgain = true; return; }
+  fvBusy = true; window.postMessage({__CBQ__:"fiches", since:+localStorage.getItem("fvSince") || 0}, location.origin);
+  setTimeout(() => { fvBusy = false; }, 60000);
+}
+async function fvReceive(res){
+  if (!db || !res || res.ok !== true || !Array.isArray(res.list)){ fvBusy = false; return; }
+  const me = fvMe(); let maxT = +localStorage.getItem("fvSince") || 0, n = 0, fail = 0;
+  const list = res.list.filter(it => it && Number.isInteger(it.x) && Number.isInteger(it.y) && it.x >= 0 && it.y >= 0 && it.x < 1000 && it.y < 1000 && Array.isArray(it.ids) && Number.isFinite(+it.mt));
+  for (let i = 0; i < list.length; i += 40) await Promise.all(list.slice(i, i + 40).map(async it => {
+    maxT = Math.max(maxT, +it.mt);
+    const k = ck(it.x, it.y), t = [...new Set(it.ids.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < MA_TROOP_IDS.length))].sort((a, b) => a - b).map(n => MA_TROOP_IDS[n]);
+    const src = ["csv", "rapport", "manuel"].includes(it.src) ? it.src : "rapport", mine = {t, src, maj:+it.mt}, old = fv.docs[k] && fv.docs[k].v && fv.docs[k].v[me];
+    if (old && fvKey(old.t) === fvKey(t) && old.src === src && +old.maj >= +it.mt) return;
+    const val = {x:it.x, y:it.y, v:{[me]:mine}};
+    if (it.player) val.player = String(it.player).slice(0, 60);
+    if (it.city) val.city = String(it.city).slice(0, 60);
+    try { await db.doc("fichesVilles/" + k).set(val, {merge:true}); n++;
+      const d = fv.docs[k] || {x:it.x, y:it.y, v:{}}; fv.docs[k] = {...d, ...val, v:{...(d.v || {}), [me]:mine}}; }
+    catch(err){ if (!fail++) setStatus("Fiches de villes non partagées : " + (err.message || err.code)); } }));
+  if (!fail){ try { localStorage.setItem("fvSince", String(maxT)); } catch {} if (n) setStatus(`Fiches de villes : ${n} fiche(s) partagée(s) avec l'alliance.`); }
+  fvBusy = false; fvBadge(); if (curView === "fichesv") renderFv();
+  if (fvAgain){ fvAgain = false; fvAsk(); }
+}
+/* ce que l'extension doit appliquer : le choix commun, sinon la fiche la plus récente (l'extension ne remplace pas sa propre fiche) */
+function fvPush(force){
+  clearTimeout(fvPushT);
+  fvPushT = setTimeout(() => {
+    if (!cbk.bridge || !fvExt()) return;
+    const list = [];
+    for (const d of Object.values(fv.docs)){
+      const ids = t => (t || []).map(u => MA_TROOP_IDS.indexOf(u)).filter(i => i >= 0);
+      if (d.choix){ list.push({x:d.x, y:d.y, ids:ids(d.choix.t), kind:"choix", maj:+d.choix.maj || 0, player:d.player || "", city:d.city || ""}); continue; }
+      const last = Object.values(d.v || {}).sort((a, b) => (+b.maj || 0) - (+a.maj || 0))[0];
+      if (last) list.push({x:d.x, y:d.y, ids:ids(last.t), kind:"partage", maj:+last.maj || 0, player:d.player || "", city:d.city || ""});
+    }
+    const key = JSON.stringify(list.map(i => [i.x, i.y, i.kind, i.maj]));
+    if (!force && key === fvLast) return;
+    fvLast = key; window.postMessage({__CBQ__:"fichesIn", list}, location.origin);
+  }, force ? 300 : 2000);
+}
 async function fvChoisir(k, t){
   const d = fv.docs[k]; if (!d) return;
-  const val = {...d}; if (t) val.choix = {t:[...new Set(t)], par:(moi && ficheNom(moi)) || db.email || "?", maj:Date.now()}; else delete val.choix;
-  try { await db.doc("fichesVilles/" + k).set(val); fv.docs[k] = val; fv.edit = ""; fvBadge(); renderFv(); setStatus(t ? `Fiche de ${d.x}:${d.y} choisie pour tous : ${t.join(", ") || "aucune troupe"}.` : `Choix annulé pour ${d.x}:${d.y}.`); }
+  const choix = t ? {t:[...new Set(t)], par:fvMe(), maj:Date.now()} : null;   /* fusion : ne touche pas aux fiches des membres ; null = plus de choix */
+  try { await db.doc("fichesVilles/" + k).set({choix}, {merge:true}); fv.docs[k] = {...d, choix}; fv.edit = ""; fvBadge(); renderFv(); fvPush(true); setStatus(t ? `Fiche de ${d.x}:${d.y} choisie pour tous : ${t.join(", ") || "aucune troupe"}.` : `Choix annulé pour ${d.x}:${d.y}.`); }
   catch(err){ setStatus("Choix non enregistré : " + (err.message || err.code)); }
 }
 document.addEventListener("click", e => {
