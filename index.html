@@ -884,7 +884,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 #entr{padding:0;overflow:hidden;margin-bottom:14px}#entr.over{outline:3px dashed var(--brass);outline-offset:-3px}
 .ae-head{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:9px 16px;background:#4c1516;border-bottom:2px solid #8a6a2f}.ae-head h2{margin:0;padding:0;border:none;font-size:16px;color:#f0c674}.ae-head .msub{color:#f1e7d0}.ae-head .tright{margin-left:auto}
 .ae-head button{background:transparent;color:#f0c674;border-color:#8a6a2f}.ae-imp{position:relative;background:var(--teal);color:#f6efdd;border:1px solid #2c5657;border-radius:6px;padding:7px 14px;font-weight:600;cursor:pointer}.ae-imp input{position:absolute;opacity:0;inset:0;width:100%;cursor:pointer}.ae-imp:focus-within{outline:2px solid #f0c674;outline-offset:2px}
-#enBody{padding:14px 16px;display:grid;gap:12px}#enBody p{margin:0}.ae-top{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:end}.ae-top h3{margin:0;font-size:20px}
+#enBody .ae-al{padding:8px 12px;border:1px solid var(--off);border-radius:8px;color:var(--off)}#enBody{padding:14px 16px;display:grid;gap:12px}#enBody p{margin:0}.ae-top{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:end}.ae-top h3{margin:0;font-size:20px}
 .ae-chips{display:flex;flex-wrap:wrap;gap:8px}.ae-chips>button{border-radius:99px;padding:6px 14px;font-weight:600;display:flex;align-items:center;gap:8px}.ae-chips>button[aria-pressed="true"],.ae-dec button[aria-pressed="true"]{background:#162233;color:#f0c674;border-color:#162233}[data-theme="dark"] .ae-chips>button[aria-pressed="true"],[data-theme="dark"] .ae-dec button[aria-pressed="true"]{background:#f0c674;color:#0b0f1c}
 .ae-chips>button span{display:inline-flex;align-items:center;gap:3px;background:#8a1c12;color:#ffe7b0;border-radius:99px;padding:0 8px;font-size:12.5px}.ae-chips svg{width:13px;height:13px}
 #entr svg path{stroke-linecap:round;stroke-linejoin:round}.ae-j svg,.ae-chips svg,.ae-leg svg{fill:none;stroke:currentColor;stroke-width:2}
@@ -5972,7 +5972,7 @@ async function clReceive(res){
   if (cl.again){ cl.again = false; clAsk(); }
 }
 function startClassements(){
-  db.doc("reglages/classements").onSnapshot(d => { cl.meta = (d.exists && d.data()) || {}; if (curView === "classements") renderClassements(); }, () => {});
+  db.doc("reglages/classements").onSnapshot(d => { cl.meta = (d.exists && d.data()) || {}; if (curView === "classements") renderClassements(); if (typeof enRenseigne === "function") enRenseigne(); }, () => {});
   window.postMessage({__CUQ__:"ping"}, location.origin);
   clAsk();
 }
@@ -7307,4 +7307,4 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
 
 <script src="src/controle-export.js?v=19122650"></script>
 <script src="src/planner-addons.js"></script>
-<script src="src/entrantes.js?v=25122603"></script>
+<script src="src/entrantes.js?v=27122601"></script>
