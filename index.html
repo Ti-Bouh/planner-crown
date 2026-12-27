@@ -408,6 +408,22 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .cform label{display:grid;gap:3px}
 .crow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chint{color:var(--muted);font-size:12.5px;margin:4px 0}
+/* Renseignement → Fiches de villes partagées */
+.fvbadge{display:inline-block;min-width:16px;padding:0 5px;margin-left:6px;border-radius:9px;background:#d65f5f;color:#fff;font-size:11px;line-height:16px;text-align:center}
+.fvlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px;margin-top:8px}
+.fvc{border:1px solid var(--line);border-left:5px solid var(--brass);border-radius:8px;background:var(--panel);padding:8px 10px}
+.fvc.ok{border-left-color:var(--def)}.fvc.choisi{border-left-color:#5fbf8a}
+.fvc h3{margin:0 0 6px;font-size:14px}.fvc h3 small{font-weight:400;color:var(--muted)}
+.fvv{display:grid;grid-template-columns:110px 1fr auto;gap:4px 8px;align-items:center;padding:4px 0;border-top:1px dashed var(--line)}
+.fvv .who{font-weight:600}.fvv .src{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.fvt{display:inline-flex;align-items:center;margin:1px 4px 1px 0;padding:1px 7px;border-radius:9px;background:var(--def-soft);font-size:12px}
+.fvt.dif{outline:2px dashed var(--brass);outline-offset:-2px}
+.fvc .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.fvc button.mini{padding:2px 9px;font-size:12px}
+.fved{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:3px 8px;margin-top:6px;padding:6px;border:1px solid var(--line);border-radius:6px}
+.fved label{font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer}
+.fvch{margin-top:6px;font-size:12.5px}
+
 .czoom{display:grid;gap:3px}.czbtns{display:flex;gap:4px;align-items:center}.czbtns button{width:32px;padding:4px 0;font-weight:700;font-size:16px;line-height:1}
 #cMap.panning{cursor:grabbing}
 .ctool select,.ctool input:not([type=checkbox]):not([type=range]):not([type=file]),.cform select,.cform input,#cAutres{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
@@ -1042,7 +1058,7 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
     <div class="vgrp" data-sec="accueil"><button type="button" class="vbtn" role="tab" data-view="maintenant" aria-selected="false">Maintenant</button></div>
     <div class="vgrp" data-sec="villes" hidden><button type="button" class="vbtn" role="tab" data-view="fiche" aria-selected="false">Registre</button><button type="button" class="vbtn" role="tab" data-view="rech" aria-selected="false">Recherches</button><a class="vbtn" href="calculs.html" style="text-decoration:none">Début de serveur</a></div>
     <div class="vgrp" data-sec="guerre" hidden><button type="button" class="vbtn" role="tab" data-view="attaques" aria-selected="false">Attaques</button><button type="button" class="vbtn" role="tab" data-view="carteatk" aria-selected="false">Carte d'attaque</button><button type="button" class="vbtn" role="tab" data-view="defense" aria-selected="false">Défense</button><button type="button" class="vbtn" role="tab" data-view="binome" aria-selected="false">Binôme</button></div>
-    <div class="vgrp" data-sec="rens" hidden><button type="button" class="vbtn" role="tab" data-view="ennemis" aria-selected="false">Alliances ennemies</button><button type="button" class="vbtn" role="tab" data-view="classements" aria-selected="false">Classements</button></div>
+    <div class="vgrp" data-sec="rens" hidden><button type="button" class="vbtn" role="tab" data-view="ennemis" aria-selected="false">Alliances ennemies</button><button type="button" class="vbtn" role="tab" data-view="classements" aria-selected="false">Classements</button><button type="button" class="vbtn" role="tab" data-view="fichesv" aria-selected="false">Fiches de villes<b class="fvbadge" id="fvBadge" hidden></b></button></div>
     <div class="vgrp" data-sec="cont" hidden><button type="button" class="vbtn" role="tab" data-view="carte" aria-selected="false">Carte et réservations</button><button type="button" class="vbtn" role="tab" data-view="barons" aria-selected="false">Barons</button><button type="button" class="vbtn" role="tab" data-view="plans" aria-selected="false">Plans</button></div>
     <div class="vgrp" data-sec="alli" hidden><button type="button" class="vbtn" role="tab" data-view="allvue" aria-selected="false">Vue d'ensemble</button><button type="button" class="vbtn" role="tab" data-view="allvilles" aria-selected="false">Toutes les villes</button><button type="button" class="vbtn" role="tab" data-view="alliance" aria-selected="false">Membres ajoutés</button><button type="button" class="vbtn" role="tab" data-view="c33" aria-selected="false">Troupes C33</button></div>
     <div class="vgrp" data-sec="param" hidden><button type="button" class="vbtn" role="tab" data-view="imports" aria-selected="false">Imports et villes</button><button type="button" class="vbtn" role="tab" data-view="outils" aria-selected="false">Réglages</button></div>
@@ -1803,6 +1819,18 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </section>
   </div>
 
+  <div class="view" id="view-fichesv" hidden>
+  <section class="panel" aria-label="Fiches de villes partagées">
+    <div class="toolbar"><h2 style="margin:0">Fiches de villes partagées</h2>
+      <div class="seg" id="fvMode" role="tablist" aria-label="Afficher"><button type="button" data-fm="conflit" aria-selected="true">En désaccord</button><button type="button" data-fm="choix" aria-selected="false">Choix faits</button><button type="button" data-fm="tout" aria-selected="false">Toutes</button></div>
+    </div>
+    <p class="chint" id="fvResume"></p>
+    <div class="clbar"><label class="field" style="flex:1 1 220px"><span class="lbl">Chercher</span><input id="fv-q" placeholder="joueur, ville ou coordonnées"></label>
+      <label class="field"><span class="lbl">Continent</span><select id="fv-cont"></select></label></div>
+    <div id="fvList" class="fvlist"></div>
+    <p class="note">Chaque membre envoie ici les fiches de villes de son extension « CotG Battle Library » (types de troupes, sans quantité) quand le planner est ouvert dans son navigateur. Quand deux fiches ne disent pas la même chose, la ville apparaît dans « En désaccord » : garde une des versions ou corrige-la, et le choix est appliqué dans l'extension de chacun (fiche de ville et calque de la vue Région).</p>
+  </section>
+  </div>
   <div class="view" id="view-ennemis" hidden>
   <div class="vtool">
     <div class="vmode" id="enMode" role="tablist" aria-label="Affichage"><button type="button" role="tab" data-enm="troupes">Troupes par joueur</button><button type="button" role="tab" data-enm="cartes">Par alliance</button><button type="button" role="tab" data-enm="joueur">Fiche d'un joueur</button><button type="button" role="tab" data-enm="suivi">Suivi</button><button type="button" role="tab" data-enm="liste">Liste des villes</button></div>
@@ -2392,10 +2420,10 @@ $("impApply").addEventListener("click", async () => {
 let fiches = [], currentFiche = null, unsubVilles = null, curView = "fiche", countTxt = "";
 /* pages regroupées en 5 sections (barre du haut) ; Réglages est à part (roue dentée) */
 const VIEW_SEC = {maintenant:"accueil", fiche:"villes", alliance:"alli", allvue:"alli", allvilles:"alli", rech:"villes", attaques:"guerre", carteatk:"guerre", defense:"guerre", binome:"guerre",
-  ennemis:"rens", classements:"rens", carte:"cont", barons:"cont", plans:"cont", c33:"alli", imports:"param", outils:"param"};
+  ennemis:"rens", classements:"rens", fichesv:"rens", carte:"cont", barons:"cont", plans:"cont", c33:"alli", imports:"param", outils:"param"};
 const SEC_FIRST = {accueil:"maintenant", villes:"fiche", guerre:"attaques", rens:"ennemis", cont:"carte", alli:"allvue", param:"imports"};
 let secLast = {}; try { secLast = JSON.parse(localStorage.getItem("secLast") || "{}") || {}; } catch {}
-const COMMON_VIEWS = ["maintenant","alliance","allvue","allvilles","imports","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"];
+const COMMON_VIEWS = ["maintenant","alliance","allvue","allvilles","imports","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","fichesv","outils"];
 const countStatus = () => COMMON_VIEWS.includes(curView) ? "Enregistré automatiquement" : (countTxt || "Enregistré automatiquement");
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
@@ -2405,7 +2433,7 @@ function renderTabs(){
     || `<span class="note">Aucune fiche : crée la tienne dans Réglages.</span>`;
   const f = fiches.find(x => x.id === currentFiche);
   const common = COMMON_VIEWS.includes(curView);
-  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et réservations", barons:"Barons", plans:"Plans", c33:"Troupes C33", allvue:"Alliance", allvilles:"Toutes les villes", imports:"Imports et villes", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", alliance:"Membres ajoutés"})[curView] : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
+  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Binôme", attaques:"Attaques", carteatk:"Carte d'attaque", defense:"Défense", carte:"Carte et réservations", barons:"Barons", plans:"Plans", c33:"Troupes C33", allvue:"Alliance", allvilles:"Toutes les villes", imports:"Imports et villes", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", fichesv:"Fiches de villes", alliance:"Membres ajoutés"})[curView] : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
   $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce qui a bougé depuis ta dernière visite, l'alliance et tes raccourcis." : "Choisis qui tu es avec l'avatar en haut à droite.")
     : curView === "alliance" ? "Membres de l'alliance sans compte sur le site, avec leurs châteaux."
     : curView === "imports" ? "Importer les CSV d'un joueur (le tien ou celui d'un autre) et corriger ses villes."
@@ -2413,6 +2441,7 @@ function renderTabs(){
     : curView === "allvilles" ? "Chaque ville connue des membres de l'alliance, avec ses troupes."
     : curView === "ennemis" ? "Ce qu'on sait des autres alliances : leur force, chaque joueur, et ceux qu'on suit."
     : curView === "classements" ? "Classements du jeu relevés par l'extension, et leur évolution."
+    : curView === "fichesv" ? "Les fiches de villes de chacun (extension « CotG Battle Library »), mises en commun, et les désaccords à trancher."
     : curView === "binome" ? "Vue commune : équilibre off / def et troupes de tous les joueurs."
     : curView === "attaques" ? "Vue commune : opérations, plan de frappe et envois de chaque joueur."
     : curView === "carteatk" ? "Vue commune : nos villes et les cibles sur la carte, villes de départ proposées et ajout de cibles au clic."
@@ -4173,7 +4202,7 @@ const LAZY_SUBS = {defense:[() => startEntrantes()], barons:[startBarons, startR
 const lazyOn = new Set();
 function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (!lazyOn.has(f)){ lazyOn.add(f); f(); } }); }
 function showView(v){
-  if (!["maintenant","fiche","alliance","allvue","allvilles","imports","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].includes(v)) v = "maintenant";
+  if (!["maintenant","fiche","alliance","allvue","allvilles","imports","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","fichesv","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
   const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement";
   curView = v; lazyStart(v); renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
@@ -4183,7 +4212,7 @@ function showView(v){
   document.querySelectorAll(".subin .vgrp").forEach(g => { g.hidden = g.dataset.sec !== sec; });
   document.querySelector(".subbar").hidden = !sec;
   if (sec){ secLast[sec] = v; try { localStorage.setItem("secLast", JSON.stringify(secLast)); } catch {} }
-  ["maintenant","fiche","alliance","allvue","allvilles","imports","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","outils"].forEach(k => $("view-"+k).hidden = k !== v);
+  ["maintenant","fiche","alliance","allvue","allvilles","imports","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","fichesv","outils"].forEach(k => $("view-"+k).hidden = k !== v);
   try { localStorage.setItem("vueActive", v); } catch {}
   if (v === "binome") renderBinome();
   if (v === "attaques") renderAttaques();
@@ -4198,6 +4227,7 @@ function showView(v){
   if (v === "allvilles"){ renderAllVilles(); lazyStart("c33"); }
   if (v === "classements") renderClassements();
   if (v === "ennemis") renderEnnemis();
+  if (v === "fichesv") renderFv();
   if (v === "alliance"){ renderAlliance(); clLoad(); mrAutres = null; renderMemRap(); }
   if (v === "maintenant"){ renderAccueil(); clLoad(); }
   if (v === "ennemis"){ renderEnPanes(); clLoad(); }
@@ -5146,7 +5176,7 @@ function maAJour(v, a){
   return {...v, player:a.name, alliance:a.al || "", city:a.ville || "", def:[], atk:[], defN:{}, atkN:{}, defDate:"", atkDate:"", renf:[], renfDate:""}; }
 const autreEn = () => { const m = {}; autres.forEach(a => { m[ck(a.x, a.y)] = a; }); return m; };
 function startIntel(){
-  clLoad();
+  clLoad(); startFv();
   db.collection("renseignements").onSnapshot(s => { intel = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.x === "number") intel[d.id] = v; }); maNormAll(); if (typeof enRenseigne === "function") enRenseigne(); renderAtkMap(); renderTPick(); renderMemRap(); renderEnnemis(); if (curView === "carte") renderCarte();
     if (!s.metadata || !s.metadata.fromCache) cbPret(); }, () => {});
   const ren = db.collection("renseignements"); if (ren.onSync) ren.onSync(cbPret);   /* page rechargée sans changement : seule la copie locale est annoncée, il faut la confirmation du serveur */
@@ -6179,6 +6209,74 @@ $("view-classements").addEventListener("click", e => {
 });
 window.addEventListener("resize", () => { if (curView === "classements") renderClassements(); });
 
+/* ---------- Renseignement → Fiches de villes partagées ----------
+   Collection fichesVilles/{x_y} : {x, y, city, player, v:{<membre>:{t:[types], src:"csv"|"rapport"|"manuel", maj}}, choix:{t, par, maj}?}
+   v : la fiche de chaque membre, envoyée par son extension « CotG Battle Library » (types de troupes en noms du jeu, sans quantités).
+   choix : version commune décidée ici quand les fiches ne disent pas la même chose ; l'extension de chacun l'applique. */
+var fv = {docs:{}, mode:"conflit", q:"", cont:"", edit:"", on:false};
+const fvKey = t => [...new Set(t || [])].sort().join("|");
+const FV_SRC = {csv:"export de ses villes (CSV)", rapport:"rapport", manuel:"ajout à la main"};
+/* état d'une ville : seul (un membre), accord (tous pareil), conflit (au moins deux fiches différentes, sans choix plus récent), choisi */
+function fvEtat(d){
+  const vs = Object.entries(d.v || {}); if (!vs.length) return "vide";
+  const keys = new Set(vs.map(([, x]) => fvKey(x.t)));
+  if (d.choix){ const c = fvKey(d.choix.t); return vs.some(([, x]) => fvKey(x.t) !== c && (+x.maj || 0) > (+d.choix.maj || 0)) ? "conflit" : "choisi"; }
+  return keys.size > 1 ? "conflit" : vs.length > 1 ? "accord" : "seul";
+}
+function startFv(){
+  if (fv.on || !db) return; fv.on = true;
+  db.collection("fichesVilles").onSnapshot(s => { fv.docs = {}; s.docs.forEach(d => { const v = d.data(); if (v && Number.isFinite(v.x)) fv.docs[d.id] = v; }); fvBadge(); if (curView === "fichesv") renderFv(); });
+}
+function fvBadge(){ const n = Object.values(fv.docs).filter(d => fvEtat(d) === "conflit").length, b = $("fvBadge"); if (b){ b.hidden = !n; b.textContent = n; b.title = `${n} ville(s) dont les fiches ne disent pas la même chose`; } }
+const fvAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `il y a ${Math.max(m, 1)} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : new Date(t).toLocaleDateString("fr-FR"); };
+function renderFv(){
+  if (curView !== "fichesv") return;
+  const all = Object.entries(fv.docs).map(([k, d]) => ({k, d, e:fvEtat(d)}));
+  const nb = e => all.filter(x => x.e === e).length;
+  const par = {}; all.forEach(({d}) => Object.entries(d.v || {}).forEach(([w, x]) => { par[w] = Math.max(par[w] || 0, +x.maj || 0); }));
+  $("fvResume").innerHTML = `${all.length} ville(s) partagée(s) · <b style="color:#d65f5f">${nb("conflit")} en désaccord</b> · ${nb("choisi")} choix fait(s) · ${nb("accord") + nb("seul")} sans désaccord.`
+    + (Object.keys(par).length ? `<br>Derniers envois : ${Object.entries(par).sort((a, b) => b[1] - a[1]).map(([w, t]) => `${esc(w)} (${fvAgo(t)})`).join(", ")}.` : "");
+  document.querySelectorAll("#fvMode [data-fm]").forEach(b => { b.setAttribute("aria-selected", String(b.dataset.fm === fv.mode)); const n = b.dataset.fm === "conflit" ? nb("conflit") : b.dataset.fm === "choix" ? nb("choisi") : all.length; b.textContent = {conflit:"En désaccord", choix:"Choix faits", tout:"Toutes"}[b.dataset.fm] + ` (${n})`; });
+  const conts = [...new Set(all.map(({d}) => "C" + String(contOf(d.x, d.y)).padStart(2, "0")))].sort();
+  const sel = $("fv-cont"); if (sel.dataset.k !== conts.join()){ sel.dataset.k = conts.join(); sel.innerHTML = `<option value="">Tous</option>` + conts.map(c => `<option>${c}</option>`).join(""); sel.value = fv.cont; }
+  const q = fv.q.trim().toLowerCase();
+  const list = all.filter(({d, e}) => (fv.mode === "tout" || (fv.mode === "conflit" ? e === "conflit" : e === "choisi"))
+    && (!fv.cont || "C" + String(contOf(d.x, d.y)).padStart(2, "0") === fv.cont)
+    && (!q || [d.player, d.city, d.x + ":" + d.y, ...Object.keys(d.v || {})].some(t => String(t || "").toLowerCase().includes(q))))
+    .sort((a, b) => (a.d.player || "").localeCompare(b.d.player || "") || a.d.x - b.d.x || a.d.y - b.d.y);
+  $("fvList").innerHTML = list.length ? list.map(fvCard).join("") : `<p class="chint">${fv.mode === "conflit" ? "Aucun désaccord : toutes les fiches partagées disent la même chose." : "Aucune ville."}</p>`;
+}
+function fvChips(t, autres){ const ref = new Set(autres || []); return (t || []).length ? [...t].sort((a, b) => MA_TROOP_IDS.indexOf(a) - MA_TROOP_IDS.indexOf(b)).map(u => `<span class="fvt${autres && !ref.has(u) ? " dif" : ""}" title="${autres && !ref.has(u) ? "absent de l'autre fiche" : ""}">${uIco(u)}${esc(u)}</span>`).join("") : `<span class="lbl">aucune troupe</span>`; }
+function fvCard({k, d, e}){
+  const vs = Object.entries(d.v || {}).sort((a, b) => (+b[1].maj || 0) - (+a[1].maj || 0));
+  const intelV = intel[k] || {}, al = d.player ? alOff(d.player) || intelV.alliance || "" : "";
+  const tout = vs.flatMap(([, x]) => x.t || []);
+  const head = `<h3>${esc(d.city || intelV.city || "")} <span class="lbl">${d.x}:${d.y}</span> <small>${esc(d.player || intelV.player || "?")}${al ? " [" + esc(al) + "]" : ""}</small></h3>`;
+  const rows = vs.map(([w, x]) => { const autres = vs.filter(([w2]) => w2 !== w).flatMap(([, y]) => y.t || []);
+    return `<div class="fvv"><span class="who">${esc(w)}<span class="src">${esc(FV_SRC[x.src] || x.src || "")} · ${x.maj ? fvAgo(+x.maj) : ""}</span></span><span>${fvChips(x.t, vs.length > 1 ? autres : null)}</span>`
+      + (vs.length > 1 && e !== "accord" ? `<button type="button" class="mini primary" data-fvk="${k}" data-fvw="${esc(w)}">Garder celle-ci</button>` : `<span></span>`) + `</div>`; }).join("");
+  const ch = d.choix ? `<div class="fvch">✔ Choix commun : ${fvChips(d.choix.t)} <span style="color:var(--muted);font-size:12px">par ${esc(d.choix.par || "?")} ${d.choix.maj ? fvAgo(+d.choix.maj) : ""}</span></div>` : "";
+  const ed = fv.edit === k ? `<div class="fved" data-fved="${k}">${MA_TROOP_IDS.map(u => `<label><input type="checkbox" value="${u}"${(d.choix ? d.choix.t : vs.length ? vs[0][1].t : []).includes(u) ? " checked" : ""}>${uIco(u)}${u}</label>`).join("")}</div>
+    <div class="act"><button type="button" class="mini primary" data-fvsave="${k}">Enregistrer pour tous</button><button type="button" class="mini" data-fvcancel="1">Annuler</button></div>` : "";
+  const act = fv.edit === k ? "" : `<div class="act"><button type="button" class="mini" data-fvedit="${k}">Corriger…</button>${d.choix ? `<button type="button" class="mini" data-fvundo="${k}">Annuler le choix</button>` : ""}</div>`;
+  return `<div class="fvc ${e === "choisi" ? "choisi" : e === "conflit" ? "" : "ok"}">${head}${rows}${ch}${ed}${act}</div>`;
+}
+async function fvChoisir(k, t){
+  const d = fv.docs[k]; if (!d) return;
+  const val = {...d}; if (t) val.choix = {t:[...new Set(t)], par:(moi && ficheNom(moi)) || db.email || "?", maj:Date.now()}; else delete val.choix;
+  try { await db.doc("fichesVilles/" + k).set(val); fv.docs[k] = val; fv.edit = ""; fvBadge(); renderFv(); setStatus(t ? `Fiche de ${d.x}:${d.y} choisie pour tous : ${t.join(", ") || "aucune troupe"}.` : `Choix annulé pour ${d.x}:${d.y}.`); }
+  catch(err){ setStatus("Choix non enregistré : " + (err.message || err.code)); }
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-fm],[data-fvk],[data-fvedit],[data-fvsave],[data-fvcancel],[data-fvundo]"); if (!t || !t.closest("#view-fichesv")) return;
+  if (t.dataset.fm){ fv.mode = t.dataset.fm; renderFv(); return; }
+  if (t.dataset.fvk){ const d = fv.docs[t.dataset.fvk], x = d && d.v && d.v[t.dataset.fvw]; if (x) fvChoisir(t.dataset.fvk, x.t || []); return; }
+  if (t.dataset.fvedit){ fv.edit = t.dataset.fvedit; renderFv(); return; }
+  if (t.dataset.fvcancel){ fv.edit = ""; renderFv(); return; }
+  if (t.dataset.fvundo){ fvChoisir(t.dataset.fvundo, null); return; }
+  if (t.dataset.fvsave){ const box = document.querySelector(`[data-fved="${t.dataset.fvsave}"]`); fvChoisir(t.dataset.fvsave, [...box.querySelectorAll("input:checked")].map(i => i.value)); }
+});
+document.addEventListener("input", e => { if (e.target.id === "fv-q"){ fv.q = e.target.value; renderFv(); } else if (e.target.id === "fv-cont"){ fv.cont = e.target.value; renderFv(); } });
 /* ---------- Alliances ennemies : liste de toutes les villes ennemies connues (collection renseignements), en lecture seule ---------- */
 var en = {g:"alliance", q:"", al:"", cont:"", unit:"", side:"def", castle:false, open:new Set()};
 try { const u = JSON.parse(localStorage.getItem("enUi") || "{}"); ["g", "al", "cont", "unit", "side"].forEach(k => { if (typeof u[k] === "string") en[k] = u[k]; }); en.castle = !!u.castle; } catch {}
