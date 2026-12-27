@@ -1,0 +1,58 @@
+rules_version = '2';
+// Planner Crown : qui peut lire et écrire dans la base.
+// À publier dans Firebase, Firestore Database, onglet Règles, avec les vraies adresses des deux responsables dans chef(),
+// et seulement une fois la version 271226 04 du site en ligne : les versions d'avant ne pourraient plus rien enregistrer.
+// Une modification faite ici ne change rien tant qu'elle n'est pas publiée là-bas. Vérifié par tests/test_acces.py.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function connecte() {
+      return request.auth != null && request.auth.token.email_verified;
+    }
+    function mail() {
+      return request.auth.token.email.lower();
+    }
+    function liste(nom) {
+      return get(/databases/$(database)/documents/reglages/acces).data.get(nom, []);
+    }
+    // responsables : tout, dont la liste des accès et la suppression des joueurs
+    function chef() {
+      return connecte() && mail() in ['responsable-1@gmail.com', 'responsable-2@gmail.com'];
+    }
+    // joueurs : tout le reste
+    function joueur() {
+      return chef() || (connecte() && mail() in liste('emails'));
+    }
+    // lecture seule
+    function lecteur() {
+      return joueur() || (connecte() && mail() in liste('lecture'));
+    }
+
+    // Ces collections ne sont pas relues en entier à chaque visite : un changement n'arrive chez les autres que s'il porte
+    // l'heure du serveur. Une page ouverte depuis une version plus ancienne ne la pose pas : elle est refusée jusqu'à son rechargement.
+    function datee(nom, collections) {
+      return !(nom in collections) || request.resource.data.get('_maj', null) == request.time;
+    }
+
+    // « regles » reste illisible : la page Réglages s'en sert pour savoir que ces règles sont publiées
+    match /{col}/{reste=**} {
+      allow read: if lecteur() && col != 'regles';
+    }
+    match /{col}/{doc} {
+      allow create, update: if joueur() && !(col in ['reglages', 'regles']) && datee(col, ['renseignements', 'fichesVilles', 'classements']);
+      allow delete: if joueur() && !(col in ['reglages', 'regles', 'fiches']);
+    }
+    match /reglages/{doc} {
+      allow write: if chef() || (joueur() && doc != 'acces');
+    }
+    match /fiches/{fiche} {
+      allow delete: if chef();
+    }
+    match /{col}/{doc}/{sous}/{id} {
+      allow create, update: if joueur() && datee(sous, ['villes', 'cibles', 'vagues', 'affectations', 'journal']);
+      allow delete: if joueur();
+      match /{sous2}/{reste=**} {
+        allow write: if joueur();
+      }
+    }
+  }
+}

@@ -18,3 +18,5 @@ jobs:
       - run: python tests/test_export.py
       - run: python tests/test_entrantes.py
       - run: python tests/test_base.py
+      - run: python tests/test_acces.py
+      - run: python tests/test_lectures.py

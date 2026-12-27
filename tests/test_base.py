@@ -3,6 +3,7 @@
 import sys
 from playwright.sync_api import sync_playwright
 from fausse_base import Base, navigateur
+from regles import du_site
 U = lambda **k: {t: {"home": n, "total": n} for t, n in k.items()}
 S = {
  "fiches/ana": {"nom": "Ana", "creeLe": "2026-01-01"}, "fiches/bob": {"nom": "Bob", "creeLe": "2026-01-02"}, "fiches/cyr": {"nom": "Cyr", "creeLe": "2026-01-03", "membre": True},
@@ -27,7 +28,7 @@ def verifie(nom, ok, detail=""):
     print(("ok   " if ok else "RATÉ ") + nom + ("" if ok else f"\n     {detail}")); rate.append(nom) if not ok else None
 
 with sync_playwright() as p:
-    base, nav = Base(), navigateur(p); pages = []
+    base, nav = Base(), navigateur(p); pages = []; base.regles = du_site("ana", "bob")
     def ouvre(moi, **k):
         pg = base.ouvre(nav, moi, **k); pages.append(pg); pg.wait_for_function("ops.length && opCibles.length===2 && opVagues.length===2 && fiches.length===3 && fiches.every(f=>allCities[f.id]) && menaces.length", timeout=20000); pg.evaluate("showView('attaques')"); pg.wait_for_selector("#planTable [data-drop]"); return pg
     ferme = lambda *l: [x.context.close() for x in l]
@@ -125,5 +126,10 @@ with sync_playwright() as p:
     A.evaluate("showView('carteatk')"); base.ecris([{"op": "update", "p": "operations/o/vagues/w2", "champs": [[["sen"], True]]}]); A.wait_for_function("opVagues.find(v=>v.id==='w2').sen"); A.evaluate("setCarteCont(42);maSelect(250,449,false);$('ma-wave').value='w2';$('ma-wave').dispatchEvent(new Event('change'))"); A.click('[data-maatt="ana|v1"]'); A.wait_for_function("opAff['a__w2']")
     v = base.S[AFF + "a__w2"]; verifie("« Attribuer » depuis la carte, avec le sénateur de la vague", (v["fiche"], v["villeId"], v["sen"]) == ("ana", "v1", True), v)
     A.context.set_offline(True); A.evaluate("showView('attaques')"); A.evaluate("dropTile('b__w2','ana|v1')"); verifie("sans réseau : refus clair, rien d'écrit plus tard", "pas de connexion" in dit(A) and not any(k.startswith("b__w2") for k in envois()), dit(A)); ferme(A, B)
+
+    print("— Quota de lectures du jour dépassé"); base.remplit(S); A, B = ouvre("ana"), ouvre("bob"); base.quota = True; A.evaluate("dropTile('a__w1','ana|v1')"); verifie("l'attaque est enregistrée quand même", envois() == {"a__w1": ("ana", "v1")}, [envois(), dit(A)])
+    B.wait_for_function("opAff['a__w1']"); k = B.evaluate("affPose('a__w1',{cibleId:'a',vagueId:'w1',fiche:'bob',villeId:'v1',heure:'',statut:'prevu'})"); verifie("case déjà prise : les deux envois sont gardés", k == "a__w1__2" and envois() == {"a__w1": ("ana", "v1"), "a__w1__2": ("bob", "v1")}, envois())
+    A.evaluate("moveAff('a__w1','b__w2')"); B.wait_for_function("opAff['b__w2']&&!opAff['a__w1']"); verifie("déplacement, sans bandeau", envois() == {"a__w1__2": ("bob", "v1"), "b__w2": ("ana", "v1")} and A.is_hidden("#bandeau"), envois())
+    r = B.evaluate("affPose('b__w2',{fiche:'bob',villeId:'v2',cibleId:'b',vagueId:'w2'},{vu:{...opAff['b__w2'],note:'ancienne'}}).then(()=>'fait',e=>e.message)"); verifie("envoi changé par un autre : refusé", "changé par un autre joueur" in r and envois()["b__w2"] == ("ana", "v1"), r); base.quota = False; ferme(A, B)
     e = [x for pg in pages for x in pg.erreurs]; verifie("aucune erreur de page", not e, e); nav.close()
 print(f"\n{len(rate)} échec(s)"); sys.exit(1 if rate else 0)
