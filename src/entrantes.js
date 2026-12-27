@@ -25,7 +25,7 @@ const EN_TR = {
   Arbalist:["Arbalétrier", "M12 3v18M3 9c6-4 12-4 18 0M3 9l9 6 9-6"], Praetor:["Praetor", "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM12 8v7M9 11h6"], Ballista:["Baliste", "M4 21h16M7 21l5-9 5 9M4 8c5-4 11-4 16 0M12 3v9"]
 };
 const EN_ORDRE = Object.keys(EN_TR), EN_MER = ["Warship", "Galley", "Stinger"];
-let enDoc = null, enVilles = [], enDec = {}, enJoueur = null, enSel = "", enVue = "liste", enZoom = "zone", enMasque = false;
+let enDoc = null, enVilles = [], enDec = {}, enJoueur = null, enSel = "", enVue = "liste", enZoom = "zone", enMasque = false, enFauxAl = "";
 try { enJoueur = localStorage.getItem("enJoueur"); enVue = localStorage.getItem("enVue") === "carte" ? "carte" : "liste"; } catch {}
 
 /* ---- lecture du fichier ---- */
@@ -36,12 +36,15 @@ function enDateExport(nom, modifie){   /* Alliance_Incoming-HMJJMMAAAA : heure e
   return C.length ? C.sort((a, b) => Math.abs(a - ref) - Math.abs(b - ref))[0] : new Date(ref);
 }
 const enHeure = s => { const m = String(s).match(/^(\d{1,2}):(\d{2}):(\d{2})/); return m ? m[1] * 3600 + m[2] * 60 + +m[3] : null; };
+/* notre alliance, sauf si l'export montre qu'elle nous attaque : le réglage « Notre alliance » est alors faux, et il ferait disparaître toute la liste.
+   Une attaque de chez nous porte « Internal » avant l'impact ; un simple « - » vient donc d'un ennemi. L = [[alliance, type], …] */
+const enNous = L => { const na = notreAl(); return !na || L.some(([al, ty]) => al === na && /^-?$/.test(String(ty ?? "").trim())) || (L.length && L.every(([al]) => al === na)) ? "" : na; };
 function enLire(texte, nom, modifie, offConnu){
   const rows = parseCsv(texte.replace(/^\uFEFF/, "")), h = (rows[0] || []).map(t => t.replace(/[^A-Za-z ]/g, "").trim());   /* sans la flèche de tri (« Senator Claim ▴ ») ; les colonnes en plus (« Prediction ») ne gênent pas */
   const iD = h.indexOf("Defender"), iT = h.indexOf("Target"), iA = h.indexOf("Arrives"), iP = h.indexOf("Attacker"), iS = h.indexOf("Source"), iV = h.indexOf("Spotted");
   if ([iD, iT, iA, iP, iS, iV].includes(-1)) throw new Error("ce n'est pas un export « Alliance Incoming » du jeu");
   const iTy = h.indexOf("Type"), iAl = h.indexOf("Alliance"), iDef = h.indexOf("Defending TS"), iAtt = h.indexOf("Attacking TS"), iCl = h.indexOf("Senator Claim");
-  const nous = new Set([notreAl(), ...rows.slice(1).filter(r => /internal/i.test(r[iTy] || "")).map(r => r[iAl])].filter(Boolean));   /* un siège interne perd sa mention « Internal » */
+  const nous = new Set([enNous(rows.slice(1).filter(r => r.length > iAl).map(r => [r[iAl], r[iTy]])), ...rows.slice(1).filter(r => /internal/i.test(r[iTy] || "")).map(r => r[iAl])].filter(Boolean));   /* un siège interne perd sa mention « Internal » */
   const lignes = rows.slice(1).map(r => ({r, a:coordsOf(r[iT + 1]), b:coordsOf(r[iS + 1]), arr:enHeure(r[iA]), vu:enHeure(r[iV])})).filter(l => l.a && l.b && l.arr != null && !/internal/i.test(r0(l.r[iTy])) && !nous.has(l.r[iAl]));
   function r0(v){ return String(v ?? ""); }
   if (!lignes.length) throw new Error("aucune attaque ennemie dans ce fichier");
@@ -182,7 +185,7 @@ function renderEntrantes(){
   const tot = g => L.reduce((n, v) => n + v.att.filter(a => a.g === g).length, 0), exp = new Date(enDoc.exp), dec = Math.round(-exp.getTimezoneOffset() / 60 - enDoc.off), s = nS(L);
   $("enInfo").textContent = `Export du ${exp.toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"})}${enDoc.par ? ", par " + enDoc.par : ""}${enDoc.diff ? " · " + enDoc.diff : ""}`;
   const blocs = [[1, "Sénateur en approche", "à défendre en premier"], [2, "À surveiller", "sénateur possible ou attaques ciblées"], [3, "Attaques dispersées", "fakes probables, sans sénateur visible"]];
-  box.innerHTML = `<div class="ae-top"><div><h3>${s} ville${s > 1 ? "s" : ""} ${enJoueur === "*" ? "de l'alliance" : "de " + esc(enJoueur)} visée${s > 1 ? "s" : ""} par un sénateur</h3>
+  box.innerHTML = `${enFauxAl ? `<p class="ae-al" role="status"><b>« Notre alliance » est réglé sur ${esc(enFauxAl)}, qui vous attaque.</b> À corriger dans Renseignement, Classements : d'autres pages la traitent comme alliée.</p>` : ""}<div class="ae-top"><div><h3>${s} ville${s > 1 ? "s" : ""} ${enJoueur === "*" ? "de l'alliance" : "de " + esc(enJoueur)} visée${s > 1 ? "s" : ""} par un sénateur</h3>
       <p class="msub">${L.some(v => v.siege) ? "Prochain tic" : "Première arrivée"} : ${enHM(Math.min(...L.map(v => v.arr)))}, à l'heure de ton ordinateur.</p></div>
       <label class="field"><span class="lbl">Avance sur le serveur</span><select id="enOff">${Array.from({length:27}, (_, i) => i - 12).map(n => `<option value="${n}"${n === dec ? " selected" : ""}>${n > 0 ? "+" : ""}${n} h</option>`).join("")}</select></label></div>
     <div class="ae-chips" role="group" aria-label="Joueur affiché">${[...js, "*"].map(j => `<button type="button" data-enj="${esc(j)}" aria-pressed="${j === enJoueur}">${j === "*" ? "Toute l'alliance" : esc(j)}<span title="Villes visées par un sénateur">${enIco("sen")}${nS(j === "*" ? enVilles : enVilles.filter(v => v.joueur === j))}</span></button>`).join("")}</div>
@@ -201,7 +204,7 @@ function renderEntrantes(){
 function enRenseigne(){ if (enDoc && !$("view-defense").hidden) enCharge(enPropre()); }
 /* ---- base ---- (menaces créées ici : date et heure du serveur, à régler telles quelles dans le jeu ; impactMs = l'instant réel, pour « partir avant ») */
 function enCharge(d){
-  try { enDoc = d && d.json ? {...d, att:JSON.parse(d.json)} : null; enVilles = enDoc ? enAnalyse(enDoc.att.filter(a => !a[6] || a[6] !== notreAl()), d.vu ? new Set(JSON.parse(d.vu).map(k => k.split("|").slice(0, 2).join("|"))) : null) : []; }
+  try { enDoc = d && d.json ? {...d, att:JSON.parse(d.json)} : null; const nous = enDoc ? enNous(enDoc.att.map(a => [a[6], a[13]])) : ""; enFauxAl = enDoc && !nous ? notreAl() : ""; enVilles = enDoc ? enAnalyse(enDoc.att.filter(a => !a[6] || a[6] !== nous), d.vu ? new Set(JSON.parse(d.vu).map(k => k.split("|").slice(0, 2).join("|"))) : null) : []; }
   catch(e){ console.warn("Attaques entrantes illisibles", e); enDoc = null; enVilles = []; }
   renderEntrantes();
 }
@@ -213,7 +216,7 @@ const enPropre = () => enDoc ? {json:enDoc.json, vu:enDoc.vu || "", off:enDoc.of
 async function enImporte(file){
   if (!file) return; if (!db){ setStatus("Base indisponible : recharge la page."); return; }
   try {
-    const avant = enPropre(), r = enLire(await file.text(), file.name, file.lastModified, avant ? avant.off : srvDec || null), cles = new Set(r.att.map(enCle));
+    const avant = enPropre(), r = enLire(await file.text(), file.name, file.lastModified, avant ? avant.off : srvDec), cles = new Set(r.att.map(enCle));
     let vu = "", diff = "";
     if (avant){ const old = new Set(enDoc.att.map(enCle)), n = [...cles].filter(k => !old.has(k)).length, p = [...old].filter(k => !cles.has(k)).length;
       if (n < cles.size){ vu = JSON.stringify([...old]); diff = `${n} nouvelle${n > 1 ? "s" : ""}, ${p} disparue${p > 1 ? "s" : ""} depuis l'export précédent`; } }

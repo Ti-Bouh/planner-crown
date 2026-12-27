@@ -107,6 +107,8 @@
           const args = []; pairs.forEach(([p, v]) => args.push(new F.FieldPath(...p), v));
           await F.updateDoc(r, ...args);
         } catch(e){ throw mapErr(e); } },
+        /* update garde les anciens sous-objets ; replace remplace en entier chaque champ donné (« a.b » vise le champ b de a) */
+        replace: async d => { try { await F.updateDoc(r, d); } catch(e){ throw mapErr(e); } },
         delete: async () => { try { await F.deleteDoc(r); } catch(e){ throw mapErr(e); } },
         onSnapshot: (next, err) => F.onSnapshot(r, s => next(wrapDoc(s)), e => err && err(mapErr(e))),
         collection: sub => colRef(path + "/" + sub)
@@ -126,7 +128,15 @@
         onSync: fn => { let fini = false, stop = null; stop = F.onSnapshot(q(), { includeMetadataChanges: true }, s => { if (fini || s.metadata.fromCache) return; fini = true; if (stop) stop(); fn(); }, () => {}); if (fini) stop(); }
       };
     }
-    const dbApi = { doc: docRef, collection: p => colRef(p), email: (currentUser && currentUser.email || "").toLowerCase() };
+    /* lit puis écrit d'un seul geste : si un document lu change entre-temps, Firestore relance fn avec la nouvelle version.
+       Toutes les lectures avant la première écriture. Sans réseau, échoue au lieu de garder l'écriture pour plus tard. */
+    async function transaction(fn){
+      if (navigator.onLine === false) throw Object.assign(new Error("pas de connexion à internet"), {code:"unavailable"});
+      const at = p => F.doc(fdb, p);
+      try { return await F.runTransaction(fdb, t => fn({ get: async p => wrapDoc(await t.get(at(p))), set: (p, d) => { t.set(at(p), d); }, delete: p => { t.delete(at(p)); } })); }
+      catch(e){ throw e && e.code === "unavailable" ? Object.assign(new Error("la base ne répond pas, réessaie"), {code:e.code}) : mapErr(e); }
+    }
+    const dbApi = { doc: docRef, collection: p => colRef(p), transaction, email: (currentUser && currentUser.email || "").toLowerCase() };
 
     // vérifier que ce compte a accès
     try { await F.getDoc(F.doc(fdb, "reglages/acces")); }
