@@ -3,6 +3,7 @@ gardée d'une visite à l'autre et un compteur de lectures (tests/faux-firebase/
 import json, sys
 from playwright.sync_api import sync_playwright
 from fausse_base import Base, navigateur
+from regles import du_site
 S = {"reglages/acces": {"emails": ["zoe@exemple.fr"], "chefs": ["ana@exemple.fr"], "maj": "x"}, "fiches/ana": {"nom": "Ana", "creeLe": "2026-01-01", "email": "ana@exemple.fr"}, "fiches/zoe": {"nom": "Zoé", "creeLe": "2026-01-02", "email": "zoe@exemple.fr"}, "fiches/dude": {"nom": "Dude", "creeLe": "2026-01-03", "membre": True},
  **{f"fiches/{f}/villes/v{i}": {"name": f"{f} {i}", "x": 250 + i, "y": 440 + k, "castle": True, "units": {"Ranger": {"home": 1000, "total": 1000}}, "troops": ["Ranger"]} for k, f in enumerate(("ana", "zoe", "dude")) for i in range(40)},
  **{f"renseignements/{300 + i % 50}_{400 + i // 50}": {"x": 300 + i % 50, "y": 400 + i // 50, "city": f"Fort {i}", "player": f"Ennemi {i % 9}", "alliance": "Eux", "castle": True, "def": ["Ranger"], "atk": [], "defDate": "2026-12-20 10:00:00", "atkDate": "", "note": "", "cls": 1} for i in range(300)},
@@ -17,7 +18,7 @@ def verifie(nom, ok, detail=""):
     print(("ok   " if ok else "RATÉ ") + nom + ("" if ok else f"\n     {detail}")); rate.append(nom) if not ok else None
 
 with sync_playwright() as p:
-    base, nav = Base(), navigateur(p); erreurs = []; base.remplit(S); PRET = "ops.length && opCibles.length===5 && fiches.length && fiches.every(f=>(allCities[f.id]||[]).length>=39) && Object.keys(intel).length>=290 && jrn.length>=100"
+    base, nav = Base(), navigateur(p); erreurs = []; base.remplit(S); base.regles = du_site("ana"); PRET = "ops.length && opCibles.length===5 && fiches.length && fiches.every(f=>(allCities[f.id]||[]).length>=39) && Object.keys(intel).length>=290 && jrn.length>=100"
     def page(c, nom="index.html", horloge=False):
         """une visite de plus dans le même navigateur : la copie locale est gardée"""
         pg = c.new_page(); pg.on("pageerror", lambda e: erreurs.append(str(e))); horloge and pg.clock.install(); pg.goto(f"{base.url}/{nom}"); pg.wait_for_function(PRET, timeout=20000); pg.wait_for_timeout(500); return pg
@@ -57,7 +58,9 @@ with sync_playwright() as p:
 
     print("— Base qui ne répond plus"); base.remplit(S); c.close(); c, A = navig("ana"); A.close(); B = page(c, horloge=True); verifie("tout va bien : pas de bandeau", B.is_hidden("#bandeau"))
     c.set_offline(True); B.wait_for_timeout(300); B.clock.fast_forward(11000); B.wait_for_selector("#bandeau:not([hidden])", timeout=5000); t = B.inner_text("#bandeau"); verifie("sans internet : le bandeau le dit, avec l'heure des données", "Pas de connexion à internet" in t and "tu vois les données de" in t and B.inner_text("#status") == "En attente de la base", (t, B.inner_text("#status")))
-    c.set_offline(False); B.clock.fast_forward(1000); verifie("retour du réseau : le bandeau s'en va", attends(B, lambda: B.is_hidden("#bandeau") and B.inner_text("#status") == "Enregistré automatiquement"), B.inner_text("#status")); B.close()
+    c.set_offline(False); B.clock.fast_forward(1000); verifie("retour du réseau : le bandeau s'en va", attends(B, lambda: B.is_hidden("#bandeau") and B.inner_text("#status") == "Enregistré automatiquement"), B.inner_text("#status"))
+    B.evaluate("window.__MUET__=1;void db.doc('fiches/ana/villes/v1').update({name:'Tard'})"); [B.clock.fast_forward(10500) or B.wait_for_timeout(200) for _ in 2 * "x"]; B.wait_for_selector("#bandeau:not([hidden])", timeout=5000); t = B.inner_text("#bandeau"); verifie("écriture sans réponse : le bandeau le dit", "pas encore enregistrés" in t and B.inner_text("#status") == "En attente de la base", (t, B.inner_text("#status")))
+    B.evaluate("window.__MUET__=0"); B.clock.fast_forward(1000); verifie("une fois enregistrée, il s'en va", attends(B, lambda: B.is_hidden("#bandeau") and base.S["fiches/ana/villes/v1"]["name"] == "Tard"), base.S["fiches/ana/villes/v1"]["name"]); B.close()
     base.rest = 429; pg = c.new_page(); pg.clock.install(); pg.goto(base.url + "/index.html"); pg.wait_for_selector("#bandeau:not([hidden])", timeout=8000); t = pg.inner_text("#bandeau"); verifie("quota du jour atteint : dit clairement, avec l'heure de reprise", "quota gratuit" in t and "09:00" in t, t)
     verifie("aucune erreur de page", not erreurs, erreurs[:5]); nav.close()
 print(f"\n{len(rate)} échec(s)"); sys.exit(1 if rate else 0)

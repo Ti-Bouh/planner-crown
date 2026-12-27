@@ -1,10 +1,11 @@
 """Fausse base partagée par plusieurs navigateurs, pour essayer le site avec sa vraie couche d'accès (src/firebase-shim.js).
 Aucune donnée réelle. Les règles de Firestore sont reproduites ici et dans tests/faux-firebase/.
 S : les documents, sans leur champ « _maj » (rangé dans maj) ni les traces de suppression (rangées dans traces)."""
-import copy, json, pathlib, sys, threading, time
+import copy, json, pathlib, re, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 RACINE = pathlib.Path(__file__).resolve().parent.parent
+LEGER = re.compile((RACINE / "src/firebase-shim.js").read_text("utf-8").split("const LEGER = /^", 1)[1].split("$/;", 1)[0].replace("\\/", "/"))
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".webp": "image/webp"}
 
 class Base:
@@ -33,12 +34,12 @@ class Base:
                     ok = base.permis(mail, "read", j["path"] + ("" if j.get("doc") else "/x"))
                     if u.path == "/fs/droit": return self.rep({"ok": ok})
                     if not ok: return self.rep({"err": "permission-denied"})
-                    if base.rest == 429: return self.rep({"err": "resource-exhausted"})
+                    if base.rest == 429 or (base.quota and (j.get("rest") or u.path == "/fs/combien")): return self.rep({"err": "resource-exhausted"})
                     l = base.cherche(j); return self.rep({"docs": len(l) if u.path == "/fs/combien" else [[p, base.doc(p)] for p in l], "n": len(base.ev), "v": base.v.get(j["path"], 0)})
         self.srv = ThreadingHTTPServer(("127.0.0.1", 0), H); self.srv.daemon_threads = True; self.url = f"http://localhost:{self.srv.server_port}"
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
     def remplit(self, S):
-        self.S = copy.deepcopy(S); self.v = {p: 1 for p in S}; self.ev = []; self.maj = {}; self.traces = {}; self.rest = 200; self.der = 0
+        self.S = copy.deepcopy(S); self.v = {p: 1 for p in S}; self.ev = []; self.maj = {}; self.traces = {}; self.rest = 200; self.quota = False; self.der = 0   # rest 429 : plus rien ne répond ; quota : comme la vraie base une fois le quota de lectures dépassé, transactions et comptes refusés, écoutes et écritures servies
     def heure(self):
         self.der = max(self.der + 1000, time.time_ns() // 1000 * 1000); return {"§t": [self.der // 10**9, self.der % 10**9]}
     def doc(self, p):
@@ -51,18 +52,25 @@ class Base:
             if p.rsplit("/", 1)[0] != q["path"]: continue
             d = self.doc(p)
             if q.get("filtre"):
-                f, op, v = q["filtre"]
-                if d.get(f) is None or not (rang(d[f]) > rang(v) if op == ">" else rang(d[f]) < rang(v) if op == "<" else d[f] == v): continue
+                f, op, v = q["filtre"]; x = p.rsplit("/", 1)[1] if f == "__name__" else d.get(f)
+                if x is None or not (rang(x) > rang(v) if op == ">" else rang(x) >= rang(v) if op == ">=" else rang(x) < rang(v) if op == "<" else x == v): continue
             if q.get("tri") and q["tri"] not in d: continue
             l.append(p)
         l.sort(key=lambda p: rang(self.doc(p)[q["tri"]]) if q.get("tri") else p, reverse=q.get("sens") == "desc"); return l[:q["max"]] if q.get("max") else l
-    def permis(self, mail, action, p):
-        return not self.regles or mail == "*" or self.regles.permis(self.S, mail, action, p)
+    def permis(self, mail, action, p, donnees=None):
+        return not self.regles or mail == "*" or self.regles.permis(self.S, mail, action, p, donnees=donnees)
+    def comme_la_page(self, ops):
+        """le test joue un autre joueur : mêmes dates et mêmes traces que src/firebase-shim.js"""
+        date, leger = {"§maintenant": 1}, lambda p: LEGER.fullmatch(p.rsplit("/", 1)[0]); l = []
+        for o in ops:
+            if o["op"] == "set" and leger(o["p"]): o = {**o, "d": {**o["d"], "_maj": date}}
+            elif o["op"] == "update" and leger(o["p"]): o = {**o, "champs": [*o["champs"], [["_maj"], date]]}
+            l.append(o)
+        otes = [o["p"] for o in ops if o["op"] == "delete" and leger(o["p"])]
+        return l + ([{"op": "set", "p": f"supprimes/test{len(self.ev)}", "d": {"l": otes, "_maj": date}}] if otes else [])
     def ecris(self, ops, mail="*"):
         """un lot est écrit en entier ou pas du tout ; {lus} : versions lues par une transaction ; mail « * » : le test lui-même, sans règles"""
-        neuf, touches = {}, []
-        for o in ops:
-            if "lus" not in o and not self.permis(mail, "delete" if o["op"] == "delete" else "update" if o["p"] in self.S else "create", o["p"]): return {"err": "permission-denied"}
+        neuf, touches = {}, []; ops = self.comme_la_page(ops) if mail == "*" else ops
         def fusion(a, b):
             for k, x in b.items(): a[k] = fusion(a[k], x) if isinstance(x, dict) and x and isinstance(a.get(k), dict) else x
             return a
@@ -79,6 +87,7 @@ class Base:
                     t = d
                     for s in seg[:-1]: t[s] = t[s] if isinstance(t.get(s), dict) else {}; t = t[s]
                     t[seg[-1]] = x
+            if not self.permis(mail, "delete" if d is None else "update" if p in self.S else "create", p, d): return {"err": "permission-denied"}
             neuf[p] = d; touches.append(p)
         t = self.heure()
         for p in dict.fromkeys(touches):

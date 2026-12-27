@@ -3,8 +3,8 @@
 Usage : python tests/test_acces.py [navigateur]"""
 import copy, json, pathlib, re, sys
 from playwright.sync_api import sync_playwright
-from fausse_base import Base, RACINE, navigateur
-from regles import Regles
+from fausse_base import LEGER, RACINE, Base, navigateur
+from regles import du_site
 U = lambda **k: {t: {"home": n, "total": n} for t, n in k.items()}
 V = lambda nom, x, y, **k: {"name": nom, "x": x, "y": y, "castle": True, "units": U(**k), "troops": list(k), "updatedAt": "2026-12-20T10:00:00.000Z"}
 AFF = lambda c, v, f, ville, **k: {"cibleId": c, "vagueId": v, "fiche": f, "villeId": ville, "heure": "", "statut": "prevu", "fake": False, "note": "", "sen": False, "senN": "", "senH": "", **k}
@@ -28,15 +28,20 @@ S = {
 rate = []
 def verifie(nom, ok, detail=""):
     print(("ok   " if ok else "RATÉ ") + nom + ("" if ok else f"\n     {detail}")); rate.append(nom) if not ok else None
-regles = Regles((RACINE / "firestore.rules").read_text("utf-8"), ["ana@exemple.fr", "bob@exemple.fr"])
+regles = du_site("ana", "bob")
 
 print("— Règles Firebase")
 qui = {"responsable": "Ana@exemple.fr", "joueur": "zoe@exemple.fr", "lecture": "lea@exemple.fr", "inconnu": "max@exemple.fr", "pas connecté": None}
-def droits(action, chemin): return [n for n, m in qui.items() if regles.permis(S, m, action, chemin)]
+DATE = {"_maj": {"§maintenant": 1}}
+def droits(action, chemin, donnees=DATE): return [n for n, m in qui.items() if regles.permis(S, m, action, chemin, donnees=donnees)]
 tous = ["responsable", "joueur", "lecture"]
 for nom, action, chemin, attendu in (("lire une ville", "read", "fiches/ana/villes/v1", tous), ("lire la liste des accès", "read", "reglages/acces", tous), ("modifier une ville", "update", "fiches/ana/villes/v1", tous[:2]), ("ajouter un envoi", "create", "operations/o/affectations/z", tous[:2]),
     ("supprimer une opé", "delete", "operations/o", tous[:2]), ("changer un réglage", "update", "reglages/foi", tous[:2]), ("créer une fiche", "create", "fiches/neuf", tous[:2]), ("changer les accès", "update", "reglages/acces", tous[:1]), ("supprimer un joueur", "delete", "fiches/dude", tous[:1]), ("lire la page témoin", "read", "regles/essai", [])):
     verifie(f"{nom} : {', '.join(attendu) or 'personne'}", droits(action, chemin) == attendu, droits(action, chemin))
+legers = ["renseignements/x", "fichesVilles/x", "classements/x", "fiches/ana/villes/v1", *(f"operations/o/{s}/x" for s in ("cibles", "vagues", "affectations", "journal"))]
+verifie("les collections datées sont celles de la page", all(LEGER.fullmatch(c.rsplit("/", 1)[0]) for c in legers) and LEGER.pattern.count("|") == len(legers) - 1, LEGER.pattern)
+verifie("écriture sans l'heure du serveur : refusée à tous là où elle est attendue", not any(droits(a, c, {}) + droits(a, c, {"_maj": {"§t": [1798000000, 0]}}) for a in ("create", "update") for c in legers))
+verifie("ailleurs, rien n'est demandé", all(droits("create", c, {}) == tous[:2] for c in ("operations/neuve", "fiches/neuve", "fiches/ana/raids/r", "fiches/ana/recrutement/k/rapports/q", "barons/b", "carte/fond_C42/tuiles/0_0")))
 verifie("adresse non vérifiée par Google : refusée", not regles.permis(S, "ana@exemple.fr", "read", "barons/b1", False)); verifie("liste des accès effacée : les responsables entrent encore", regles.permis({}, "bob@exemple.fr", "read", "barons/b1") and not regles.permis({}, "zoe@exemple.fr", "read", "barons/b1"))
 
 with sync_playwright() as p:
@@ -100,7 +105,7 @@ with sync_playwright() as p:
     f = pathlib.Path(d.value.path()); t = f.read_text("utf-8"); j = json.loads(t)
     verifie("toute la base est dans le fichier", j["docs"] == sans(S), sorted(set(sans(S)) ^ set(j["docs"])))
     verifie("sans adresse mail ni liste des accès", "@" not in t and "reglages/acces" not in t); verifie("nom du fichier daté", re.fullmatch(r"planner-crown-sauvegarde-\d{4}-\d\d-\d\d-\d\dh\d\d\.json", d.value.suggested_filename), d.value.suggested_filename)
-    A.context.set_offline(True); A.click("#svFaire"); A.wait_for_function("document.querySelector('#svMsg').textContent.includes('impossible')"); verifie("sans réseau : refus, pas de fichier incomplet", "Rien n'a été enregistré" in dit(A, "#svMsg"), dit(A, "#svMsg")); A.context.set_offline(False)
+    A.context.set_offline(True); A.click("#svFaire"); A.wait_for_function("document.querySelector('#svMsg').textContent.includes('impossible')"); verifie("sans réseau : refus, pas de fichier incomplet", "Rien n'a été enregistré" in dit(A, "#svMsg"), dit(A, "#svMsg")); A.context.set_offline(False); A.wait_for_timeout(300)
 
     print("— Restauration"); fichier = {"name": "sauvegarde.json", "mimeType": "application/json", "buffer": t.encode()}
     def rouvre(f=fichier): A.evaluate("svFerme();svMsg('')"); A.set_input_files("#svFichier", f); A.wait_for_function("!document.querySelector('#svBox').hidden || document.querySelector('#svMsg').textContent.includes('impossible')")

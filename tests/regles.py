@@ -1,6 +1,10 @@
 """Lecteur minimal de firestore.rules, limité à ce que ce fichier utilise, pour essayer les droits sans Firebase.
 Ce n'est pas l'interprète officiel : la syntaxe est contrôlée par Firebase au moment de publier."""
-import re
+import pathlib, re
+
+def du_site(*chefs):
+    """les règles de firestore.rules, avec ces joueurs inventés comme responsables"""
+    return Regles((pathlib.Path(__file__).resolve().parent.parent / "firestore.rules").read_text("utf-8"), [f"{c}@exemple.fr" for c in chefs])
 
 class Objet(dict):
     __getattr__ = dict.__getitem__
@@ -39,12 +43,12 @@ class Regles:
             if s.startswith("{"): v[s[1:-1]] = segs[k]
             elif s != segs[k]: return None
         return v if len(motif) == len(segs) else None
-    def permis(self, S, mail, action, chemin, verifie=True):
-        """action : read, create, update ou delete ; mail None : pas connecté"""
+    def permis(self, S, mail, action, chemin, verifie=True, donnees=None):
+        """action : read, create, update ou delete ; mail None : pas connecté ; donnees : le document tel qu'il sera après l'écriture"""
         def lit(p):
             if p not in S: raise KeyError(p)
             return Objet(data=S[p])
-        ctx = {"request": Objet(auth=None if mail is None else Objet(token=Objet(email=mail, email_verified=verifie))), "get": lit}
+        ctx = {"request": Objet(auth=None if mail is None else Objet(token=Objet(email=mail, email_verified=verifie)), resource=Objet(data=Objet(donnees or {})), time={"§maintenant": 1}), "get": lit}
         for nom, (args, corps) in self.fonctions.items():
             ctx[nom] = lambda *a, _n=args, _c=corps: eval(_c, {**ctx, **dict(zip(_n, a))})
         genre = {"read": {"read"}, "create": {"write", "create"}, "update": {"write", "update"}, "delete": {"write", "delete"}}[action]

@@ -2,10 +2,11 @@
    - écritures : set remplace le document, {merge:true} fusionne ; updateDoc remplace en entier chaque champ donné (« a.b » ou FieldPath : un sous-champ) ;
      serverTimestamp prend l'heure du serveur ; une transaction est relancée si un document lu a changé entre-temps ;
    - lectures : la copie locale (localStorage « fauxCopie ») ne connaît que ce qu'une écoute ou une lecture du serveur a rapporté, ou ce que la page a écrit.
-     Une écoute {source:"cache"} ne demande rien au serveur. window.__LUS__ compte les lectures comme Firebase : une par document reçu, au moins une par demande. */
+     Une écoute {source:"cache"} ne demande rien au serveur. window.__LUS__ compte les lectures comme Firebase : une par document reçu, au moins une par demande ;
+   - window.__MUET__ : les écritures restent sans réponse. */
 const copie = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v)), objet = v => v && typeof v === "object" && !Array.isArray(v), attends = ms => new Promise(ok => setTimeout(ok, ms));
 const erreur = (code, m) => Object.assign(new Error(m || code), {code}), post = async (u, o) => (await fetch(u + "?mail=" + encodeURIComponent(window.__MAIL__ || "x@y.z"), {method:"POST", body:JSON.stringify(o)})).json();
-const refus = r => { if (r.err) throw erreur(r.err, r.err === "permission-denied" ? "Missing or insufficient permissions." : r.err); return r; };
+const refus = r => { if (r.err) throw erreur(r.err, r.err === "permission-denied" ? "Missing or insufficient permissions." : r.err === "resource-exhausted" ? "Quota exceeded." : r.err); return r; };
 const parent = p => p.slice(0, p.lastIndexOf("/")); window.__LUS__ = 0; window.__LUSPAR__ = {};
 const compte = (quoi, n) => { window.__LUS__ += n; window.__LUSPAR__[quoi] = (window.__LUSPAR__[quoi] || 0) + n; };
 
@@ -21,11 +22,11 @@ let C = {}; try { C = JSON.parse(localStorage.getItem("fauxCopie") || "{}"); } c
 let garde = null; const pose = (p, d) => { C[p] = d ?? null; clearTimeout(garde); garde = setTimeout(() => localStorage.setItem("fauxCopie", JSON.stringify(C)), 0); };   /* null : document connu comme supprimé */
 const ECOUTES = new Set(), CIBLES = new Map(); let VU = null, joint = true;
 export const initializeFirestore = () => ({}), persistentLocalCache = () => ({}), persistentMultipleTabManager = () => ({});
-export const collection = (d, p) => ({path:p}), orderBy = (f, sens) => ({tri:f, sens}), limit = n => ({max:n}), where = (f, op, v) => ({filtre:[f, op, copie(v)]});
+export const collection = (d, p) => ({path:p}), orderBy = (f, sens) => ({tri:f, sens}), limit = n => ({max:n}), where = (f, op, v) => ({filtre:[f, op, copie(v)]}), documentId = () => "__name__";
 export const query = (c, ...o) => Object.assign({}, c, ...o), doc = (d, p) => { p = p || d.path + "/" + Math.random().toString(36).slice(2, 14); return {doc:true, path:p, id:p.split("/").pop()}; };
 const cle = q => JSON.stringify([q.path, q.doc, q.filtre, q.tri, q.sens, q.max]);
 const passe = (q, p, d) => { if (d == null || (q.doc ? p !== q.path : parent(p) !== q.path)) return false; if (!q.filtre) return q.tri ? d[q.tri] !== undefined : true;
-  const [f, op, v] = q.filtre, x = d[f]; if (x == null || x["§maintenant"] || !!x["§t"] !== !!(v && v["§t"])) return false; const a = rang(x), b = rang(v); return op === ">" ? a > b : op === "<" ? a < b : a === b; };
+  const [f, op, v] = q.filtre, x = f === "__name__" ? p.slice(p.lastIndexOf("/") + 1) : d[f]; if (x == null || x["§maintenant"] || !!x["§t"] !== !!(v && v["§t"])) return false; const a = rang(x), b = rang(v); return op === ">" ? a > b : op === ">=" ? a >= b : op === "<" ? a < b : a === b; };
 const trie = (q, l) => { const s = q.sens === "desc" ? -1 : 1; if (q.tri) l.sort((a, b) => (rang(a[1][q.tri]) < rang(b[1][q.tri]) ? -s : s)); else l.sort((a, b) => a[0] < b[0] ? -1 : 1); return q.max ? l.slice(0, q.max) : l; };
 const vueDoc = (p, d, fc = false) => ({id:p.split("/").pop(), exists:() => d != null, data:() => d == null ? undefined : vrai(copie(d)), get:f => vrai(copie(d ? d[f] : undefined)), metadata:{fromCache:fc, hasPendingWrites:false}});
 const vueCol = (l, fc) => { const docs = l.map(([p, d]) => vueDoc(p, d, fc)); return {docs, size:docs.length, empty:!docs.length, metadata:{fromCache:fc, hasPendingWrites:false}}; };
@@ -39,7 +40,7 @@ function dis(e){
   const v = e.q.doc ? vueDoc(e.q.path, C[e.q.path], fc) : Object.assign(vueCol(l, fc), {docChanges:() => changes}); setTimeout(() => { if (ECOUTES.has(e)) e.next(v); }, 0);
 }
 const disTout = () => ECOUTES.forEach(dis);
-async function demande(q){ const r = refus(await post("/fs/cible", copie(q))); if (VU == null) VU = r.n; compte(q.path.replace(/^(fiches|operations)\/[^/]+/, "$1/*") + (q.filtre ? " (depuis)" : ""), Math.max(1, r.docs.length)); return r; }
+async function demande(q){ if (q.max > 10000) throw erreur("invalid-argument", "Limit value in the structured query is over the maximum value of 10000."); const r = refus(await post("/fs/cible", copie(q))); if (VU == null) VU = r.n; compte(q.path.replace(/^(fiches|operations)\/[^/]+/, "$1/*") + (q.filtre && q.filtre[0] === "_maj" ? " (depuis)" : ""), Math.max(1, r.docs.length)); return r; }
 /* ouvre une demande au serveur ; ce que la copie locale croit bon et que le serveur n'a plus est oublié */
 async function ouvre(c){
   try { const r = await demande(c.q); if (!CIBLES.has(c.cle)) return; const la = new Set(r.docs.map(x => x[0])); if (!c.q.max) local(c.q).forEach(([p]) => { if (!la.has(p)){ pose(p, null); compte("vérifiés", 1); } }); r.docs.forEach(([p, d]) => pose(p, d)); if (c.q.doc && !la.has(c.q.path)) pose(c.q.path, null); c.a = la; c.ok = true; disTout(); }
@@ -67,7 +68,7 @@ export const waitForPendingWrites = async () => {}, terminate = async () => { EC
 /* ---------- écritures ---------- */
 const chemins = a => { if (a.length > 1){ const l = []; for (let i = 0; i < a.length; i += 2) l.push([a[i] instanceof FieldPath ? a[i].s : a[i].split("."), copie(a[i + 1])]); return l; }
   return Object.entries(copie(a[0])).map(([k, v]) => { if (/[~*/[\]]/.test(k) || k.split(".").includes("")) throw erreur("invalid-argument", "champ " + k); return [k.split("."), v]; }); };
-async function ecris(...o){ const r = refus(await post("/fs/ecris", o)); r.docs.forEach(([p, d]) => pose(p, d)); disTout(); }
+async function ecris(...o){ while (window.__MUET__) await attends(100); const r = refus(await post("/fs/ecris", o)); r.docs.forEach(([p, d]) => pose(p, d)); disTout(); }
 export const setDoc = (r, d, o) => ecris({op:"set", p:r.path, d:copie(d), merge:!!(o && o.merge)});
 export const updateDoc = async (r, ...a) => ecris({op:"update", p:r.path, champs:chemins(a)});
 export const deleteDoc = r => ecris({op:"delete", p:r.path});
@@ -77,7 +78,7 @@ export async function runTransaction(db, fn){
   for (let essai = 0; essai < 5; essai++){
     const lus = {}, ecrits = [];
     const res = await fn({ get:async r => { if (ecrits.length) throw erreur("invalid-argument", "toutes les lectures doivent précéder les écritures");
-        const {v, docs} = refus(await post("/fs/cible", copie(r))); compte("transaction", 1); lus[r.path] = v; if (window.__LENT__) await attends(window.__LENT__); return vueDoc(r.path, docs.length ? docs[0][1] : null); },
+        const {v, docs} = refus(await post("/fs/cible", {...copie(r), rest:1})); compte("transaction", 1); lus[r.path] = v; if (window.__LENT__) await attends(window.__LENT__); return vueDoc(r.path, docs.length ? docs[0][1] : null); },
       set:(r, d) => { ecrits.push({op:"set", p:r.path, d:copie(d)}); }, delete:r => { ecrits.push({op:"delete", p:r.path}); } });
     const r = await post("/fs/ecris", [{lus}, ...ecrits]);
     if (!r.err){ r.docs.forEach(([p, d]) => pose(p, d)); disTout(); return res; }
