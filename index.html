@@ -1611,7 +1611,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
         <div class="row">
           <label class="field w-name" style="flex-basis:300px"><span class="lbl">Ville menacée</span><select id="m-ville" required></select></label>
           <label class="field w-sel" style="flex-basis:150px"><span class="lbl">Date d'impact</span><input id="m-date" type="date" required></label>
-          <label class="field w-sel" style="flex-basis:130px"><span class="lbl">Heure d'impact</span><input id="m-heure" type="time" step="1" required></label>
+          <label class="field w-sel" style="flex-basis:130px"><span class="lbl">Heure d'impact (jeu)</span><input id="m-heure" type="time" step="1" required></label>
           <label class="field w-sel" style="flex-basis:130px"><span class="lbl">Attaque</span><select id="m-type"><option value="terre">Terrestre</option><option value="mer">Maritime</option></select></label>
         </div>
         <div class="row" id="m-autre" hidden>
@@ -1961,9 +1961,9 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <label class="field"><span class="lbl">Thème</span><select id="set-theme"><option value="">Automatique (comme l'ordinateur)</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
       <label class="field"><span class="lbl">Densité</span><select id="set-dens"><option value="">Aérée</option><option value="compact">Compacte</option></select></label>
       <label class="field"><span class="lbl">Aide des blocs</span><select id="set-aide"><option value="">Repliée derrière « ? »</option><option value="ouverte">Toujours affichée</option></select></label>
-      <label class="field" title="Réglage commun : décalage de l'heure du serveur du jeu par rapport à UTC, pour l'horloge de l'accueil"><span class="lbl">Heure du serveur</span><select id="set-srv"><option value="-12">UTC − 12 h</option><option value="-11">UTC − 11 h</option><option value="-10">UTC − 10 h</option><option value="-9">UTC − 9 h</option><option value="-8">UTC − 8 h</option><option value="-7">UTC − 7 h</option><option value="-6">UTC − 6 h</option><option value="-5">UTC − 5 h</option><option value="-4">UTC − 4 h</option><option value="-3">UTC − 3 h</option><option value="-2">UTC − 2 h</option><option value="-1">UTC − 1 h</option><option value="0" selected>UTC</option><option value="1">UTC + 1 h</option><option value="2">UTC + 2 h</option><option value="3">UTC + 3 h</option><option value="4">UTC + 4 h</option><option value="5">UTC + 5 h</option><option value="6">UTC + 6 h</option><option value="7">UTC + 7 h</option><option value="8">UTC + 8 h</option><option value="9">UTC + 9 h</option><option value="10">UTC + 10 h</option><option value="11">UTC + 11 h</option><option value="12">UTC + 12 h</option><option value="13">UTC + 13 h</option><option value="14">UTC + 14 h</option></select></label>
+      <label class="field" title="Compare l'horloge de l'accueil à celle du jeu : si elles diffèrent, change ce réglage"><span class="lbl">Heure du serveur</span><select id="set-srv"><option value="-12">UTC − 12 h</option><option value="-11">UTC − 11 h</option><option value="-10">UTC − 10 h</option><option value="-9">UTC − 9 h</option><option value="-8">UTC − 8 h</option><option value="-7">UTC − 7 h</option><option value="-6">UTC − 6 h</option><option value="-5" selected>UTC − 5 h</option><option value="-4">UTC − 4 h</option><option value="-3">UTC − 3 h</option><option value="-2">UTC − 2 h</option><option value="-1">UTC − 1 h</option><option value="0">UTC</option><option value="1">UTC + 1 h</option><option value="2">UTC + 2 h</option><option value="3">UTC + 3 h</option><option value="4">UTC + 4 h</option><option value="5">UTC + 5 h</option><option value="6">UTC + 6 h</option><option value="7">UTC + 7 h</option><option value="8">UTC + 8 h</option><option value="9">UTC + 9 h</option><option value="10">UTC + 10 h</option><option value="11">UTC + 11 h</option><option value="12">UTC + 12 h</option><option value="13">UTC + 13 h</option><option value="14">UTC + 14 h</option></select></label>
     </div>
-    <p class="note">Gardés dans ce navigateur.</p>
+    <p class="note">Gardés dans ce navigateur, sauf l'heure du serveur : elle est commune à toute l'équipe et sert à l'accueil, aux opés et aux menaces.</p>
   </section>
   <section class="panel" aria-label="Joueurs">
     <h2>Joueurs</h2>
@@ -2007,7 +2007,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </details>
   </div>
 
-<script src="src/firebase-shim.js?v=19122647"></script>
+<script src="src/firebase-shim.js?v=27122602"></script>
 <script>
 const TROOPS = {
   off: ["Vanquisher","Sorcerer","Horseman","Druid","Ram","Scorpion","Warship"],
@@ -2032,6 +2032,8 @@ function classTs(c, key="total"){
   if (c.units){ for (const t in c.units) o[TROOP_CLASS[t]||"neu"] += (+c.units[t][key]||0) * (+tsW[t]||0); }
   return o;
 }
+/* ville lue dans la base : des types connus sans aucun nombre (vieilles saisies de membres) → on se fie aux types, sinon le château passe pour vide */
+const villeLue = d => { const c = {id:d.id, ...d.data()}; if (c.units && (c.troops || []).length && !Object.values(c.units).some(u => +((u || {}).total) > 0)) c.units = null; return c; };
 const cityTroops = c => c.units ? Object.keys(c.units).filter(t => +c.units[t].total > 0) : (c.troops||[]);
 function cityTs(c){ if (!c.units) return +c.ts||0; const o = classTs(c); return o.off+o.def+o.neu; }
 const NAVAL = ["Galley","Stinger","Warship"];
@@ -2206,7 +2208,7 @@ $("cityForm").addEventListener("submit", async e => {
       data.troopSource = "Saisie manuelle"; } }
   $("saveBtn").disabled = true;
   try {
-    if (editingId) await col().doc(editingId).update(data);
+    if (editingId) await col().doc(editingId).replace(data);   /* remplace « units » en entier : les anciennes troupes s'en vont */
     else await col().add(data);
     setStatus((editingId ? "Modifiée : " : "Ajoutée : ") + data.name);
     resetForm(); render();
@@ -2224,7 +2226,7 @@ function landFx(sel){ const t0 = Date.now(); let last = null; (function f(){ con
 { const nb = document.querySelector(".navbar"); if (nb && window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty("--navh", nb.offsetHeight + "px")).observe(nb); }
 /* notification visible pour les actions : vert = fait, orange = à compléter, rouge = échec (reste affichée) */
 const TOAST_QUIET = /^(Chargement|Connexion au registre…|Enregistré automatiquement|Import : \d+\/)|enregistré automatiquement$|^\d+ villes?\b/;
-const TOAST_ERR = /impossible|non enregistr|non créée|perdue|indisponible|incomplet|refusée|en échec/i;
+const TOAST_ERR = /impossible|non enregistr|non créée|non attribué|non programmé|non retiré|perdue|indisponible|incomplet|refusée|en échec/i;
 const TOAST_WARN = /^(Choisis|Indique|Crée une première)/;
 function toast(t, undo){
   let ct = ""; try { ct = countTxt; } catch {}
@@ -2466,7 +2468,7 @@ function selectFiche(id){
   if (!id) return;
   setStatus("Chargement de la fiche…");
   unsubVilles = col().onSnapshot(snap => {
-    cities = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    cities = snap.docs.map(villeLue);
     countTxt = cities.length + (cities.length>1 ? " villes" : " ville") + " · enregistré automatiquement"; setStatus(countStatus());
     render();
   }, err => setStatus("Connexion au registre perdue (" + (err.code||"erreur") + "). Recharge la page."));
@@ -2670,7 +2672,7 @@ let objTimer = null;
 }));
 function syncFicheSubs(){
   fiches.forEach(f => { if (subsFiche[f.id]) return;
-    subsFiche[f.id] = db.collection(`fiches/${f.id}/villes`).onSnapshot(snap => { allCities[f.id] = snap.docs.map(d => ({id:d.id, ...d.data()})); fillHeadSel(); renderBinome(); renderAttaques(); renderDefense(); renderWelcome(); if (isAll()) render(); renderCarte(); if (curView === "c33") renderTc(); renderMembres(); }, () => {}); });
+    subsFiche[f.id] = db.collection(`fiches/${f.id}/villes`).onSnapshot(snap => { allCities[f.id] = snap.docs.map(villeLue); fillHeadSel(); renderBinome(); renderAttaques(); renderDefense(); renderWelcome(); if (isAll()) render(); renderCarte(); if (curView === "c33") renderTc(); renderMembres(); }, () => {}); });
   renderBinome();
 }
 
@@ -2707,10 +2709,18 @@ function fillUnitSelect(cur){
 const VT_LABEL = {cata:"Cata", siege:"Siège", assaut:"Assaut"};
 const ST_ORDER = ["prevu","envoye","arrive"];
 const ST_LABEL = {prevu:"Prévu", envoye:"Envoyé", arrive:"Arrivé", annule:"Annulé"};
-let ops = [], curOp = null, opCibles = [], opVagues = [], opAff = {}, opUnsubs = [], openCell = null, editTgt = null, editWav = null;
+let ops = [], curOp = null, opCibles = [], opVagues = [], opAff = {}, opUnsubs = [], openCell = null, cellVu = null, cellOcc = false, editTgt = null, editWav = null;   /* éditeur de case : cellVu = l'envoi affiché (null : case libre), cellOcc = enregistrement en cours */
 const opPath = (...p) => ["operations", curOp, ...p].join("/");
 const hhmm = t => !t ? "—" : (t.length >= 8 && t.slice(6,8) !== "00") ? t.slice(0,8) : t.slice(0,5);
 const normT = t => !t ? "" : (t.length === 5 ? t + ":00" : t.slice(0,8));
+/* ---------- heure du jeu ----------
+   Le jour et les heures d'une opé ou d'une menace sont ceux de l'horloge du jeu, pas de l'ordinateur. Une « heure du jeu » est une Date dont les chiffres UTC
+   sont ceux du jeu : jeuD(jour, heure) la construit, jeuNow() donne celle de maintenant, hmJ l'affiche, jeuReel la convertit en instant réel (« chez toi »).
+   À comparer seulement entre elles, jamais à Date.now(). srvDec = heures entre UTC et le serveur (reglages/serveur, choisi dans Réglages) ; tant que rien
+   n'est choisi : UTC − 5 h, lu dans les exports d'attaques entrantes des 25 et 27/12/2026. */
+const SRV_DEFAUT = -5; var srvDec = SRV_DEFAUT;
+const jeuD = (jour, h) => new Date(`${jour}T${normT(h)}Z`), jeuNow = () => new Date(Date.now() + srvDec * 36e5), jeuReel = d => new Date(+d - srvDec * 36e5);
+const jourJ = d => isNaN(d) ? "" : new Date(d).toISOString().slice(0, 10), hmJ = d => d.toLocaleString("fr-FR", {weekday:"short", hour:"2-digit", minute:"2-digit", timeZone:"UTC"});
 /* sénateur ajouté à une frappe : part de la même ville et arrive 1 s après (ex. frappe 10:00:00 → sénateur 10:00:01) */
 const SEN_DELAI = 1;
 function addSec(t, n){ t = normT(t); if (!t) return ""; const [h, m, s_] = t.split(":").map(Number), x = ((h * 3600 + m * 60 + s_ + n) % 86400 + 86400) % 86400;
@@ -2730,6 +2740,25 @@ const affKey = (cid, vid) => cid + "__" + vid;
 /* plusieurs joueurs par case : 1er envoi = cid__vid, les suivants cid__vid__2, __3… */
 const affsAt = (cid, vid) => Object.keys(opAff).filter(k => k === affKey(cid, vid) || k.startsWith(affKey(cid, vid) + "__")).sort((a, b) => (+(a.split("__")[2] || 1)) - (+(b.split("__")[2] || 1))).map(k => opAff[k]).filter(a => a && a.villeId);
 function affNewKey(cid, vid){ const b = affKey(cid, vid); if (!opAff[b] || !opAff[b].villeId) return b; let n = 2; while (opAff[b + "__" + n]) n++; return b + "__" + n; }
+/* écrit un envoi sans effacer celui d'un autre : la case est relue dans la base au moment d'écrire (transaction). Place prise entre-temps : l'envoi va à la
+   suite (__2, __3…). vu = l'envoi que je modifie, tel que je l'ai à l'écran ; ote = celui que je déplace, retiré dans le même geste : si un autre joueur
+   vient de les changer, rien n'est écrit. d sans statut : garde celui de la base. Renvoie la clé écrite. */
+const affSig = a => a && a.villeId ? JSON.stringify([a.fiche, a.villeId, normT(a.heure), !!a.fake, a.note || "", !!a.sen, +a.senN || 0, normT(a.senH)]) : "";
+async function affPose(cle, d, {op = curOp, vu = null, ote = null} = {}){
+  const [cid, vid, rang] = cle.split("__"), at = k => `operations/${op}/affectations/${k}`;
+  const r = await db.transaction(async t => {
+    const lit = async k => { const x = await t.get(at(k)); return x.exists ? x.data() : null; };
+    if (ote && affSig(await lit(ote.id)) !== affSig(ote)) return {ko:"cet envoi vient d'être changé par un autre joueur"};
+    let k = cle, a = await lit(k);
+    if (vu){ if (affSig(a) !== affSig(vu)) return {ko:a ? "cet envoi vient d'être changé par un autre joueur, sa nouvelle version est affichée" : "cet envoi vient d'être retiré par un autre joueur"}; }
+    else for (let n = +rang || 1; a && a.villeId; a = await lit(k)){ if (a.fiche === d.fiche && a.villeId === d.villeId) return {ko:"ce château est déjà sur cette case"}; k = affKey(cid, vid) + "__" + ++n; }
+    t.set(at(k), {...d, statut:d.statut || (vu && a.statut) || "prevu"}); if (ote) t.delete(at(ote.id));
+    return {k};
+  });
+  if (r.ko) throw Object.assign(new Error(r.ko), {conflit:true});
+  return r.k;
+}
+const affSuite = (k, vise) => k === vise ? "" : " Un autre joueur vient aussi de remplir cette case : les deux envois sont gardés.";
 function armDelete(btn, fn){
   if (btn.dataset.armed){ fn(); return; }
   btn.dataset.armed = "1"; const old = btn.textContent; btn.textContent = "Confirmer ?"; btn.classList.add("confirm");
@@ -2807,13 +2836,13 @@ function renderTiles(st){
 async function dropTile(cell, ref){
   if (!db || !curOp) return; const [cid, vid] = cell.split("__"), [fid, villeId] = ref.split("|"), c = opCibles.find(x => x.id === cid), v = opVagues.find(x => x.id === vid), city = cityByRef(fid, villeId); if (!c || !v || !city) return;
   if (affsAt(cid, vid).some(a => a.fiche === fid && a.villeId === villeId)){ setStatus("Ce château est déjà sur cette case."); return; }
-  const k = affNewKey(cid, vid), g = atkUnitG(v.unite), parts = g ? unitParts(g) : [];
+  const g = atkUnitG(v.unite), parts = g ? unitParts(g) : [];
   const ok = !g || (city.units ? parts.some(t => +((city.units[t] || {}).total) > 0) : parts.some(t => (city.troops || []).includes(t)));
   const fake = $("tl-fake").checked, sen = !!v.sen && !fake;
-  try { await db.doc(opPath("affectations", k)).set({cibleId:cid, vagueId:vid, fiche:fid, villeId, heure:"", statut:"prevu", fake, note:"", sen, senN:"", senH:"", maj:new Date().toISOString()});
+  const opAt = curOp, vise = affNewKey(cid, vid);
+  try { const k = await affPose(vise, {cibleId:cid, vagueId:vid, fiche:fid, villeId, heure:"", statut:"prevu", fake, note:"", sen, senN:"", senH:"", maj:new Date().toISOString()});
     const f = atkFeas(city, c, g, normT(v.heure));
-    const opAt = curOp;
-    setStatus(`${ficheNom(fid)} (${city.name}) → ${c.joueur} ${c.x}:${c.y}, ${VT_LABEL[v.type] || ""} ${hhmm(v.heure)}${fake ? " · FAKE" : ""}` + (ok ? "" : ` · attention : ce château n'a pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g}`) + (f.ok === false ? " · TROP TARD pour cette heure" : ""), () => db.doc(`operations/${opAt}/affectations/${k}`).delete()); landFx(`[data-drop="${CSS.escape(cell)}"]`); }
+    setStatus(`${ficheNom(fid)} (${city.name}) → ${c.joueur} ${c.x}:${c.y}, ${VT_LABEL[v.type] || ""} ${hhmm(v.heure)}${fake ? " · FAKE" : ""}` + (ok ? "" : ` · attention : ce château n'a pas de ${UNIT_COMBO[g] ? "Ram / Scorpion" : g}`) + (f.ok === false ? " · TROP TARD pour cette heure" : "") + (k === vise ? "" : "." + affSuite(k, vise)), () => db.doc(`operations/${opAt}/affectations/${k}`).delete()); landFx(`[data-drop="${CSS.escape(cell)}"]`); }
   catch(err){ setStatus("Non attribué : " + (err.message || err.code)); }
 }
 document.addEventListener("dragstart", e => { if (!e.target.closest) return;
@@ -2830,18 +2859,17 @@ async function moveAff(fromId, cell){
   const a = opAff[fromId]; if (!db || !a) return; const [cid, vid] = cell.split("__");
   if (fromId.split("__").slice(0, 2).join("__") === cell) return;   /* même case : rien à faire */
   if (affsAt(cid, vid).some(x => x.fiche === a.fiche && x.villeId === a.villeId)){ setStatus("Ce château est déjà sur cette case."); return; }
-  const c = opCibles.find(x => x.id === cid), v = opVagues.find(x => x.id === vid), k = affNewKey(cid, vid);
-  const {id:_i, ...rest} = a;
-  try { await db.doc(opPath("affectations", k)).set({...rest, cibleId:cid, vagueId:vid, heure:"", senH:"", maj:new Date().toISOString()});
-    await db.doc(opPath("affectations", fromId)).delete();
+  const c = opCibles.find(x => x.id === cid), v = opVagues.find(x => x.id === vid), opAt = curOp, vise = affNewKey(cid, vid);
+  const {id:_i, ...old} = a, mis = {...old, cibleId:cid, vagueId:vid, heure:"", senH:"", maj:new Date().toISOString()};
+  try { const k = await affPose(vise, mis, {ote:a});
     if (openCell === fromId) openCell = null;
-    const opAt = curOp, old = {...rest}; landFx(`[data-drop="${CSS.escape(cell)}"]`);
-    setStatus(`Déplacé : ${ficheNom(a.fiche)} → ${c ? c.joueur + " " + c.x + ":" + c.y : "?"}, ${v ? (VT_LABEL[v.type] || "") + " " + hhmm(v.heure) : ""}.`,
-      async () => { await db.doc(`operations/${opAt}/affectations/${fromId}`).set(old); await db.doc(`operations/${opAt}/affectations/${k}`).delete(); }); }
+    landFx(`[data-drop="${CSS.escape(cell)}"]`);
+    setStatus(`Déplacé : ${ficheNom(a.fiche)} → ${c ? c.joueur + " " + c.x + ":" + c.y : "?"}, ${v ? (VT_LABEL[v.type] || "") + " " + hhmm(v.heure) : ""}.` + affSuite(k, vise),
+      () => affPose(fromId, old, {op:opAt, ote:{...mis, id:k}})); }
   catch(err){ setStatus("Déplacement non enregistré : " + (err.message || err.code)); }
 }
 async function removeAff(id){ const a = opAff[id]; if (!db || !a) return; const {id:_rid, ...old} = a, opAt = curOp;
-  try { await db.doc(opPath("affectations", id)).delete(); if (openCell === id) openCell = null; setStatus(`Retiré du plan : ${ficheNom(a.fiche)} (${(cityByRef(a.fiche, a.villeId) || {}).name || "?"}).`, () => db.doc(`operations/${opAt}/affectations/${id}`).set(old)); }
+  try { await db.doc(opPath("affectations", id)).delete(); if (openCell === id) openCell = null; setStatus(`Retiré du plan : ${ficheNom(a.fiche)} (${(cityByRef(a.fiche, a.villeId) || {}).name || "?"}).`, () => affPose(id, old, {op:opAt})); }
   catch(err){ setStatus("Non retiré : " + (err.message || err.code)); } }
 document.addEventListener("dragover", e => { const tr = e.target.closest && e.target.closest("[data-trash]"); if (tr && document.body.classList.contains("moving")){ e.preventDefault(); tr.classList.add("dropok"); return; }
   const td = e.target.closest && e.target.closest("[data-drop]"); if (!td) return; e.preventDefault();
@@ -2859,7 +2887,7 @@ $("tl-fake").addEventListener("change", () => $("tilePanel").classList.toggle("f
 /* 121226 19 : problèmes de l'opé — un seul calcul, affiché dans les cases, les cases résumées et la barre « ⚠ problèmes » des trois vues */
 var pvProbs = {byAff:{}, list:[], passe:[]};
 function opProblems(){
-  const R = pvRows(), byAff = {}, list = [], passe = [], now = Date.now(), add = (r, txt, sev) => { (byAff[r.a.id] ||= []).push(txt); list.push({r, txt, sev}); };
+  const R = pvRows(), byAff = {}, list = [], passe = [], now = jeuNow(), add = (r, txt, sev) => { (byAff[r.a.id] ||= []).push(txt); list.push({r, txt, sev}); };
   const nb = {}; R.forEach(r => { const u = r.a.fiche + "/" + r.a.villeId; nb[u] = (nb[u] || 0) + 1; });
   R.forEach(r => { const a = r.a, g = atkUnitG(r.v.unite);
     if (!r.city){ add(r, "ville supprimée", 2); return; }
@@ -2956,18 +2984,16 @@ function renderAttaques(){
 
 /* ---- disponibilité à temps : trajet (unité la plus lente de la vague), départ au plus tard, marge par rapport à maintenant ----
    Arrivée = jour de l'opération + heure de la vague ; sans jour, la prochaine occurrence de cette heure. Vitesses : MA_VIT (page Troops du jeu). */
-function atkArrival(heure){ if (!heure) return null; const op = ops.find(o => o.id === curOp), t = normT(heure);
-  if (op && op.date) return new Date(op.date + "T" + t);
-  const d = new Date(), a = new Date(d.toDateString() + " " + t); if (a < d) a.setDate(a.getDate() + 1); return a; }
+const atkArrival = heure => atkArrAt(ops.find(o => o.id === curOp), heure);
 function atkUnitG(u){ let g = unitGame(u); if (g === "Ram" || g === "Scorpion") g = "Ram+Scorpion"; return g; }
 function atkFeas(city, tgt, g, heure){
   const vit = g && !NAVAL.includes(g) ? maVit(g) : 0; if (!vit || city.x === "" || city.x == null) return {ok:null};
   if (contOf(+city.x, +city.y) !== contOf(+tgt.x, +tgt.y)) return {ok:null, autreCont:true};
   const d = dist(city, tgt), trajet = d * vit, arr = atkArrival(heure); if (!arr) return {ok:null, d, trajet};
-  const dep = new Date(arr - trajet * 60000), marge = (dep - Date.now()) / 60000;
+  const dep = new Date(arr - trajet * 60000), marge = (dep - jeuNow()) / 60000;
   return {ok:marge >= 0, d, trajet, dep, marge};
 }
-function atkDepTxt(f){ if (!f.dep) return ""; const op = ops.find(o => o.id === curOp); return (op && op.date) || f.dep.toDateString() !== new Date().toDateString() ? hm(f.dep) : hhmm(f.dep.toTimeString().slice(0, 8)); }
+function atkDepTxt(f){ if (!f.dep) return ""; const op = ops.find(o => o.id === curOp); return ((op && op.date) || jourJ(f.dep) !== jourJ(jeuNow()) ? hmJ(f.dep) : hhmm(f.dep.toISOString().slice(11, 19))) + ", heure du jeu"; }
 /* villes capables d'une case : unité présente (ou ville off si troupes inconnues), même continent, encore à temps, pas déjà engagée dans l'opé */
 function atkDispo(c, v, st){ const g = atkUnitG(v.unite); let n = 0;
   for (const f of fiches) for (const x of (allCities[f.id] || [])){
@@ -2980,8 +3006,10 @@ function renderEditor(st){
   if (!openCell){ ed.hidden = true; ed.innerHTML = ""; return; }
   const [cid, vid] = openCell.split("__"), c = opCibles.find(x => x.id === cid), v = opVagues.find(x => x.id === vid);
   if (!c || !v){ openCell = null; ed.hidden = true; return; }
-  if (ed.dataset.cell === openCell && !ed.hidden && ed.contains(document.activeElement)) return; // ne pas écraser une saisie en cours
-  const a = opAff[openCell] || {};
+  if (ed.dataset.cell === openCell && !ed.hidden && (cellOcc || ed.contains(document.activeElement))) return; // ne pas écraser une saisie en cours
+  let a = opAff[openCell] || {};
+  if (ed.dataset.cell === openCell && !cellVu && a.villeId){ openCell = affNewKey(cid, vid); a = {}; }   /* un autre joueur vient de prendre cette place : on passe à la suivante */
+  cellVu = a.villeId ? a : null;
   const fid = a.fiche || moi || currentFiche || fiches[0]?.id || "";
   ed.dataset.cell = openCell; ed.hidden = false;
   const rang = +(openCell.split("__")[2] || 1), autres = affsAt(cid, vid).filter(x => x.id !== openCell);
@@ -3246,16 +3274,18 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-cell
 $("cellEditor").addEventListener("click", async e => {
   const id = e.target.id; if (!["e-save","e-clear","e-close"].includes(id)) return;
   if (id === "e-close"){ openCell = null; renderAttaques(); return; }
-  if (!db || !openCell) return;
+  if (!db || !openCell || cellOcc) return;
   const [cid, vid] = openCell.split("__"), v = opVagues.find(x => x.id === vid);
+  cellOcc = true;
   try {
     if (id === "e-clear"){ await db.doc(opPath("affectations", openCell)).delete(); openCell = null; setStatus("Case libérée."); return; }
     const villeId = $("e-ville").value; if (!villeId){ $("e-warn").textContent = "Choisis la ville qui envoie les troupes."; return; }
     const h = normT($("e-heure").value);
-    await db.doc(opPath("affectations", openCell)).set({cibleId:cid, vagueId:vid, fiche:$("e-fiche").value, villeId, heure: h && h !== normT(v?.heure) ? h : "", statut:(opAff[openCell] || {}).statut || "prevu", fake:$("e-fake").checked, note:$("e-note").value.trim(),
-      sen:$("e-sen").checked, senN:$("e-sen").checked ? (+$("e-senn").value || "") : "", senH:$("e-sen").checked && normT($("e-senh").value) !== addSec(h || v?.heure, SEN_DELAI) ? normT($("e-senh").value) : "", maj:new Date().toISOString()});
-    openCell = null; setStatus("Case attribuée."); renderAttaques();
-  } catch(err){ setStatus("Attribution non enregistrée : " + (err.message||err.code)); }
+    const k = await affPose(openCell, {cibleId:cid, vagueId:vid, fiche:$("e-fiche").value, villeId, heure: h && h !== normT(v?.heure) ? h : "", fake:$("e-fake").checked, note:$("e-note").value.trim(),
+      sen:$("e-sen").checked, senN:$("e-sen").checked ? (+$("e-senn").value || "") : "", senH:$("e-sen").checked && normT($("e-senh").value) !== addSec(h || v?.heure, SEN_DELAI) ? normT($("e-senh").value) : "", maj:new Date().toISOString()}, {vu:cellVu});
+    setStatus("Case attribuée." + affSuite(k, openCell)); openCell = null; renderAttaques();
+  } catch(err){ setStatus("Attribution non enregistrée : " + (err.message||err.code)); if (err.conflit){ $("cellEditor").dataset.cell = ""; renderAttaques(); } }
+  finally { cellOcc = false; }
 });
 $("env-fiche").addEventListener("change", renderEnvois);
 $("shareList").addEventListener("click", async e => {
@@ -3427,7 +3457,7 @@ function defAnalyse(m){
   }).sort((a,b) => (b.dispo.n > 0) - (a.dispo.n > 0) || b.ratio - a.ratio);   /* d'abord ce qu'on a en ville, puis le meilleur rendement */
   const defNow = rows.reduce((n, r) => n + r.v * unitsFor(r.N, r.cap), 0);
   /* plan : on comble ce qui manque pour égaler l'attaque, unité conseillée d'abord, villes les plus proches d'abord, en écartant celles qui partiraient trop tard */
-  const impact = m.impactMs && m.impactCle === `${m.date}T${normT(m.heure)}` ? new Date(m.impactMs) : m.date && m.heure ? new Date(`${m.date}T${normT(m.heure)}`) : null, now = Date.now();
+  const impact = m.impactMs && m.impactCle === `${m.date}T${normT(m.heure)}` ? new Date(m.impactMs) : m.date && m.heure ? jeuReel(jeuD(m.date, m.heure)) : null, now = Date.now();   /* instants réels */
   let manque = tot - defNow; const plan = [];
   for (const r of rows){
     if (manque <= 0) break;
@@ -3451,7 +3481,7 @@ function planTxt(m, A){
   if (A.defNow >= A.tot) return `<div class="plan ok"><b>L'attaque est déjà égalée</b> avec la def sur place et les renforts prévus. Pour l'écraser, il manque ${fmt(Math.max(0, SEUIL_ECRASER * A.tot - A.defNow))} points de défense.</div>`;
   if (!A.plan.length) return `<div class="plan"><b>Plan de renfort :</b> aucune ville ne peut arriver à temps avec des troupes disponibles.</div>`;
   return `<div class="plan"><b>Plan de renfort proposé</b> <span class="msub">pour égaler l'attaque</span>
-    <table class="rftab"><thead><tr><th>Depuis</th><th>Troupes</th><th>Trajet</th><th>Partir avant</th></tr></thead><tbody>
+    <table class="rftab"><thead><tr><th>Depuis</th><th>Troupes</th><th>Trajet</th><th>Partir avant (chez toi)</th></tr></thead><tbody>
     ${A.plan.map(o => `<tr><td>${esc(o.x.c.name)} <span class="msub">(${pName(o.x.fid)})</span></td><td>${o.r.st.nom} × <span class="mono">${fmt(o.k)}</span></td><td class="mono">${dureeTxt(o.trajet)}</td><td class="mono">${o.depart ? hm(o.depart) : "—"}</td></tr>`).join("")}
     </tbody></table>
     ${A.reste > 0 ? `<p class="warn" style="margin:6px 0 0">Même avec tout ce plan, il manque ${fmt(A.reste)} points : recrutez ou demandez de l'aide à l'alliance.</p>` : ""}
@@ -4198,7 +4228,7 @@ function startAcc(){
 
 /* ---------- vues ---------- */
 /* données propres à une page : abonnement à la première ouverture de cette page, puis gardé */
-const LAZY_SUBS = {defense:[() => startEntrantes()], barons:[startBarons, startResa], ennemis:[startSuivi], maintenant:[startBarons, startResa, startAccueil], outils:[startAcc, startAccueil], carte:[startBarons, startResa], plans:[startPlans], c33:[startTc]};
+const LAZY_SUBS = {defense:[() => startEntrantes()], barons:[startBarons, startResa], ennemis:[startSuivi], maintenant:[startBarons, startResa, startAccueil], outils:[startAcc], carte:[startBarons, startResa], plans:[startPlans], c33:[startTc]};
 const lazyOn = new Set();
 function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (!lazyOn.has(f)){ lazyOn.add(f); f(); } }); }
 function showView(v){
@@ -4876,10 +4906,10 @@ function maInitUI(){
   wrap.addEventListener("wheel", ev => { ev.preventDefault(); const rc = wrap.getBoundingClientRect(); maZoom(ev.deltaY < 0 ? 1 : -1, ev.clientX - rc.left, ev.clientY - rc.top); }, {passive:false});
   $("maProp").addEventListener("click", async e => { const b = e.target.closest("[data-maatt]"); if (!b || !db || !maSel) return;
     const [fid, villeId] = b.dataset.maatt.split("|"), tg = opCibles[maTargetIdx(maSel.x, maSel.y)], wv = opVagues.find(w => w.id === $("ma-wave").value); if (!tg || !wv) return;
-    const same = affsAt(tg.id, wv.id).find(a => a.fiche === fid), k = same ? same.id : affNewKey(tg.id, wv.id), old = opAff[k] || {};
-    try { await db.doc(opPath("affectations", k)).set({cibleId:tg.id, vagueId:wv.id, fiche:fid, villeId, heure:old.heure || "", statut:old.statut && old.villeId === villeId ? old.statut : "prevu", fake:!!old.fake, note:old.note || "", maj:new Date().toISOString()});
-      setStatus(`Case attribuée : ${ficheNom(fid)} → ${tg.joueur} (${VT_LABEL[wv.type] || ""} ${hhmm(wv.heure)}).`); }
-    catch(err){ setStatus("Attribution non enregistrée : " + (err.message || err.code)); } });
+    const vu = affsAt(tg.id, wv.id).find(a => a.fiche === fid), old = vu || {}, vise = vu ? vu.id : affNewKey(tg.id, wv.id); b.disabled = true;
+    try { const k = await affPose(vise, {cibleId:tg.id, vagueId:wv.id, fiche:fid, villeId, heure:old.heure || "", statut:old.villeId === villeId ? "" : "prevu", fake:!!old.fake, note:old.note || "", sen:vu ? !!vu.sen : !!wv.sen, senN:old.senN || "", senH:old.senH || "", maj:new Date().toISOString()}, {vu});
+      setStatus(`Case attribuée : ${ficheNom(fid)} → ${tg.joueur} (${VT_LABEL[wv.type] || ""} ${hhmm(wv.heure)}).` + affSuite(k, vise)); }
+    catch(err){ b.disabled = false; setStatus("Attribution non enregistrée : " + (err.message || err.code)); } });
   $("maList").addEventListener("click", e => { const li = e.target.closest("li[data-x]"); if (li) maSelect(+li.dataset.x, +li.dataset.y); });
 }
 function maZoom(dir, mx, my){
@@ -4906,7 +4936,7 @@ function maProposals(t){
   const rows = same.map(o => { const d = dist(o, t), u = o.c.units;
     return {...o, d, trajet:d * vit, n:u ? unitCount(o.c, g) : null, home:u ? unitParts(g).reduce((s, x) => s + (+((u[x]||{}).home)||0), 0) : null, r:effRole(o.c), used:st.used[o.fid + "/" + o.c.id] || 0}; });
   const h = $("ma-heure").value, arr = h ? atkArrival(h) : null;
-  rows.forEach(r => { if (arr){ r.dep = new Date(arr - r.trajet * 60000); r.marge = (r.dep - Date.now()) / 60000; r.ok = r.marge >= 0; } });
+  rows.forEach(r => { if (arr){ r.dep = new Date(arr - r.trajet * 60000); r.marge = (r.dep - jeuNow()) / 60000; r.ok = r.marge >= 0; } });
   const srt = (a, b) => ((b.ok === true) - (a.ok === true)) || ((a.used > 0) - (b.used > 0)) || a.trajet - b.trajet;   /* à temps et libres d'abord */
   const avec = rows.filter(r => r.n > 0).sort(srt);
   const inconnues = rows.filter(r => r.n == null && ["off","mixte"].includes(r.r)).sort(srt);
@@ -5105,15 +5135,15 @@ function maSideProp(op){
   const P = maProposals(maSel), list = P.avec.length ? P.avec : P.inconnues, uName = (MA_UNITS.find(m => m[0] === P.g) || [, P.g])[1];
   const ti = maTargetIdx(maSel.x, maSel.y), tg = opCibles[ti], wv = opVagues.find(w => w.id === $("ma-wave").value), cellK = tg && wv ? affKey(tg.id, wv.id) : null, cur = cellK ? opAff[cellK] : null;
   const arr = $("ma-heure").value ? atkArrival($("ma-heure").value) : null;
-  let h = `<p class="chint" style="margin-top:0">${esc(uName)} : ${P.vit} min par case (vitesse de base, sans recherche de vitesse).${arr ? ` Arrivée ${hm(arr)}.` : " Indique une arrivée (ou choisis une vague) pour savoir qui est encore à temps."}</p>`;
-  if (tg && wv) h += `<p class="chint">Case « ${esc(tg.joueur)} × ${VT_LABEL[wv.type] || ""} ${hhmm(wv.heure)} » : ${cur && cur.villeId ? `déjà attribuée à ${esc(ficheNom(cur.fiche))} (${esc((cityByRef(cur.fiche, cur.villeId) || {}).name || "?")}). « Attribuer » la remplace.` : "libre. Clique « Attribuer » sur une ville."}</p>`;
+  let h = `<p class="chint" style="margin-top:0">${esc(uName)} : ${P.vit} min par case (vitesse de base, sans recherche de vitesse).${arr ? ` Arrivée ${hmJ(arr)}, heure du jeu.` : " Indique une arrivée (ou choisis une vague) pour savoir qui est encore à temps."}</p>`;
+  if (tg && wv) h += `<p class="chint">Case « ${esc(tg.joueur)} × ${VT_LABEL[wv.type] || ""} ${hhmm(wv.heure)} » : ${cur && cur.villeId ? `déjà attribuée à ${esc(ficheNom(cur.fiche))} (${esc((cityByRef(cur.fiche, cur.villeId) || {}).name || "?")}). « Attribuer » ajoute un envoi à la suite, ou remplace celui du même joueur.` : "libre. Clique « Attribuer » sur une ville."}</p>`;
   else if (tg && !wv && opVagues.length) h += `<p class="chint">Choisis une vague en haut pour attribuer directement depuis la carte.</p>`;
   if (!list.length) h += `<p class="chint">Aucune de nos villes de ce continent n'a ${UNIT_COMBO[P.g] ? "de Ram ni de Scorpion" : "de " + esc(uName)} d'après les imports.</p>`;
   else {
     if (!P.avec.length) h += `<p class="chint">Troupes inconnues (pas d'export des troupes importé) : villes off et mixtes classées par trajet.</p>`;
     if (arr){ const ok = list.filter(o => o.ok && !o.used).length; h += `<p class="chint"><b>${ok}</b> ville(s) libre(s) encore à temps sur ${list.length}.</p>`; }
     h += `<ol class="maprop">` + list.slice(0, 10).map((o, i) => {
-      const st = o.ok == null ? "" : o.ok ? `<b style="color:#2e7d32">à temps</b> · partir avant ${hm(o.dep)} (dans ${dureeTxt(o.marge)})` : `<b style="color:#b23a3a">trop tard</b> de ${dureeTxt(-o.marge)}`;
+      const st = o.ok == null ? "" : o.ok ? `<b style="color:#2e7d32">à temps</b> · partir avant ${hmJ(o.dep)} (dans ${dureeTxt(o.marge)})` : `<b style="color:#b23a3a">trop tard</b> de ${dureeTxt(-o.marge)}`;
       return `<li class="${i === 0 && o.ok !== false ? "best" : ""}" style="${o.ok === false ? "opacity:.6" : ""}"><span class="rk">${i + 1}</span><span>${esc(o.c.name || "")} <span class="mono">${o.x}:${o.y}</span> · ${pName(o.fid)}</span><span class="tt">${dureeTxt(o.trajet)}</span>
         <span class="sub">${o.n != null ? `${fmt(o.n)} ${UNIT_COMBO[P.g] ? "Ram/Scorpion" : esc(P.g)}${o.home != null && o.home < o.n ? ` (dont ${fmt(o.home)} en ville)` : ""} · ` : ""}${o.d.toFixed(1)} cases · ${ROLE_LABEL[o.r]}${o.used ? ` · <b>déjà engagée ${o.used}×</b> dans l'opé` : ""}${st ? " · " + st : ""}</span>
         ${cellK && db ? `<span class="sub"><button type="button" class="link" data-maatt="${esc(o.fid)}|${esc(o.c.id)}"${cur && cur.fiche === o.fid && cur.villeId === o.c.id ? " disabled" : ""}>${cur && cur.fiche === o.fid && cur.villeId === o.c.id ? "Attribuée à cette case" : "Attribuer à cette case"}</button></span>` : ""}</li>`; }).join("") + `</ol>`;
@@ -5535,8 +5565,9 @@ $("maSheetList").addEventListener("click", async e => { const r = e.target.datas
 var atkT = null;
 const ATK_CLS = {inf:["Vanquisher"], cav:["Horseman"], mys:["Sorcerer","Druid"], art:["Ram","Scorpion"], nav:["Warship"]};
 const ATK_DEF = {assaut:["inf","cav","mys"], cata:["art"], siege:["inf","cav","mys","art"]};
-function atkArrAt(op, heure, dateStr){ if (!heure) return null; const d = dateStr || (op && op.date); if (d) return new Date(d + "T" + normT(heure));
-  const n = new Date(), a = new Date(n.toDateString() + " " + normT(heure)); if (a < n) a.setDate(a.getDate() + 1); return a; }
+/* arrivée, en heure du jeu ; sans jour, la prochaine fois que cette heure revient */
+function atkArrAt(op, heure, dateStr){ if (!heure) return null; const j = dateStr || (op && op.date), n = jeuNow(), a = jeuD(j || jourJ(n), heure); if (isNaN(a)) return null;
+  if (!j && a < n) a.setUTCDate(a.getUTCDate() + 1); return a; }
 function atkBusy(fid, villeId, city){   /* fenêtres déjà prises par cette ville : [{dep, back, units, lbl}] */
   const out = [], seen = new Set();
   const add = (op, cibles, vagues, aff) => { for (const a of aff){ if (a.fiche !== fid || a.villeId !== villeId || a.statut === "annule" || !a.villeId) continue;
@@ -5574,7 +5605,7 @@ function atkRows(){
     const vit = Math.max(...sends.filter(u => !NAVAL.includes(u)).map(u => MA_VIT[u] || 0), 0), slow = sends.find(u => MA_VIT[u] === vit) || "";
     const sansXY = !hasXY(c), autre = !sansXY && contOf(+c.x, +c.y) !== tc, d = sansXY ? null : dist(c, t), tr = vit && !sansXY ? d * vit : null;
     const r = {f, c, pres, ns, n, home, vit, slow, d, tr, autre, naval, sends};
-    if (arr && tr != null && !autre){ r.dep = new Date(arr - tr * 6e4); r.back = type === "siege" ? null : new Date(+arr + tr * 6e4); r.marge = (r.dep - Date.now()) / 6e4;
+    if (arr && tr != null && !autre){ r.dep = new Date(arr - tr * 6e4); r.back = type === "siege" ? null : new Date(+arr + tr * 6e4); r.marge = (r.dep - jeuNow()) / 6e4;
       const end = r.back || new Date(+arr + 864e5);
       const busy = atkBusy(f.id, c.id, c).filter(b => b.units.some(u => sends.includes(u)) && b.dep < end && b.back > r.dep);
       r.ici = busy.some(b => b.cx === t.x && b.cy === t.y && Math.abs(b.arr - arr) < 6e4); r.conf = busy.filter(b => !(b.cx === t.x && b.cy === t.y && Math.abs(b.arr - arr) < 6e4));
@@ -5590,21 +5621,21 @@ function atkRender(){
   const html = !rows.length ? `<tbody><tr><td class="empty">Aucune ville de l'alliance n'a ces troupes${$("atk-sen").value === "avec" ? " avec un sénateur" : ""}.</td></tr></tbody>`
     : `<thead><tr><th>Joueur · ville</th><th>Troupes</th><th>Plus lente</th><th>Trajet</th><th>Partir avant</th><th>${type === "siege" ? "Retour" : "Retour en ville"}</th><th>État</th><th></th></tr></thead><tbody>` + list.map((r, i) => {
       const st = r.autre ? `<span class="atkst">autre continent</span>` : r.tr == null ? `<span class="atkst">vitesse inconnue</span>` : !arr ? `<span class="lbl">indique une arrivée</span>`
-        : r.etat === "prog" ? `<span class="atkst ok">programmée sur cette frappe</span> <span class="lbl">partir avant ${hm(r.dep)}</span>`
+        : r.etat === "prog" ? `<span class="atkst ok">programmée sur cette frappe</span> <span class="lbl">partir avant ${hmJ(r.dep)}</span>`
         : r.etat === "tard" ? `<span class="atkst ko">trop tard</span> <span class="lbl">de ${dureeTxt(-r.marge)}</span>`
-        : r.etat === "occ" ? `<span class="atkst occ">occupée</span> <span class="lbl">${r.conf.map(b => esc(b.lbl) + (b.siege ? " (siège)" : ` : de ${hm(b.dep)} à ${hm(b.back)}`)).join(" ; ")}</span>`
+        : r.etat === "occ" ? `<span class="atkst occ">occupée</span> <span class="lbl">${r.conf.map(b => esc(b.lbl) + (b.siege ? " (siège)" : ` : de ${hmJ(b.dep)} à ${hmJ(b.back)}`)).join(" ; ")}</span>`
         : `<span class="atkst ok">disponible</span> <span class="lbl">partir dans ${dureeTxt(r.marge)}</span>`;
       const again = r.back && r.tr ? new Date(+r.back + r.tr * 6e4 + 6e4 - (r.back % 6e4)) : null;   /* prochaine arrivée possible après un aller-retour */
       return `<tr class="${r.etat === "tard" ? "tard" : ""}"><td>${pName(r.f.id)}<br>${esc(r.c.name || "")} <span class="mono">${xyTxt(r.c)}</span><br><span class="lbl">${r.d != null ? r.d.toFixed(1) + " cases" : "trajet inconnu"}</span></td>
         <td>${r.pres.map(u => fmtN(r, u)).join("<br>")}${r.ns ? `<br>${r.ns < 0 ? "Sénateur" : fmt(r.ns) + " Senator"}` : ""}</td>
         <td>${r.slow ? esc(r.slow) + ` · ${r.vit} min/case` : "—"}${r.naval ? `<br><span class="lbl">navires non calculés</span>` : ""}</td>
         <td class="mono">${r.tr != null ? dureeTxt(r.tr) : "—"}${r.back ? `<br><span class="lbl">aller-retour ${dureeTxt(2 * r.tr)}</span>` : ""}</td>
-        <td class="mono">${r.dep ? hm(r.dep) : "—"}</td><td class="mono">${type === "siege" ? `<span class="lbl">restent sur place</span>` : r.back ? hm(r.back) : "—"}</td><td>${st}</td>
-        <td>${prog && !r.autre && (r.tr != null || !hasXY(r.c)) && r.etat !== "prog" ? `<button type="button" class="link" data-atkgo="${i}">Programmer</button>` : ""}${prog && again && r.etat !== "tard" ? `<br><button type="button" class="link" data-atkagain="${+again}" title="Arrivée la plus tôt pour une 2e frappe après le retour">Refrapper dès ${hm(again)}</button>` : ""}</td></tr>`; }).join("") + `</tbody>`;
+        <td class="mono">${r.dep ? hmJ(r.dep) : "—"}</td><td class="mono">${type === "siege" ? `<span class="lbl">restent sur place</span>` : r.back ? hmJ(r.back) : "—"}</td><td>${st}</td>
+        <td>${prog && !r.autre && (r.tr != null || !hasXY(r.c)) && r.etat !== "prog" ? `<button type="button" class="link" data-atkgo="${i}">Programmer</button>` : ""}${prog && again && r.etat !== "tard" ? `<br><button type="button" class="link" data-atkagain="${+again}" title="Arrivée la plus tôt pour une 2e frappe après le retour">Refrapper dès ${hmJ(again)}</button>` : ""}</td></tr>`; }).join("") + `</tbody>`;
   if ($("atkTable").dataset.h !== html){ $("atkTable").dataset.h = html; $("atkTable").innerHTML = html; }   /* pas de clic perdu */
   $("atkTable")._list = list;
   const ok = rows.filter(r => r.etat === "ok").length;
-  $("atkNote").innerHTML = `${arr ? `Arrivée ${hm(arr)} : <b>${ok}</b> ville(s) disponible(s) sur ${rows.length}. ` : "Indique une heure d'arrivée (ou une vague) pour savoir qui est disponible. "}Villes de toutes les fiches du planner. Vitesses de base sans recherche ; retour supposé à la même vitesse qu'à l'aller ; quantités non vérifiées ; « occupée » = la ville a déjà envoyé ce type de troupe sur un créneau qui se chevauche.${!op ? " Crée une opération dans Attaques pour pouvoir programmer." : ""}`;
+  $("atkNote").innerHTML = `${arr ? `Arrivée ${hmJ(arr)}, heure du jeu : <b>${ok}</b> ville(s) disponible(s) sur ${rows.length}. ` : "Indique une heure d'arrivée (ou une vague) pour savoir qui est disponible. "}Villes de toutes les fiches du planner. Vitesses de base sans recherche ; retour supposé à la même vitesse qu'à l'aller ; quantités non vérifiées ; « occupée » = la ville a déjà envoyé ce type de troupe sur un créneau qui se chevauche.${!op ? " Crée une opération dans Attaques pour pouvoir programmer." : ""}`;
 }
 async function atkProgram(r){
   const t = atkT, opId = $("atk-op").value, type = $("atk-type").value, heure = normT($("atk-heure").value); if (!db || !opId || !heure) return;
@@ -5616,9 +5647,9 @@ async function atkProgram(r){
     const unite = r.sends.some(u => u === "Ram" || u === "Scorpion") ? "Ram+Scorpion" : r.slow || r.pres[0];
     let v = opVagues.find(x => x.type === type && normT(x.heure) === heure && atkUnitG(x.unite) === atkUnitG(unite));
     if (!v){ const ref = await db.collection(path("vagues")).add({type, unite, heure, prio:false, ordre:Date.now()}); v = {id:ref.id}; }
-    const same = opId === curOp ? affsAt(c.id, v.id).find(a => a.fiche === r.f.id && a.villeId === r.c.id) : null, akey = opId === curOp ? (same ? same.id : affNewKey(c.id, v.id)) : affKey(c.id, v.id);
-    await db.doc(path("affectations", akey)).set({cibleId:c.id, vagueId:v.id, fiche:r.f.id, villeId:r.c.id, heure:"", statut:"prevu", fake:false, note:"", sen:r.sends.includes("Senator"), senN:"", senH:"", maj:new Date().toISOString()});
-    setStatus(`Programmé : ${ficheNom(r.f.id)} (${r.c.name}) → ${t.player} ${t.x}:${t.y}, ${VT_LABEL[type]} à ${hhmm(heure)}.`);
+    const vu = opId === curOp ? affsAt(c.id, v.id).find(a => a.fiche === r.f.id && a.villeId === r.c.id) : null;
+    const vise = vu ? vu.id : opId === curOp ? affNewKey(c.id, v.id) : affKey(c.id, v.id), k = await affPose(vise, {cibleId:c.id, vagueId:v.id, fiche:r.f.id, villeId:r.c.id, heure:"", statut:"prevu", fake:false, note:"", sen:r.sends.includes("Senator"), senN:"", senH:"", maj:new Date().toISOString()}, {op:opId, vu});
+    setStatus(`Programmé : ${ficheNom(r.f.id)} (${r.c.name}) → ${t.player} ${t.x}:${t.y}, ${VT_LABEL[type]} à ${hhmm(heure)}.` + affSuite(k, vise));
   } catch(err){ setStatus("Non programmé : " + (err.message || err.code)); }
 }
 (function atkUI(){
@@ -5630,8 +5661,8 @@ async function atkProgram(r){
   document.querySelectorAll("[data-af]").forEach(i => i.addEventListener("change", rr));
   $("atk-wave").onchange = () => { const v = opVagues.find(w => w.id === $("atk-wave").value); if (v){ $("atk-heure").value = normT(v.heure); atkSetType(v.type, false); } rr(); };
   $("atkTable").addEventListener("click", async e => { const g = e.target.closest("[data-atkgo]"), a = e.target.closest("[data-atkagain]");
-    if (g){ const r = ($("atkTable")._list || [])[+g.dataset.atkgo]; if (r){ await atkProgram(r); atkFillWaves(); setTimeout(rr, 300); } }
-    if (a){ const t = new Date(+a.dataset.atkagain), pad = n => String(n).padStart(2, "0"); $("atk-date").value = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; $("atk-heure").value = `${pad(t.getHours())}:${pad(t.getMinutes())}:00`; $("atk-wave").value = ""; rr(); } });
+    if (g){ const r = ($("atkTable")._list || [])[+g.dataset.atkgo]; if (r){ g.disabled = true; await atkProgram(r); g.disabled = false; atkFillWaves(); setTimeout(rr, 300); } }
+    if (a){ const t = new Date(+a.dataset.atkagain).toISOString(); $("atk-date").value = t.slice(0, 10); $("atk-heure").value = t.slice(11, 16) + ":00"; $("atk-wave").value = ""; rr(); } });
 })();
 
 /* ---------- message en jeu par joueur : uniquement ses envois, classés par départ au plus tard ---------- */
@@ -5765,7 +5796,8 @@ async function memSave(group){
       let old = have.find(c => c.id === k);
       if (!old && !v.sans){ const twin = have.find(c => !hasXY(c) && v.name && String(c.name).trim().toLowerCase() === v.name.toLowerCase()); if (twin){ old = twin; k = twin.id; } }   /* même château, coordonnées enfin connues */
       old = old || {};
-      const units = {...(old.units || {}), ...v.units}, troops = Object.keys(units).filter(t => (units[t] || {}).total > 0);
+      const vues = Object.keys(v.units).length > 0, units = vues ? v.units : old.units || null;   /* la liste donne des troupes : elles remplacent celles du château ; sinon on garde ce qu'on savait */
+      const troops = units ? Object.keys(units).filter(t => (units[t] || {}).total > 0) : old.troops || [];
       const {id:_oid, ...keep} = old;
       await db.doc(`fiches/${id}/villes/${k}`).set({...keep, name:v.name || old.name || `${v.x}:${v.y}`, x:v.x, y:v.y, cont:v.x === "" ? (v.cont ?? old.cont ?? "") : "", units, troops, troopSource:"Membres de l'alliance", majMembre:new Date().toISOString()}); nv++; } }
   let del = 0;
@@ -6165,7 +6197,7 @@ $("clReset").addEventListener("click", async () => {
     try {   /* la fraîcheur du monde repart de zéro ; « notre alliance » et les libellés restent */
       const ref = db.doc("reglages/classements"), d = await ref.get(), m = (d.exists && d.data()) || {};
       const frais = {...(m.frais || {})}; delete frais[w];
-      if (m.frais && m.frais[w]) await ref.update({frais});   /* update remplace tout le champ « frais » (sans ce monde) */
+      if (m.frais && m.frais[w]) await ref.replace({frais});
     } catch {}
     try { const sn = clSince(); delete sn[w]; localStorage.setItem("clSince", JSON.stringify(sn)); } catch {}
     msg.textContent = `${done} relevé(s) effacé(s).`; setStatus(`Classements de ${w} réinitialisés (${done} relevé(s)).`);
@@ -6188,13 +6220,13 @@ $("clCut").addEventListener("click", async () => {
   let done = 0, fail = 0; const queue = cibles.slice(), restes = {};
   const worker = async () => { for (let r; (r = queue.shift()); ){
     const s = {}; for (const k in r.s){ const m = {}; r.s[k].filter(p => p[0] < since).forEach(p => { m[String(Math.round(p[0]))] = p[1]; }); if (Object.keys(m).length){ s[k] = m; restes[c + "|" + r.sc + ":" + k] = Math.max(restes[c + "|" + r.sc + ":" + k] || 0, Math.max(...Object.keys(m).map(Number))); } }
-    try { const ref = db.doc("classements/" + r.id); if (Object.keys(s).length) await ref.update({s}); else await ref.delete(); done++; } catch(err){ fail++; if (fail === 1) msg.textContent = "Échec : " + (err.message || err.code); } } };
+    try { const ref = db.doc("classements/" + r.id); if (Object.keys(s).length) await ref.replace({s}); else await ref.delete(); done++; } catch(err){ fail++; if (fail === 1) msg.textContent = "Échec : " + (err.message || err.code); } } };
   await Promise.all([...Array(Math.min(8, queue.length))].map(worker));
   if (!fail){
     try {   /* fraîcheur : le dernier relevé restant de ce continent (ou rien) */
       const ref = db.doc("reglages/classements"), d = await ref.get(), m = (d.exists && d.data()) || {}, fr = {...((m.frais || {})[w] || {})};
       Object.keys(fr).filter(k => k.startsWith(c + "|") && fr[k] && fr[k].t >= since).forEach(k => { if (restes[k]) fr[k] = {...fr[k], t:restes[k]}; else delete fr[k]; });
-      if (m.frais && m.frais[w]) await ref.update({["frais." + w]: fr});
+      if (m.frais && m.frais[w]) await ref.replace({["frais." + w]: fr});
     } catch {}
     msg.textContent = `${nb} point(s) retiré(s) sur ${done} fiche(s).`; setStatus(`Classements : relevés de ${clContTxt(c)} retirés à partir du ${new Date(since * 1000).toLocaleString("fr-FR")}.`);
   }
@@ -6733,7 +6765,7 @@ try { pvCase = localStorage.getItem("planCase") || "auto"; } catch {}
 try { pvMode = localStorage.getItem("planVue") || "table"; pvSens = localStorage.getItem("planSens") || "vagues"; } catch {}
 const PV_COL = {siege:"siege", assaut:"assaut", cata:"cata"};
 let pvRef = null;   /* jour de l'impact : une heure d'un autre jour est précédée du jour (ex. « mar. 21:40 ») */
-const hm5 = d => !d ? "—" : (pvRef && new Date(d).toDateString() !== pvRef.toDateString() ? new Date(d).toLocaleDateString("fr-FR", {weekday:"short"}) + " " : "") + new Date(d).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
+const hm5 = d => !d ? "—" : (pvRef && jourJ(d) !== jourJ(pvRef) ? new Date(d).toLocaleDateString("fr-FR", {weekday:"short", timeZone:"UTC"}) + " " : "") + new Date(d).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit", timeZone:"UTC"});
 function pvRows(){   /* envois de l'opé en cours : départ calculé comme dans « Attaquer » (vitesse de base de l'unité de la vague) */
   const op = ops.find(o => o.id === curOp); if (!op) return [];
   return Object.values(opAff).filter(a => a && a.villeId && a.statut !== "annule").map(a => {
@@ -6777,7 +6809,7 @@ function renderChrono(){
   Object.entries(by).forEach(([fid, list]) => { const d = list.filter(r => r.dep).sort((p, q) => p.dep - q.dep);
     for (let i = 1; i < d.length; i++) if (d[i].dep - d[i - 1].dep < 120e3){ risque.add(d[i].a.id); risque.add(d[i - 1].a.id);
       alerts.push(`<div class="pvalert ko"><b>${esc(ficheNom(fid))}</b> doit lancer 2 envois à ${Math.max(0, Math.round((d[i].dep - d[i - 1].dep) / 6e4))} min d'écart (${hm5(d[i - 1].dep)} et ${hm5(d[i].dep)}) : risque de rater le second.</div>`); } });
-  const now = Date.now(), passe = R.filter(r => r.dep && r.dep < now && (r.a.statut || "prevu") === "prevu");
+  const now = jeuNow(), passe = R.filter(r => r.dep && r.dep < now && (r.a.statut || "prevu") === "prevu");
   if (passe.length) alerts.push(`<div class="pvalert ko">${passe.length} départ${passe.length > 1 ? "s" : ""} déjà dépassé${passe.length > 1 ? "s" : ""} sans être marqué${passe.length > 1 ? "s" : ""} parti${passe.length > 1 ? "s" : ""} : ${passe.slice(0, 4).map(r => esc(ficheNom(r.a.fiche)) + " " + hm5(r.dep)).join(", ")}${passe.length > 4 ? "…" : ""}.</div>`);
   const first = R.filter(r => r.dep).sort((p, q) => p.dep - q.dep)[0];
   if (first) alerts.push(`<div class="pvalert"><b>${esc(ficheNom(first.a.fiche))}</b> part à ${hm5(first.dep)} : le plus tôt de l'opé.</div>`);
@@ -6793,7 +6825,7 @@ function renderChrono(){
   box.innerHTML = `<div class="pvchart"><div class="pvaxis"><div class="pvname"></div><div class="pvtrack">${ticks.map(t => `<span class="pvtick" style="left:${X(t)}">${hm5(new Date(t))}</span>`).join("")}<span class="pvimp" style="left:${X(impact)}">Impact ${hm5(new Date(impact))}</span></div></div>`
     + `<div class="pvbody"><div class="pvgrid"><div class="pvname"></div><div class="pvtrack">${ticks.map(t => `<i style="left:${X(t)}"></i>`).join("")}<b style="left:${X(impact)}"></b></div></div>${rows}</div></div>`
     + `<div class="pvalerts">${alerts.join("")}${sansXY ? `<div class="pvalert">${sansXY} envoi${sansXY > 1 ? "s" : ""} sans coordonnées de départ : affiché${sansXY > 1 ? "s" : ""} à l'arrivée seulement.</div>` : ""}</div>`
-    + `<p class="note" style="margin:6px 0 0">Départ calculé avec la vitesse de base de l'unité de la vague (sans recherche de vitesse). Violet = siège, rouge = assaut, or = cata, gris = fake ; contour pointillé = deux départs à moins de 2 minutes.</p>`;
+    + `<p class="note" style="margin:6px 0 0">Toutes les heures sont celles du jeu. Départ calculé avec la vitesse de base de l'unité de la vague (sans recherche de vitesse). Violet = siège, rouge = assaut, or = cata, gris = fake ; contour pointillé = deux départs à moins de 2 minutes.</p>`;
 }
 function renderJoueurs(st){
   const R = pvRows(), box = $("pvJoueurs"), used = (st && st.used) || {}; pvRef = R.length ? new Date(Math.min(...R.map(r => +r.arr))) : null;
@@ -6844,17 +6876,15 @@ $("pvJoueurs").addEventListener("drop", e => { const c = e.target.closest("[data
 
 $("pv-addt").addEventListener("click", () => { const d = $("tgtPanel"); d.open = true; d.scrollIntoView({block:"nearest"}); const i = $("tp-j"); if (i) i.focus({preventScroll:true}); });
 /* ---------- Accueil (option 3) : annonce épinglée, heure du serveur, depuis ta dernière visite, alliance sur 7 jours, raccourcis ----------
-   reglages/annonce {texte, par, t} · reglages/serveur {decalage (heures par rapport à UTC)} · raccourcis : localStorage.raccourcis [{v, l}] */
-var annonce = {}, srvDec = 0, accPrev = 0, accAll = false;
+   reglages/annonce {texte, par, t} · heure du serveur : voir jeuNow · raccourcis : localStorage.raccourcis [{v, l}] */
+var annonce = {}, accPrev = 0, accAll = false;
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-accmore]")){ accAll = !accAll; renderAccueil(); } });   /* var : showView peut appeler renderAccueil avant que ce bloc soit lu */
 try { accPrev = +localStorage.getItem("derniereVisite") || 0; } catch {}
 setTimeout(() => { try { localStorage.setItem("derniereVisite", String(Date.now())); } catch {} }, 15000);
 function startAccueil(){
   db.doc("reglages/annonce").onSnapshot(d => { annonce = (d.exists && d.data()) || {}; renderAccueil(); }, () => {});
-  db.doc("reglages/serveur").onSnapshot(d => { srvDec = +((d.exists && d.data().decalage) || 0) || 0; const sd = $("set-srv"); if (sd) sd.value = String(srvDec); }, () => {});
 }
-function accTick(){ const el = $("accClock"); if (!el || curView !== "maintenant" || srvDec === undefined) return; const d = new Date(Date.now() + srvDec * 36e5);
-  el.textContent = [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()].map(n => String(n).padStart(2, "0")).join(":"); }
+function accTick(){ if (curView === "maintenant") $("accClock").textContent = jeuNow().toISOString().slice(11, 19); }
 setInterval(accTick, 1000);
 const accT = ms => { const d = new Date(ms), now = new Date(); const hm = d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
   return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit"}) + " " + hm; };
@@ -7137,7 +7167,12 @@ function jrnWrap(api){   /* enveloppe db : seules les écritures des cibles, vag
     w.add = async d => { const r = await c.add(d); const p = r.path || (c.path + "/" + r.id); if (JRN_RE.test(p)) jrnLog(p, null, jrnClean(d)); return r; };
     w.doc = id => { const r = c.doc(id); return wrapRef(r, r.path || (c.path + "/" + id)); };
     w.orderBy = f => wrapCol(c.orderBy(f)); return w; };
-  const out = Object.assign({}, api); out.doc = p => wrapRef(api.doc(p), p); out.collection = p => wrapCol(api.collection(p)); return out;
+  const out = Object.assign({}, api); out.doc = p => wrapRef(api.doc(p), p); out.collection = p => wrapCol(api.collection(p));
+  out.transaction = async fn => { let lu = {}, ecrit = [];
+    const r = await api.transaction(t => { lu = {}; ecrit = [];   /* relancée si la base a bougé : seul le dernier passage compte */
+      return fn({ get:async p => { const x = await t.get(p); lu[p] = x.exists ? jrnClean(x.data()) : null; return x; }, set:(p, d) => { t.set(p, d); ecrit.push([p, jrnClean(d)]); }, delete:p => { t.delete(p); ecrit.push([p, null]); } }); });
+    ecrit.forEach(([p, d]) => { if (JRN_RE.test(p)) jrnLog(p, lu[p] || null, d); }); return r; };
+  return out;
 }
 function startJournal(op){ if (!db || !op) return () => {};
   return db.collection(`operations/${op}/journal`).onSnapshot(s => { jrn = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => b.t - a.t); renderJournal(); }, () => {}); }
@@ -7275,6 +7310,7 @@ buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); rende
   db.doc("reglages/foi").onSnapshot(d => { foiAlliance = (d.exists && d.data().foi) || {}; renderRech(); renderDefense(); }, () => {});
   db.doc("reglages/objectif").onSnapshot(d => { if (d.exists){ objectif = {pct:+d.data().pct||50, ts:+d.data().ts||null};
     if (document.activeElement?.id !== "obj-pct") $("obj-pct").value = objectif.pct; if (document.activeElement?.id !== "obj-ts") $("obj-ts").value = objectif.ts || ""; renderBinome(); } }, () => {});
+  db.doc("reglages/serveur").onSnapshot(d => { const v = d.exists ? d.data().decalage : null; srvDec = Number.isFinite(v) ? v : SRV_DEFAUT; $("set-srv").value = String(srvDec); renderAttaques(); renderDefense(); renderAtkMap(); }, () => {});
   startAttaques(); startDefense(); startCarte(); startSuggestions(); startClassements(); lazyStart(curView);
   db.collection("fiches").orderBy("creeLe").onSnapshot(snap => {
     fiches = snap.docs.map(d => ({id:d.id, nom:d.data().nom || d.id, importVilles:d.data().importVilles || "", importTroupes:d.data().importTroupes || "", recherches:d.data().recherches || {}, durabilite:d.data().durabilite || {}, membre:!!d.data().membre, email:String(d.data().email || ""), creeLe:d.data().creeLe || ""}));
@@ -7307,4 +7343,4 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
 
 <script src="src/controle-export.js?v=19122650"></script>
 <script src="src/planner-addons.js"></script>
-<script src="src/entrantes.js?v=27122601"></script>
+<script src="src/entrantes.js?v=27122602"></script>

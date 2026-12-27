@@ -17,3 +17,4 @@ jobs:
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python tests/test_export.py
       - run: python tests/test_entrantes.py
+      - run: python tests/test_base.py

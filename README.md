@@ -59,7 +59,7 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 
 ## Accueil, option 3 (12/12/26)
 - **Annonce épinglée** commune (reglages/annonce {texte, par, t}), modifiable et retirable depuis l'accueil.
-- **Heure du serveur** : UTC + décalage commun réglé dans Réglages → Apparence (reglages/serveur {decalage}).
+- **Heure du serveur** : UTC + décalage commun choisi dans Paramètres → Réglages (reglages/serveur {decalage} ; UTC − 5 h tant que rien n'est choisi). Voir « Heure du jeu » en bas.
 - **Depuis ta dernière visite** (localStorage.derniereVisite) : relevés de classements, rapports de la bibliothèque, imports de troupes et de villes, membres mis à jour, réservations, barons, suggestions, opés créées, annonce.
 - **Notre alliance sur 7 jours** : score et militaire de notre alliance (continent du haut, sinon le plus gros), rang, alliance rivale.
 - **Mes raccourcis** : pages épinglées avec ☆ à côté du titre (localStorage.raccourcis) ; actions rapides Signaler une menace / Noter un baron / Nouvelle opération.
@@ -384,3 +384,12 @@ Guerre → Défense, panneau **Attaques entrantes** (`src/entrantes.js`) au-dess
 
 Firestore : `reglages/attaquesEntrantes` {json (toutes les attaques dans un seul document), vu (clés de l'export précédent), off (UTC), exp, nom, par, diff, t} · `reglages/attaquesDecisions` {d:{x_y:décision}}.
 Test : `tests/test_entrantes.py` (données inventées).
+
+## Heure du jeu, troupes et cases à deux (271226 02)
+
+- **Heure du jeu** : le jour et les heures d'une opé ou d'une menace sont ceux de l'horloge du jeu. « Trop tard », « dispo à temps », la Chronologie, la Carte d'attaque et la fenêtre « Attaquer » les comparent à `jeuNow()`, jamais à l'horloge de l'ordinateur : tous les joueurs voient la même réponse, quel que soit leur fuseau. Défense garde « Partir avant » à l'heure de l'ordinateur (« chez toi »). Le décalage n'est pas ajusté tout seul : si l'horloge de l'accueil ne colle plus à celle du jeu (changement d'heure de mars ou de novembre), changer « Heure du serveur » dans Réglages.
+- **Écrire dans la base** (`src/firebase-shim.js`) : `update` garde les anciens sous-objets, `replace` remplace en entier chaque champ donné, `transaction` lit puis écrit d'un seul geste. Une ville corrigée à la main ou un château de membre réimporté ne garde donc plus ses anciennes troupes, et « Retirer » / « Réinitialiser » (Classements) effacent vraiment.
+- **Deux joueurs sur la même case** : tout envoi passe par `affPose`, qui relit la case au moment d'écrire. Place prise entre-temps : l'envoi va à la suite. Envoi changé ou retiré par un autre pendant la saisie : rien n'est écrit et un message le dit. Sans réseau, l'envoi est refusé au lieu d'être écrit plus tard.
+- **Attaques entrantes** : si « Notre alliance » est réglée sur l'alliance qui attaque, la liste reste affichée et un message le signale.
+
+Test : `tests/test_base.py` passe par la vraie couche d'accès, avec une base partagée par plusieurs navigateurs (`tests/fausse_base.py`, `tests/faux-firebase/`) et trois fuseaux horaires. Données inventées.

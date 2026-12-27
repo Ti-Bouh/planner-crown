@@ -216,7 +216,7 @@ const enPropre = () => enDoc ? {json:enDoc.json, vu:enDoc.vu || "", off:enDoc.of
 async function enImporte(file){
   if (!file) return; if (!db){ setStatus("Base indisponible : recharge la page."); return; }
   try {
-    const avant = enPropre(), r = enLire(await file.text(), file.name, file.lastModified, avant ? avant.off : srvDec || null), cles = new Set(r.att.map(enCle));
+    const avant = enPropre(), r = enLire(await file.text(), file.name, file.lastModified, avant ? avant.off : srvDec), cles = new Set(r.att.map(enCle));
     let vu = "", diff = "";
     if (avant){ const old = new Set(enDoc.att.map(enCle)), n = [...cles].filter(k => !old.has(k)).length, p = [...old].filter(k => !cles.has(k)).length;
       if (n < cles.size){ vu = JSON.stringify([...old]); diff = `${n} nouvelle${n > 1 ? "s" : ""}, ${p} disparue${p > 1 ? "s" : ""} depuis l'export précédent`; } }
