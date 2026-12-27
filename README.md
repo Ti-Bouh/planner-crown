@@ -403,3 +403,14 @@ Test : `tests/test_base.py` passe par la vraie couche d'accès, avec une base pa
 - **Adresses mail** : visibles seulement dans le menu de l'avatar et dans Réglages → Accès. « Se déconnecter » efface aussi la copie locale des données ; un accès retiré la fait effacer à la prochaine ouverture, ou tout de suite si la page est ouverte.
 
 Test : `tests/test_acces.py` (règles comprises, lues par `tests/regles.py`).
+
+## Lectures réduites et base qui ne répond plus (271226 04)
+
+- **Pourquoi** : l'offre gratuite de Firestore donne 50 000 lectures par jour à toute l'équipe, une par document reçu, et tout est recompté après 30 minutes d'absence. Une ouverture relisait presque toute la base (environ 4 400 lectures) ; elle ne demande plus que ce qui a changé.
+- **Comment** (`src/firebase-shim.js`, « lectures réduites ») : renseignements, fiches de villes, classements, villes, cibles, vagues, envois et journaux sont lus dans la copie locale du navigateur. Chaque écriture porte l'heure du serveur dans `_maj` (la page ne voit jamais ce champ) et chaque suppression laisse une trace dans `supprimes`. À l'ouverture, on demande seulement les documents et les traces plus récents que la dernière visite.
+- **Garde-fous** : tout est relu à la première visite, si la copie locale est incomplète, 3 jours après la première lecture puis tous les 14 jours, et quand le nombre de documents (vérifié une fois par jour) n'est pas celui du serveur. Réglages → Sauvegarde → « Relire toute la base » le fait à la demande.
+- **À savoir** : toute écriture doit passer par `src/firebase-shim.js`. Une modification faite autrement (console Firebase, page restée ouverte depuis une ancienne version) n'arrive chez les autres qu'à la relecture complète suivante.
+- **Bandeau** : si la base ne répond plus depuis dix secondes, ou si une écoute est refusée, un bandeau le dit avec la cause (internet, quota du jour et son heure de reprise, panne).
+- **Suppressions** : retirer un joueur efface aussi ses raids, ses calculs, son recrutement et ses envois dans toutes les opés (une ligne au journal de chacune) ; supprimer une opé efface aussi son journal.
+
+Test : `tests/test_lectures.py`, avec une copie locale gardée d'une visite à l'autre et un compteur de lectures.

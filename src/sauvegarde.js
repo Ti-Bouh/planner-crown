@@ -50,6 +50,9 @@ $("svFaire").addEventListener("click", async e => {
   b.disabled = false;
 });
 
+/* la page garde une copie de la base et ne demande que les changements (src/firebase-shim.js) : ici, on repart de zéro */
+$("svRelire").querySelector("button").addEventListener("click", () => { if (db && db.toutRelire){ db.toutRelire(); location.reload(); } });
+
 /* ---------- restauration ---------- */
 $("svOuvrir").addEventListener("click", () => $("svFichier").click());
 $("svFichier").addEventListener("change", async e => {

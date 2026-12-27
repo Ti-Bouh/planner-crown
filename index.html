@@ -2001,8 +2001,9 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <p class="note" style="margin-top:0">« Sauvegarder » met toute la base dans un fichier sur ton ordinateur : joueurs, villes, opés, renseignements, classements, cartes et réglages. Les adresses mail et la liste des accès n'y sont pas. C'est ce fichier qui permet de remettre un joueur ou une opé supprimés par erreur : fais-en un par semaine et avant chaque opé.</p>
     <div class="btns"><button type="button" class="primary" id="svFaire">Sauvegarder</button><button type="button" id="svOuvrir">Restaurer…</button><input type="file" id="svFichier" accept=".json,application/json" hidden></div>
     <p class="fmsg" id="svMsg" role="status"></p>
-    <p class="note" id="svDernier" style="margin-bottom:0"></p>
+    <p class="note" id="svDernier"></p>
     <div id="svBox" hidden></div>
+    <p class="note" id="svRelire" style="margin:14px 0 0">Une donnée semble manquer ou dater ? <button type="button" class="link" style="text-decoration:underline">Relire toute la base</button></p>
   </section>
   <section class="panel imp" aria-label="Import des exports du jeu">
     <h2>Mettre à jour depuis le jeu</h2>
@@ -2021,7 +2022,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </details>
   </div>
 
-<script src="src/firebase-shim.js?v=27122603"></script>
+<script src="src/firebase-shim.js?v=27122604"></script>
 <script>
 const TROOPS = {
   off: ["Vanquisher","Sorcerer","Horseman","Druid","Ram","Scorpion","Warship"],
@@ -2239,7 +2240,7 @@ function setStatus(t, undo){ $("status").textContent = t; toast(t, undo); }
 function landFx(sel){ const t0 = Date.now(); let last = null; (function f(){ const el = document.querySelector(sel); if (el && el !== last){ last = el; el.classList.remove("landed"); void el.offsetWidth; el.classList.add("landed"); } if (Date.now() - t0 < 1500) setTimeout(f, 120); })(); }
 { const nb = document.querySelector(".navbar"); if (nb && window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty("--navh", nb.offsetHeight + "px")).observe(nb); }
 /* notification visible pour les actions : vert = fait, orange = à compléter, rouge = échec (reste affichée) */
-const TOAST_QUIET = /^(Chargement|Connexion au registre…|Enregistré automatiquement|Lecture seule$|Import : \d+\/)|enregistré automatiquement$|^\d+ villes?\b/;
+const TOAST_QUIET = /^(Chargement|Connexion au registre…|Enregistré automatiquement|Lecture seule$|En attente de la base$|Import : \d+\/)|enregistré automatiquement$|^\d+ villes?\b/;
 const TOAST_ERR = /impossible|non enregistr|non créée|non attribué|non programmé|non retiré|perdue|indisponible|incomplet|refusée|en échec/i;
 const TOAST_WARN = /^(Choisis|Indique|Crée une première)/;
 function toast(t, undo){
@@ -2440,7 +2441,8 @@ const VIEW_SEC = {maintenant:"accueil", fiche:"villes", alliance:"alli", allvue:
 const SEC_FIRST = {accueil:"maintenant", villes:"fiche", guerre:"attaques", rens:"ennemis", cont:"carte", alli:"allvue", param:"imports"};
 let secLast = {}; try { secLast = JSON.parse(localStorage.getItem("secLast") || "{}") || {}; } catch {}
 const COMMON_VIEWS = ["maintenant","alliance","allvue","allvilles","imports","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","fichesv","outils"];
-const countStatus = () => { const auto = lectureSeule() ? "Lecture seule" : "Enregistré automatiquement"; return COMMON_VIEWS.includes(curView) ? auto : (countTxt || auto); };
+const AUTO = ["Enregistré automatiquement", "Lecture seule", "En attente de la base"];
+const countStatus = () => { const auto = AUTO[lectureSeule() ? 1 : db && db.coupee && db.coupee() ? 2 : 0]; return COMMON_VIEWS.includes(curView) ? auto : (countTxt || auto); };
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
 function renderTabs(){
   const sub = curView === "rech";
@@ -2499,11 +2501,15 @@ function renderPlayers(){
 /* supprime une fiche avec ses villes, ses renforts et ses envois (Réglages et Alliance) */
 async function deleteFiche(fid){
   if (!estChef()) throw new Error("réservé aux responsables du planner");
-  const vs = await db.collection(`fiches/${fid}/villes`).get();
-  for (const d of vs.docs) await db.doc(`fiches/${fid}/villes/${d.id}`).delete();
-  for (const r of renforts.filter(r => r.fiche === fid)) await db.doc("renforts/" + r.id).delete();
-  for (const opId in opAll) for (const a of (opAll[opId].aff||[]).filter(a => a.fiche === fid)) await db.doc(`operations/${opId}/affectations/${a.id}`).delete();
-  await db.doc("fiches/" + fid).delete();
+  const l = [], envois = [], prend = async c => { const s = await db.collection(c).get(); s.docs.forEach(d => l.push(c + "/" + d.id)); return s.docs; }, nom = ficheNom(fid), par = (moi && ficheNom(moi)) || "?";
+  for (const c of ["villes", "raids", "calculs", "recrutement"]) for (const d of await prend(`fiches/${fid}/${c}`)) if (c === "recrutement") await prend(`fiches/${fid}/recrutement/${d.id}/rapports`);
+  renforts.filter(r => r.fiche === fid).forEach(r => l.push("renforts/" + r.id));
+  for (const o of ops){   /* ses envois dans toutes les opés, même anciennes */
+    const n = (opAll[o.id] ? opAll[o.id].aff : (await db.collection(`operations/${o.id}/affectations`).get()).docs.map(d => ({id:d.id, ...d.data()}))).filter(a => a.fiche === fid).map(a => l.push(`operations/${o.id}/affectations/${a.id}`)).length;
+    if (n) envois.push([o.id, n]);
+  }
+  await db.lot([...l, "fiches/" + fid].map(p => ({p, d:null})));   /* la fiche en dernier : si un paquet échoue, le joueur reste affiché et on peut recommencer */
+  for (const [o, n] of envois) await db.collection(`operations/${o}/journal`).add({t:Date.now(), par, txt:`a supprimé le joueur ${nom} et ${n > 1 ? `ses ${n} envois` : "son envoi"}`, undo:[]});
   if (subsFiche[fid]){ try { subsFiche[fid](); } catch {} delete subsFiche[fid]; }
   delete allCities[fid];
   if (moi === fid){ moi = ""; try { localStorage.removeItem("moi"); } catch {} }
@@ -3126,8 +3132,8 @@ $("op-new").addEventListener("submit", async e => {
 $("op-del").addEventListener("click", e => armDelete(e.currentTarget, async () => {
   const id = curOp; if (!db || !id) return;
   try {
-    for (const sub of ["affectations","cibles","vagues"]){ const s = await db.collection(`operations/${id}/${sub}`).get(); for (const d of s.docs) await db.doc(`operations/${id}/${sub}/${d.id}`).delete(); }
-    await db.doc("operations/" + id).delete(); setStatus("Opération supprimée.");
+    const l = []; for (const sub of ["affectations","cibles","vagues","journal"]) (await db.collection(`operations/${id}/${sub}`).get()).docs.forEach(d => l.push(`operations/${id}/${sub}/${d.id}`));
+    await db.lot([...l, "operations/" + id].map(p => ({p, d:null}))); setStatus("Opération supprimée.");
   } catch(err){ setStatus("Suppression impossible : " + (err.message||err.code)); }
 }));
 
@@ -4241,8 +4247,9 @@ const accOte = (l, m) => { l.emails = l.emails.filter(x => x !== m); l.lecture =
 /* un compte écrit dans les règles Firebase s'inscrit lui-même : la page affiche « toujours » sans adresse dans le code public */
 function accInscrit(){ if (db && db.role && estChef() && db.acces().maj && !accListe("chefs").includes(db.email)) accChange(l => l.chefs.push(db.email)); }
 function accDroits(){   /* droits connus ou changés */
-  renderAcc(); renderPlayers(); if (curView === "alliance") renderAlliance(); if ($("status").textContent === "Enregistré automatiquement") setStatus(countStatus());
+  renderAcc(); renderPlayers(); if (curView === "alliance") renderAlliance(); accEtat();
 }
+function accEtat(){ if (AUTO.includes($("status").textContent)) setStatus(countStatus()); }   /* ne dit plus « Enregistré automatiquement » quand rien ne part */
 $("accForm").addEventListener("submit", async e => {
   e.preventDefault(); if (!db) return;
   const m = accNorm($("acc-mail").value), k = $("acc-droit").value === "lecture" ? "lecture" : "emails";
@@ -4269,7 +4276,7 @@ function lazyStart(v){ if (!db) return; (LAZY_SUBS[v] || []).forEach(f => { if (
 function showView(v){
   if (!["maintenant","fiche","alliance","allvue","allvilles","imports","rech","binome","attaques","carteatk","defense","carte","barons","plans","c33","classements","ennemis","fichesv","outils"].includes(v)) v = "maintenant";
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
-  const st = $("status").textContent; const wasCount = !st || st === countTxt || st === "Enregistré automatiquement" || st === "Lecture seule";
+  const st = $("status").textContent; const wasCount = !st || st === countTxt || AUTO.includes(st);
   curView = v; lazyStart(v); renderTabs(); document.body.classList.toggle("wide", v === "attaques" || v === "carte" || v === "carteatk"); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
   document.querySelectorAll(".vbtn[data-view]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
   const sec = VIEW_SEC[v] || "";
@@ -7342,6 +7349,7 @@ buildCompo(); buildForm(); buildTsGrid(); resetForm(); fillUnitSelect(""); rende
   try { db = await window.claude?.use?.("db"); if (db) db = jrnWrap(db); } catch { db = null; }
   if (!db){ setStatus("Base indisponible : recharge la page."); return; }
   if (db.surAcces) db.surAcces(() => { accDroits(); accInscrit(); });
+  if (db.surEtat) db.surEtat(accEtat);
   db.doc("reglages/poidsTs").onSnapshot(d => { tsW = {...TS_DEFAULT, ...((d.exists && d.data().poids) || {})}; buildTsGrid(); render(); renderBinome(); renderDefense(); }, () => {});
   db.doc("reglages/foi").onSnapshot(d => { foiAlliance = (d.exists && d.data().foi) || {}; renderRech(); renderDefense(); }, () => {});
   db.doc("reglages/objectif").onSnapshot(d => { if (d.exists){ objectif = {pct:+d.data().pct||50, ts:+d.data().ts||null};
@@ -7380,4 +7388,4 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
 <script src="src/controle-export.js?v=19122650"></script>
 <script src="src/planner-addons.js"></script>
 <script src="src/entrantes.js?v=27122602"></script>
-<script src="src/sauvegarde.js?v=27122603"></script>
+<script src="src/sauvegarde.js?v=27122604"></script>
