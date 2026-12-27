@@ -62,5 +62,8 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     pg.set_input_files("#enFile", f3); pg.wait_for_timeout(300); verifie("mauvais fichier refusé, données gardées", pg.evaluate("enVilles.length") == 4 and "Import impossible" in pg.inner_text("#toasts"))
     pg.set_input_files("#enFile", f4); pg.wait_for_function("enVilles.length===1"); v = pg.evaluate("[enVilles[0].claim,enVilles[0].att[0].attTs]"); verifie("liste triée : claim lu malgré la flèche", v == [49, 229852], v)
     v = pg.evaluate("t=>enLire(t,'Alliance_Incoming-16510012026.csv',null,null).off", pathlib.Path(f2).read_text(encoding="utf-8")); verifie("décalage retrouvé pendant un siège, sans import précédent", v == -5, v)
+    # « Notre alliance » réglé par erreur sur l'alliance qui attaque : la liste s'affiche quand même, avec un avertissement
+    pg.evaluate("window.__S['reglages/classements']={notre:{w1:'Ennemis'}}"); pg.set_input_files("#enFile", f1); pg.wait_for_function("document.querySelector('.ae-al')", timeout=5000)
+    v = pg.evaluate("[notreAl(),enDoc.nom,enVilles.length,(document.querySelector('.ae-al')||{}).textContent||'']"); verifie("mauvaise alliance réglée : liste gardée et signalée", v[0] == "Ennemis" and v[1].endswith("155010012026.csv") and v[2] == 5 and "Ennemis" in v[3], v)
     verifie("aucune erreur de page", not errs, errs); b.close()
 print(f"\n{len(rate)} échec(s)"); sys.exit(1 if rate else 0)
