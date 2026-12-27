@@ -1518,7 +1518,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   <div class="view" id="view-carteatk" hidden>
   <section class="panel" aria-label="Carte">
     <div class="toolbar"><h2 style="margin:0" id="cTitre">Carte</h2>
-      <div class="clayers" role="group" aria-label="Calques"><button type="button" data-clay="nous" aria-pressed="true">Nos villes</button><button type="button" data-clay="allie" aria-pressed="true">Alliés</button><button type="button" data-clay="enn" aria-pressed="true">Autres joueurs</button><button type="button" data-clay="cib" aria-pressed="true">Cibles</button></div></div>
+      <div class="clayers" role="group" aria-label="Calques"><button type="button" data-clay="nous" aria-pressed="true">Nos villes</button><button type="button" data-clay="allie" aria-pressed="true">Alliés</button><button type="button" data-clay="enn" aria-pressed="true">Autres joueurs</button><button type="button" data-clay="cib" aria-pressed="true">Cibles</button><button type="button" data-clay="donj" aria-pressed="true">Donjons</button></div></div>
     <div class="conttabs" id="ma-tabs" role="tablist" aria-label="Continents de l'opération" hidden></div>
     <div class="ctool">
       <label><span class="lbl">Opération</span><select id="ma-op"></select></label>
@@ -1543,6 +1543,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
         <div class="cmapbox"><div class="cmapwrap" id="maWrap"><canvas id="maMap" tabindex="0" aria-label="Carte : cliquez sur une case"></canvas></div><canvas id="cRulX" class="crul" aria-hidden="true"></canvas><canvas id="cRulY" class="crul" aria-hidden="true"></canvas></div>
         <div class="chover" id="maHover">Survolez la carte pour voir les coordonnées.</div>
         <p class="chint">Clic : choisir une case · molette ou pincement : zoomer · glisser : se déplacer. Une ville effacée avec « ? » n'est pas dans le dernier relevé.</p>
+        <p class="chint" id="mdEtat"></p>
         <div class="clegend" id="maLegend"></div>
         <details class="madet" id="maRulesPanel"><summary>Couleurs des villes ennemies</summary>
           <p class="chint">La première règle qui correspond colore la ville. Une règle s'applique quand <b>tous</b> ses critères remplis correspondent. Joueurs : noms exacts séparés par des virgules. Alliance : nom ou début du nom. Unités : au moins une des unités citées (ex. ranger, praetor), vue du côté choisi.</p>
@@ -3076,7 +3077,7 @@ function resetWav(){ editWav = null; if (!$("wavForm")) return; $("wavForm").res
 const mrSel = new Map(), mrFiche = {}; let mrAutres = null, mrLoad = false, mrProps = [];
 async function mrCharge(){ if (mrAutres || mrLoad || !db) return; mrLoad = true; const m = {}, na = notreAl();
   const cs = [...new Set(Object.values(intel).filter(v => v.alliance === na).map(v => contOf(v.x, v.y)))];
-  try { for (const c of cs){ const d = await db.doc(`carte/autres_C${c}`).get(); ((d.exists && d.data().list) || []).forEach(a => { if (a.src === "releve" && a.name && !pasVille(a)) m[ck(a.x, a.y)] = a; }); } } catch {}
+  try { for (const c of cs){ (await mdAutres(c)).forEach(a => { if (a.src === "releve" && a.name && !pasVille(a)) m[ck(a.x, a.y)] = a; }); } } catch {}
   mrAutres = m; mrLoad = false; renderMemRap(); }
 function mrCalc(){ const na = notreAl(), nous = cityMap(), P = {}; if (!na) return [];
   const utile = l => (l || []).filter(t => t !== "Guard"), vrai = l => utile(l).some(t => t !== "Scout" && t !== "Senator");
@@ -4211,7 +4212,7 @@ $("quickImport").addEventListener("click", () => {
 
 /* ---------- carte : terrain ---------- */
 const TERR = {foret:{n:"Forêt",c:"#3f6b35"}, montagne:{n:"Montagne",c:"#8c8c8c"}, colline:{n:"Colline",c:"#b39a5a"}, eau:{n:"Eau",c:"#3a7db8"}, mer:{n:"Maritime",c:"#9fd0ef",ok:true}};
-let terrain = {}, terrExists = false, autres = [], carteMode = "case", brush = "foret";
+let terrain = {}, terrExists = false, autres = [], autresBrut = [], mondeDoc = null, mondeObj = {}, carteMode = "case", brush = "foret";
 let carteCont = null, carteSubs = [], painting = false, pendingTerr = {}, rectSel = null, fondImg = null, fondTiles = {};
 const hasFond = () => !!(fondImg || Object.keys(fondTiles).length);
 const loadImg = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
@@ -4235,7 +4236,7 @@ function cityMap(){ const m = {}; for (const fid in allCities) (allCities[fid] |
     if (!pa || !pb){ setStatus("Indiquez deux coordonnées, par exemple 348:320 et 355:330."); return; }
     const a = {x:+pa[1], y:+pa[2]}, b = {x:+pb[1], y:+pb[2]}; if (contOf(a.x, a.y) !== carteCont) setCarteCont(contOf(a.x, a.y)); fillArea(a, b); };
   $("cAutresSave").onclick = async () => { if (!db || carteCont == null) return;
-    const list = [], prev = {}; autres.forEach(a => prev[ck(a.x, a.y)] = a);
+    const list = [], prev = {}; autresBrut.forEach(a => prev[ck(a.x, a.y)] = a);
     $("cAutres").value.split(/\n/).forEach(l => { const m = l.match(/(\d{1,3})\s*[:;,\s]\s*(\d{1,3})\s*(.*)/); if (!m || +m[1] >= 600 || +m[2] >= 600) return; const x = +m[1], y = +m[2], name = m[3].trim(), o = prev[ck(x, y)];
       list.push(o && (o.name || "") === name ? o : {x, y, name}); });
     try { await db.doc(`carte/autres_C${carteCont}`).set({list}); setStatus(`${list.length} autres villes enregistrées.`); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } };
@@ -4330,7 +4331,7 @@ async function flushTerrain(){
 function setCarteCont(c){
   if (c === carteCont) return; carteCont = c; try { localStorage.setItem("carteCont", c); } catch {}
   try { if (curOp && pfCont !== c && opConts().includes(c)){ setPfCont(c); renderAttaques(); } } catch {}
-  carteSubs.forEach(u => { try { u(); } catch {} }); carteSubs = []; fondImg = null; fondTiles = {}; terrain = {}; terrExists = false; autres = []; pendingTerr = {};
+  carteSubs.forEach(u => { try { u(); } catch {} }); carteSubs = []; fondImg = null; fondTiles = {}; terrain = {}; terrExists = false; autres = []; autresBrut = []; mondeDoc = null; mondeObj = {}; pendingTerr = {}; if (typeof mdEtat === "function") mdEtat();
   if (db){
     carteSubs.push(db.doc(`carte/terrain_C${c}`).onSnapshot(d => { terrExists = d.exists; const cells = (d.exists && d.data().cells) || {}; terrain = {}; for (const k in cells) if (cells[k] && TERR[cells[k]]) terrain[k] = cells[k]; for (const k in pendingTerr){ if (pendingTerr[k]) terrain[k] = pendingTerr[k]; else delete terrain[k]; } renderCarte(); }, () => {}));
     carteSubs.push(db.doc(`carte/fond_C${c}`).onSnapshot(d => { const v = d.exists && d.data(); if (!v || !v.img){ fondImg = null; renderCarte(); return; }
@@ -4338,7 +4339,8 @@ function setCarteCont(c){
     carteSubs.push(db.collection(`carte/fond_C${c}/tuiles`).onSnapshot(async sn => { const next = {};
       for (const d of sn.docs){ const v = d.data(); if (!v || !v.img) continue; const old = fondTiles[d.id]; next[d.id] = old && old.src === v.img ? old : {src:v.img, img:await loadImg(v.img), p:v.p}; }
       if (carteCont === c){ fondTiles = next; renderCarte(); } }, () => {}));
-    carteSubs.push(db.doc(`carte/autres_C${c}`).onSnapshot(d => { autres = ((d.exists && d.data().list) || []).filter(a => typeof a.x === "number" && !pasVille(a)); autresAl(); if (document.activeElement?.id !== "cAutres") $("cAutres").value = autres.map(a => `${a.x}:${a.y}${a.name ? " " + a.name : ""}`).join("\n"); renderCarte(); }, () => {}));
+    carteSubs.push(db.doc(`carte/autres_C${c}`).onSnapshot(d => { autresBrut = ((d.exists && d.data().list) || []).filter(a => typeof a.x === "number" && !pasVille(a)); autresPose(); if (document.activeElement?.id !== "cAutres") $("cAutres").value = autresBrut.map(a => `${a.x}:${a.y}${a.name ? " " + a.name : ""}`).join("\n"); renderCarte(); }, () => {}));
+    carteSubs.push(db.doc(`carte/monde_C${c}`).onSnapshot(d => { mondeDoc = d.exists ? d.data() : null; autresPose(); renderCarte(); }, () => {}));   /* carte du jeu (World), src/monde.js */
   }
   renderCarte();
 }
@@ -4362,7 +4364,7 @@ function drawRulers(){
   gy.fillStyle = cvar("--line"); gy.fillRect(lab + 7, 0, 1, H);
   gy.fillStyle = cvar("--panel"); gy.fillRect(0, 0, lab + 8, lab); gy.fillStyle = cvar("--line"); gy.fillRect(0, lab - 1, lab + 8, 1);
 }
-var cLay = {nous:true, allie:true, enn:true, cib:true};
+var cLay = {nous:true, allie:true, enn:true, cib:true, donj:true};
 try { Object.assign(cLay, JSON.parse(localStorage.getItem("carteCalques") || "{}")); } catch {}
 /* 161226 28 : relevé des villes (CSV de l'ami) — entrées src:"releve" de carte/autres_Cxx : {x, y, name:joueur, ville, al, alt, castle, score, vu} */
 const notreAl = () => { try { return clNotre() || (v => v.length === 1 ? v[0] : "")([...new Set(Object.values((cl.meta || {}).notre || {}))]); } catch { return ""; } };
@@ -4765,6 +4767,7 @@ function maDraw(){
   maDrawZones(g, px, py, C, lab, N);
   const lw = Math.max(1.5, C / 9);
   const icon = C >= 9;   /* en dessous (40 et 60 %), cases colorées */
+  if (cLay.donj && typeof mdDessine === "function") mdDessine(g, px, py, C);
   /* une case, un seul dessin : maSitu a déjà choisi le propriétaire */
   const doute = (a, dessine) => { if (!a.absente){ dessine(); return; } g.save(); g.globalAlpha = .45; dessine(.45); g.restore();
     if (C >= 9){ g.fillStyle = "#1b1b1b"; g.font = `700 ${Math.max(9, Math.floor(C * .6))}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.strokeStyle = "#fff"; g.lineWidth = 2.5; g.strokeText("?", px(a.x) + C / 2, py(a.y) + C / 2); g.fillText("?", px(a.x) + C / 2, py(a.y) + C / 2); } };
@@ -4782,6 +4785,7 @@ function maDraw(){
     else { g.fillStyle = fond ? "rgba(255,255,255,.75)" : cvar("--panel"); g.fillRect(px(o.x) + lw, py(o.y) + lw, C - 2 * lw, C - 2 * lw); }
     g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(px(o.x) + lw / 2, py(o.y) + lw / 2, C - lw, C - lw);
     }));
+  if (typeof mdNoms === "function") mdNoms(g, px, py, C, cs);
   if (cLay.cib) opCibles.forEach((t, i) => { const x = +t.x, y = +t.y; if (!inC(x, y)) return; const cx = px(x) + C / 2, cy = py(y) + C / 2, rr = Math.max(6, C * .62);
     g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fillStyle = "#c62828"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = Math.max(1.5, C / 10); g.stroke();
     g.fillStyle = "#fff"; g.font = `700 ${Math.max(9, Math.floor(rr * 1.05))}px "IBM Plex Sans", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(i + 1), cx, cy + 1); });
@@ -4892,7 +4896,7 @@ function maSide(propOnly){
       const {x, y} = maSel, k = ck(x, y), ici = maCaseAt(x, y), ci = maNousAt(x, y), au = ci ? null : maEnemyAt(x, y), ally = ci || au ? null : maAllyAt(x, y), ti = maTargetIdx(x, y), tg = opCibles[ti], iv = ici && ici.etat !== "nous" && intel[k] ? {...intel[k], def:ici.def || [], atk:ici.atk || [], defDate:ici.defDate || "", atkDate:ici.atkDate || ""} : intel[k];
       let h = `<div class="cinfo"><b>${x}:${y}</b><span class="lbl">Continent C${String(contOf(x, y)).padStart(2, "0")}</span>`;
       if (ci) h += `<span>Ville de ${pName(ci.fid)} : ${esc(ci.name || "")}</span>`;
-      if (au || ally){ const e = au || ally; h += `<span>Joueur : <b style="font-family:inherit;font-size:inherit">${esc(e.player || "inconnu")}</b>${e.alliance ? ` · alliance ${esc(e.alliance)}` : ""}${ally ? ` · <b style="font-family:inherit;font-size:inherit;color:#2f6fa8">alliée</b>` : ""}</span>` + (e.city ? `<span>Ville : ${esc(e.city)}${e.castle ? " · château" : e.temple ? " · temple" : ""}</span>` : "");
+      if (au || ally){ const e = au || ally; h += `<span>Joueur : <b style="font-family:inherit;font-size:inherit">${esc(e.player || "inconnu")}</b>${e.alliance ? ` · alliance ${esc(e.alliance)}` : ""}${ally ? ` · <b style="font-family:inherit;font-size:inherit;color:#2f6fa8">alliée</b>` : ""}</span>` + (e.city ? `<span>Ville : ${esc(e.city)}${e.castle ? " · château" : e.temple ? " · temple" : ""}</span>` : e.castle ? `<span>Château</span>` : "");
         if (iv){ const qn = l => l.join(", ");
           h += `<span>Troupes def : ${(iv.def || []).length ? esc(qn(iv.def)) : "aucun relevé"}${iv.defDate ? ` <span class="lbl">(dernier vu le ${esc(iv.defDate)})</span>` : ""}</span><span>Troupes off et autres : ${(iv.atk || []).length ? esc(qn(iv.atk)) : "aucun relevé"}${iv.atkDate ? ` <span class="lbl">(dernier vu le ${esc(iv.atkDate)})</span>` : ""}</span>`;
           const ri = au ? maRuleIdx(au) : -1; if (ri >= 0) h += `<span><i class="csw" style="background:${esc(maRules[ri].color)}"></i> ${esc(maRules[ri].name || "Règle " + (ri + 1))}</span>`; } }
@@ -4900,7 +4904,7 @@ function maSide(propOnly){
       else if (ici && ici.vu) h += `<span class="lbl">Relevé du ${esc(ici.vu.slice(0, 16))}${ici.score ? ` · score ${fmt(ici.score)}` : ""}</span>`;
       if (ici && ici.absente) h += `<span><strong>À vérifier</strong> : cette ville n'est pas dans le dernier relevé.</span>`;
       if (tg) h += `<span><strong>Cible n° ${ti + 1}</strong> de « ${esc(op ? op.nom : "")} » : ${esc(tg.joueur)}${tg.def ? ` · défense repérée : ${esc(tg.def)}` : ""}</span>` + (tg.note ? `<span class="lbl">${esc(tg.note)}</span>` : "");
-      if (!ci && !au && !ally && !tg) h += `<span class="chint">Aucune ville connue sur cette case.</span>`;
+      if (!ci && !au && !ally && !tg) h += `<span class="chint">${(typeof mdCase === "function" && mdCase(x, y)) || "Aucune ville connue sur cette case"}.</span>`;
       h += `</div>`;
       if (au && db) h += `<label class="cform"><span class="lbl">Note sur cette ville (partagée)</span><textarea id="ma-note" rows="2" class="manote" maxlength="400">${esc((iv && iv.note) || "")}</textarea></label><div class="crow"><button type="button" id="ma-notesave">Enregistrer la note</button></div>`;
       if (au && !ci) h += `<div class="crow"><button type="button" class="primary" id="ma-atk">Attaquer…</button></div>`;
@@ -4997,6 +5001,8 @@ function intelAl(){ let n = 0; for (const k in intel){ const v = intel[k], a = v
 /* le relevé contient aussi des lignes sans joueur (un simple nombre, 11 à 20, à la place du pseudo) : ce ne sont pas des villes de joueurs */
 function pasVille(a){ return a.src === "releve" && /^\d+$/.test(String(a.name || "").trim()) && /^\d*$/.test(String(a.ville || "").trim()); }
 /* villes du relevé CSV : beaucoup d'exports n'ont pas l'alliance, on la prend dans les classements */
+/* villes des autres sur ce continent : relevé CSV et saisie à la main, complétés par la carte du jeu (src/monde.js) */
+function autresPose(){ const md = typeof mdFusion === "function"; autres = md ? mdFusion(autresBrut, mondeDoc, carteCont) : autresBrut; mondeObj = md ? mdObjets(mondeDoc, carteCont) : {}; autresAl(); if (md) mdEtat(); }
 function autresAl(){ let n = 0; autres.forEach(a => { const o = a.name && alOff(a.name); if (o && a.al !== o){ a.al = o; n++; } }); return n; }
 /* le relevé est plus récent que le dernier rapport et la ville a changé de main : le relevé l'emporte, les troupes vues étaient celles de l'ancien joueur */
 function maAJour(v, a){
@@ -7172,3 +7178,4 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
 <script src="src/planner-addons.js"></script>
 <script src="src/entrantes.js?v=27122602"></script>
 <script src="src/sauvegarde.js?v=27122604"></script>
+<script src="src/monde.js?v=27122605"></script>
