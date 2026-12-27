@@ -1,4 +1,4 @@
-"""Carte unique : à qui est chaque case, barons, terrain, relevé. Données inventées. Usage : python tests/test_carte.py [navigateur]"""
+"""Carte unique : à qui est chaque case, ressources, terrain, relevé. Données inventées. Usage : python tests/test_carte.py [navigateur]"""
 import pathlib, sys, tempfile
 from playwright.sync_api import sync_playwright
 from fausse_base import Base, navigateur
@@ -31,7 +31,13 @@ with sync_playwright() as p:
     base, nav = Base(), navigateur(p); base.regles = du_site("ana", "bob"); base.remplit(S)
     pg = base.ouvre(nav, "ana"); pg.on("dialog", lambda d: d.accept())
     pg.wait_for_function("fiches.length===3 && fiches.every(f=>allCities[f.id]) && ops.length", timeout=20000)
-    pg.evaluate("showView('carte')"); pg.wait_for_timeout(300); pg.evaluate("setCarteCont(34)"); pg.wait_for_function("autres.length>100 && Object.keys(intel).length===4 && notreAl()==='Nous' && barons.length && terrain['470_330']"); pg.wait_for_timeout(400)
+    pg.evaluate("localStorage.setItem('maRelief','0');localStorage.setItem('maStyle','0');localStorage.setItem('raccourcis',JSON.stringify([{v:'barons',l:'Barons'},{v:'carte',l:'Carte et réservations'},{v:'carteatk',l:\"Carte d'attaque\"},{v:'plans',l:'Plans'}]));localStorage.setItem('secLast',JSON.stringify({cont:'barons'}))")
+    pg.reload(); pg.wait_for_function("fiches.length===3 && fiches.every(f=>allCities[f.id]) && ops.length", timeout=20000)   # réglages d'avant la carte unique, gardés dans le navigateur
+    print("— Pages retirées"); pg.evaluate("showView('maintenant')"); pg.wait_for_timeout(400)
+    verifie("raccourcis : la page retirée disparaît, une seule carte", pg.eval_on_selector_all("#accPins .accpin", "l=>l.map(b=>b.textContent)") == ["Carte", "Plans"], pg.inner_text("#accPins"))
+    pg.click('.sec[data-sec="cont"]'); verifie("Continent s'ouvre sur Plans, plus d'onglet Barons", pg.evaluate("[curView,[...document.querySelectorAll('.vgrp[data-sec=cont] .vbtn')].map(b=>b.textContent).join()]") == ["plans", "Plans"])
+    pg.evaluate("showView('barons')"); verifie("ancien lien #barons : l'accueil", pg.evaluate("curView") == "maintenant" and "aron" not in pg.inner_text("body"))
+    pg.evaluate("showView('carte')"); pg.wait_for_timeout(300); pg.evaluate("setCarteCont(34)"); pg.wait_for_function("autres.length>100 && Object.keys(intel).length===4 && notreAl()==='Nous' && terrain['470_330']"); pg.wait_for_timeout(400)
     verifie("l'ancienne adresse #carte ouvre la carte unique", pg.evaluate("curView") == "carteatk" and pg.evaluate("document.querySelectorAll('[data-view=carte],#view-carte,#cMap').length") == 0)
     q = lambda x, y: pg.evaluate("([x,y])=>{const e=maCaseAt(x,y);return e?[e.etat,e.player,!!e.perdue,!!e.absente]:null}", [x, y])
     print("— À qui est la case")
@@ -50,8 +56,12 @@ with sync_playwright() as p:
     t = sel(440, 310); verifie("ville à nous : pas ciblable", "ne peut pas être ciblée" in t, t)
     t = sel(480, 333); verifie("case vide : plus de réservation, on peut toujours la cibler", "Aucune ville connue" in t and "éserv" not in t and "Ajouter quand même" in t, t)
     verifie("plus aucune trace de réservation à l'écran, l'ancienne reste dans la base", "éserv" not in pg.inner_text("#view-carteatk") and "reservations/471_331" in base.S)
-    verifie("baron en route", "Baron envoyé" in sel(472, 332)); pg.click("#cBaron"); pg.wait_for_timeout(200); verifie("noter un baron depuis la case", pg.evaluate("[curView,$('bn-x').value,$('bn-y').value]") == ["barons", "472", "332"])
-    pg.evaluate("showView('carteatk')"); pg.wait_for_timeout(200)
+    verifie("ni baron à l'écran, l'ancien reste dans la base", "aron" not in sel(472, 332) and "aron" not in pg.inner_text("#view-carteatk") and "barons/b" in base.S)
+    print("— Ressources toujours affichées")
+    pg.wait_for_function("maReliefImg[34]"); verifie("plus de case pour cacher les ressources, l'ancien réglage ne compte plus", pg.evaluate("document.querySelectorAll('#ma-relief,#ma-style,#ma-fond').length") == 0)
+    couleurs = "(()=>{const c=$('maMap'),g=c.getContext('2d'),d=window.devicePixelRatio||1,v=new Set();for(let i=2;i<98;i+=3)for(let j=2;j<98;j+=3){const p=g.getImageData((24+(i+.5)*maCell)*d,(24+(j+.5)*maCell)*d,1,1).data;v.add(p[0]>>4<<8|p[1]>>4<<4|p[2]>>4)}return v.size})()"
+    pg.wait_for_timeout(300); n34 = pg.evaluate(couleurs); pg.evaluate("setCarteCont(31)"); pg.wait_for_function("maReliefImg[31]===false"); pg.wait_for_timeout(300); n31 = pg.evaluate(couleurs); pg.evaluate("setCarteCont(34)"); pg.wait_for_function("autres.length>100 && terrain['470_330']")
+    verifie("relief sur le C34, carte dessinée là où il manque (C31)", n34 > 40 and n31 > 5, (n34, n31))
     print("— Terrain, calques, souris")
     sel(485, 335); pg.select_option("#cTerr", "montagne"); pg.wait_for_timeout(300); verifie("type de case", base.S["carte/terrain_C34"]["cells"].get("485_335") == "montagne")
     case = lambda x, y: pg.evaluate("([x,y])=>{const w=$('maWrap');w.scrollLeft=24+(x%100)*maCell-150;w.scrollTop=24+(y%100)*maCell-150;w.scrollIntoView({block:'center'});const r=$('maMap').getBoundingClientRect();return [r.left+24+(x%100+.5)*maCell,r.top+24+(y%100+.5)*maCell]}", [x, y])
@@ -60,9 +70,9 @@ with sync_playwright() as p:
     pg.select_option("#cBrushSize", "rect"); a, b = case(487, 337), None; b = (a[0] + 2 * pg.evaluate("maCell"), a[1] + pg.evaluate("maCell")); pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(*b, steps=4); pg.mouse.up(); pg.wait_for_timeout(300)
     verifie("rectangle", all(base.S["carte/terrain_C34"]["cells"].get(f"{x}_{y}") == "eau" for x in (487, 488, 489) for y in (337, 338)), base.S["carte/terrain_C34"]["cells"]); pg.click("#cModeCase")
     z = pg.evaluate("maCell"); pg.click("#maZoomIn"); verifie("zoom", pg.evaluate("maCell") > z)
-    for k in ("nous", "allie", "enn", "bar", "cib"): pg.click(f'[data-clay="{k}"]')
+    for k in ("nous", "allie", "enn", "cib"): pg.click(f'[data-clay="{k}"]')
     verifie("calques", pg.evaluate("Object.values(cLay).some(Boolean)") is False)
-    for k in ("nous", "allie", "enn", "bar", "cib"): pg.click(f'[data-clay="{k}"]')
+    for k in ("nous", "allie", "enn", "cib"): pg.click(f'[data-clay="{k}"]')
     print("— Nouveau relevé")
     f = pathlib.Path(tempfile.mkdtemp()) / "r.csv"; f.write_text("Ville;Joueur;Score;Alliance;X;Y;Type;Date relevé\n" + "\n".join(f"{a['ville']};{'Ana' if (a['x'], a['y']) == (431, 305) else a['name']};;{a['al']};{a['x']};{a['y']};ville;2026-12-29 10:00:00" for a in rel), "utf-8")
     pg.evaluate("$('cReleveBox').open=true"); pg.set_input_files("#cReleveFile", str(f)); pg.wait_for_selector("#cReleveApply:visible"); pg.click("#cReleveApply"); pg.wait_for_function("autres.some(a=>String(a.vu).startsWith('2026-12-29'))"); pg.wait_for_timeout(400)

@@ -50,7 +50,7 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 - **Carte** : la case choisie et les panneaux sont à droite de la carte.
 
 ## Carte unique (271226 05)
-La carte des réservations est retirée, avec les réservations elles-mêmes (2 seulement en base au 27/12). Il reste une seule carte : **Guerre → Carte** (`#carteatk` ; l'ancienne adresse `#carte` y mène), qui reprend le terrain, les barons et le relevé CSV. Continent garde Barons et Plans. La collection `reservations` n'est plus lue ni écrite par les pages ; elle reste dans la sauvegarde.
+La carte des réservations et la page Barons sont retirées, avec les réservations et les barons eux-mêmes (peu utilisés : 2 réservations et 1 baron en base au 27/12). Il reste une seule carte : **Guerre → Carte** (`#carteatk` ; l'ancienne adresse `#carte` y mène), qui reprend le terrain et le relevé CSV. Continent garde Plans. Les collections `reservations` et `barons` ne sont plus lues ni écrites par les pages ; elles restent dans la sauvegarde pour que les anciens fichiers se restaurent.
 - **À qui est la case** : `maSitu()` donne une seule réponse par case du continent affiché, et tout le reste s'en sert (dessin, survol, case choisie, zones, villes de départ, fenêtre Attaquer).
   1. Le relevé CSV plus récent que la fiche donne un autre propriétaire : il l'emporte. La ville est « perdue » : dessinée au nouveau joueur, ciblable, et plus proposée au départ. La fiche n'est pas modifiée.
   2. Sinon nos fiches (date : `updatedAt` de la ville ou import des villes). La même ville dans deux fiches : celle que le relevé confirme, sinon la plus récente.
@@ -58,7 +58,9 @@ La carte des réservations est retirée, avec les réservations elles-mêmes (2 
   4. Une ville plus ancienne que le relevé, dans la zone qu'il couvre (au moins 100 villes relevées en 12 h), et qu'il ne donne pas : gardée, effacée avec un « ? ».
 - **Pseudos** : une fiche au nom différent du pseudo du jeu est reconnue quand le relevé donne plus de la moitié de ses villes (3 au moins) au même allié.
 - **À vérifier** : liste des villes perdues et des villes absentes du relevé, à côté de la carte.
-- **Calques** : nos villes, alliés, autres joueurs, barons, cibles (`localStorage.carteCalques`).
+- **Calques** : nos villes, alliés, autres joueurs, cibles (`localStorage.carteCalques`).
+- **Ressources toujours affichées** : les cases Relief du monde, Carte dessinée et Fond (capture) sont retirées. Le fond est le relief du continent (`cartes/Cxx.webp`), sinon la carte dessinée ; pendant le chargement du relief, un fond uni.
+- **Raccourcis épinglés** : une page retirée du site n'y apparaît plus (`pinsLus`).
 - **Dessiner le terrain** : pinceau, rectangle, cases maritimes et import d'une capture, sur la même carte ; clic droit pour se déplacer.
 
 Test : `tests/test_carte.py`.
@@ -70,9 +72,9 @@ Test : `tests/test_carte.py`.
 ## Accueil, option 3 (12/12/26)
 - **Annonce épinglée** commune (reglages/annonce {texte, par, t}), modifiable et retirable depuis l'accueil.
 - **Heure du serveur** : UTC + décalage commun choisi dans Paramètres → Réglages (reglages/serveur {decalage} ; UTC − 5 h tant que rien n'est choisi). Voir « Heure du jeu » en bas.
-- **Depuis ta dernière visite** (localStorage.derniereVisite) : relevés de classements, rapports de la bibliothèque, imports de troupes et de villes, membres mis à jour, barons, suggestions, opés créées, annonce.
+- **Depuis ta dernière visite** (localStorage.derniereVisite) : relevés de classements, rapports de la bibliothèque, imports de troupes et de villes, membres mis à jour, suggestions, opés créées, annonce.
 - **Notre alliance sur 7 jours** : score et militaire de notre alliance (continent du haut, sinon le plus gros), rang, alliance rivale.
-- **Mes raccourcis** : pages épinglées avec ☆ à côté du titre (localStorage.raccourcis) ; actions rapides Signaler une menace / Noter un baron / Nouvelle opération.
+- **Mes raccourcis** : pages épinglées avec ☆ à côté du titre (localStorage.raccourcis) ; actions rapides Signaler une menace / Nouvelle opération.
 - « Mes ordres » s'affiche seulement s'il y a des envois ; suggestions en dessous. Menaces et Binôme ne sont plus sur l'accueil (toujours dans Défense et Binôme).
 
 ## Guerre : vues Tableau, Chronologie, Par joueur (12/12/26)
@@ -91,7 +93,7 @@ Test : `tests/test_carte.py`.
 
 ## Vitesse (12/12/26)
 - **Mémoire locale de la base** : le navigateur garde une copie des données (IndexedDB, plusieurs onglets possibles). La page s'affiche aussitôt avec les dernières données connues, puis se met à jour ; moins de lectures Firebase. Sans IndexedDB (certaines navigations privées), le site marche comme avant.
-- **Chargement par page** : barons (Carte, Barons), plans, troupes C33 et accès (Réglages) ne sont chargés qu'à la première ouverture de leur page, puis restent à jour. Le reste (villes, opés, défense, renseignements, classements) est chargé dès l'ouverture car plusieurs pages ou l'extension en ont besoin.
+- **Chargement par page** : plans, troupes C33 et accès (Réglages) ne sont chargés qu'à la première ouverture de leur page, puis restent à jour. Le reste (villes, opés, défense, renseignements, classements) est chargé dès l'ouverture car plusieurs pages ou l'extension en ont besoin.
 
 ## Navigation (refonte 12/12/26)
 Barre du haut bleu nuit et or (police MedievalSharp, seulement dans la barre) avec 5 sections ; chaque section a ses
@@ -100,7 +102,7 @@ sous-onglets dans la barre en dessous :
 - **Mes villes** : Registre, Recherches, Hubs et ressources, Début de serveur.
 - **Guerre** : Attaques (toujours ouverte en premier), Carte, Défense, Binôme.
 - **Renseignement** : Alliances ennemies, Classements.
-- **Continent** : Barons, Plans.
+- **Continent** : Plans.
 - **Réglages** : roue dentée à droite ; on y choisit le thème (automatique, clair, sombre) et la densité (aérée,
   compacte), gardés dans le navigateur (`localStorage.theme`, `localStorage.densite`).
 Les sections reprennent la dernière page vue (`localStorage.secLast`). Pastilles de fraîcheur : Mes villes (orange si
@@ -111,14 +113,14 @@ rouge sombre, liens bleus, boutons sarcelle.
 ## Organisation du planner (`index.html`)
 
 - **Moi** : Maintenant, Mes villes, Début de serveur (`calculs.html`).
-- **Ensemble** : Binôme, Attaques, Carte, Défense, Barons, Plans, Troupes C33, Classements.
+- **Ensemble** : Binôme, Attaques, Carte, Défense, Plans, Troupes C33, Classements.
 - **⚙ Réglages** : joueurs, import des exports du jeu, poids TS.
 - `index.html#vue` ouvre directement une vue (utilisé par la barre de `calculs.html`).
 - Toutes les listes suivent le même en-tête : titre, case « Voir les terminé(e)s », bouton « + … » qui ouvre le
   formulaire juste en dessous (`details.addp`, bouton `data-open`).
 
 ### Maintenant
-Mes ordres, menaces ouvertes, résumé du binôme, raccourcis (menace, baron, opération).
+Mes ordres, menaces ouvertes, résumé du binôme, raccourcis (menace, opération).
 Suggestions pour le site : collection `suggestions` (texte, fiche, statut `afaire` / `fait`, creeLe, maj), modifiables,
 marquées faites puis rouvertes, supprimables ; les faites sont masquées sauf avec « Voir les terminées ».
 
@@ -157,17 +159,17 @@ Repris de l'extension « CotG Map » : villes ennemies importées depuis l'expor
 troupes 0 à 17 dans l'ordre de TS_DEFAULT, à vérifier), règles de couleur communes (`reglages/couleursCarte`), zones de
 déplacement d'une ville choisie (anneaux par heure, unités de même vitesse regroupées, navires + 1 h) avec recherches de
 vitesse par joueur (`reglages/vitessesJoueurs`, niveaux 0 à 12, bonus 0/1/3/6/10/15/20/25/30/35/40/45/50 %, temps ÷ (1 + bonus) : à vérifier).
-Case « Carte dessinée » : rendu original de style carte de jeu (prairie nuancée et touffes d'herbe, rives sableuses, eau aux
+Carte dessinée : rendu original de style carte de jeu (prairie nuancée et touffes d'herbe, rives sableuses, eau aux
 bords arrondis, forêts de feuillus et conifères, collines ombrées, montagnes enneigées, lumière douce ; petits
 châteaux aux couleurs des joueurs) dessiné à partir du terrain enregistré, sans aucune image du jeu ; le fond issu des
 captures se superpose par-dessus là où il existe.
-Case « Relief du monde » (cochée par défaut) : fond `cartes/Cxx.webp` (une image par continent, 2400 × 2400 px,
+Relief du monde : fond `cartes/Cxx.webp` (une image par continent, 2400 × 2400 px,
 24 px par case) dessiné à partir de la carte du monde au format Tiled : côtes et rivières à leur vraie largeur (forme
 des tuiles d'eau utilisée comme gabarit), lacs, forêts, collines et montagnes avec relief ombré ; graphismes originaux,
 sans ville, donjon ni boss (ce qui change dans le jeu reste dessiné par le site). Si le fichier du continent manque,
 la carte dessinée reprend le relais. Script de génération : `outils/relief_carte.py`.
-Fonds disponibles : C11, C33, C34, C42.
-Fluidité (051226 28) : les gros rendus (Attaques, Défense, Carte, Barons, Plans, Troupes C33, Binôme)
+Fonds disponibles : C11, C33, C34, C42. Pour en ajouter un : `python3 relief_carte.py cartes/C31.webp 31 terrain` (demande `layers.pkl`, `featcls.pkl` et `img/image2.png`, qui ne sont pas dans le dépôt).
+Fluidité (051226 28) : les gros rendus (Attaques, Défense, Carte, Plans, Troupes C33, Binôme)
 sont regroupés à un par image affichée (requestAnimationFrame), sautés quand leur onglet est caché et refaits à son
 ouverture ; aucun rendu pendant un glisser-déposer. Mesure locale : 50 mises à jour reçues d'affilée, 7,4 s → 1,1 s.
 Import des villes ennemies (volet « Villes ennemies : importer ») : fichier CSV (virgule, point-virgule ou tabulation), JSON
@@ -265,9 +267,6 @@ Liste en lecture seule de toutes les villes ennemies connues (`renseignements`, 
 (avec la somme des troupes connues), par joueur ou toutes les villes. Filtres : recherche, alliance, continent, troupe
 vue (en défense, en attaque ou les deux), châteaux seulement. Quantités et dates des derniers rapports, notes.
 
-### Barons
-Barons envoyés (collection `barons`) ; les barons en route apparaissent aussi sur la carte.
-
 ### Plans
 On colle un sharestring de plan de ville (`[ShareString.1.3]`, celui du jeu et de CotG Optimizer), avec un nom et une
 note. Une ligne par plan (nom, auteur, principaux bâtiments, bouton Copier) ; en dépliant, le dessin (grille 19 × 19,
@@ -357,7 +356,7 @@ Continent sans coordonnées (même version) : une ville sans X/Y peut porter un 
 
 ## Dessin de la carte (121226 22 et 23)
 
-Fonds : **Relief** (image `cartes/Cxx.webp`), **Carte dessinée** (terrain dessiné) et capture. À partir de 100 % de zoom, un château est crénelé (`maCastle`), les autres villes sont un petit bourg (`maTown`), à la couleur du joueur (plein pour off et mixte, lettre du rôle au zoom), bleu pour un allié hors fiches, couleur de la règle pour les autres (`maEnemyCol`). En dessous, cases colorées.
+Fonds : relief (image `cartes/Cxx.webp`), sinon carte dessinée (terrain dessiné), et capture par-dessus s'il y en a une. À partir de 100 % de zoom, un château est crénelé (`maCastle`), les autres villes sont un petit bourg (`maTown`), à la couleur du joueur (plein pour off et mixte, lettre du rôle au zoom), bleu pour un allié hors fiches, couleur de la règle pour les autres (`maEnemyCol`). En dessous, cases colorées.
 
 ## Paramètres → Imports et villes (151226 26)
 
