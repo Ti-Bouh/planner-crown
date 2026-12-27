@@ -130,9 +130,10 @@ with sync_playwright() as p:
     for nom, contenu in (("autre fichier", b'{"a":1}'), ("fichier illisible", b"villes;x;y"), ("chemins interdits", json.dumps({"planner-crown": 1, "docs": {"reglages/acces": {"emails": []}, "x/y": {"a": 1}, "fiches/a/b": {"c": 1}}}).encode())):
         n = len(base.ev); rouvre({**fichier, "buffer": contenu}); verifie(f"{nom} : refusé", "impossible" in dit(A, "#svMsg") and len(base.ev) == n, dit(A, "#svMsg"))
 
+    # reservations et barons : plus utilisées par le site (pages retirées), gardées dans la sauvegarde pour les anciens fichiers
     print("— Collections"); code = "".join((RACINE / f).read_text("utf-8") for f in ("index.html", "calculs.html", "src/entrantes.js", "src/planner-addons.js")); sv = (RACINE / "src/sauvegarde.js").read_text("utf-8")
     racines = set(re.findall(r"(?:collection|doc)\([\"`]([A-Za-z0-9]+)", code)) - {"regles"}; connues = set(json.loads(re.search(r"SV_BASE = (\[.*?\]);", sv)[1])); sous = {a: set(re.findall(rf"{a}/\$\{{[^}}]+\}}/([a-zA-Z]+)", code)) for a in ("fiches", "operations")}; dit_sous = {a: set(re.findall(r'"(\w+)"', re.search(rf"{a}:\[(.*?)\]", sv)[1])) for a in sous}
-    verifie(f"les {len(racines)} collections utilisées par le site sont dans la sauvegarde", racines == connues and all(sous[a] <= dit_sous[a] for a in sous), (racines ^ connues, {a: sous[a] - dit_sous[a] for a in sous}))
+    verifie(f"les {len(racines)} collections utilisées par le site sont dans la sauvegarde", racines | {"reservations", "barons"} == connues and all(sous[a] <= dit_sous[a] for a in sous), (racines ^ connues, {a: sous[a] - dit_sous[a] for a in sous}))
 
     print("— Anciennes règles, déconnexion"); ferme(A); base.regles = None; neuf(); A = ouvre("ana"); reglages(A); A.wait_for_function("accRegles===false")
     verifie("anciennes règles : signalées, « Lecture seule » indisponible", A.is_visible("#accRegles") and A.evaluate("$('acc-droit').querySelector('[value=lecture]').disabled") and not any("Passer en lecture" in x for x in liste(A)), liste(A))
