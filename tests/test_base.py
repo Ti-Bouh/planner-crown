@@ -50,7 +50,7 @@ with sync_playwright() as p:
             pg = ouvre("ana", fuseau=fuseau, maintenant=h); choisit(pg, "a__w1", "ana", "v1")
             t[quand] = [pg.inner_text("#e-warn"), pg.inner_text('[data-cell="a__w1"] .dispo'), pg.text_content("#pvProb")]
             pg.evaluate("pvMode='chrono';renderAttaques()"); pg.wait_for_selector("#pvChrono .pvtick"); t[quand] += [pg.inner_text("#pvChrono"), pg.evaluate("msgText('bob')")]
-            pg.evaluate("showView('carteatk')"); pg.wait_for_timeout(250); pg.evaluate("setCarteCont(42);maSelect(250,449,false);$('ma-wave').value='w1';$('ma-wave').dispatchEvent(new Event('change'));renderAtkMap();atkOpen(250,449);$('atk-heure').value='10:00:00';atkRender()"); pg.wait_for_timeout(250)
+            pg.evaluate("showView('carteatk')"); pg.wait_for_timeout(250); pg.evaluate("setCarteCont(42);maSelect(250,449,false);$('ma-wave').value='w1';$('ma-wave').dispatchEvent(new Event('change'));renderAtkMap();atkOpen(250,449);$('atk-heure').value='10:00:00';atkRender()"); pg.wait_for_function("!$('maProp').textContent.includes('Choisis une case')"); pg.wait_for_timeout(150)
             t[quand] += [pg.inner_text("#maProp"), pg.inner_text("#atkNote"), pg.inner_text("#atkTable")]
             if quand == "tôt": pg.evaluate("$('atkTable').querySelector('[data-atkagain]').click()"); t["refrappe"] = pg.evaluate("[$('atk-date').value,$('atk-heure').value]"); pg.evaluate("$('atkDlg').close();showView('maintenant')"); pg.wait_for_timeout(1200); t["horloge"] = pg.inner_text("#accClock")
             t["menace " + quand] = pg.evaluate("defAnalyse(menaces[0]).plan.map(o=>o.depart.toISOString())")
