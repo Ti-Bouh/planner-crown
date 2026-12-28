@@ -25,7 +25,8 @@ const EN_TR = {
   Arbalist:["Arbalétrier", "M12 3v18M3 9c6-4 12-4 18 0M3 9l9 6 9-6"], Praetor:["Praetor", "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM12 8v7M9 11h6"], Ballista:["Baliste", "M4 21h16M7 21l5-9 5 9M4 8c5-4 11-4 16 0M12 3v9"]
 };
 const EN_ORDRE = Object.keys(EN_TR), EN_MER = ["Warship", "Galley", "Stinger"];
-let enDoc = null, enVilles = [], enDec = {}, enJoueur = null, enSel = "", enVue = "liste", enZoom = "zone", enMasque = false, enFauxAl = "";
+const EN_SIEGE = 12, EN_AGE = 2;   /* heures : un siège reste affiché 12 h après son tic ; au-delà de 2 h, on demande un nouvel export */
+let enDoc = null, enVilles = [], enA = [], enN = 0, enP = 0, enTout = false, enDec = {}, enJoueur = null, enSel = "", enVue = "liste", enZoom = "zone", enMasque = false, enFauxAl = "";
 try { enJoueur = localStorage.getItem("enJoueur"); enVue = localStorage.getItem("enVue") === "carte" ? "carte" : "liste"; } catch {}
 
 /* ---- lecture du fichier ---- */
@@ -71,7 +72,7 @@ function enRapport(a){
   const d = String(v.atkDate || v.defDate || ""), t = Date.parse(d.slice(0, 10) + "T" + (d.slice(11, 19) || "00:00:00") + "Z") / 1000, T = EN_ORDRE.filter(u => (v.atk || []).includes(u));
   return T.length ? {T, sur:t >= a.arr - 43200, date:d} : null;
 }
-function enAnalyse(att, vus){
+function enAnalyse(att, vus, garde){
   const cibles = {}, L = att.map(a => { const [def, ville, x, y, ts, joueur, al, x2, y2, arr, vu, attTs, claim, type] = a;
     const s = ck(x2, y2); (cibles[s] ||= new Set()).add(ck(x, y));
     const d = Math.hypot(x - x2, y - y2), siege = /sieg/i.test(type), min = vu && !(siege && arr - vu === 3600) ? (arr - vu) / 60 : 0, mer = contOf(x, y) !== contOf(x2, y2), u = {};
@@ -90,6 +91,7 @@ function enAnalyse(att, vus){
       if (T.includes("Senator")) l.kind = "sen"; else if (["dou", "inc"].includes(l.kind)) l.kind = T.some(t => EN_MER.includes(t)) ? "mer" : est("siege") ? "siege" : est("inf") ? "inf" : est("cav") ? "cav" : l.kind; }
     if (l.claim > 0) l.kind = "sen";
     l.vise = cibles[ck(l.x2, l.y2)].size; l.fake = l.attTs > 0 && l.attTs <= EN_FAKE && !l.claim; l.g = l.fake ? "disp" : l.kind === "sen" ? "sen" : l.attTs > EN_FAKE ? "cible" : l.vise >= EN_SEUIL ? "disp" : "cible";   /* les TS réels priment sur l'indice « vise plusieurs villes » */
+    if (garde && !garde(l)) return;   /* attaque déjà arrivée : elle sert encore à reconnaître les autres (château qui vise plusieurs villes, bonus de vitesse) */
     const c = ck(l.x, l.y); if (!V.has(c)) V.set(c, {k:c, joueur:l.def, nom:l.ville, x:l.x, y:l.y, ts:l.ts, att:[]}); V.get(c).att.push(l); });
   const og = {sen:0, cible:1, disp:2}, ok = Object.keys(EN_NOM);
   V.forEach(v => { v.att.sort((a, b) => og[a.g] - og[b.g] || ok.indexOf(a.kind) - ok.indexOf(b.kind) || a.arr - b.arr);
@@ -112,6 +114,8 @@ function enLecture(v){
 /* ---- affichage ---- */
 const enIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${EN_ICO[k === "dou" ? "sen" : k]}"/></svg>`;
 const enLocal = t => new Date((t - (enDoc.off || 0) * 3600) * 1000);
+const enNbArr = () => enA.filter(a => enArrivee({arr:a[9], siege:/sieg/i.test(a[13])})).length;
+const enArrivee = l => +enLocal(l.arr) + (l.siege ? EN_SIEGE * 36e5 : 0) < Date.now();
 const enHM = t => { const d = enLocal(t), j = d.toDateString() !== new Date().toDateString(); return (j ? d.toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit"}) + " " : "") + d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}); };
 const enVu = l => enMasque ? l.filter(a => a.g !== "disp" || (!a.fake && (a.kind === "dou" || a.kind === "mer"))) : l;   /* un sénateur possible n'est jamais masqué */
 const enListe = () => enJoueur === "*" ? enVilles : enVilles.filter(v => v.joueur === enJoueur);
@@ -178,14 +182,18 @@ function enLegende(L){   /* seulement les icônes présentes à l'écran */
 }
 function renderEntrantes(){
   const box = $("enBody"); if (!box || $("view-defense").hidden) return;
-  $("enVider").hidden = !enVilles.length;
-  if (!enVilles.length){ $("enInfo").textContent = ""; box.innerHTML = `<p class="empty">Aucun export chargé. Dans le jeu, exporte la liste des attaques entrantes de l'alliance (fichier « Alliance_Incoming »), puis dépose-la ici ou utilise le bouton « Importer ».</p>`; return; }
+  $("enVider").hidden = !enN;
+  if (!enN){ $("enInfo").textContent = ""; box.innerHTML = `<p class="empty">Aucun export chargé. Dans le jeu, exporte la liste des attaques entrantes de l'alliance (fichier « Alliance_Incoming »), puis dépose-la ici ou utilise le bouton « Importer ».</p>`; return; }
+  const exp = new Date(enDoc.exp), lien = enP ? ` <button type="button" class="link" data-entout>${enTout ? "Masquer les attaques arrivées" : enVilles.length ? "Les revoir" : "Revoir l'ancienne liste"}</button>` : "";
+  $("enInfo").textContent = `Export du ${exp.toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"})} (${depuis(enDoc.exp)})${enDoc.par ? ", par " + enDoc.par : ""}${enDoc.diff ? " · " + enDoc.diff : ""}`;
+  if (!enVilles.length){ box.innerHTML = `<p class="ae-vieux" role="status"><b>Export dépassé : les ${enN} attaques de cette liste sont déjà arrivées.</b> Exporte de nouveau la liste depuis le jeu, puis importe-la ici.${lien}</p>`; return; }
+  const vieux = (Date.now() - exp) / 36e5 > EN_AGE ? `<b>Export ${depuis(enDoc.exp).replace("il y a", "d'il y a")} :</b> les nouvelles attaques et les claims n'y sont pas. Exporte de nouveau la liste depuis le jeu.` : "";
+  const alerte = vieux || enP ? `<p class="ae-vieux${vieux ? "" : " doux"}" role="status">${[vieux, enP ? `${enP} attaque${enP > 1 ? "s" : ""} déjà arrivée${enP > 1 ? "s" : ""}${enTout ? "" : enP > 1 ? ", masquées" : ", masquée"}.${lien}` : ""].filter(Boolean).join(" ")}</p>` : "";
   enChoisitJoueur();
   const L = enListe(), V = enSelV(L), js = [...new Set(enVilles.map(v => v.joueur))].sort((a, b) => a.localeCompare(b, "fr")), nS = l => l.filter(v => v.sc <= 2).length;
-  const tot = g => L.reduce((n, v) => n + v.att.filter(a => a.g === g).length, 0), exp = new Date(enDoc.exp), dec = Math.round(-exp.getTimezoneOffset() / 60 - enDoc.off), s = nS(L);
-  $("enInfo").textContent = `Export du ${exp.toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"})}${enDoc.par ? ", par " + enDoc.par : ""}${enDoc.diff ? " · " + enDoc.diff : ""}`;
+  const tot = g => L.reduce((n, v) => n + v.att.filter(a => a.g === g).length, 0), dec = Math.round(-exp.getTimezoneOffset() / 60 - enDoc.off), s = nS(L);
   const blocs = [[1, "Sénateur en approche", "à défendre en premier"], [2, "À surveiller", "sénateur possible ou attaques ciblées"], [3, "Attaques dispersées", "fakes probables, sans sénateur visible"]];
-  box.innerHTML = `${enFauxAl ? `<p class="ae-al" role="status"><b>« Notre alliance » est réglé sur ${esc(enFauxAl)}, qui vous attaque.</b> À corriger dans Renseignement, Classements : d'autres pages la traitent comme alliée.</p>` : ""}<div class="ae-top"><div><h3>${s} ville${s > 1 ? "s" : ""} ${enJoueur === "*" ? "de l'alliance" : "de " + esc(enJoueur)} visée${s > 1 ? "s" : ""} par un sénateur</h3>
+  box.innerHTML = `${alerte}${enFauxAl ? `<p class="ae-al" role="status"><b>« Notre alliance » est réglé sur ${esc(enFauxAl)}, qui vous attaque.</b> À corriger dans Renseignement, Classements : d'autres pages la traitent comme alliée.</p>` : ""}<div class="ae-top"><div><h3>${s} ville${s > 1 ? "s" : ""} ${enJoueur === "*" ? "de l'alliance" : "de " + esc(enJoueur)} visée${s > 1 ? "s" : ""} par un sénateur</h3>
       <p class="msub">${L.some(v => v.siege) ? "Prochain tic" : "Première arrivée"} : ${enHM(Math.min(...L.map(v => v.arr)))}, à l'heure de ton ordinateur.</p></div>
       <label class="field"><span class="lbl">Avance sur le serveur</span><select id="enOff">${Array.from({length:27}, (_, i) => i - 12).map(n => `<option value="${n}"${n === dec ? " selected" : ""}>${n > 0 ? "+" : ""}${n} h</option>`).join("")}</select></label></div>
     <div class="ae-chips" role="group" aria-label="Joueur affiché">${[...js, "*"].map(j => `<button type="button" data-enj="${esc(j)}" aria-pressed="${j === enJoueur}">${j === "*" ? "Toute l'alliance" : esc(j)}<span title="Villes visées par un sénateur">${enIco("sen")}${nS(j === "*" ? enVilles : enVilles.filter(v => v.joueur === j))}</span></button>`).join("")}</div>
@@ -204,14 +212,17 @@ function renderEntrantes(){
 function enRenseigne(){ if (enDoc && !$("view-defense").hidden) enCharge(enPropre()); }
 /* ---- base ---- (menaces créées ici : date et heure du serveur, à régler telles quelles dans le jeu ; impactMs = l'instant réel, pour « partir avant ») */
 function enCharge(d){
-  try { enDoc = d && d.json ? {...d, att:JSON.parse(d.json)} : null; const nous = enDoc ? enNous(enDoc.att.map(a => [a[6], a[13]])) : ""; enFauxAl = enDoc && !nous ? notreAl() : ""; enVilles = enDoc ? enAnalyse(enDoc.att.filter(a => !a[6] || a[6] !== nous), d.vu ? new Set(JSON.parse(d.vu).map(k => k.split("|").slice(0, 2).join("|"))) : null) : []; }
-  catch(e){ console.warn("Attaques entrantes illisibles", e); enDoc = null; enVilles = []; }
+  try { enDoc = d && d.json ? {...d, att:JSON.parse(d.json)} : null; const nous = enDoc ? enNous(enDoc.att.map(a => [a[6], a[13]])) : ""; enFauxAl = enDoc && !nous ? notreAl() : ""; enA = enDoc ? enDoc.att.filter(a => !a[6] || a[6] !== nous) : [];
+    enN = enA.length; enP = enNbArr(); enVilles = enAnalyse(enA, enDoc && d.vu ? new Set(JSON.parse(d.vu).map(k => k.split("|").slice(0, 2).join("|"))) : null, enTout ? null : l => !enArrivee(l)); }
+  catch(e){ console.warn("Attaques entrantes illisibles", e); enDoc = null; enVilles = enA = []; enN = enP = 0; }
   renderEntrantes();
 }
 function startEntrantes(){
   db.doc("reglages/attaquesEntrantes").onSnapshot(d => enCharge(d.exists ? d.data() : null), err => setStatus("Attaques entrantes indisponibles : " + (err.message || err.code)));
   db.doc("reglages/attaquesDecisions").onSnapshot(d => { enDec = (d.exists && d.data().d) || {}; renderEntrantes(); }, () => {});
 }
+/* les attaques arrivent pendant que la page est ouverte : la liste suit */
+setInterval(() => { if (enDoc && !enTout && curView === "defense" && !document.hidden && enNbArr() !== enP) enCharge(enPropre()); }, 60000);
 const enPropre = () => enDoc ? {json:enDoc.json, vu:enDoc.vu || "", off:enDoc.off, exp:enDoc.exp, nom:enDoc.nom || "", par:enDoc.par || "", diff:enDoc.diff || "", t:enDoc.t || 0} : null;
 async function enImporte(file){
   if (!file) return; if (!db){ setStatus("Base indisponible : recharge la page."); return; }
@@ -247,6 +258,7 @@ $("enBody").addEventListener("change", async e => {
 });
 $("enBody").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return; const D = b.dataset, L = enListe();
+  if ("entout" in D){ enTout = !enTout; return enCharge(enPropre()); }
   if (D.enj){ enJoueur = D.enj; enSel = ""; try { localStorage.setItem("enJoueur", enJoueur); } catch {} }
   else if (D.ensel) enSel = D.ensel;
   else if (D.envue){ enVue = D.envue; try { localStorage.setItem("enVue", enVue); } catch {} }

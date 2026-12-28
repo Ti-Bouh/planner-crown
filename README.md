@@ -435,3 +435,18 @@ Test : `tests/test_lectures.py`, avec une copie locale gardée d'une visite à l
 - L'onglet « Binôme » s'appelle « Équilibre » (son nom dans le code reste `binome`).
 
 Test : `tests/test_affichage.py`.
+
+## Châteaux perdus, opé et défense (281226 01)
+
+- **Alerte « châteaux perdus »** (`src/perdus.js`) : un encart à l'accueil et une cloche sur toutes les pages, avec ses propres pertes d'abord, les 3 châteaux qui ont le plus d'attaques prévues et un bouton vers Guerre → Attaques, où la liste complète est au-dessus du plan. Un message s'affiche aussitôt chez ceux qui ont le site ouvert.
+- **Perdu** = l'information la plus récente, relevé des villes ou rapport de combat, donne la case à un joueur d'une autre alliance, et elle est plus récente que la fiche. Un château passé à un allié n'est pas une perte. Tout est recalculé à chaque changement : repris, remis à jour ou retiré de la fiche, il sort de l'alerte.
+- **`reglages/perdus`** {l:{"x:y":{n, al, vu}}, maj, par} est écrit par le navigateur qui importe un relevé (la première fois, à partir des relevés déjà sur la carte), pour que les autres ne lisent pas les relevés entiers. Un rapport sur une ville de nos comptes est maintenant gardé s'il la donne à une autre alliance.
+- **Un château perdu n'est plus proposé** dans les tuiles, le choix de la ville, les villes libres, la fenêtre Attaquer et les renforts (`pdDe`). Ses envois sont marqués dans le tableau, la chronologie et « Par joueur ».
+- **Problèmes de l'opé** : « engagée sur N cases » ne compte plus que les vrais envois.
+- **Vague sans unité** (`envVit`) : le trajet est celui de la troupe d'attaque la plus lente du château, à défaut de sa troupe de défense la plus lente ; il était compté à 20 minutes par case pour tous. Troupe inconnue, navires ou autre continent : pas de départ affiché. L'ordre des messages aux joueurs n'a pas changé.
+- **Journal** : la série est écrite 1,5 s après son dernier changement, ou dès que la page est quittée.
+- **Attaques entrantes** : celles qui sont arrivées sont masquées et comptées (un siège reste 12 h après son tic, `EN_SIEGE`) ; au-delà de 2 h (`EN_AGE`), la page demande un nouvel export.
+- **Menaces** : terminées d'elles-mêmes 24 h après l'impact, sans rien écrire (`menFinie`) ; rouverte à la main, une menace le reste.
+- **Membres ajoutés** : tous les châteaux que le relevé donne à un membre et qui manquent dans sa fiche sont proposés, avec « Tout choisir ». Deux fiches pour un même pseudo : celle qui a le plus de ses châteaux.
+
+Test : `tests/test_perdus.py`, et la fin de `tests/test_entrantes.py` pour l'export qui vieillit.
