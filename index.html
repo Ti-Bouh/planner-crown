@@ -450,13 +450,13 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .maform{display:grid;gap:8px;margin-top:8px}
 .maform label{display:grid;gap:3px}
 .maform input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-.cellstack{display:flex;flex-direction:column;gap:3px}.cellstack .celladd{font-size:11px;align-self:flex-start;padding:0 2px}
+.cellstack{display:flex;flex-direction:column;gap:3px}.cellstack .celladd{font-size:11px;align-self:flex-start;min-height:24px;padding:0 10px 0 8px;margin:-3px 0 -5px -6px}
 #toasts .toastundo{background:transparent;border:1px solid currentColor;color:inherit;border-radius:6px;padding:2px 10px;margin-left:8px;cursor:pointer;font-weight:600}
 .plan thead th{position:sticky;top:0;z-index:2;background:var(--panel)}
 @media (hover:hover){.plan .mini{opacity:0;transition:opacity .15s}.plan tr:hover .mini,.plan th:hover .mini,.plan .mini:focus-within{opacity:1}}
 .planlayout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:start;margin-top:10px}
 .tilecol{position:sticky;top:8px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--panel);max-height:calc(100vh - 24px);display:flex;flex-direction:column;gap:6px}
-.tilehead{display:flex;justify-content:space-between;align-items:baseline}.tilefilt{display:grid;gap:4px}.tilefilt .field{margin:0}.tilefilt select{width:100%}
+.tilehead{display:flex;justify-content:space-between;align-items:baseline}.tilefilt{display:grid;grid-template-columns:1.35fr 1fr;gap:4px 8px}.tilefilt>label:first-child,.tilefilt>.fakechk{grid-column:1/-1}.tilefilt .field{margin:0}.tilefilt select{width:100%}
 .tilehelp{margin:0;font-size:11px}
 .tiles{display:flex;flex-direction:column;gap:5px;overflow:auto;padding:2px;min-height:60px;flex:1}
 @media (max-width:900px){.planlayout{grid-template-columns:minmax(0,1fr)}.tilecol{position:static;max-height:none}.tiles{flex-direction:row;flex-wrap:wrap;max-height:220px}}
@@ -696,7 +696,18 @@ table.env tbody tr:nth-child(even){background:rgba(120,90,40,.07)}
 /* Guerre : vues du plan (Tableau / Chronologie / Par joueur) */
 #planPanel>.toolbar{flex-wrap:wrap;gap:10px}
 .pvsum{color:var(--muted);font-size:14px}.pvvide{color:#8a4f10}[data-theme="dark"] .pvvide{color:#f0b060}
-.pvmode{margin-left:auto}
+.pvexp{margin-left:auto;padding:5px 12px;min-height:0;font-size:13px}.pvmode{margin-left:0}
+/* plan plus haut dans la page : les alertes, puis les deux ajouts, côte à côte ; un bloc ouvert reprend toute la largeur */
+@media (min-width:1100px){
+#planPanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:start;grid-auto-flow:row dense}
+#planPanel>*{grid-column:1/-1;margin-top:0!important;margin-bottom:0!important}
+#planPanel>div>.pvprob{margin:0}#pvProb:empty{display:none}
+#pvPerdu:not([hidden]):not(:has(details[open])):not(:has(+#pvProb:empty)):not(:has(+#pvProb details[open])){grid-column:1}
+#pvPerdu:not([hidden]):not(:has(details[open]))+#pvProb:not(:has(details[open])){grid-column:2}
+#pf-tabs,#pv-help{grid-column:1}
+#planPanel>.adds{grid-column:2;grid-row:span 2;grid-template-columns:1fr 1fr;align-self:center}
+#planPanel>.adds:has(details[open]){grid-column:1/-1;grid-row:auto}#planPanel>.adds>details[open]{grid-column:1/-1}
+}
 #planPanel:not(.pv-table) .pvtab{display:none}
 .pvsens{flex-direction:row;align-items:center;gap:6px}.pvsens select{min-height:0;padding:4px 8px}
 table.plan th.tgth{min-width:180px}
@@ -705,6 +716,10 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .pvchart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px 12px;overflow-x:auto}
 .pvaxis,.pvrow,.pvgrid{display:grid;grid-template-columns:120px minmax(640px,1fr)}
 .pvaxis{height:40px}.pvaxis .pvtrack{position:relative}
+/* 281226 05 : les heures et le nom du joueur restent à l'écran pendant qu'on descend */
+@media (min-width:900px){.pvchart{overflow:visible;--pvh:var(--navh,0px)}}
+@media (max-width:899.98px){.pvchart{max-height:calc(100vh - var(--navh,0px) - 32px);padding-top:0}}
+.pvaxis{position:sticky;top:var(--pvh,0px);z-index:3;background:var(--panel)}
 .pvtick{position:absolute;bottom:4px;transform:translateX(-50%);font-family:var(--f-mono);font-size:12px;color:var(--muted)}
 .pvimp{position:absolute;top:0;transform:translateX(-50%);font-size:12px;font-weight:700;color:#7a1a16;white-space:nowrap}
 [data-theme="dark"] .pvimp{color:#f08a7a}
@@ -713,7 +728,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .pvgrid i{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);opacity:.6}
 .pvgrid b{position:absolute;top:-40px;bottom:0;border-left:2px solid #7a1a16}
 .pvrow{position:relative;align-items:center;border-bottom:1px dashed rgba(180,157,116,.35)}
-.pvname{font-weight:600;font-size:14px;padding-right:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center}
+.pvname{font-weight:600;font-size:14px;padding-right:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:start;position:sticky;top:calc(var(--pvh,0px) + 46px);margin-top:8px}
 .pvrow .pvtrack{position:relative;height:100%}
 .pvbar{position:absolute;height:24px;border-radius:6px;border:1px solid;display:flex;align-items:center;gap:6px;padding:0 6px 0 0;font-size:12px;overflow:hidden;white-space:nowrap;min-width:6px;box-sizing:border-box}
 .pvbar i{width:10px;height:10px;border-radius:50%;margin-left:-5px;flex:none;background:currentColor}
@@ -1038,7 +1053,8 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
 .accpd li .link,.pdtous li .link{color:inherit;text-decoration:underline;text-align:left}.pda li .link{text-align:left}.accpd em,.pda em,.pdtous em{font-style:normal;font-weight:600}.accpd li small,.pda li small,.pdtous li small{font-size:13.5px}.accpd li b+small::before{content:"· "}.pda li small{display:block}
 @media (max-width:900px){.accpd{grid-template-columns:minmax(0,1fr)}.accpd>.primary{justify-self:start}}
 .pvprob.perdu{padding:0;overflow:hidden;background:var(--panel);border-color:#a3271c;color:var(--ink)}.pvprob.perdu summary{background:#a3271c;color:#fff;padding:8px 12px}.pvprob.perdu.doux{border-color:var(--line)}.pvprob.perdu.doux summary{background:var(--keep-soft);color:var(--muted)}
-.pvprob.perdu>div{padding:4px 14px 12px}.pvprob.perdu h3{margin:10px 0 2px;font-size:14.5px}.pvprob.perdu .pdtous{columns:310px;column-gap:30px;max-height:none;padding:0}.pvprob.perdu .pdtous li{break-inside:avoid;margin:0}#pvPerdu,#envBox,#cellEditor,#rfEditor{scroll-margin:calc(var(--navh,0px) + 12px) 0 14px}
+.pvprob.perdu>div{padding:4px 14px 12px}.pvprob.perdu h3{margin:10px 0 2px;font-size:14.5px}.pvprob.perdu .pdtous{columns:310px;column-gap:30px;max-height:none;padding:0}.pvprob.perdu .pdtous li{break-inside:avoid;margin:0}#envPanel .toolbar>.row{flex:1 1 960px;justify-content:flex-end}#envPanel .toolbar>.row>.field{flex:0 1 210px}
+#pvPerdu,#envPanel,#envBox,#cellEditor,#rfEditor{scroll-margin:calc(var(--navh,0px) + 12px) 0 14px}
 .pvbar.pd,.pje.pd{outline:2px solid #a3271c;outline-offset:-2px}.csc.pd{background:#a3271c;color:#fff;box-shadow:none;border:1px solid #a3271c;font-weight:600;font-style:normal}
 #planTable .cellbtn.pd{background:#f8e1dc;box-shadow:inset 0 0 0 2px #a3271c}[data-theme="dark"] #planTable .cellbtn.pd{background:#42201d}
 .mrh .link{color:var(--link);text-decoration:underline}.pdtl{margin:0;padding:7px 10px;border-radius:8px;background:#f8e1dc;color:#7a2318;font-size:13px;grid-column:1/-1}[data-theme="dark"] .pdtl{background:#4a2420;color:#f4c4ba}
@@ -1409,6 +1425,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <h2 style="margin:0"><span class="step">2</span>Cibles et vagues</h2>
       <span class="pvsum" id="pv-sum"></span>
       <span class="pvleg pvtab" aria-label="Légende"><span class="lg ty-siege">Siège</span><span class="lg ty-assaut">Assaut</span><span class="lg ty-cata">Cata</span><span class="lg fk">Fake</span><button type="button" class="primary" id="pv-addt">+ Cible</button></span>
+      <button type="button" class="pvexp" id="pv-exp" title="Descendre aux boutons « Copier le message », « Télécharger (.txt) » et « Tous les joueurs (.zip) »">Exporter les messages ↓</button>
       <div class="vmode pvmode" role="tablist" aria-label="Vue du plan"><button type="button" role="tab" data-pv="table">Tableau</button><button type="button" role="tab" data-pv="chrono">Chronologie</button><button type="button" role="tab" data-pv="joueurs">Par joueur</button></div>
       <div class="filt pvtab">
         <label class="field pvsens"><span class="lbl">Sens</span><select id="pv-sens"><option value="vagues">Vagues en lignes</option><option value="cibles">Cibles en lignes</option></select></label>
@@ -1514,7 +1531,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <p class="note" style="margin:0">Les membres de l'alliance sans compte (ajout à la main, import du Sheet ou d'un CSV) sont maintenant dans <button type="button" class="link" data-goview="alliance">Alliance → Membres ajoutés</button>.</p>
   </section>
 
-  <section class="panel" aria-label="Envois par joueur">
+  <section class="panel" id="envPanel" aria-label="Envois par joueur">
     <div class="toolbar">
       <h2 style="margin:0"><span class="step">3</span>Envois par joueur</h2>
       <div class="row">
@@ -2592,19 +2609,21 @@ $("b-cont").addEventListener("change", e => { bCont = e.target.value; try { loca
 function renderBinome(){
   fillBCont(); $("b-cont-lbl").textContent = bCont ? "· continent C" + bCont : "";
   const t = Math.min(Math.max((+objectif.pct||50)/100, 0.05), 0.95);
-  const rows = fiches.map(f => ({fid:f.id, nom:f.nom, st:statsOf(bCities(f.id))}));
+  const sans = r => !(r.st.tsOff + r.st.tsDef);
+  const rows = fiches.map(f => ({fid:f.id, nom:f.nom, st:statsOf(bCities(f.id))})).sort((p, q) => sans(p) - sans(q));   /* joueurs sans troupe importée : à la fin */
   const team = statsOf(fiches.flatMap(f => bCities(f.id)));
   const all = rows.length > 1 ? [...rows, {nom:`Ensemble (${rows.length} joueurs)`, st:team, team:true}] : rows;
   // chart
-  const W = Math.max(280, Math.round($("chartWrap").clientWidth || 640)), L = 0, R = 84, rowH = 52, H = Math.max(all.length,1)*rowH + 4;
+  const vus = [...all.filter(r => !sans(r)), ...all.filter(sans)], nPl = vus.filter(r => !sans(r)).length, rowV = 26;
+  const W = Math.max(280, Math.round($("chartWrap").clientWidth || 640)), L = 0, R = 84, rowH = 52, H = Math.max(nPl*rowH + (vus.length - nPl)*rowV, rowH) + 4;
   const max = Math.max(1, ...all.map(r => r.st.tsOff + r.st.tsDef));
   const sc = v => v / max * (W - L - R);
   let g = "";
-  all.forEach((r,i) => {
-    const y = i*rowH, by = y + 20, bh = 18, wo = sc(r.st.tsOff), wd = sc(r.st.tsDef), tot = r.st.tsOff + r.st.tsDef;
+  vus.forEach((r,i) => {
+    const y = Math.min(i, nPl)*rowH + Math.max(0, i - nPl)*rowV, by = y + 20, bh = 18, wo = sc(r.st.tsOff), wd = sc(r.st.tsDef), tot = r.st.tsOff + r.st.tsDef;
     const gap = wo && wd ? 2 : 0;
-    g += `<text x="${L}" y="${y+13}"><tspan font-weight="600"${r.team ? "" : ` fill="${pCol(r.fid)}"`}>${esc(r.nom)}</tspan>${tot ? `<tspan class="muted" dx="8" fill="var(--muted)" font-size="12">${Math.round(r.st.tsOff/tot*100)} % off · ${Math.round(r.st.tsDef/tot*100)} % def</tspan>` : ""}</text>`;
-    if (!tot){ g += `<text class="muted" x="${L}" y="${by+13}">Aucune troupe importée</text>`; return; }
+    g += `<text x="${L}" y="${y+13}"><tspan font-weight="600"${r.team ? "" : ` fill="${pCol(r.fid)}"`}>${esc(r.nom)}</tspan>${tot ? `<tspan class="muted" dx="8" fill="var(--muted)" font-size="12">${Math.round(r.st.tsOff/tot*100)} % off · ${Math.round(r.st.tsDef/tot*100)} % def</tspan>` : `<tspan class="muted" dx="8" fill="var(--muted)" font-size="12">Aucune troupe importée</tspan>`}</text>`;
+    if (!tot) return;
     if (wo) g += `<path d="M${L+4},${by} H${L+wo-gap} V${by+bh} H${L+4} a4,4 0 0 1 -4,-4 V${by+4} a4,4 0 0 1 4,-4 Z" fill="var(--c-off)"/>`;
     if (wd){ const x0 = L+wo+(wo?0:0), x1 = L+wo+wd; g += wo
       ? `<path d="M${x0},${by} H${x1-4} a4,4 0 0 1 4,4 V${by+bh-4} a4,4 0 0 1 -4,4 H${x0} Z" fill="var(--c-def)"/>`
@@ -2616,9 +2635,9 @@ function renderBinome(){
   });
   const svg = $("bChart"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
   svg.innerHTML = `<title id="bChartTitle">TS off et def par joueur et pour l'équipe</title>` + g;
-  svg._rows = all;
+  svg._rows = vus;
   // troop types
-  const cols = all.map((r,i) => ({nom:r.nom, list: r.team ? fiches.flatMap(f => bCities(f.id)) : bCities(fiches[i].id)}));
+  const cols = all.map(r => ({nom:r.nom, list: r.team ? fiches.flatMap(f => bCities(f.id)) : bCities(r.fid)}));
   const agg = cols.map(c => { const o = {}; c.list.forEach(v => { for (const t in (v.units||{})){ const u = v.units[t]; o[t] ||= {n:0, ts:0}; o[t].n += +u.total||0; o[t].ts += (+u.total||0)*(+tsW[t]||0); } }); return o; });
   const present = ALL_TYPES.filter(t => agg.some(a => a[t] && a[t].n > 0));
   const tmax = Math.max(1, ...present.flatMap(t => agg.map(a => a[t]?.ts||0)));
@@ -4723,6 +4742,8 @@ function maInitUI(){
   $("ma-unit").innerHTML = MA_UNITS.map(([g, l]) => `<option value="${g}">${l} · ${maVit(g)} min/case</option>`).join("");
   try { const u = localStorage.getItem("maUnit"); if (u && MA_UNITS.some(m => m[0] === u)) $("ma-unit").value = u; const z = localStorage.getItem("carteAtkZoom"); if (z) $("ma-zoom").value = z; } catch {}
   if ($("ma-zoom").selectedIndex < 0) $("ma-zoom").value = "9";
+  let zoomChoisi = null; try { zoomChoisi = localStorage.getItem("carteAtkZoom"); } catch {}
+  if (!zoomChoisi){ const l = $("maWrap").clientWidth, z = [...$("ma-zoom").options].map(o => +o.value).filter(v => 24 + 100 * v <= l); if (z.length) $("ma-zoom").value = String(Math.max(9, ...z)); }   /* sans zoom choisi, la carte remplit la largeur de son cadre */
   $("ma-cont").addEventListener("change", () => { maSel = null; setCarteCont(+$("ma-cont").value); });
   $("ma-op").addEventListener("change", () => subscribeOp($("ma-op").value || null));
   $("ma-unit").addEventListener("change", () => { try { localStorage.setItem("maUnit", maUnit()); } catch {} $("ma-wave").value = ""; renderAtkMap(); });
@@ -6789,6 +6810,7 @@ $("pvJoueurs").addEventListener("dragover", e => { const c = e.target.closest("[
 $("pvJoueurs").addEventListener("dragleave", e => { const c = e.target.closest("[data-pvcity]"); if (c) c.classList.remove("over"); });
 $("pvJoueurs").addEventListener("drop", e => { const c = e.target.closest("[data-pvcity]"); if (!c) return; e.preventDefault(); e.stopPropagation(); c.classList.remove("over"); const id = e.dataTransfer.getData("text/pvaff"); if (id) pvReassign(id, c.dataset.pvcity); });
 
+$("pv-exp").addEventListener("click", () => { $("envPanel").scrollIntoView({block:"start"}); $("env-fiche").focus({preventScroll:true}); });
 $("pv-addt").addEventListener("click", () => { const d = $("tgtPanel"); d.open = true; d.scrollIntoView({block:"nearest"}); const i = $("tp-j"); if (i) i.focus({preventScroll:true}); });
 /* ---------- Accueil (option 3) : annonce épinglée, heure du serveur, depuis ta dernière visite, alliance sur 7 jours, raccourcis ----------
    reglages/annonce {texte, par, t} · heure du serveur : voir jeuNow · raccourcis : localStorage.raccourcis [{v, l}] */
