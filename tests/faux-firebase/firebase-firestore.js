@@ -72,7 +72,7 @@ async function ecris(...o){ while (window.__MUET__) await attends(100); const r 
 export const setDoc = (r, d, o) => ecris({op:"set", p:r.path, d:copie(d), merge:!!(o && o.merge)});
 export const updateDoc = async (r, ...a) => ecris({op:"update", p:r.path, champs:chemins(a)});
 export const deleteDoc = r => ecris({op:"delete", p:r.path});
-export const writeBatch = () => { const l = []; return {set:(r, d) => { l.push({op:"set", p:r.path, d:copie(d)}); }, delete:r => { l.push({op:"delete", p:r.path}); }, commit:() => ecris(...l)}; };
+export const writeBatch = () => { const l = []; return {set:(r, d, o) => { l.push({op:"set", p:r.path, d:copie(d), merge:!!(o && o.merge)}); }, delete:r => { l.push({op:"delete", p:r.path}); }, commit:() => ecris(...l)}; };
 export const addDoc = async (c, d) => { const r = doc(c); await setDoc(r, d); return r; };
 export async function runTransaction(db, fn){
   for (let essai = 0; essai < 5; essai++){

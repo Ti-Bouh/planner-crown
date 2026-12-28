@@ -33,7 +33,7 @@ def verifie(nom, ok, detail=""):
 with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     base, nav = Base(), navigateur(p); base.remplit(S); pages = []
     def ouvre(moi="ana", quand=MIDI, **k):
-        pg = base.ouvre(nav, moi, maintenant=quand, **k); pages.append(pg); pg.wait_for_function("ops.length===2 && fiches.length===5 && Object.keys(opAll).length===2 && opAll.o.aff.length===9 && pdPret && (allCities.dude||[]).length>5", timeout=20000); pg.wait_for_timeout(500); return pg
+        pg = base.ouvre(nav, moi, maintenant=quand, **k); pages.append(pg); pg.wait_for_function("ops.length===2 && fiches.length===5 && Object.keys(opAll).length===2 && opAll.o.aff.length===9 && pdDoc && pdCharge() && (allCities.dude||[]).length>5", timeout=20000); pg.wait_for_timeout(500); return pg
     alerte = lambda pg: pg.evaluate("[$('accPerdus').hidden,$('accPerdus').innerText,$('pdBtn').hidden,$('pdN').textContent,$('pdBtn').classList.contains('neuf')]")
     toasts = lambda pg: pg.evaluate("[...document.querySelectorAll('.toast')].map(t=>t.innerText)")
     importe = lambda pg, *l: (pg.set_input_files("#cReleveFile", releve(pathlib.Path(tmp, "r.csv"), *l)), pg.wait_for_function("releve"), pg.evaluate("releveApply()"), pg.wait_for_timeout(700))
@@ -41,7 +41,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     print("— Alerte"); O = ouvre(); a = alerte(O); verifie("un rapport suffit : la ville prise à Ana est annoncée", a[:2] == [False, a[1]] and a[1].startswith("Tu as perdu 1 ville") and "Diego" in a[1] and a[2:] == [False, "1", True], a)
     O.click("#pdBtn"); verifie("la cloche ouvre la même alerte", O.is_visible("#fpDrawer") and O.inner_text("#fpT") == "Tu as perdu 1 ville"); O.click("#pdBtn"); a = alerte(O); verifie("une fois vue : plus de rouge, second clic : fermée", a[4] is False and O.is_hidden("#fpDrawer"), a)
     B = ouvre("bob"); B.evaluate("showView('carteatk')"); importe(B); O.wait_for_function("pdL.length===5"); O.wait_for_timeout(500); a = alerte(O)
-    verifie("un autre joueur importe le relevé : message chez ceux qui ont le site ouvert", any("4 châteaux perdus (Dude)" in t for t in toasts(O)), toasts(O)); verifie("la cloche compte les nouveaux", a[3:] == ["4", True], a)
+    verifie("un autre joueur importe le relevé : la cloche suffit, pas de message en double", not any("perdu" in t for t in toasts(O)), toasts(O)); verifie("la cloche compte les nouveaux", a[3:] == ["4", True], a)
     verifie("allié, ville reprise depuis, relevé plus vieux que la fiche : pas des pertes", O.evaluate("pdL.map(o=>o.c.id).sort().join()") == "a1,d1,d2,d3,d4", O.evaluate("pdL.map(o=>o.c.id)"))
     b = alerte(B)[1]; verifie("sans perte à soi : celles de l'alliance, les 3 qui ont le plus d'attaques", b.startswith("4 châteaux et 1 ville perdus") and "6 attaques à refaire, dont 2 vraies" in b and [x for x in ("230:430", "231:430", "232:430", "233:430") if x in b] == ["230:430", "231:430", "232:430"] and b.index("230:430") < b.index("231:430") < b.index("232:430"), b)
     B.evaluate("showView('maintenant')"); B.click("#accPerdus .primary"); B.wait_for_timeout(400); t = B.inner_text("#pvPerdu"); verifie("« Voir tout dans Guerre » : la liste complète, ouverte et à l'écran", B.evaluate("curView") == "attaques" and all(x in t for x in ("230:430", "231:430", "232:430", "233:430", "250:440")) and B.evaluate("(r=>r.top>=0&&r.top<innerHeight)($('pvPerdu').getBoundingClientRect())"), t)

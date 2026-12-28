@@ -936,7 +936,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .jrnlist button{font-size:12.5px;padding:3px 10px;min-height:0}
 #op-dup{align-self:end}
 .dupdlg{border:1px solid var(--line);border-radius:14px;padding:0;max-width:480px;width:92vw;background:var(--panel);color:var(--ink)}
-.dupdlg form{padding:0 18px 16px;display:flex;flex-direction:column;gap:8px}
+.dupdlg form{margin:0;padding:0 18px 16px;display:flex;flex-direction:column;gap:8px}
 .dupdlg h2{margin:0 -18px 6px !important;padding:10px 18px;background:#4c1516;color:#f0c674;font-size:17px;border-bottom:2px solid #8a6a2f}
 .dupdlg .row{display:flex;gap:10px;flex-wrap:wrap}.dupdlg .field{flex:1}
 .dupdlg::backdrop{background:rgba(11,15,28,.5)}
@@ -1497,6 +1497,16 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     </form>
   </dialog>
 
+  <dialog id="opDelDlg" class="dupdlg" aria-labelledby="odT">
+    <form id="opDelForm" autocomplete="off">
+      <h2 id="odT">Supprimer une opé</h2>
+      <p id="od-quoi" style="margin:0"></p>
+      <label class="field"><span class="lbl">Pour confirmer, tape le nom de l'opé</span><input id="od-nom" maxlength="40"></label>
+      <p class="note" style="margin:0">« Annuler » reste proposé quelques secondes après la suppression. Ensuite, il faut une sauvegarde pour la remettre.</p>
+      <div class="btns"><button type="submit" class="danger" id="od-go" disabled>Supprimer l'opé</button><button type="button" id="od-cancel">Garder l'opé</button></div>
+    </form>
+  </dialog>
+
   <section class="panel almoved" aria-label="Membres de l'alliance">
     <p class="note" style="margin:0">Les membres de l'alliance sans compte (ajout à la main, import du Sheet ou d'un CSV) sont maintenant dans <button type="button" class="link" data-goview="alliance">Alliance → Membres ajoutés</button>.</p>
   </section>
@@ -1680,7 +1690,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
         </div>
         <div class="row">
           <label class="field w-name"><span class="lbl">Attaque repérée</span><input id="m-att" maxlength="60" placeholder="ex. ~40 000 Vanquisher + siège"></label>
-          <label class="field w-sel" style="flex-basis:170px"><span class="lbl">TS de def voulu</span><input id="m-ts" type="number" min="0" step="1000" placeholder="facultatif"></label>
+          <label class="field w-sel" style="flex-basis:170px"><span class="lbl">TS de def voulu</span><input id="m-ts" type="number" min="0" step="1" placeholder="facultatif"></label>
           <label class="field w-name"><span class="lbl">Note</span><input id="m-note" maxlength="80"></label>
         </div>
         <details class="row" id="m-compoBox" style="display:block">
@@ -1970,8 +1980,8 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
   </div>
 </div>
 
-<script src="src/firebase-shim.js?v=27122604"></script>
-<script src="src/perdus.js?v=28122601"></script>
+<script src="src/firebase-shim.js?v=28122602"></script>
+<script src="src/perdus.js?v=28122602"></script>
 <script>
 const TROOPS = {
   off: ["Vanquisher","Sorcerer","Horseman","Druid","Ram","Scorpion","Warship"],
@@ -2178,6 +2188,8 @@ $("cityForm").addEventListener("submit", async e => {
       if (off.length === 1 && data.ts > 0){ const n = Math.round(data.ts / ((tsW && tsW[off[0]]) || TS_DEFAULT[off[0]] || 1)); data.units = {[off[0]]:{home:n, total:n}}; }
       else data.units = null;
       data.troopSource = "Saisie manuelle"; } }
+  { const av = cities.find(c => c.id === editingId), d = !sansXY && cities.find(c => c.id !== editingId && hasXY(c) && +c.x === data.x && +c.y === data.y);
+    if (d && !(av && +av.x === data.x && +av.y === data.y)){ setStatus(`Ville non enregistrée : ${data.x}:${data.y} est déjà dans cette fiche (${d.name}). Modifie cette ville-là.`); return; } }
   $("saveBtn").disabled = true;
   try {
     if (editingId) await col().doc(editingId).replace(data);   /* remplace « units » en entier : les anciennes troupes s'en vont */
@@ -2310,25 +2322,31 @@ function readExport(text, fileName){
   return {kind:null, recs:[]};
 }
 
+/* la ville d'une fiche qui correspond à cette case, quel que soit son identifiant (saisie à la main, rapport, CSV) ; à défaut, une ville du même nom restée sans coordonnées */
+function villeDe(pool, x, y, nom){ const l = pool.filter(c => hasXY(c) && +c.x === +x && +c.y === +y); if (l.length) return l.find(c => c.id === `${x}-${y}`) || l[0];
+  const k = t => String(t || "").trim().toLowerCase(), s = k(nom) ? pool.filter(c => !hasXY(c) && k(c.name) === k(nom) && [null, contOf(+x, +y)].includes(cityCont(c))) : []; return s.length === 1 ? s[0] : null; }
+const villeDoubles = pool => { const v = {}; pool.forEach(c => { if (hasXY(c)) (v[`${+c.x}:${+c.y}`] ||= []).push(c); }); return Object.keys(v).filter(k => v[k].length > 1); };
 let pendingImport = null, pendingKinds = [];
+const impExiste = (pool, recs) => { const n = {}; recs.forEach(r => n[r.name] = (n[r.name] || 0) + 1); return new Map(recs.map(r => [r.id, villeDe(pool, r.x, r.y, n[r.name] === 1 ? r.name : "")]).filter(([, c]) => c)); };
 async function handleFiles(files){
   const parts = [];
   for (const f of files){ try { parts.push({file:f.name, ...readExport(await f.text(), f.name)}); } catch { parts.push({file:f.name, kind:null, recs:[]}); } }
   const pool = allCities[currentFiche] || cities;
-  const known = new Set(pool.map(c => c.id)), lines = [], merged = {};
+  const lines = [], merged = {};
   for (const p of parts){
     if (!p.kind){ lines.push(`<li class="warn">${esc(p.file)} : format non reconnu (ni export des villes, ni export des troupes).</li>`); continue; }
-    const nNew = p.recs.filter(r => !known.has(r.id)).length;
+    const known = impExiste(pool, p.recs), nNew = p.recs.filter(r => !known.has(r.id)).length;
     lines.push(`<li><b>${esc(p.file)}</b> — export des ${p.kind} : ${p.recs.length} villes, dont ${p.recs.length-nNew} mises à jour et ${nNew} nouvelles.</li>`);
     if (p.kind === "villes"){
-      const seen = new Set(p.recs.map(r => r.id)); const gone = pool.filter(c => !seen.has(c.id));
+      const seen = new Set([...known.values()].map(c => c.id)); const gone = pool.filter(c => !seen.has(c.id));
       if (gone.length) lines.push(`<li class="warn">Absentes de l'export, gardées dans le planner : ${gone.map(c => esc(c.name)).join(", ")}. Supprime-les à la main si tu les as perdues.</li>`);
     }
     for (const r of p.recs){ const m = merged[r.id] ||= {id:r.id, name:r.name, x:r.x, y:r.y, patch:{}}; Object.assign(m.patch, r.patch); }
   }
   pendingImport = Object.values(merged); pendingKinds = [...new Set(parts.map(p => p.kind).filter(Boolean))];
   const fNom = ficheNom(currentFiche), mine = !moi || moi === currentFiche;
-  const totalRecs = pendingImport.length, newRecs = pendingImport.filter(r => !known.has(r.id)).length;
+  const totalRecs = pendingImport.length, newRecs = totalRecs - impExiste(pool, pendingImport).size, dbl = villeDoubles(pool);
+  if (dbl.length) lines.push(`<li class="warn">Déjà en double dans cette fiche : ${dbl.join(", ")}. Garde la ville engagée dans une opé et supprime l'autre dans la liste plus bas.</li>`);
   lines.unshift(`<li><b>Destination : fiche « ${esc(fNom)} »</b>${mine ? "" : ` (pas la tienne : tu importes pour ${esc(fNom)})`}</li>`);
   if (pool.length && totalRecs && newRecs === totalRecs) lines.push(`<li class="warn">Aucune ville de l'export n'existe dans cette fiche : vérifie que c'est la bonne avant d'appliquer.</li>`);
   $("impList").innerHTML = lines.join("");
@@ -2367,27 +2385,17 @@ drop.addEventListener("drop", e => { const f = [...(e.dataTransfer?.files||[])];
 $("impCancel").addEventListener("click", () => { pendingImport = null; $("impPreview").hidden = true; });
 $("impApply").addEventListener("click", async () => {
   if (!db || !currentFiche){ setStatus("Import impossible : choisis d'abord une fiche."); return; }
-  const btn = $("impApply"); btn.disabled = true; let ok = 0, ko = 0;
-  const pool = allCities[currentFiche] || cities;
-  const known = new Set(pool.map(c => c.id)); const hubImp = pendingImport.find(r => /hub/i.test(r.patch.reference||"")); const hubExist = pool.find(c => effRole(c)==="hub");
-  const hub = hubExist || (hubImp ? {id:hubImp.id} : null);
-  for (const r of pendingImport){
-    const patch = {...r.patch, updatedAt:new Date().toISOString()};
-    try {
-      if (known.has(r.id)) await col().doc(r.id).update(patch);
-      else {
-        const isHub = /hub/i.test(patch.reference||"");
-        await col().doc(r.id).set({name:r.name, x:r.x, y:r.y, ts:0, castle:false, role:isHub?"hub":"auto",
-          troops:[], res:{}, hubId:(!isHub && hub) ? hub.id : "", ...patch});
-      }
-      ok++; setStatus(`Import : ${ok}/${pendingImport.length}…`);
-    } catch(err){ ko++; }
-  }
-  if (ok){ const now = new Date().toISOString(), upd = {};
-    if (pendingKinds.includes("villes")) upd.importVilles = now; if (pendingKinds.includes("troupes")) upd.importTroupes = now;
-    try { await db.doc(`fiches/${currentFiche}`).update(upd); } catch {} }
+  const btn = $("impApply"), fid = currentFiche, total = pendingImport.length; btn.disabled = true; let ok = 0, rate = "";
+  const pool = allCities[fid] || cities, known = impExiste(pool, pendingImport), now = new Date().toISOString(); const hubImp = pendingImport.find(r => /hub/i.test(r.patch.reference||"")); const hubExist = pool.find(c => effRole(c)==="hub");
+  const hub = hubExist || (hubImp ? known.get(hubImp.id) || {id:hubImp.id} : null);
+  const lot = pendingImport.map(r => { const patch = {...r.patch, updatedAt:now}, c = known.get(r.id), isHub = /hub/i.test(patch.reference||"");
+    if (c) return {p:`fiches/${fid}/villes/${c.id}`, d:hasXY(c) ? patch : {...patch, x:r.x, y:r.y, cont:""}, m:true};
+    return {p:`fiches/${fid}/villes/${r.id}`, d:{name:r.name, x:r.x, y:r.y, ts:0, castle:false, role:isHub?"hub":"auto", troops:[], res:{}, hubId:(!isHub && hub) ? hub.id : "", ...patch}}; });
+  const upd = {}; if (pendingKinds.includes("villes")) upd.importVilles = now; if (pendingKinds.includes("troupes")) upd.importTroupes = now;
+  setStatus(`Import : 0/${total}…`);
+  try { await db.lot([...lot, {p:"fiches/" + fid, d:upd, m:true}], n => { ok = Math.min(n, total); setStatus(`Import : ${ok}/${total}…`); }); } catch(err){ rate = err.message || err.code || "erreur"; }   /* tout part ensemble : 225 villes en une fois */
   btn.disabled = false; pendingImport = null; $("impPreview").hidden = true;
-  setStatus(ko ? `Import terminé : ${ok} villes à jour, ${ko} en échec. Relance l'import pour les reprendre.` : `Import terminé : ${ok} villes à jour.`);
+  setStatus(rate ? `Import incomplet : ${ok} ville${ok > 1 ? "s" : ""} enregistrée${ok > 1 ? "s" : ""} sur ${total} (${rate}). Relance l'import pour reprendre.` : `Import terminé : ${ok} ville${ok > 1 ? "s" : ""} à jour.`);
 });
 
 /* ---------- fiches ---------- */
@@ -2541,8 +2549,9 @@ $("impVAll").addEventListener("click", () => { const all = (allCities[currentFic
 $("impVDel").addEventListener("click", async e => { const b = e.currentTarget, fid = currentFiche; if (!impSel.size || !db || !fid) return;
   if (!b.dataset.arm){ b.dataset.arm = "1"; const g = villesEngagees(fid, [...impSel]); b.textContent = `Confirmer : supprimer ${impSel.size} ville${impSel.size > 1 ? "s" : ""} de ${ficheNom(fid)}` + (g.nb ? `, dont ${g.nb} engagée${g.nb > 1 ? "s" : ""} : ${g.ou}` : ""); setTimeout(() => { if (b.dataset.arm){ delete b.dataset.arm; renderImpVilles(); } }, 6000); return; }
   const docs = (allCities[fid] || []).filter(c => impSel.has(c.id)).map(c => { const {_fid, ...d} = c; return d; }); b.disabled = true;
-  try { for (const d of docs) await db.doc(`fiches/${fid}/villes/${d.id}`).delete(); impSel.clear();
-    setStatus(`Fiche ${ficheNom(fid)} : ${docs.length} ville${docs.length > 1 ? "s" : ""} supprimée${docs.length > 1 ? "s" : ""}.`, async () => { for (const d of docs){ const {id, ...rest} = d; await db.doc(`fiches/${fid}/villes/${id}`).set(rest); } setStatus("Villes remises."); }); }
+  const p = d => `fiches/${fid}/villes/${d.id}`;
+  try { await db.lot(docs.map(d => ({p:p(d), d:null}))); impSel.clear();
+    setStatus(`Fiche ${ficheNom(fid)} : ${docs.length} ville${docs.length > 1 ? "s" : ""} supprimée${docs.length > 1 ? "s" : ""}.`, () => db.lot(docs.map(d => { const {id, ...rest} = d; return {p:p(d), d:rest}; }))); }
   catch(err){ setStatus("Suppression interrompue : " + (err.message || err.code)); }
   renderImpVilles(); });
 
@@ -2890,7 +2899,7 @@ function renderAttaques(){
   $("op-sel").innerHTML = ops.length ? ops.map(o => { const cs = o.id === curOp ? opConts() : opContsOf(o);
       return `<option value="${esc(o.id)}"${o.id===curOp?" selected":""}>${esc(o.nom)}${cs.length ? " · " + cs.map(n => "C" + String(n).padStart(2, "0")).join(", ") : ""}</option>`; }).join("") : `<option value="">Aucune opération</option>`;
   const op = ops.find(o => o.id === curOp);
-  $("op-del").hidden = !op; $("op-date").disabled = $("env-date").disabled = !op; $("env-dateL").classList.toggle("manque", !!op && !op.date);
+  $("op-del").hidden = !op || !estChef(); $("op-date").disabled = $("env-date").disabled = !op; $("env-dateL").classList.toggle("manque", !!op && !op.date);
   if (document.activeElement?.id !== "env-date") $("env-date").value = op?.date || "";
   if (document.activeElement?.id !== "op-date") $("op-date").value = op?.date || "";
   $("op-dfmt").value = op?.dfmt || "mdy"; $("op-dfmt").disabled = !op;
@@ -3093,13 +3102,21 @@ $("op-new").addEventListener("submit", async e => {
   catch(err){ setStatus("Opération non créée : " + (err.message||err.code)); }
 });
 ["op-date", "env-date"].forEach(id => $(id).addEventListener("change", async e => { if (db && curOp) try { await db.doc("operations/" + curOp).update({date:e.target.value}); } catch(err){ setStatus("Date non enregistrée : " + (err.message||err.code)); } }));
-$("op-del").addEventListener("click", e => armDelete(e.currentTarget, async () => {
-  const id = curOp; if (!db || !id) return;
+/* supprimer une opé : réservé aux deux responsables, en tapant son nom */
+let opDel = null; const opNomCle = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+$("op-del").addEventListener("click", () => { const o = ops.find(x => x.id === curOp); if (!db || !o || !estChef()) return; opDel = o;
+  const n = (k, m) => `${k} ${m}${k > 1 ? "s" : ""}`, a = Object.keys(opAff).length;
+  $("od-quoi").innerHTML = `<b>${esc(o.nom)}</b> contient ${n(opCibles.length, "cible")}, ${n(opVagues.length, "vague")} et ${n(a, "envoi")}. Tout sera effacé pour l'alliance, avec le journal.`;
+  $("od-nom").value = ""; $("od-nom").placeholder = o.nom; $("od-go").disabled = true; $("opDelDlg").showModal(); $("od-nom").focus(); });
+$("od-nom").addEventListener("input", e => { $("od-go").disabled = !opDel || opNomCle(e.target.value) !== opNomCle(opDel.nom); });
+$("od-cancel").addEventListener("click", () => $("opDelDlg").close());
+$("opDelForm").addEventListener("submit", async e => { e.preventDefault(); const o = opDel; if (!o || !db || !estChef() || $("od-go").disabled) return; $("od-go").disabled = true;
   try {
-    const l = []; for (const sub of ["affectations","cibles","vagues","journal"]) (await db.collection(`operations/${id}/${sub}`).get()).docs.forEach(d => l.push(`operations/${id}/${sub}/${d.id}`));
-    await db.lot([...l, "operations/" + id].map(p => ({p, d:null}))); setStatus("Opération supprimée.");
-  } catch(err){ setStatus("Suppression impossible : " + (err.message||err.code)); }
-}));
+    const {id, ...base} = o, l = []; for (const sub of ["affectations","cibles","vagues","journal"]) (await db.collection(`operations/${id}/${sub}`).get()).docs.forEach(d => l.push({p:`operations/${id}/${sub}/${d.id}`, d:d.data()}));
+    l.push({p:"operations/" + id, d:base}); await db.lot(l.map(({p}) => ({p, d:null}))); $("opDelDlg").close();
+    setStatus(`Opé « ${o.nom} » supprimée.`, async () => { await db.lot([...l].reverse()); subscribeOp(id); });
+  } catch(err){ $("opDelDlg").close(); setStatus("Suppression impossible : " + (err.message||err.code)); }
+});
 
 function resetTgt(){ editTgt = null; if (!$("tgtForm")) return; $("tgtForm").reset(); $("t-save").textContent = "Ajouter la cible"; $("t-cancel").hidden = true; $("tgtTitle").textContent = "Ajouter une cible"; renderTPick(); }
 function resetWav(){ editWav = null; if (!$("wavForm")) return; $("wavForm").reset(); fillUnitSelect(""); $("w-save").textContent = "Ajouter la vague"; $("w-cancel").hidden = true; $("wavTitle").textContent = "Ajouter une vague"; }
@@ -3146,11 +3163,11 @@ function chHtml(){ chProps = chCalc(); const j = d => d ? d.slice(8, 10) + "/" +
   const tous = L => { const s = L[0].sens, T = chTous(s); return T.length ? `<button type="button" class="link" data-chtous="${s}">${T.every(o => chSel.has(o.id)) ? "Tout décocher" : s === "perdue" && T.length < L.length ? `Choisir les ${T.length} sans attaque prévue` : "Tout choisir"}</button>` : ""; };
   const bloc = (titre, L) => L.length ? `<div class="mrj"><div class="mrh"><b>${titre}</b><span class="lbl">${L.length}</span>${tous(L)}</div><div class="mrg">${L.map(o => `<div class="tile ${o.sens === "perdue" ? "mratk" : "mrdef"}${chSel.has(o.id) ? " on" : ""}" data-ch="${esc(o.id)}" tabindex="0" role="checkbox" aria-checked="${chSel.has(o.id)}"><b>${o.x}:${o.y}</b> <span class="tt">${o.sens === "gagnée" && !o.de ? "à ajouter" : o.sens}</span><span>${o.de ? `${esc(o.de)} → ` : ""}<b>${esc(o.a)}</b></span><small>${o.src === "relevé" ? "Relevé" : "Rapport"} du ${j(o.date)}${o.ami ? " · entre nous" : ""}</small>${o.engage ? `<small class="dif">⚠ engagé dans une opé à venir</small>` : ""}${o.cible ? `<small class="dif">⚠ encore une cible de l'opé</small>` : ""}${o.recent ? `<small class="dif">Fiche modifiée depuis : à vérifier</small>` : ""}${o.sansXY ? `<small class="dif">Peut-être un des ${o.sansXY} sans coordonnées de sa fiche</small>` : ""}${o.sens === "gagnée" && !o.f ? `<small class="dif">Pas encore de fiche pour ${esc(o.a)}</small>` : ""}</div>`).join("")}</div></div>` : "";
   return bloc("Châteaux perdus : à retirer de la fiche", chProps.filter(o => o.sens === "perdue")) + bloc("Châteaux du relevé absents des fiches : à ajouter", chProps.filter(o => o.sens === "gagnée")); }
-async function chApplique(avant){ let n = 0; for (const o of chProps.filter(o => chSel.has(o.id))){ if (!o.f) continue;
+function chApplique(avant, lot){ let n = 0; for (const o of chProps.filter(o => chSel.has(o.id))){ if (!o.f) continue;
     const path = `fiches/${o.f.id}/villes/${o.ville ? o.ville.id : `${o.x}-${o.y}`}`;
-    if (o.sens === "perdue"){ avant.push([path, (({id:_i, ...d}) => d)(o.ville)]); await db.doc(path).delete(); }
-    else { avant.push([path, null]); await db.doc(path).set({name:o.nomV || `${o.x}:${o.y}`, x:o.x, y:o.y, cont:"", ...(o.chateau ? {castle:true} : {}), ts:0, troops:[], troopSource:`Château ajouté (${o.src} du ${o.date.slice(0, 10)})`, majMembre:new Date().toISOString()}); }
-    chSel.delete(o.id); n++; } return n; }
+    if (o.sens === "perdue"){ avant.push([path, (({id:_i, ...d}) => d)(o.ville)]); lot.push({p:path, d:null}); }
+    else { avant.push([path, null]); lot.push({p:path, d:{name:o.nomV || `${o.x}:${o.y}`, x:o.x, y:o.y, cont:"", ...(o.chateau ? {castle:true} : {}), ts:0, troops:[], troopSource:`Château ajouté (${o.src} du ${o.date.slice(0, 10)})`, majMembre:new Date().toISOString()}}); }
+    n++; } return n; }
 const mrOn = (p, o) => !!p.fid && (mrSel.has(o.k) ? mrSel.get(o.k) : o.etat !== "dif");   /* cochées d'office : villes nouvelles ou sans troupe ; les différences restent à vérifier */
 function renderMemRap(){ const box = $("mrList"); if (!box || curView !== "alliance") return; if (!mrAutres){ box.innerHTML = `<p class="chint">Lecture des rapports…</p>`; mrCharge(); return; }
   mrProps = mrCalc(); let n = 0; const j = d => d ? d.slice(8, 10) + "/" + d.slice(5, 7) : "date inconnue";
@@ -3164,14 +3181,15 @@ $("mrList").addEventListener("click", e => { const tous = e.target.closest("[dat
   const h = e.target.closest("[data-ch]"); if (h){ const id = h.dataset.ch, o = chProps.find(x => x.id === id); if (o && !o.f){ setStatus(`Choisis d'abord ou crée la fiche de ${o.a}.`); return; } if (!chSel.delete(id)) chSel.add(id); renderMemRap(); return; }
   const b = e.target.closest("[data-mr]"); if (!b) return; const [i, k] = b.dataset.mr.split("|"), p = mrProps[+i]; if (!p.fid){ setStatus(`Choisis d'abord la fiche de ${p.nom}.`); return; } mrSel.set(k, !mrOn(p, p.props.find(o => o.k === k))); renderMemRap(); });
 $("mrList").addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && (e.target.dataset.mr || e.target.dataset.ch)){ e.preventDefault(); e.target.click(); } });
-$("mr-ok").addEventListener("click", async () => { if (!db) return; $("mr-ok").disabled = true; const avant = [], cree = []; let n = 0;
-  const annule = async () => { for (const [path, d] of avant) d ? await db.doc(path).set(d) : await db.doc(path).delete(); for (const id of cree) await db.doc("fiches/" + id).delete(); };
-  try { n += await chApplique(avant); for (const p of mrProps){ const L = p.props.filter(o => mrOn(p, o)); if (!L.length) continue; let id = p.fid;
-      if (id === "__new"){ id = memSlug(p.nom) || "joueur"; if (fiches.some(f => f.id === id)) id += "-" + Math.random().toString(36).slice(2, 6); await db.doc("fiches/" + id).set({nom:p.nom, creeLe:new Date().toISOString(), membre:true}); cree.push(id); mrFiche[p.nom] = id; }
+$("mr-ok").addEventListener("click", async () => { if (!db) return; $("mr-ok").disabled = true; const avant = [], lot = [], faites = []; let n = 0;
+  const annule = () => db.lot([...avant].reverse().map(([p, d]) => ({p, d})));
+  try { n += chApplique(avant, lot); for (const p of mrProps){ const L = p.props.filter(o => mrOn(p, o)); if (!L.length) continue; let id = p.fid;
+      if (id === "__new"){ id = memSlug(p.nom) || "joueur"; if (fiches.some(f => f.id === id)) id += "-" + Math.random().toString(36).slice(2, 6); avant.push(["fiches/" + id, null]); lot.push({p:"fiches/" + id, d:{nom:p.nom, creeLe:new Date().toISOString(), membre:true}}); mrFiche[p.nom] = id; }
       for (const o of L){ const vid = o.ville ? o.ville.id : `${o.x}-${o.y}`, path = `fiches/${id}/villes/${vid}`, {id:_i, units:_u, ...reste} = o.ville || {};
         if (o.ville && !(allCities[id] || []).some(c => c.id === vid)) continue;   /* ville rangée dans une autre fiche : on n'y touche pas */
         avant.push([path, o.ville ? (({id:_x, ...d}) => d)(o.ville) : null]);
-        await db.doc(path).set({...reste, name:reste.name || o.nom || `${o.x}:${o.y}`, x:o.x, y:o.y, cont:"", ts:0, troops:o.t, troopSource:`Rapport du ${o.date.slice(0, 10) || "?"} (${o.enR ? "partie en renfort" : o.atk ? "partie en attaque" : "vue sur place"})`, majMembre:new Date().toISOString()}); mrSel.delete(o.k); n++; } }
+        lot.push({p:path, d:{...reste, name:reste.name || o.nom || `${o.x}:${o.y}`, x:o.x, y:o.y, cont:"", ts:0, troops:o.t, troopSource:`Rapport du ${o.date.slice(0, 10) || "?"} (${o.enR ? "partie en renfort" : o.atk ? "partie en attaque" : "vue sur place"})`, majMembre:new Date().toISOString()}}); faites.push(o.k); n++; } }
+    await db.lot(lot); chSel.clear(); faites.forEach(k => mrSel.delete(k));
     setStatus(`Rapports : ${n} ville${n > 1 ? "s" : ""} mise${n > 1 ? "s" : ""} à jour.`, annule); }
   catch(err){ setStatus("Mise à jour interrompue : " + (err.message || err.code), avant.length ? annule : undefined); }
   renderMemRap(); });
@@ -3249,8 +3267,9 @@ $("planTable").addEventListener("click", async e => {
   if (delCol) armDelete(b, async () => {
     const [sub, id, pos] = delCol;
     try {
-      for (const k in opAff){ if (k.split("__")[pos] === id) await db.doc(opPath("affectations", k)).delete(); }
-      await db.doc(opPath(sub, id)).delete(); if (openCell && openCell.split("__")[pos] === id) openCell = null;
+      const sansId = ({id:_i, ...d}) => d, l = Object.values(opAff).filter(a => a.id.split("__")[pos] === id).map(a => ({p:opPath("affectations", a.id), avant:sansId(a)}));
+      l.push({p:opPath(sub, id), avant:sansId((sub === "cibles" ? opCibles : opVagues).find(x => x.id === id) || {})});
+      await db.lot(l.map(({p}) => ({p, d:null}))); l.forEach(({p, avant}) => jrnLog(p, avant, null)); jrnFlush(); if (openCell && openCell.split("__")[pos] === id) openCell = null;
     } catch(err){ setStatus("Suppression impossible : " + (err.message||err.code)); }
   });
 });
@@ -3508,7 +3527,7 @@ function recoDef(m){
   </div>`;
 }
 function buildCompo(){
-  $("m-compo").innerHTML = Object.keys(OFF_ATK).map(u => `<label class="field"><span class="lbl">${OFF_LABEL[u]}</span><input type="number" min="0" step="100" data-compo="${u}"></label>`).join("");
+  $("m-compo").innerHTML = Object.keys(OFF_ATK).map(u => `<label class="field"><span class="lbl">${OFF_LABEL[u]}</span><input type="number" min="0" step="1" data-compo="${u}"></label>`).join("");
 }
 function readCompo(){ const o = {}; document.querySelectorAll("[data-compo]").forEach(i => { o[i.dataset.compo] = Math.max(0, +i.value||0); }); return o; }   /* zéros compris : la base fusionne les mises à jour */
 function fillCompo(c){ document.querySelectorAll("[data-compo]").forEach(i => { i.value = (c||{})[i.dataset.compo] || ""; }); $("m-compoBox").open = !!c && Object.values(c).some(v => +v > 0); }
@@ -3650,6 +3669,7 @@ function renderMyRf(){
 $("df-done").addEventListener("change", renderDefense);
 $("m-ville").addEventListener("change", () => { $("m-autre").hidden = $("m-ville").value !== "autre"; });
 $("m-cancel").addEventListener("click", resetMen);
+$("m-compo").addEventListener("invalid", () => { $("m-compoBox").open = true; }, true);   /* un nombre refusé dans la composition repliée : on la déplie, sinon le message ne se voit pas */
 $("menForm").addEventListener("submit", async e => {
   e.preventDefault(); if (!db) return;
   const v = $("m-ville").value; if (!v){ setStatus("Choisis la ville menacée."); return; }
@@ -3684,7 +3704,7 @@ $("menList").addEventListener("click", async e => {
     $("m-nom").value = m.nom||""; $("m-x").value = m.x ?? ""; $("m-y").value = m.y ?? "";
     $("m-save").textContent = "Enregistrer la menace"; $("m-cancel").hidden = false; $("menTitle").textContent = "Modifier la menace"; $("menPanel").open = true; $("menPanel").scrollIntoView({block:"nearest"}); return; }
   if (b.dataset.mdel) return armDelete(b, async () => { const id = b.dataset.mdel;
-    try { for (const r of renforts.filter(x => x.menaceId === id)) await db.doc("renforts/" + r.id).delete(); await db.doc("menaces/" + id).delete(); if (openRf === id) openRf = null; setStatus("Menace supprimée."); }
+    try { await db.lot([...renforts.filter(x => x.menaceId === id).map(r => "renforts/" + r.id), "menaces/" + id].map(p => ({p, d:null}))); if (openRf === id) openRf = null; setStatus("Menace supprimée."); }
     catch(err){ setStatus("Suppression impossible : " + (err.message||err.code)); } });
   if (b.dataset.rfdel) return armDelete(b, async () => { try { await db.doc("renforts/" + b.dataset.rfdel).delete(); } catch(err){ setStatus("Suppression impossible : " + (err.message||err.code)); } });
 });
@@ -4151,7 +4171,7 @@ async function accChange(fn, msg){
 const accOte = (l, m) => { l.emails = l.emails.filter(x => x !== m); l.lecture = l.lecture.filter(x => x !== m); };
 /* un compte écrit dans les règles Firebase s'inscrit lui-même : la page affiche « toujours » sans adresse dans le code public */
 function accInscrit(){ if (db && db.role && estChef() && db.acces().maj && !accListe("chefs").includes(db.email)) accChange(l => l.chefs.push(db.email)); }
-function accDroits(){   /* droits connus ou changés */
+function accDroits(){ $("op-del").hidden = !curOp || !estChef();   /* droits connus ou changés */
   renderAcc(); renderPlayers(); if (curView === "alliance") renderAlliance(); accEtat();
 }
 function accEtat(){ if (AUTO.includes($("status").textContent)) setStatus(countStatus()); }   /* ne dit plus « Enregistré automatiquement » quand rien ne part */
@@ -4956,7 +4976,8 @@ function maSide(propOnly){
       box.dataset.k = k; box.dataset.h = h; box.innerHTML = h;
       if ($("ma-atk")) $("ma-atk").onclick = () => atkOpen(x, y);
       if ($("ma-note")) $("ma-note").closest(".cform").nextElementSibling.querySelector("#ma-notesave").onclick = async () => { const note = $("ma-note").value.trim();
-        try { await db.doc("renseignements/" + k).set({...(intel[k] || {x, y, city:"", player:au.player || "", alliance:"", castle:null, def:[], atk:[], defDate:"", atkDate:""}), note}); box.dataset.k = ""; setStatus(`Note enregistrée sur ${x}:${y}.`); }
+        try { await db.doc("renseignements/" + k).set(intel[k] ? {note} : {x, y, city:"", player:au.player || "", alliance:"", castle:null, def:[], atk:[], defDate:"", atkDate:"", note}, {merge:true});   /* la note seule : un rapport reçu au même moment n'est pas effacé */
+           box.dataset.k = ""; setStatus(`Note enregistrée sur ${x}:${y}.`); }
         catch(err){ setStatus("Note non enregistrée : " + (err.message || err.code)); } };
       if ($("ma-tadd")) $("ma-tadd").onclick = async () => {
         const data = {joueur:$("ma-tj").value.trim(), x, y, def:$("ma-td").value.trim(), note:$("ma-tn").value.trim()};
@@ -5653,25 +5674,26 @@ function memGroup(lines){ const players = {}, skipped = [];
 function memFicheOf(nom){ const n = nom.trim().toLowerCase(); return fiches.find(f => String(f.nom).trim().toLowerCase() === n || f.id === n); }
 async function memSave(group){
   if (!db) throw new Error("base indisponible");
-  let nf = 0, nv = 0;
+  let nf = 0, nv = 0; const lot = [], pris = new Set(fiches.map(f => f.id));
   for (const p of group.players){
     let f = memFicheOf(p.nom), id = f && f.id;
     if (!id){ const slug = p.nom.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "joueur";
-      id = fiches.some(x => x.id === slug) ? slug + "-" + Math.random().toString(36).slice(2, 6) : slug;
-      await db.doc("fiches/" + id).set({nom:p.nom, creeLe:new Date().toISOString(), membre:true}); nf++; }
+      id = pris.has(slug) ? slug + "-" + Math.random().toString(36).slice(2, 6) : slug; pris.add(id);
+      lot.push({p:"fiches/" + id, d:{nom:p.nom, creeLe:new Date().toISOString(), membre:true}}); nf++; }
     for (let k in p.villes){ const v = p.villes[k], have = allCities[id] || [];
       let old = have.find(c => c.id === k);
-      if (!old && !v.sans){ const twin = have.find(c => !hasXY(c) && v.name && String(c.name).trim().toLowerCase() === v.name.toLowerCase()); if (twin){ old = twin; k = twin.id; } }   /* même château, coordonnées enfin connues */
+      if (!old && !v.sans){ const twin = villeDe(have, v.x, v.y, v.name); if (twin){ old = twin; k = twin.id; } }   /* même case, ou même nom et coordonnées enfin connues */
       old = old || {};
       const vues = Object.keys(v.units).length > 0, units = vues ? v.units : old.units || null;   /* la liste donne des troupes : elles remplacent celles du château ; sinon on garde ce qu'on savait */
       const troops = units ? Object.keys(units).filter(t => (units[t] || {}).total > 0) : old.troops || [];
       const {id:_oid, ...keep} = old;
-      await db.doc(`fiches/${id}/villes/${k}`).set({...keep, name:v.name || old.name || `${v.x}:${v.y}`, x:v.x, y:v.y, cont:v.x === "" ? (v.cont ?? old.cont ?? "") : "", units, troops, troopSource:"Membres de l'alliance", majMembre:new Date().toISOString()}); nv++; } }
+      lot.push({p:`fiches/${id}/villes/${k}`, d:{...keep, name:v.name || old.name || `${v.x}:${v.y}`, x:v.x, y:v.y, cont:v.x === "" ? (v.cont ?? old.cont ?? "") : "", units, troops, troopSource:"Membres de l'alliance", majMembre:new Date().toISOString()}}); nv++; } }
   let del = 0;
   for (const p of group.players){ const f = memFicheOf(p.nom); if (!f || p.villes["sans-chateau-a-preciser"]) continue;
     const ph = (allCities[f.id] || []).find(c => c.id === "sans-chateau-a-preciser");
     const used = Object.values(opAff || {}).some(a => a && a.fiche === f.id && a.villeId === "sans-chateau-a-preciser");
-    if (ph && !Object.values(ph.units || {}).some(u => (u || {}).total > 0) && !used){ try { await db.doc(`fiches/${f.id}/villes/sans-chateau-a-preciser`).delete(); del++; } catch {} } }
+    if (ph && !Object.values(ph.units || {}).some(u => (u || {}).total > 0) && !used && !lot.some(o => o.p === `fiches/${f.id}/villes/sans-chateau-a-preciser`)){ lot.push({p:`fiches/${f.id}/villes/sans-chateau-a-preciser`, d:null}); del++; } }
+  await db.lot(lot);
   return {nf, nv, del};
 }
 function memPrevHtml(g){
@@ -7050,7 +7072,7 @@ function renderJournal(){
 }
 document.addEventListener("click", async e => { const b = e.target.closest("[data-jrnundo]"); if (!b || !db || !curOp) return;
   const j = jrn.find(x => x.id === b.dataset.jrnundo); if (!j) return; b.disabled = true; jrnMute = true;
-  try { for (const u of [...j.undo].reverse()){ if (u.prev) await db.doc(u.p).set(u.prev); else await db.doc(u.p).delete(); }
+  try { await db.lot([...j.undo].reverse().map(u => ({p:u.p, d:u.prev || null})));
     await db.doc(`operations/${curOp}/journal/${j.id}`).update({annule:true, annulePar:(moi && ficheNom(moi)) || ""}); setStatus("Changement annulé : " + j.txt); }
   catch(err){ b.disabled = false; setStatus("Annulation impossible : " + (err.message || err.code)); }
   jrnMute = false; });
@@ -7078,9 +7100,10 @@ $("dup-go").addEventListener("click", async () => {
   try {
     const ref = await db.collection("operations").add({nom, date:$("dup-date").value || so.date || "", dfmt:so.dfmt || "mdy", conts:so.conts || [], creeLe:new Date().toISOString(), source:src});
     const base = `operations/${ref.id}`, strip = x => { const o = {...x}; delete o.id; return o; };
-    if (wc) for (const c of d.cibles) await db.doc(`${base}/cibles/${c.id}`).set({...strip(c), note:wn ? (c.note || "") : ""});
-    if (wv) for (const v of d.vagues) await db.doc(`${base}/vagues/${v.id}`).set({...strip(v), heure:shift(v.heure)});
-    if (wa) for (const a of d.aff.filter(x => x.villeId)) await db.doc(`${base}/affectations/${a.id}`).set({...strip(a), heure:shift(a.heure), senH:shift(a.senH), statut:"prevu", maj:new Date().toISOString()});
+    const l = []; if (wc) for (const c of d.cibles) l.push({p:`${base}/cibles/${c.id}`, d:{...strip(c), note:wn ? (c.note || "") : ""}});
+    if (wv) for (const v of d.vagues) l.push({p:`${base}/vagues/${v.id}`, d:{...strip(v), heure:shift(v.heure)}});
+    if (wa) for (const a of d.aff.filter(x => x.villeId)) l.push({p:`${base}/affectations/${a.id}`, d:{...strip(a), heure:shift(a.heure), senH:shift(a.senH), statut:"prevu", maj:new Date().toISOString()}});
+    await db.lot(l);
     await db.collection(`${base}/journal`).add({t:Date.now(), par:(moi && ficheNom(moi)) || db.email.split("@")[0] || "?", txt:`a créé l'opé à partir de « ${so.nom || "?"} »${delta ? ` (vagues décalées de ${delta > 0 ? "+" : "−"}${fmtS(Math.abs(delta))})` : ""}`, undo:[]});
     jrnMute = false; $("dupDlg").close(); subscribeOp(ref.id); setStatus(`Opé « ${nom} » créée à partir de « ${so.nom || "?"} ».`);
   } catch(err){ setStatus("Duplication impossible : " + (err.message || err.code)); }

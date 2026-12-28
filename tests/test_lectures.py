@@ -18,7 +18,7 @@ def verifie(nom, ok, detail=""):
     print(("ok   " if ok else "RATÉ ") + nom + ("" if ok else f"\n     {detail}")); rate.append(nom) if not ok else None
 
 with sync_playwright() as p:
-    base, nav = Base(), navigateur(p); erreurs = []; base.remplit(S); base.regles = du_site("ana"); PRET = "ops.length && opCibles.length===5 && fiches.length && fiches.every(f=>(allCities[f.id]||[]).length>=39) && Object.keys(intel).length>=290 && jrn.length>=100"
+    base, nav = Base(), navigateur(p); erreurs = []; base.remplit(S); base.regles = du_site("ana"); PRET = "typeof jrn!=='undefined' && ops.length && opCibles.length===5 && fiches.length && fiches.every(f=>(allCities[f.id]||[]).length>=39) && Object.keys(intel).length>=290 && jrn.length>=100"
     def page(c, nom="index.html", horloge=False):
         """une visite de plus dans le même navigateur : la copie locale est gardée"""
         pg = c.new_page(); pg.on("pageerror", lambda e: erreurs.append(str(e))); horloge and pg.clock.install(); pg.goto(f"{base.url}/{nom}"); pg.wait_for_function(PRET, timeout=20000); pg.wait_for_timeout(500); return pg
@@ -53,7 +53,7 @@ with sync_playwright() as p:
 
     print("— Suppressions"); Z.context.close(); A.evaluate("deleteFiche('dude')"); attends(A, lambda: "fiches/dude" not in base.S); reste = lambda x: [k for k, v in base.S.items() if x in k.split("/") or (isinstance(v, dict) and v.get("fiche") == x)]
     verifie("joueur : villes, raids, calculs, recrutement et envois des anciennes opés", not reste("dude"), reste("dude")); A.evaluate("subscribeOp('o')"); A.wait_for_function("opCibles.length===5")
-    for _ in 2 * "x": A.evaluate("$('op-del').click()")
+    A.evaluate("$('op-del').click();$('od-nom').value=$('od-nom').placeholder;$('od-nom').dispatchEvent(new Event('input'));$('od-go').click()")
     attends(A, lambda: "operations/o" not in base.S); verifie("opé : cibles, vagues, envois et journal", not reste("o"), reste("o")); A.close()
 
     print("— Base qui ne répond plus"); base.remplit(S); c.close(); c, A = navig("ana"); A.close(); B = page(c, horloge=True); verifie("tout va bien : pas de bandeau", B.is_hidden("#bandeau"))

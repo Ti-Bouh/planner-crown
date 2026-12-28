@@ -438,7 +438,7 @@ Test : `tests/test_affichage.py`.
 
 ## Châteaux perdus, opé et défense (281226 01)
 
-- **Alerte « châteaux perdus »** (`src/perdus.js`) : un encart à l'accueil et une cloche sur toutes les pages, avec ses propres pertes d'abord, les 3 châteaux qui ont le plus d'attaques prévues et un bouton vers Guerre → Attaques, où la liste complète est au-dessus du plan. Un message s'affiche aussitôt chez ceux qui ont le site ouvert.
+- **Alerte « châteaux perdus »** (`src/perdus.js`) : un encart à l'accueil et une cloche sur toutes les pages, avec ses propres pertes d'abord, les 3 châteaux qui ont le plus d'attaques prévues et un bouton vers Guerre → Attaques, où la liste complète est au-dessus du plan. Elle se met à jour seule chez ceux qui ont le site ouvert ; il n'y a pas de message en plus.
 - **Perdu** = l'information la plus récente, relevé des villes ou rapport de combat, donne la case à un joueur d'une autre alliance, et elle est plus récente que la fiche. Un château passé à un allié n'est pas une perte. Tout est recalculé à chaque changement : repris, remis à jour ou retiré de la fiche, il sort de l'alerte.
 - **`reglages/perdus`** {l:{"x:y":{n, al, vu}}, maj, par} est écrit par le navigateur qui importe un relevé (la première fois, à partir des relevés déjà sur la carte), pour que les autres ne lisent pas les relevés entiers. Un rapport sur une ville de nos comptes est maintenant gardé s'il la donne à une autre alliance.
 - **Un château perdu n'est plus proposé** dans les tuiles, le choix de la ville, les villes libres, la fenêtre Attaquer et les renforts (`pdDe`). Ses envois sont marqués dans le tableau, la chronologie et « Par joueur ».
@@ -450,3 +450,13 @@ Test : `tests/test_affichage.py`.
 - **Membres ajoutés** : tous les châteaux que le relevé donne à un membre et qui manquent dans sa fiche sont proposés, avec « Tout choisir ». Deux fiches pour un même pseudo : celle qui a le plus de ses châteaux.
 
 Test : `tests/test_perdus.py`, et la fin de `tests/test_entrantes.py` pour l'export qui vieillit.
+
+## Suppressions et saisie (281226 02)
+
+- **Supprimer une opé** : réservé aux deux responsables (`estChef`), dans une fenêtre qui compte ce qui va partir et demande de taper le nom de l'opé. « Annuler » la remet en entier. Les règles Firebase (`firestore.rules`) refusent aussi cette suppression aux autres, comme l'effacement du journal, une fois republiées.
+- **Signaler une menace** : tous les nombres entiers sont acceptés. Un nombre refusé dans la composition repliée la déplie.
+- **Villes en double** (`villeDe`) : l'import CSV, les membres ajoutés et la saisie à la main cherchent la ville par ses coordonnées, puis par son nom si elle n'en a pas encore. L'aperçu d'import signale les doubles déjà présents, sans y toucher.
+- **Écritures en une fois** (`db.lot`) : import de villes, suppression de villes, cible ou vague avec ses envois, menace avec ses renforts, mise à jour des membres, duplication d'une opé et « Annuler » du journal. `m:true` ne change que les champs donnés, comme `update`.
+- **Note sur une ville ennemie** : seule la note est écrite, un rapport reçu au même moment n'est plus effacé.
+
+Test : `tests/test_saisie.py`.

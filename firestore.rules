@@ -14,7 +14,7 @@ service cloud.firestore {
     function liste(nom) {
       return get(/databases/$(database)/documents/reglages/acces).data.get(nom, []);
     }
-    // responsables : tout, dont la liste des accès et la suppression des joueurs
+    // responsables : tout, dont la liste des accès et la suppression des joueurs et des opés
     function chef() {
       return connecte() && mail() in ['responsable-1@gmail.com', 'responsable-2@gmail.com'];
     }
@@ -39,7 +39,7 @@ service cloud.firestore {
     }
     match /{col}/{doc} {
       allow create, update: if joueur() && !(col in ['reglages', 'regles']) && datee(col, ['renseignements', 'fichesVilles', 'classements']);
-      allow delete: if joueur() && !(col in ['reglages', 'regles', 'fiches']);
+      allow delete: if joueur() && !(col in ['reglages', 'regles', 'fiches', 'operations']);
     }
     match /reglages/{doc} {
       allow write: if chef() || (joueur() && doc != 'acces');
@@ -47,9 +47,12 @@ service cloud.firestore {
     match /fiches/{fiche} {
       allow delete: if chef();
     }
+    match /operations/{ope} {
+      allow delete: if chef();
+    }
     match /{col}/{doc}/{sous}/{id} {
       allow create, update: if joueur() && datee(sous, ['villes', 'cibles', 'vagues', 'affectations', 'journal']);
-      allow delete: if joueur();
+      allow delete: if chef() || (joueur() && sous != 'journal');
       match /{sous2}/{reste=**} {
         allow write: if joueur();
       }
