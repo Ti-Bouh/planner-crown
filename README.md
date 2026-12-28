@@ -468,6 +468,17 @@ Test : `tests/test_joueurs.py`.
 
 Test : `tests/test_arrivees.py`.
 
+## Guerre plus lisible (281226 05)
+
+Présentation seulement : aucune commande retirée, aucun calcul changé.
+
+- **Attaques** : à partir de 1 100 px, `#planPanel` est une grille. Les deux alertes, puis « Ajouter une cible » et « Ajouter une vague », sont côte à côte ; un bloc ouvert reprend toute la largeur. « Exporter les messages ↓ » descend au bloc 3.
+- **Chronologie** : la ligne des heures et le nom du joueur sont collants. Sous 900 px, le graphique défile dans son cadre.
+- **Carte** : sans zoom choisi sur l'appareil, le plus grand zoom qui tient dans le cadre.
+- **Équilibre** : les joueurs sans troupe importée sont à la fin, sur une ligne chacun.
+
+Test : `tests/test_lisibilite.py`.
+
 ## Bibliothèques extérieures (281226 03)
 
 - **Firebase 10.12.2**, chargé depuis gstatic. La 13.5.1 a été regardée le 28/12/26 et n'est pas prise : elle pèse 256 Ko au lieu de 173 Ko (compressés) à l'ouverture, aucune faille connue ne touche ce que le navigateur charge en 10.12.2, et `lectures réduites` a été réglé sur le comportement de cette version. À revoir si une faille est annoncée.
