@@ -13,7 +13,7 @@ S = {"reglages/acces": {"emails": ["zoe@exemple.fr"], "chefs": ["ana@exemple.fr"
  **{f"operations/{o}/cibles/a": {"joueur": "Diego", "x": 250, "y": 449, "ordre": 0} for o in "op"}, **{f"operations/{o}/vagues/w{i}": {"type": "assaut", "unite": "Horseman", "heure": f"{8 + i}:00:00".zfill(8), "ordre": i} for o in "op" for i in (1, 2)},
  "operations/o/affectations/a__w1": AFF("a", "w1", "ana", "v1"), "operations/o/affectations/a__w2": AFF("a", "w2", "ana", "v3"), "operations/p/affectations/a__w1": AFF("a", "w1", "ana", "v1"), "operations/p/affectations/a__w2": AFF("a", "w2", "ana", "v5"),
  "renseignements/250_449": {"x": 250, "y": 449, "city": "Fort", "player": "Diego", "alliance": "Eux", "castle": True, "def": ["Ranger"], "atk": [], "defDate": "2026-12-20 10:00:00", "atkDate": "", "note": "", "cls": 1},
- "troupesC33/t1": {"nom": "Max", "troupes": {"Vanquisher": 5000}, "maj": "x"}, "barons/b1": {"x": 250, "y": 451, "fiche": "ana", "statut": "envoye", "maj": "x"}, "plans/p1": {"nom": "Plan", "texte": "aller"},
+ "troupesC33/t1": {"nom": "Max", "troupes": {"Vanquisher": 5000}, "maj": "x"}, "plans/p1": {"nom": "Plan", "texte": "aller"},
  "menaces/m": {"fiche": "ana", "villeId": "v1", "date": "2026-12-28", "heure": "10:00:00", "type": "terre", "compo": {}, "statut": "ouverte", "creeLe": "2026-12-27"}, "renforts/f1": {"menaceId": "m", "fiche": "ana", "villeId": "v2", "unite": "Ranger", "nombre": 5, "statut": "prevu"}}
 rate = []
 def verifie(nom, ok, detail=""):
@@ -38,7 +38,7 @@ with sync_playwright() as p:
     def pret(pg): pg.wait_for_function("ops.length===2 && opCibles.length===1 && fiches.length===4 && fiches.every(f=>(allCities[f.id]||[]).length>=5) && Object.keys(opAll).length===2", timeout=20000); pg.wait_for_timeout(300)
     def ouvre(moi="ana", **k): pg = base.ouvre(nav, moi, maintenant=SOIR, **k); pages.append(pg); k.get("page") or pret(pg); return pg
 
-    print("— Pages"); A = ouvre(); vues = A.evaluate("Object.keys(VIEW_SEC)"); verifie("19 pages, chacune avec son onglet", len(vues) == 19 and all(A.locator(f'.vbtn[data-view="{v}"]').count() for v in vues), vues)
+    print("— Pages"); A = ouvre(); vues = A.evaluate("Object.keys(VIEW_SEC)"); verifie("17 pages, chacune avec son onglet", len(vues) == 17 and all(A.locator(f'.vbtn[data-view="{v}"]').count() for v in vues), vues)
     for th in ("light", "dark"):
         A.evaluate("t=>applyTheme(t)", th); mal, pale = {}, {}
         for v in vues:

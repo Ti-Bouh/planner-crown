@@ -207,7 +207,7 @@ select:not(.csel){font-family:var(--f-body)!important;font-variant:normal;font-s
       <a class="sec" data-sec="villes" href="index.html#fiche" aria-current="true">Mes villes</a>
       <a class="sec" data-sec="guerre" href="index.html#attaques">Guerre</a>
       <a class="sec" data-sec="rens" href="index.html#ennemis">Renseignement</a>
-      <a class="sec" data-sec="cont" href="index.html#carte">Continent</a>
+      <a class="sec" data-sec="cont" href="index.html#plans">Continent</a>
       <a class="sec" data-sec="alli" href="index.html#allvue">Alliance</a>
       <a class="sec" data-sec="param" href="index.html#imports">⚙ Paramètres</a>
     </nav>
@@ -1162,7 +1162,7 @@ function loadLocal(){ try { return JSON.parse(localStorage.getItem("calcReglages
 /* ---------- démarrage ---------- */
 S = {...DEF, ...loadLocal()}; fill(); renderAll();
 /* barre du haut : chaque section rouvre la dernière page vue dans le planner, comme là-bas (Guerre ouvre toujours Attaques) */
-try { const vu = JSON.parse(localStorage.getItem("secLast") || "{}") || {}; document.querySelectorAll(".sec[data-sec]").forEach(a => { if (/^[a-z0-9]+$/.test(vu[a.dataset.sec] || "") && a.dataset.sec !== "guerre") a.href = "index.html#" + vu[a.dataset.sec]; }); } catch {}
+try { const vu = JSON.parse(localStorage.getItem("secLast") || "{}") || {}; document.querySelectorAll(".sec[data-sec]").forEach(a => { if (/^[a-z0-9]+$/.test(vu[a.dataset.sec] || "") && a.dataset.sec !== "guerre" && !["carte","barons"].includes(vu[a.dataset.sec])) a.href = "index.html#" + vu[a.dataset.sec]; }); } catch {}
 let v0 = "cite"; try { v0 = localStorage.getItem("calcView") || "cite"; } catch {} showView(v0);
 (async () => {
   if (!window.claude || !window.claude.use){ setStatus("Mode local : réglages gardés dans ce navigateur."); return; }
