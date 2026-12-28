@@ -2,7 +2,7 @@
    Perdu = l'information la plus récente (relevé des villes ou rapport de combat) donne la case à un joueur d'une autre alliance, et elle est plus récente que la fiche.
    La liste est recalculée à chaque changement : une ville retirée de la fiche, remise à jour ou reprise en sort toute seule.
    reglages/perdus {l:{"427:305":{n:joueur, al:alliance, vu:date}}, maj, par} : écrit par le navigateur qui importe un relevé, pour que les autres n'aient pas à relire les relevés entiers. */
-let pdDoc = null, pdIntel = false, pdL = [], pdIdx = {}, pdPret = false, pdLu = false, pdOuvert = false, pdT = 0;
+let pdDoc = null, pdIntel = false, pdL = [], pdIdx = {}, pdLu = false, pdOuvert = false, pdT = 0;
 let pdVus = new Set(); try { pdVus = new Set(JSON.parse(localStorage.getItem("perdusVus") || "[]")); } catch {}
 const pdId = o => `${o.f.id}|${o.x}:${o.y}|${o.a}`, pdS = (n, m) => `${n} ${m}${n > 1 ? (m === "château" ? "x" : "s") : ""}`;
 const pdQuand = d => { const [j, h] = String(d || "").split(/[ T]/); return j ? `${j.slice(8, 10)}/${j.slice(5, 7)}${h ? " à " + h.slice(0, 5) : ""}` : "date inconnue"; };
@@ -43,8 +43,7 @@ const pdCharge = () => pdIntel && cl.loaded && fiches.length > 0 && fiches.every
 function pdMaj(){ clearTimeout(pdT); pdT = setTimeout(() => { if (!db || !pdDoc || !pdCharge()) return;
     if (!pdDoc.l) pdDepart(); if (curView === "alliance" && !mrAutres) renderMemRap(); const avant = new Set(pdL.map(pdId)); pdL = pdCalc(); pdIdx = {}; pdL.forEach(o => pdIdx[o.f.id + "/" + o.c.id] = o);
     const neufs = pdL.filter(o => !avant.has(pdId(o)) && !pdVus.has(pdId(o))), change = neufs.length || pdL.length !== avant.size;
-    if (pdPret && neufs.length) setStatus(`${pdTitre(neufs)} (${[...new Set(neufs.map(o => o.f.nom))].join(", ")})${neufs.length > 3 ? "" : " : " + neufs.map(o => `${o.x}:${o.y}`).join(", ")}`);
-    pdPret = true; pdCloche(); pdAccueil(); if (change && fpCur && fpCur.k === "perdus"){ if (pdL.length){ pdPanneau(); pdVu(); } else fpClose(); } if (curView === "attaques") change ? renderAttaques() : pdBarre(); }, 250); }
+    pdCloche(); pdAccueil(); if (change && fpCur && fpCur.k === "perdus"){ if (pdL.length){ pdPanneau(); pdVu(); } else fpClose(); } if (curView === "attaques") change ? renderAttaques() : pdBarre(); }, 250); }
 /* relevé importé : on garde, pour nos seules villes, le joueur d'une autre alliance que le relevé y donne */
 async function pdReleve(rows){ const na = notreAl(), R = {}, l = {...((pdDoc && pdDoc.l) || {})}; if (!na) return; rows.forEach(r => R[ck(r.x, r.y)] = r);
   fiches.forEach(f => (allCities[f.id] || []).forEach(c => { const r = hasXY(c) && R[ck(+c.x, +c.y)]; if (!r) return; const k = `${+c.x}:${+c.y}`, al = alOff(r.name) || r.al; r.name && al && al !== na ? l[k] = {n:r.name, al, vu:String(r.vu || "")} : delete l[k]; }));

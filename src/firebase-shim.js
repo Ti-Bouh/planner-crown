@@ -319,9 +319,9 @@
       const r = await fn(geste(b, async p => { try { return wrapDoc(await F.getDocFromCache(at(p))); } catch { return absent(p); } }));
       await Promise.race([ecrit(() => b.commit()), new Promise(ok => setTimeout(ok, 10000))]); return r;
     }
-    /* écrit une liste [{p, d}] par paquets de 300, chacun en entier ou pas du tout ; d null = effacer */
+    /* écrit une liste [{p, d}] par paquets de 300, chacun en entier ou pas du tout ; d null = effacer ; m vrai = ne changer que les champs donnés */
     const lot = async (ops, avance) => { garde(); try { for (let i = 0; i < ops.length; i += 300){ const b = F.writeBatch(fdb);
-      const l = ops.slice(i, i + 300), otes = l.filter(({p, d}) => d === null && leger(dossier(p))).map(({p}) => p); l.forEach(({p, d}) => d === null ? b.delete(F.doc(fdb, p)) : b.set(F.doc(fdb, p), tampon(p, d))); if (otes.length) b.set(neuveTrace(), trace(otes)); await suit(b.commit()); if (avance) avance(Math.min(ops.length, i + 300)); } } catch(e){ throw mapErr(e); } };
+      const l = ops.slice(i, i + 300), otes = l.filter(({p, d}) => d === null && leger(dossier(p))).map(({p}) => p); l.forEach(({p, d, m}) => d === null ? b.delete(F.doc(fdb, p)) : b.set(F.doc(fdb, p), tampon(p, d), {merge:!!m})); if (otes.length) b.set(neuveTrace(), trace(otes)); await suit(b.commit()); if (avance) avance(Math.min(ops.length, i + 300)); } } catch(e){ throw mapErr(e); } };
     /* nouvelles règles publiées ? Elles interdisent de lire « regles » ; les anciennes laissent passer. null : pas de réponse */
     const reglesAJour = async () => { try { await F.getDocFromServer(F.doc(fdb, "regles/essai")); return false; } catch(e){ return e && e.code === "permission-denied" ? true : null; } };
     const dbApi = { doc: docRef, collection: p => colRef(p), transaction, lot, role, reglesAJour, toutRelire, coupee: () => !!(arret || alerte || enSouffrance), surEtat: f => surEtat.add(f), surAcces: f => { surAcces.add(f); f(); }, acces: () => acces || {}, email: moiMail };
