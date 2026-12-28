@@ -41,6 +41,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     pathlib.Path(f3).write_text("a,b\n1,2")
     b = p.chromium.launch(**({"executable_path": sys.argv[1]} if len(sys.argv) > 1 else {})); pg = b.new_context(viewport={"width": 1300, "height": 900}, timezone_id="Europe/Paris").new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/*", lambda r: r.fulfill(body=MOCK, content_type="text/javascript; charset=utf-8") if "firebase-shim" in r.request.url else r.continue_() if r.request.url.startswith("file") else r.abort())
+    heure = lambda h: pg.clock.set_fixed_time(f"2026-01-10T{h}Z"); heure("14:55:00")   # 15:55 à Paris, avant la première arrivée
     pg.goto((RACINE / "index.html").as_uri()); pg.wait_for_function("(allCities.ana||[]).length===1", timeout=20000); pg.evaluate("moi='ana';showView('defense')")
     pg.wait_for_selector("#enBody .empty"); pg.set_input_files("#enFile", f1); pg.wait_for_function("enVilles.length===5", timeout=5000)
     k = pg.evaluate("Object.fromEntries(enVilles.map(v=>[v.x+':'+v.y,[v.sc,v.att.map(a=>a.kind+'/'+a.g).join(' ')]]))")
@@ -59,11 +60,19 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     pg.check("#enMasque"); verifie("masquer les fakes garde le vrai siège", pg.evaluate("enVu(enVilles.find(v=>v.x===255).att).length") == 1 and pg.evaluate("enVu(enVilles.find(v=>v.x===247).att).length") == 0); pg.uncheck("#enMasque")
     pg.evaluate("intel['244_425'].atkDate='2026-01-10 10:00:00';enRenseigne()"); verifie("nouveau rapport : confirmé", pg.evaluate("enSource(enVilles.find(v=>v.x===255).att[0])") == "vu en rapport")
     if len(sys.argv) > 2: pg.screenshot(path=sys.argv[2], full_page=True)
+    # les attaques arrivent, l'export vieillit : 2e export de 16:05, une attaque simple à 17:00, trois sièges dont le prochain tic est à 17:00
+    vu = lambda: (pg.evaluate("enCharge(enPropre())"), pg.evaluate("[enVilles.length,enP,($('enBody').querySelector('.ae-vieux')||{}).innerText||'',$('enInfo').textContent]"))[1]
+    heure("15:30:00"); v = vu(); verifie("export récent, rien d'arrivé : aucun avertissement", v[:3] == [4, 0, ""], v)
+    heure("16:10:00"); v = vu(); verifie("attaque arrivée : masquée et comptée, sièges gardés", v[:2] == [4, 1] and "1 attaque déjà arrivée, masquée." in v[2] and pg.evaluate("enVilles.every(v=>v.att.every(a=>a.siege))"), v)
+    pg.click("[data-entout]"); v = pg.evaluate("[enTout,enVilles.flatMap(v=>v.att).length]"); verifie("on peut la revoir", v == [True, 5], v); pg.click("[data-entout]")
+    heure("19:00:00"); v = vu(); verifie("plus de 2 h : on demande un nouvel export", "d'il y a 3 h" in v[2] and "Exporte de nouveau" in v[2] and v[0] == 4, v)
+    heure("23:59:00"); pg.clock.set_fixed_time("2026-01-11T05:00:00Z"); v = vu(); verifie("tout est arrivé : l'ancienne liste ne s'affiche plus", v[:2] == [0, 5] and "les 5 attaques de cette liste sont déjà arrivées" in v[2] and "par un sénateur" not in pg.inner_text("#enBody"), v)
+    pg.click("[data-entout]"); verifie("mais reste consultable", pg.evaluate("enVilles.length") == 4 and "par un sénateur" in pg.inner_text("#enBody"), pg.inner_text("#enBody")[:300]); pg.click("[data-entout]"); heure("15:30:00"); vu()
     pg.set_input_files("#enFile", f3); pg.wait_for_timeout(300); verifie("mauvais fichier refusé, données gardées", pg.evaluate("enVilles.length") == 4 and "Import impossible" in pg.inner_text("#toasts"))
     pg.set_input_files("#enFile", f4); pg.wait_for_function("enVilles.length===1"); v = pg.evaluate("[enVilles[0].claim,enVilles[0].att[0].attTs]"); verifie("liste triée : claim lu malgré la flèche", v == [49, 229852], v)
     v = pg.evaluate("t=>enLire(t,'Alliance_Incoming-16510012026.csv',null,null).off", pathlib.Path(f2).read_text(encoding="utf-8")); verifie("décalage retrouvé pendant un siège, sans import précédent", v == -5, v)
     # « Notre alliance » réglé par erreur sur l'alliance qui attaque : la liste s'affiche quand même, avec un avertissement
-    pg.evaluate("window.__S['reglages/classements']={notre:{w1:'Ennemis'}}"); pg.set_input_files("#enFile", f1); pg.wait_for_function("document.querySelector('.ae-al')", timeout=5000)
+    heure("14:55:00"); pg.evaluate("window.__S['reglages/classements']={notre:{w1:'Ennemis'}}"); pg.set_input_files("#enFile", f1); pg.wait_for_function("document.querySelector('.ae-al') && enDoc.nom.endsWith('155010012026.csv')", timeout=5000)
     v = pg.evaluate("[notreAl(),enDoc.nom,enVilles.length,(document.querySelector('.ae-al')||{}).textContent||'']"); verifie("mauvaise alliance réglée : liste gardée et signalée", v[0] == "Ennemis" and v[1].endswith("155010012026.csv") and v[2] == 5 and "Ennemis" in v[3], v)
     verifie("aucune erreur de page", not errs, errs); b.close()
 print(f"\n{len(rate)} échec(s)"); sys.exit(1 if rate else 0)
