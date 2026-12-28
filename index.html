@@ -459,7 +459,7 @@ table.env{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 .tilehead{display:flex;justify-content:space-between;align-items:baseline}.tilefilt{display:grid;gap:4px}.tilefilt .field{margin:0}.tilefilt select{width:100%}
 .tilehelp{margin:0;font-size:11px}
 .tiles{display:flex;flex-direction:column;gap:5px;overflow:auto;padding:2px;min-height:60px;flex:1}
-@media (max-width:900px){.planlayout{grid-template-columns:1fr}.tilecol{position:static;max-height:none}.tiles{flex-direction:row;flex-wrap:wrap;max-height:220px}}
+@media (max-width:900px){.planlayout{grid-template-columns:minmax(0,1fr)}.tilecol{position:static;max-height:none}.tiles{flex-direction:row;flex-wrap:wrap;max-height:220px}}
 td.dz-ok{background:rgba(60,150,80,.12);outline:2px dashed rgba(60,150,80,.6);outline-offset:-3px}td.dz-warn{background:rgba(200,140,40,.10)}td.dz-no{opacity:.45}
 .ctab{transition:background .15s,color .15s}.ctabx{margin-left:8px;opacity:.6;font-weight:700}.ctabx:hover{opacity:1}.ctabadd{margin:0 0 4px 6px;align-self:center;width:auto;padding:4px 8px;font-size:13px}.conttabs{position:sticky;top:0;z-index:3;background:var(--panel)}
 .tile{border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:7px;background:var(--panel);padding:4px 8px;font-size:11.5px;min-width:130px;cursor:grab;user-select:none;line-height:1.3}
@@ -1038,7 +1038,7 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
 .accpd li .link,.pdtous li .link{color:inherit;text-decoration:underline;text-align:left}.pda li .link{text-align:left}.accpd em,.pda em,.pdtous em{font-style:normal;font-weight:600}.accpd li small,.pda li small,.pdtous li small{font-size:13.5px}.accpd li b+small::before{content:"· "}.pda li small{display:block}
 @media (max-width:900px){.accpd{grid-template-columns:minmax(0,1fr)}.accpd>.primary{justify-self:start}}
 .pvprob.perdu{padding:0;overflow:hidden;background:var(--panel);border-color:#a3271c;color:var(--ink)}.pvprob.perdu summary{background:#a3271c;color:#fff;padding:8px 12px}.pvprob.perdu.doux{border-color:var(--line)}.pvprob.perdu.doux summary{background:var(--keep-soft);color:var(--muted)}
-.pvprob.perdu>div{padding:4px 14px 12px}.pvprob.perdu h3{margin:10px 0 2px;font-size:14.5px}.pvprob.perdu .pdtous{columns:310px;column-gap:30px;max-height:none;padding:0}.pvprob.perdu .pdtous li{break-inside:avoid;margin:0}#pvPerdu{scroll-margin-top:calc(var(--navh,0px) + 12px)}
+.pvprob.perdu>div{padding:4px 14px 12px}.pvprob.perdu h3{margin:10px 0 2px;font-size:14.5px}.pvprob.perdu .pdtous{columns:310px;column-gap:30px;max-height:none;padding:0}.pvprob.perdu .pdtous li{break-inside:avoid;margin:0}#pvPerdu,#envBox,#cellEditor,#rfEditor{scroll-margin:calc(var(--navh,0px) + 12px) 0 14px}
 .pvbar.pd,.pje.pd{outline:2px solid #a3271c;outline-offset:-2px}.csc.pd{background:#a3271c;color:#fff;box-shadow:none;border:1px solid #a3271c;font-weight:600;font-style:normal}
 #planTable .cellbtn.pd{background:#f8e1dc;box-shadow:inset 0 0 0 2px #a3271c}[data-theme="dark"] #planTable .cellbtn.pd{background:#42201d}
 .mrh .link{color:var(--link);text-decoration:underline}.pdtl{margin:0;padding:7px 10px;border-radius:8px;background:#f8e1dc;color:#7a2318;font-size:13px;grid-column:1/-1}[data-theme="dark"] .pdtl{background:#4a2420;color:#f4c4ba}
@@ -1389,7 +1389,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <label class="field opdate"><span class="lbl">Jour d'arrivée</span><input id="op-date" type="date"></label>
       <div class="kpis compact" id="op-kpis"></div>
       <button type="button" id="op-dup" title="Créer une nouvelle opé à partir d'une opé existante">Dupliquer une opé</button>
-      <details class="opmore"><summary>Nouvelle opé · réglages</summary>
+      <details class="opmore" id="opMore"><summary>Nouvelle opé · réglages</summary>
         <div class="opmorebox">
           <form class="row" id="op-new" autocomplete="off">
             <label class="field w-name"><span class="lbl">Créer une opération</span><input id="op-nom" maxlength="40" placeholder="ex. Opé C20" required></label>
@@ -1533,7 +1533,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <p class="warn" id="msgCodesW" hidden>Choisis le « Jour d'arrivée » à côté du joueur : sans lui, pas de sharestrings.</p>
       <textarea id="msgText" aria-label="Message à envoyer au joueur" rows="14" readonly class="manote" style="font-family:var(--f-mono);font-size:12.5px"></textarea>
     </details>
-    <div class="scroll"><table class="env" id="envTable"></table></div>
+    <div class="scroll" id="envBox"><table class="env" id="envTable"></table></div>
     <p class="note">Ce qu'il faut saisir en jeu : la cible et l'heure d'arrivée. Le jeu calcule lui-même l'heure de départ.</p>
     <details class="madet" id="sharePanel"><summary>Sharestrings à importer (codes pour le jeu)</summary>
     <p class="note" style="margin-top:0">Un code par ville de départ et par heure d'arrivée, au format de ta Feuille 7 : coordonnées des cibles, 1 = réelle / 0 = fake, heure et date d'arrivée.</p>
@@ -3259,9 +3259,17 @@ $("wavForm").addEventListener("submit", async e => {
     setStatus(editWav ? "Vague modifiée." : "Vague ajoutée."); resetWav();
   } catch(err){ setStatus("Vague non enregistrée : " + (err.message||err.code)); }
 });
+/* 281226 04 : les grands rendus attendent la prochaine image (voir « fluidité ») : on n'amène à un formulaire qu'une fois celui-ci affiché.
+   amene garde d'où l'on vient (rang), ramene y revient à la fermeture. */
+const venuDe = {};
+const apresRendu = f => requestAnimationFrame(() => setTimeout(f, 0));
+function amene(id, champ, rang){ venuDe[id] = {y:scrollY, rang};
+  apresRendu(() => { const z = $(id); if (z.hidden) return; z.scrollIntoView({block:"nearest"}); const c = $(champ); if (c) c.focus({preventScroll:true}); }); }
+function ramene(id){ const v = venuDe[id]; delete venuDe[id]; if (!v) return;
+  apresRendu(() => { if (!$(id).hidden) return; scrollTo(0, v.y); const b = document.querySelector(v.rang); if (b) b.focus({preventScroll:true}); }); }
 $("planTable").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b || !db) return;
-  if (b.dataset.cell){ openCell = openCell === b.dataset.cell ? null : b.dataset.cell; $("cellEditor").dataset.cell = ""; renderAttaques(); if (openCell) $("cellEditor").scrollIntoView({block:"nearest"}); return; }
+  if (b.dataset.cell){ openCell = openCell === b.dataset.cell ? null : b.dataset.cell; $("cellEditor").dataset.cell = ""; renderAttaques(); if (openCell) amene("cellEditor", "e-fiche", `#planTable [data-cell="${CSS.escape(openCell)}"]`); return; }
   if (b.dataset.tedit){ const c = opCibles.find(x => x.id === b.dataset.tedit); if (!c) return; editTgt = c.id;
     $("t-joueur").value = c.joueur||""; $("t-x").value = c.x; $("t-y").value = c.y; $("t-def").value = c.def||""; $("t-note").value = c.note||"";
     $("t-save").textContent = "Enregistrer la cible"; $("t-cancel").hidden = false; $("tgtTitle").textContent = "Modifier la cible"; $("tgtPanel").open = true; renderTPick(); $("t-joueur").focus(); return; }
@@ -3287,20 +3295,20 @@ $("cellEditor").addEventListener("change", e => {
   if (e.target.id === "e-heure"){ const [cid] = openCell.split("__"); fillVilles($("e-fiche").value, $("e-ville").value, opCibles.find(x => x.id === cid)); }
 });
 document.addEventListener("click", e => { const b = e.target.closest("[data-celladd]"); if (!b) return; const [cid, vid] = b.dataset.celladd.split("__");
-  openCell = affNewKey(cid, vid); renderAttaques(); $("cellEditor").scrollIntoView({block:"nearest"}); });
+  openCell = affNewKey(cid, vid); $("cellEditor").dataset.cell = ""; renderAttaques(); amene("cellEditor", "e-fiche", `[data-celladd="${CSS.escape(b.dataset.celladd)}"]`); });
 $("cellEditor").addEventListener("click", async e => {
   const id = e.target.id; if (!["e-save","e-clear","e-close"].includes(id)) return;
-  if (id === "e-close"){ openCell = null; renderAttaques(); return; }
+  if (id === "e-close"){ openCell = null; renderAttaques(); ramene("cellEditor"); return; }
   if (!db || !openCell || cellOcc) return;
   const [cid, vid] = openCell.split("__"), v = opVagues.find(x => x.id === vid);
   cellOcc = true;
   try {
-    if (id === "e-clear"){ await db.doc(opPath("affectations", openCell)).delete(); openCell = null; setStatus("Case libérée."); return; }
+    if (id === "e-clear"){ await db.doc(opPath("affectations", openCell)).delete(); openCell = null; renderAttaques(); ramene("cellEditor"); setStatus("Case libérée."); return; }
     const villeId = $("e-ville").value; if (!villeId){ $("e-warn").textContent = "Choisis la ville qui envoie les troupes."; return; }
     const h = normT($("e-heure").value);
     const k = await affPose(openCell, {cibleId:cid, vagueId:vid, fiche:$("e-fiche").value, villeId, heure: h && h !== normT(v?.heure) ? h : "", fake:$("e-fake").checked, note:$("e-note").value.trim(),
       sen:$("e-sen").checked, senN:$("e-sen").checked ? (+$("e-senn").value || "") : "", senH:$("e-sen").checked && normT($("e-senh").value) !== addSec(h || v?.heure, SEN_DELAI) ? normT($("e-senh").value) : "", maj:new Date().toISOString()}, {vu:cellVu});
-    setStatus("Case attribuée." + affSuite(k, openCell)); openCell = null; renderAttaques();
+    setStatus("Case attribuée." + affSuite(k, openCell)); openCell = null; renderAttaques(); ramene("cellEditor");
   } catch(err){ setStatus("Attribution non enregistrée : " + (err.message||err.code)); if (err.conflit){ $("cellEditor").dataset.cell = ""; renderAttaques(); } }
   finally { cellOcc = false; }
 });
@@ -3700,7 +3708,7 @@ $("menList").addEventListener("click", async e => {
   if (b.dataset.plan){ const m = menaces.find(x => x.id === b.dataset.plan), A = m && defAnalyse(m); if (!A) return; b.disabled = true;
     try { for (const o of A.plan) await db.collection("renforts").add({menaceId:m.id, fiche:o.x.fid, villeId:o.x.c.id, unite:o.r.u, nombre:o.k, heure:"", statut:"prevu", maj:new Date().toISOString()});
       setStatus(`${A.plan.length} renfort(s) créé(s).`); } catch(err){ setStatus("Renforts non enregistrés : " + (err.message||err.code)); b.disabled = false; } return; }
-  if (b.dataset.rfadd){ openRf = openRf === b.dataset.rfadd ? null : b.dataset.rfadd; $("rfEditor").dataset.m = ""; renderDefense(); if (openRf) $("rfEditor").scrollIntoView({block:"nearest"}); return; }
+  if (b.dataset.rfadd){ openRf = openRf === b.dataset.rfadd ? null : b.dataset.rfadd; $("rfEditor").dataset.m = ""; renderDefense(); if (openRf) amene("rfEditor", "r-fiche", `[data-rfadd="${CSS.escape(openRf)}"]`); return; }
   if (b.dataset.mdone){ const m = menaces.find(x => x.id === b.dataset.mdone); if (!m) return;
     try { await db.doc("menaces/" + m.id).update(menFinie(m) ? {statut:"ouverte", rouverte:true} : {statut:"terminee"}); if (openRf === m.id) openRf = null; } catch(err){ setStatus("Changement non enregistré : " + (err.message||err.code)); } return; }
   if (b.dataset.medit){ const m = menaces.find(x => x.id === b.dataset.medit); if (!m) return; editMen = m.id;
@@ -3721,7 +3729,7 @@ $("rfEditor").addEventListener("change", e => {
 });
 $("rfEditor").addEventListener("input", e => { if (e.target.id === "r-nb"){ const m = menaces.find(x => x.id === openRf); if (m) warnRf(m); } });
 $("rfEditor").addEventListener("click", async e => {
-  const id = e.target.id; if (id === "r-close"){ openRf = null; renderDefense(); return; }
+  const id = e.target.id; if (id === "r-close"){ openRf = null; renderDefense(); ramene("rfEditor"); return; }
   if (id !== "r-save" || !db) return;
   const m = menaces.find(x => x.id === openRf); if (!m) return;
   const villeId = $("r-ville").value, nombre = +$("r-nb").value||0;
@@ -4243,7 +4251,7 @@ document.addEventListener("click", e => {   /* actions rapides (raccourcis de l'
   const go = (view, panel, field) => { showView(view); if (panel) $(panel).open = true;
     requestAnimationFrame(() => { const f = $(field); if (f){ f.scrollIntoView({block:"center"}); f.focus(); } }); };
   if (q === "menace") go("defense", "menPanel", "m-ville");
-  else go("attaques", null, "op-nom");
+  else go("attaques", "opMore", "op-nom");
 });
 document.querySelector(".navbar").addEventListener("click", e => {
   const b = e.target.closest("[data-view]"); if (b){ showView(b.dataset.view); return; }
@@ -6569,7 +6577,7 @@ function updAvatar(){
 }
 $("avBtn").addEventListener("click", e => { e.stopPropagation(); avOpen($("avMenu").hidden); });
 document.addEventListener("click", e => { if (!$("avMenu").hidden && !e.target.closest(".avw")) avOpen(false); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("avMenu").hidden){ avOpen(false); $("avBtn").focus(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("avMenu").hidden){ e.preventDefault(); avOpen(false); $("avBtn").focus(); } });
 $("avMenu").addEventListener("click", e => { if (e.target.closest(".vbtn")) avOpen(false); });
 $("meSel").addEventListener("change", () => { updAvatar(); });
 
@@ -6771,9 +6779,9 @@ $("pv-case").value = pvCase;
 $("pv-case").addEventListener("change", e => { pvCase = e.target.value; pvOpenSum = {}; try { localStorage.setItem("planCase", pvCase); } catch {} renderAttaques(); });
 document.addEventListener("click", e => { const g = e.target.closest && e.target.closest("[data-pvgo]"); if (!g) return; const k = g.dataset.pvgo;
   pvMode = "table"; try { localStorage.setItem("planVue", pvMode); } catch {} pvOpenSum[k] = 1; renderAttaques();
-  const td = document.querySelector(`#planTable td[data-drop="${CSS.escape(k)}"]`);
-  if (!td){ setStatus("Cette case est masquée par un filtre (continent, prioritaires, mes cases) : retire-le pour la voir."); return; }
-  td.scrollIntoView({block:"center", inline:"center"}); landFx(`#planTable td[data-drop="${CSS.escape(k)}"]`); });
+  apresRendu(() => { const td = document.querySelector(`#planTable td[data-drop="${CSS.escape(k)}"]`);
+    if (!td){ setStatus("Cette case est masquée par un filtre (continent, prioritaires, mes cases) : retire-le pour la voir."); return; }
+    td.scrollIntoView({block:"center", inline:"center"}); landFx(`#planTable td[data-drop="${CSS.escape(k)}"]`); }); });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-cellsum]"); if (!b) return; const k = b.dataset.cellsum; if (pvOpenSum[k]) delete pvOpenSum[k]; else pvOpenSum[k] = 1; renderAttaques(); });
 $("pv-sens").addEventListener("change", e => { pvSens = e.target.value; try { localStorage.setItem("planSens", pvSens); } catch {} renderAttaques(); });
 $("pvJoueurs").addEventListener("dragstart", e => { const a = e.target.closest("[data-pvaff]"); if (!a) return; e.dataTransfer.setData("text/pvaff", a.dataset.pvaff); e.dataTransfer.effectAllowed = "move"; e.stopPropagation(); });
@@ -7179,13 +7187,15 @@ document.addEventListener("click", e => {
   if (e.target.closest("#fpX")){ fpClose(); return; }
   const g = e.target.closest("[data-fpgo]"); if (!g) return; const k = g.dataset.fpgo, xy = (g.dataset.fpxy || "").split(":").map(Number);
   if (k === "villes"){ const f = fiches.find(z => z.id === g.dataset.fpid); if (f && f.membre){ alSel = f.id; showView("alliance"); } else { viewAll = false; selectFiche(g.dataset.fpid); showView("fiche"); } }
-  else if (k === "envois"){ showView("attaques"); $("env-fiche").value = g.dataset.fpid; renderEnvois(); $("envTable").scrollIntoView({block:"start"}); }
+  else if (k === "envois"){ const fid = g.dataset.fpid; showView("attaques"); apresRendu(() => { $("env-fiche").value = fid; renderEnvois(); $("envBox").scrollIntoView({block:"start"}); }); }   /* la liste des joueurs se remplit au premier rendu */
   else if (k === "joueur"){ enJ = g.dataset.fpn; enMode = "joueur"; enSave2(); showView("ennemis"); }
   else if (k === "carte"){ showView("carteatk"); maSelect(xy[0], xy[1]); }
   else if (k === "attaquer"){ atkOpen(xy[0], xy[1]); }
   if (k !== "attaquer") fpClose();
 }, true);
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("fpDrawer").hidden) fpClose(); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open]")) return;
+  if (!$("fpDrawer").hidden) return fpClose();
+  const b = curView === "attaques" && !$("cellEditor").hidden ? $("e-close") : curView === "defense" && !$("rfEditor").hidden ? $("r-close") : null; if (b) b.click(); });
 document.addEventListener("change", async e => { if (e.target.id !== "fpNote" || !fpCur || !db) return;
   try { await db.doc("reglages/notesJoueurs").set({n:{[fpCur.v]:{texte:e.target.value.trim(), par:(moi && ficheNom(moi)) || "", t:Date.now()}}}, {merge:true}); setStatus("Note enregistrée."); }
   catch(err){ setStatus("Note non enregistrée : " + (err.message || err.code)); } });
