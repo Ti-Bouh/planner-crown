@@ -39,14 +39,13 @@ Planner Crown of the Gods, hébergé sur GitHub Pages. Connexion Google, donnée
 - Règles Firebase : la sous-collection operations/{opé}/journal doit être autorisée en lecture et écriture comme les autres sous-collections de l'opé.
 
 ## Reste du site selon les maquettes (12/12/26)
-- Bandeaux rouge sombre en tête des panneaux de Recherches, Hubs et ressources, Plans, Troupes C33, Classements et Réglages.
-- **Recherches** en trois cartes (Combat par troupe, Durabilité, Foi des dieux) ; les onglets en double « Hubs et ressources / Recherches » sous le titre sont masqués (ils sont dans la barre des sous-onglets).
-- **Hubs et ressources** : une carte par ressource (hubs, villes qui envoient / raffinent, part des surplus raffinés).
+- Bandeaux rouge sombre en tête des panneaux de Recherches, Plans, Troupes C33, Classements et Réglages.
+- **Recherches** en trois cartes (Combat par troupe, Durabilité, Foi des dieux).
 - **Plans** en grille de cartes ; **Réglages** en grille de deux colonnes.
 
-## Guerre : Défense, Binôme, Carte d'attaque (12/12/26)
+## Guerre : Défense, Équilibre, Carte (12/12/26)
 - **Défense** en trois colonnes à bandeaux : Menaces, Défense à organiser, Mes renforts en cours.
-- **Binôme** en cartes : Équilibre off / def, Conseil, Par type de troupe, Résumé par joueur.
+- **Équilibre** en cartes : Équilibre off / def, Conseil, Par type de troupe, Résumé par joueur.
 - **Carte** : la case choisie et les panneaux sont à droite de la carte.
 
 ## Carte unique (271226 05)
@@ -75,7 +74,7 @@ Test : `tests/test_carte.py`.
 - **Depuis ta dernière visite** (localStorage.derniereVisite) : relevés de classements, rapports de la bibliothèque, imports de troupes et de villes, membres mis à jour, suggestions, opés créées, annonce.
 - **Notre alliance sur 7 jours** : score et militaire de notre alliance (continent du haut, sinon le plus gros), rang, alliance rivale.
 - **Mes raccourcis** : pages épinglées avec ☆ à côté du titre (localStorage.raccourcis) ; actions rapides Signaler une menace / Nouvelle opération.
-- « Mes ordres » s'affiche seulement s'il y a des envois ; suggestions en dessous. Menaces et Binôme ne sont plus sur l'accueil (toujours dans Défense et Binôme).
+- « Mes ordres » s'affiche seulement s'il y a des envois ; suggestions en dessous. Menaces et Équilibre ne sont plus sur l'accueil (toujours dans Guerre).
 
 ## Guerre : vues Tableau, Chronologie, Par joueur (12/12/26)
 - **Tableau** (maquette G) : vagues en lignes, cibles en colonnes par défaut ; « Sens » permet de revenir aux cibles en lignes. Tuiles, glisser-déposer, éditeur de case inchangés. Résumé en tête : impact, nombre d'envois, cases vides.
@@ -96,15 +95,16 @@ Test : `tests/test_carte.py`.
 - **Chargement par page** : plans, troupes C33 et accès (Réglages) ne sont chargés qu'à la première ouverture de leur page, puis restent à jour. Le reste (villes, opés, défense, renseignements, classements) est chargé dès l'ouverture car plusieurs pages ou l'extension en ont besoin.
 
 ## Navigation (refonte 12/12/26)
-Barre du haut bleu nuit et or (police MedievalSharp, seulement dans la barre) avec 5 sections ; chaque section a ses
+Barre du haut bleu nuit et or (police MedievalSharp, seulement dans la barre) avec 7 entrées ; chacune a ses
 sous-onglets dans la barre en dessous :
 - **Accueil** : Maintenant.
-- **Mes villes** : Registre, Recherches, Hubs et ressources, Début de serveur.
-- **Guerre** : Attaques (toujours ouverte en premier), Carte, Défense, Binôme.
-- **Renseignement** : Alliances ennemies, Classements.
+- **Mes villes** : Registre, Recherches, Début de serveur (`calculs.html`).
+- **Guerre** : Attaques (toujours ouverte en premier), Carte, Défense, Équilibre.
+- **Renseignement** : Alliances ennemies, Fiches de villes, Classements.
 - **Continent** : Plans.
-- **Réglages** : roue dentée à droite ; on y choisit le thème (automatique, clair, sombre) et la densité (aérée,
-  compacte), gardés dans le navigateur (`localStorage.theme`, `localStorage.densite`).
+- **Alliance** : Vue d'ensemble, Toutes les villes, Membres ajoutés, Troupes C33.
+- **⚙ Paramètres** : Imports et villes, Réglages (thème automatique, clair ou sombre, et densité aérée ou compacte,
+  gardés dans le navigateur : `localStorage.theme`, `localStorage.densite`).
 Les sections reprennent la dernière page vue (`localStorage.secLast`). Pastilles de fraîcheur : Mes villes (orange si
 les troupes de ma fiche sont anciennes), Renseignement (vert < 24 h, orange < 72 h, rouge au-delà, d'après le dernier
 relevé de classements ou de rapports). Couleurs reprises de l'interface du jeu : parchemin, bleu nuit, or, titres
@@ -112,15 +112,12 @@ rouge sombre, liens bleus, boutons sarcelle.
 
 ## Organisation du planner (`index.html`)
 
-- **Moi** : Maintenant, Mes villes, Début de serveur (`calculs.html`).
-- **Ensemble** : Binôme, Attaques, Carte, Défense, Plans, Troupes C33, Classements.
-- **⚙ Réglages** : joueurs, import des exports du jeu, poids TS.
 - `index.html#vue` ouvre directement une vue (utilisé par la barre de `calculs.html`).
 - Toutes les listes suivent le même en-tête : titre, case « Voir les terminé(e)s », bouton « + … » qui ouvre le
   formulaire juste en dessous (`details.addp`, bouton `data-open`).
 
 ### Maintenant
-Mes ordres, menaces ouvertes, résumé du binôme, raccourcis (menace, opération).
+Annonce épinglée, châteaux perdus, mes ordres, depuis ta dernière visite, notre alliance, raccourcis.
 Suggestions pour le site : collection `suggestions` (texte, fiche, statut `afaire` / `fait`, creeLe, maj), modifiables,
 marquées faites puis rouvertes, supprimables ; les faites sont masquées sauf avec « Voir les terminées ».
 
@@ -131,14 +128,6 @@ Ligne « Voir la fiche de » : Tous, une fiche par joueur, puis deux sous-onglet
   `fiches/{fiche}.importVilles` et `.importTroupes`, délai d'alerte dans Réglages.
 - **Fortifications** (fiche d'une ville) : niveau du mur (repris de l'import des troupes) et postes de Rangers / Triaires
   (nombre et niveau, `villes/{id}.postes`).
-- **Hubs et ressources** (anciennement Ravitaillement) : reprend l'écran d'échange du jeu (style du jeu). Liste des villes sur deux lignes
-  (« Reçoit du hub » / « Surplus ») et bilan par ressource ; clic sur une ville pour sa fiche : « Demander au hub »
-  (`recoit.{ressource}` + `recoitDe.{ressource}`) et « Envoyer le surplus vers » (`res.{ressource}` = `hub` /
-  `raffiner` / `garder` + `surplusVers.{ressource}`). Le dernier screen de l'écran d'échange est collé sur la ville
-  (`fiches/{fiche}/ecrans/{ville}`, JPEG réduit < 900 Ko ; date dans `ecranLe`). Le screen est lu dans le navigateur (Tesseract.js chargé à la demande
-  depuis jsDelivr) : repérage des menus bleu nuit, lecture des codes de ville / OFF / REFINE, proposition à valider
-  (« Appliquer ») ; bouton « Relire » pour un screen déjà enregistré. Chaque hub a un panneau dépliant
-  pour ses envois et demandes vers les autres hubs, et la liste des villes qui l'alimentent. Pas de quantités.
 - **Recherches** : recherches de combat par unité (`fiches/{fiche}.recherches`, niveaux 0 à 12), durabilité des
   bâtiments et fortifications (`fiches/{fiche}.durabilite`, enregistrée mais non utilisée dans la def conseillée, elle
   joue contre le siège) et foi des dieux Naera, Vexemis, Cyndros, Ylanna, commune à l'alliance (`reglages/foi`).
@@ -161,15 +150,14 @@ déplacement d'une ville choisie (anneaux par heure, unités de même vitesse re
 vitesse par joueur (`reglages/vitessesJoueurs`, niveaux 0 à 12, bonus 0/1/3/6/10/15/20/25/30/35/40/45/50 %, temps ÷ (1 + bonus) : à vérifier).
 Carte dessinée : rendu original de style carte de jeu (prairie nuancée et touffes d'herbe, rives sableuses, eau aux
 bords arrondis, forêts de feuillus et conifères, collines ombrées, montagnes enneigées, lumière douce ; petits
-châteaux aux couleurs des joueurs) dessiné à partir du terrain enregistré, sans aucune image du jeu ; le fond issu des
-captures se superpose par-dessus là où il existe.
+châteaux aux couleurs des joueurs) dessiné à partir du terrain enregistré, sans aucune image du jeu.
 Relief du monde : fond `cartes/Cxx.webp` (une image par continent, 2400 × 2400 px,
 24 px par case) dessiné à partir de la carte du monde au format Tiled : côtes et rivières à leur vraie largeur (forme
 des tuiles d'eau utilisée comme gabarit), lacs, forêts, collines et montagnes avec relief ombré ; graphismes originaux,
 sans ville, donjon ni boss (ce qui change dans le jeu reste dessiné par le site). Si le fichier du continent manque,
 la carte dessinée reprend le relais. Script de génération : `outils/relief_carte.py`.
 Fonds disponibles : C11, C33, C34, C42. Pour en ajouter un : `python3 relief_carte.py cartes/C31.webp 31 terrain` (demande `layers.pkl`, `featcls.pkl` et `img/image2.png`, qui ne sont pas dans le dépôt).
-Fluidité (051226 28) : les gros rendus (Attaques, Défense, Carte, Plans, Troupes C33, Binôme)
+Fluidité (051226 28) : les gros rendus (Attaques, Défense, Carte, Plans, Troupes C33, Équilibre)
 sont regroupés à un par image affichée (requestAnimationFrame), sautés quand leur onglet est caché et refaits à son
 ouverture ; aucun rendu pendant un glisser-déposer. Mesure locale : 50 mises à jour reçues d'affilée, 7,4 s → 1,1 s.
 Import des villes ennemies (volet « Villes ennemies : importer ») : fichier CSV (virgule, point-virgule ou tabulation), JSON
@@ -343,7 +331,7 @@ Quand plusieurs joueurs sont sur la même case (même cible, même vague), la ca
 
 Alertes de l'opé (même version) : `opProblems()` repère les châteaux sans l'unité de la vague (hors fakes), les villes engagées sur plusieurs cases, les départs d'un même joueur à moins de 2 min et les villes supprimées. Chaque envoi en tort est encadré en rouge avec sa raison ; une case résumée affiche « ⚠ N problèmes » ; la barre « ⚠ problèmes » (trois vues) liste tout et un clic amène à la case. Les départs passés sans statut « parti » ne sont qu’un rappel gris groupé dans la barre (jamais en rouge dans les cases, plus rien une fois l’attaque arrivée). Rien n’est envoyé hors du site.
 
-Ménage (même version) : l'onglet **Hubs et ressources** est retiré (non relié au jeu) avec son code, la colonne « Hub » du registre et le choix du hub dans la fiche ville ; les données déjà saisies restent dans la base. Le rôle de ville « Hub » est conservé. **Barons** : un seul statut, « Réussi » (« En route » et « Raté » retirés ; un ancien « raté » se range avec les réussis). **Accueil** : le fil « Depuis ta dernière visite » montre 5 lignes (« Voir plus »), et les blocs du bas prennent toute la largeur quand une colonne est vide.
+Ménage (même version) : l'onglet **Hubs et ressources** est retiré (non relié au jeu) avec son code, la colonne « Hub » du registre et le choix du hub dans la fiche ville ; les données déjà saisies restent dans la base. Le rôle de ville « Hub » est conservé. **Accueil** : le fil « Depuis ta dernière visite » montre 5 lignes (« Voir plus »), et les blocs du bas prennent toute la largeur quand une colonne est vide.
 
 ## Section Alliance (121226 20)
 
@@ -356,7 +344,7 @@ Continent sans coordonnées (même version) : une ville sans X/Y peut porter un 
 
 ## Dessin de la carte (121226 22 et 23)
 
-Fonds : relief (image `cartes/Cxx.webp`), sinon carte dessinée (terrain dessiné), et capture par-dessus s'il y en a une. À partir de 100 % de zoom, un château est crénelé (`maCastle`), les autres villes sont un petit bourg (`maTown`), à la couleur du joueur (plein pour off et mixte, lettre du rôle au zoom), bleu pour un allié hors fiches, couleur de la règle pour les autres (`maEnemyCol`). En dessous, cases colorées.
+Fonds : relief (image `cartes/Cxx.webp`), sinon carte dessinée (terrain dessiné). À partir de 100 % de zoom, un château est crénelé (`maCastle`), les autres villes sont un petit bourg (`maTown`), à la couleur du joueur (plein pour off et mixte, lettre du rôle au zoom), bleu pour un allié hors fiches, couleur de la règle pour les autres (`maEnemyCol`). En dessous, cases colorées.
 
 ## Paramètres → Imports et villes (151226 26)
 
@@ -460,3 +448,18 @@ Test : `tests/test_perdus.py`, et la fin de `tests/test_entrantes.py` pour l'exp
 - **Note sur une ville ennemie** : seule la note est écrite, un rapport reçu au même moment n'est plus effacé.
 
 Test : `tests/test_saisie.py`.
+
+## Joueurs et villes ennemies (281226 03)
+
+- **Alliances ennemies** : `enIntel` retire les villes de nos fiches, et la liste retire aussi celles de notre alliance. Un château qu'on nous a pris y compte.
+- **Volet d'une case** (`fpCase`) : même réponse que la Carte (`maCaseAt`, `pdDe`). Une ville prise est à son nouveau propriétaire, avec la mention de la fiche en retard. Pas de bouton « Attaquer » sur une ville alliée.
+- **Couleurs** : 20 couleurs, dans l'ordre de création des fiches. `--m0` à `--m19` pour les aplats (carte, tuiles, `pMap`), `--p0` à `--p19` pour les noms écrits (`pCol`, contraste d'au moins 4,5). Le rouge reste à l'ennemi et le bleu moyen aux alliés hors fiches. La légende ne cite que les joueurs du continent affiché.
+- **Même joueur sous deux noms** : Alliance → Vue d'ensemble propose les noms qui se ressemblent (`psPropose`) ; rien n'est relié sans clic. Les liens sont dans `reglages/pseudos` {liens:{autre nom:nom gardé}}, un lien vide veut dire « deux joueurs différents ». Les fiches et Troupes C33 ne sont pas modifiées.
+- **Champs** : tous ont un nom pour les lecteurs d'écran, dans les deux pages.
+
+Test : `tests/test_joueurs.py`.
+
+## Bibliothèques extérieures (281226 03)
+
+- **Firebase 10.12.2**, chargé depuis gstatic. La 13.5.1 a été regardée le 28/12/26 et n'est pas prise : elle pèse 256 Ko au lieu de 173 Ko (compressés) à l'ouverture, aucune faille connue ne touche ce que le navigateur charge en 10.12.2, et `lectures réduites` a été réglé sur le comportement de cette version. À revoir si une faille est annoncée.
+- **JSZip 3.10.1** et **Tesseract.js 5.1.1**, chargés à la demande depuis jsDelivr avec leur empreinte (`integrity`) : un fichier modifié est refusé. Changer de version demande de changer l'empreinte. Le moteur et la langue que Tesseract charge ensuite n'en ont pas.
