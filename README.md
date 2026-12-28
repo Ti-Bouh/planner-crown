@@ -422,3 +422,16 @@ Test : `tests/test_acces.py` (règles comprises, lues par `tests/regles.py`).
 - **Suppressions** : retirer un joueur efface aussi ses raids, ses calculs, son recrutement et ses envois dans toutes les opés (une ligne au journal de chacune) ; supprimer une opé efface aussi son journal.
 
 Test : `tests/test_lectures.py`, avec une copie locale gardée d'une visite à l'autre et un compteur de lectures.
+
+## Affichage (271226 05)
+
+- **Largeur** : `.wrap`, `.topin` et `.subin` ont la même largeur (toute la fenêtre, 2 560 pixels au plus). Une balise de fermeture en trop sortait 16 pages du cadre depuis le 12/12.
+- **Adresse** : `showView` inscrit la page dans l'adresse (`#attaques`). Un rechargement la rouvre, « Précédent » et « Suivant » passent d'une page à l'autre. Sans rien dans l'adresse, on arrive sur l'accueil.
+- **Mes ordres** : un ordre disparaît de l'accueil quand son heure d'arrivée est passée (heure du jeu) ; « voir les passés » les remontre.
+- **Coller une image** (`src/planner-addons.js`) : sans effet pendant une saisie ou dans une fenêtre ouverte.
+- **Supprimer une ville** : la confirmation cite les opés à venir et les renforts où elle est engagée (`villesEngagees`).
+- **Début de serveur** (`calculs.html`) : même barre, mêmes couleurs, thème choisi dans le planner. Les styles y sont recopiés d'`index.html` : changer les sections ou les couleurs dans les deux fichiers, le test échoue sinon.
+- **Contrastes** : au moins 4,5 pour tous les textes, en clair et en sombre.
+- L'onglet « Binôme » s'appelle « Équilibre » (son nom dans le code reste `binome`).
+
+Test : `tests/test_affichage.py`.

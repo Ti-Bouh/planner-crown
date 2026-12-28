@@ -21,3 +21,4 @@ jobs:
       - run: python tests/test_acces.py
       - run: python tests/test_lectures.py
       - run: python tests/test_carte.py
+      - run: python tests/test_affichage.py
