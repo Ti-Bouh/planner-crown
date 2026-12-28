@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Début de serveur – Crown</title>
+<title>Début de serveur · Planner Crown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script>/* 151226 27 : thème « Automatique » = on pose clair ou sombre selon l'ordinateur, pour que toutes les règles du mode sombre s'appliquent */window.applyTheme=function(v){const d=document.documentElement;if(v!=="dark"&&v!=="light"){const mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");v=mq&&mq.matches?"dark":"light";}d.dataset.theme=v;};try{const t=localStorage.getItem("theme");applyTheme(t);const mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",()=>{let u=null;try{u=localStorage.getItem("theme")}catch(e){}if(u!=="dark"&&u!=="light")applyTheme(u);});if(localStorage.getItem("densite")==="compact")document.documentElement.classList.add("compact")}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -352,9 +352,9 @@ select:not(.csel){font-family:var(--f-body)!important;font-variant:normal;font-s
         <label class="field"><span>Caverne</span><select data-k="rCave"><option>Forêt</option><option>Montagne</option><option>Colline</option></select></label>
         <label class="field"><span>Niveau</span><select data-k="rNiveau"></select></label>
         <label class="field"><span>% de la caverne</span><input data-k="rPct" type="text" inputmode="decimal" data-num min="0" max="100" step="1"></label>
-        <label class="field"><span>Troupes</span><select id="rTroupes"></select><small id="rTroupesInfo">Reprend les Rangers et Triaires à la maison (import CSV).</small></label>
+        <label class="field"><span>Troupes</span><select id="rTroupes"></select><small id="rTroupesInfo">Reprend les Rangers et Triari à la maison (import CSV).</small></label>
         <label class="field"><span>Rangers disponibles</span><input data-k="rDispo" type="text" inputmode="decimal" data-num min="0" step="100"></label>
-        <label class="field"><span>Triaires disponibles</span><input data-k="tDispo" type="text" inputmode="decimal" data-num min="0" step="100"></label>
+        <label class="field"><span>Triari disponibles</span><input data-k="tDispo" type="text" inputmode="decimal" data-num min="0" step="100"></label>
       </div>
       <details class="avance"><summary>Réglages avancés</summary><div class="form">
         <label class="field"><span>Marge de transport (%)</span><input data-k="rMarge" type="text" inputmode="decimal" data-num min="50" step="1"></label>
@@ -365,7 +365,7 @@ select:not(.csel){font-family:var(--f-body)!important;font-variant:normal;font-s
     </div>
     <div class="panel">
       <h2>Journal des raids</h2>
-      <p class="note" style="margin:0 0 10px">Les raids se saisissent une seule fois, dans <button type="button" class="link" data-goto="recrut" style="padding:0;font-size:inherit;color:var(--brass)">Recrutement</button> (formulaire ou capture) : un raid de Rangers / Triaires dont tu indiques les troupes envoyées s'inscrit ici tout seul. Enregistré sur ta fiche ; sert aussi à prédire l'or ramené.</p>
+      <p class="note" style="margin:0 0 10px">Les raids se saisissent une seule fois, dans <button type="button" class="link" data-goto="recrut" style="padding:0;font-size:inherit;color:var(--brass)">Recrutement</button> (formulaire ou capture) : un raid de Rangers / Triari dont tu indiques les troupes envoyées s'inscrit ici tout seul. Enregistré sur ta fiche ; sert aussi à prédire l'or ramené.</p>
       <div id="journalOut" style="margin-top:12px"></div>
     </div>
     <div class="panel">
@@ -389,8 +389,8 @@ select:not(.csel){font-family:var(--f-body)!important;font-variant:normal;font-s
   <!-- ================= RECRUTEMENT ================= -->
   <section class="view" id="view-recrut" hidden>
     <div class="panel">
-      <h2>Recrutement de zerks financé par les raids</h2>
-      <p class="note" style="margin:0 0 12px">Chaque ville est indépendante : ses rapports ne financent que ses propres zerks. Un zerk (Vanquisher) coûte 150 de fer et s'enrôle en 200 s à la vitesse de base.</p>
+      <h2>Recrutement de Vanquishers financé par les raids</h2>
+      <p class="note" style="margin:0 0 12px">Chaque ville est indépendante : ses rapports ne financent que ses propres Vanquishers. Un Vanquisher coûte 150 de fer et s'enrôle en 200 s à la vitesse de base.</p>
       <div class="btns"><div class="seg" id="rvTabs" role="tablist" aria-label="Villes"></div>
         <span class="btns"><select id="rvNewPick" aria-label="Ville à ajouter" style="font:inherit;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></select><input id="rvNewName" aria-label="Nom de la ville" placeholder="Nom de la ville" hidden style="font:inherit;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"><button type="button" id="rvAdd">+ Ajouter une ville</button></span></div>
       <div id="rvParams" style="margin-top:14px"></div>
@@ -460,6 +460,9 @@ const num = (v, d) => { if (v === "" || v == null) return d; const x = parseNum(
 const bonusVitesse = () => D.castle.RES[S.res] + num(S.autresBonus, 0);
 const mil = () => num(S.arenas, 0) + num(S.barracks, 0);
 const ferJ = () => S.ferJour === "" || S.ferJour == null ? Infinity : +S.ferJour;
+/* noms des unités à l'écran : ceux du jeu. Les données et les bonus enregistrés gardent leurs clés d'origine. */
+const NOM_JEU = {Triaire:"Triari", "Sorcière":"Sorcerer", Druide:"Druid", "Arbalétrier":"Arbalist", Cavalier:"Horseman"};
+const nomJeu = t => String(t ?? "").replace(/Triaire|Sorcière|Druide|Arbalétrier|Cavalier/g, m => NOM_JEU[m]), nomU = t => esc(nomJeu(t));
 const unites = () => D.unites.map(u => ({...u, bonus: S.bonusUnites && S.bonusUnites[u.nom] != null ? +S.bonusUnites[u.nom] : u.bonus}));
 const TRP = () => E.TROUPES_CASTLE[S.troupe] || E.TROUPES_CASTLE.vanq;
 const parJour = v => v === "" || v == null ? Infinity : +v;
@@ -494,7 +497,7 @@ function renderResume(){
   if (lastBest) r.push(["Castle", TRP().pl + " · " + (lastLibre ? "ressources suffisantes : " + lastLibre.n + " Cabines niv. " + lastLibre.l + " → " + jours(lastLibre.fini) + " · " : "") + "avec tes ressources : " + lastBest.n + " Cabines niv. " + lastBest.l + " → " + jours(lastBest.fini)]);
   else r.push(["Castle", "lance le Solveur dans l'onglet Castle."]);
   const o = cabOut; if (o) r.push(["Cabines", "niveau " + o.recommended.niveau + " × " + o.recommended.n + " Cabines → cité terminée en " + jours(o.recommended.delai)]);
-  const rs = raidOut; if (rs) r.push(["Raids", rs.cave + " " + rs.niveau + " à " + Math.round(rs.pct * 100) + " % : " + rs.r.best.cavernes + " si les cavernes te limitent"]);
+  const rs = raidOut; if (rs) r.push(["Raids", rs.cave + " " + rs.niveau + " à " + Math.round(rs.pct * 100) + " % : " + nomJeu(rs.r.best.cavernes) + " si les cavernes te limitent"]);
   $("resume").innerHTML = r.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
 }
 
@@ -677,21 +680,21 @@ function renderRaid(){
     ...r.seul.filter(x => (x.nom === "Ranger" || x.nom === "Triaire") && x.envoyer != null).map(x => ({lib: x.nom + " seul", rangers: x.nom === "Ranger" ? x.envoyer : 0, triaires: x.nom === "Triaire" ? x.envoyer : 0, pa: x.profitArmee, profit: x.profit}))];
   const bT = candT.length ? candT.reduce((a, b) => b.pa > a.pa ? b : a) : null;
   $("raidOut").innerHTML = `<div class="reponse"><span class="lbl">Réponse : ${esc(p.cave)} ${p.niveau} à ${Math.round(p.pct * 100)} %</span>
-      <p class="big">${n0(A.rangers)} Rangers + ${n0(A.triaires)} Triaires <small style="font-size:.62em;color:var(--muted)">(${esc(A.ratio)}) → profit ${n0(A.profit)}</small></p>
-      <p class="note" style="margin:0">Le plus de profit par raid, avec tes troupes : à envoyer si ce sont <b>les cavernes</b> qui te limitent. <span class="${A.stockOK ? "" : "warn"}">${A.stockOK ? "Il te reste " + n0(A.resteR) + " Rangers et " + n0(A.resteT) + " Triaires." : "Il manque " + n0(A.manqueT) + " Triaires."}</span></p>
+      <p class="big">${n0(A.rangers)} Rangers + ${n0(A.triaires)} Triari <small style="font-size:.62em;color:var(--muted)">(${nomU(A.ratio)}) → profit ${n0(A.profit)}</small></p>
+      <p class="note" style="margin:0">Le plus de profit par raid, avec tes troupes : à envoyer si ce sont <b>les cavernes</b> qui te limitent. <span class="${A.stockOK ? "" : "warn"}">${A.stockOK ? "Il te reste " + n0(A.resteR) + " Rangers et " + n0(A.resteT) + " Triari." : "Il manque " + n0(A.manqueT) + " Triari."}</span></p>
       ${bT ? `<p class="alt">Si ce sont <b>tes troupes</b> qui te limitent : <b>${esc(bT.lib)}</b> (${n0(bT.rangers)} R + ${n0(bT.triaires)} T), profit égal à ${pc(bT.pa)} de la valeur des troupes envoyées.</p>` : ""}
-      <p class="note" style="margin:6px 0 0">Toutes unités confondues : ${esc(r.best.cavernes)} si les cavernes te limitent · ${esc(r.best.troupes)} si tes troupes · ${esc(r.best.places)} si tes places.</p></div>
+      <p class="note" style="margin:6px 0 0">Toutes unités confondues : ${nomU(r.best.cavernes)} si les cavernes te limitent · ${nomU(r.best.troupes)} si tes troupes · ${nomU(r.best.places)} si tes places.</p></div>
     ${detail("raidDet", `<div class="kpis" style="margin-top:12px"><div><span class="lbl">Butin hors or prédit</span><b>${n0(r.butin)}</b></div><div><span class="lbl">Or prédit</span><b>${n0(r.or)}</b></div></div>
     <p style="margin:10px 0 0">${st}</p>
-    <h3>Avec tes troupes (Rangers / Triaires)</h3>
-    <div class="grid"><div class="panel hl"><b>A. Un raid, le plus rentable</b><p style="margin:6px 0">${n0(A.rangers)} rangers + ${n0(A.triaires)} triaires (${esc(A.ratio)}) · pertes ${pc(A.taux)} · profit ${n0(A.profit)}</p>
+    <h3>Avec tes troupes (Rangers / Triari)</h3>
+    <div class="grid"><div class="panel hl"><b>A. Un raid, le plus rentable</b><p style="margin:6px 0">${n0(A.rangers)} Rangers + ${n0(A.triaires)} Triari (${nomU(A.ratio)}) · pertes ${pc(A.taux)} · profit ${n0(A.profit)}</p>
       <p class="note ${A.stockOK ? "" : "warn"}" style="margin:0">${A.stockOK ? "OK : il te reste " + n0(A.resteR) + " rangers et " + n0(A.resteT) + " triaires." : "Pas assez de triaires : il en manque " + n0(A.manqueT) + " (ou vise une caverne au % plus haut / niveau plus bas)."}</p></div>
-      ${B ? `<div class="panel"><b>B. Tout ton stock en raids identiques</b><p style="margin:6px 0">${n0(B.nbRaids)} raid${B.nbRaids > 1 ? "s" : ""} de ${n0(B.rangers)} rangers + ${n0(B.triaires)} triaires (stock ${esc(B.ratioStock)}) · pertes ${pc(B.taux)} · profit ${n0(B.profit)} par raid</p><p class="note" style="margin:0">Profit total : <b>${n0(B.total)}</b> contre ${n0(A.profit)} en mode A. Le mode B ne vaut que si tu as assez de cavernes à portée.</p></div>` : ""}</div>
+      ${B ? `<div class="panel"><b>B. Tout ton stock en raids identiques</b><p style="margin:6px 0">${n0(B.nbRaids)} raid${B.nbRaids > 1 ? "s" : ""} de ${n0(B.rangers)} Rangers + ${n0(B.triaires)} Triari (stock ${nomU(B.ratioStock)}) · pertes ${pc(B.taux)} · profit ${n0(B.profit)} par raid</p><p class="note" style="margin:0">Profit total : <b>${n0(B.total)}</b> contre ${n0(A.profit)} en mode A. Le mode B ne vaut que si tu as assez de cavernes à portée.</p></div>` : ""}</div>
     <h3>Unité seule</h3><div class="scroll"><table class="t"><thead><tr><th>Unité</th><th class="l">Type</th><th>À envoyer</th><th>Pertes</th><th>Taux</th><th>Valeur pertes</th><th title="Le meilleur si les cavernes te limitent">Profit net</th><th>Valeur armée</th><th title="Le meilleur si tes troupes te limitent">Profit / armée</th><th title="Le meilleur si tes places te limitent">Profit / place</th></tr></thead><tbody>
     ${seul.map(x => { const top = (k, t) => x.nom === r.best[k] ? `<td class="top">★ ${t}</td>` : `<td>${t}</td>`;
-      return `<tr class="${x === bs ? "best" : ""}"><td>${esc(x.nom)}</td><td class="l">${esc(x.type)}</td><td>${n0(x.envoyer)}</td><td>${n0(x.pertes)}</td><td>${pc(x.taux)}</td><td>${n0(x.valeurPertes)}</td>${top("cavernes", n0(x.profit))}<td>${n0(x.valeurArmee)}</td>${top("troupes", pc(x.profitArmee))}${top("places", n1(x.profitPlace))}</tr>`; }).join("")}</tbody></table></div>
-    <p class="note" style="margin-top:4px">★ = la meilleure unité selon ce qui te limite : <b>Profit net</b> si ce sont les cavernes (${esc(r.best.cavernes)}), <b>Profit / armée</b> si ce sont tes troupes (${esc(r.best.troupes)}), <b>Profit / place</b> si ce sont tes places (${esc(r.best.places)}).</p>
-    <h3>Mélanges Ranger : Triaire</h3><div class="scroll"><table class="t"><thead><tr><th>Ratio</th><th>Rangers</th><th>Triaires</th><th>Taux</th><th>Valeur pertes</th><th>Profit net</th><th>Valeur armée</th><th>Profit / armée</th><th>Profit / place</th></tr></thead><tbody>
+      return `<tr class="${x === bs ? "best" : ""}"><td>${nomU(x.nom)}</td><td class="l">${esc(x.type)}</td><td>${n0(x.envoyer)}</td><td>${n0(x.pertes)}</td><td>${pc(x.taux)}</td><td>${n0(x.valeurPertes)}</td>${top("cavernes", n0(x.profit))}<td>${n0(x.valeurArmee)}</td>${top("troupes", pc(x.profitArmee))}${top("places", n1(x.profitPlace))}</tr>`; }).join("")}</tbody></table></div>
+    <p class="note" style="margin-top:4px">★ = la meilleure unité selon ce qui te limite : <b>Profit net</b> si ce sont les cavernes (${nomU(r.best.cavernes)}), <b>Profit / armée</b> si ce sont tes troupes (${nomU(r.best.troupes)}), <b>Profit / place</b> si ce sont tes places (${nomU(r.best.places)}).</p>
+    <h3>Mélanges Ranger : Triari</h3><div class="scroll"><table class="t"><thead><tr><th>Ratio</th><th>Rangers</th><th>Triari</th><th>Taux</th><th>Valeur pertes</th><th>Profit net</th><th>Valeur armée</th><th>Profit / armée</th><th>Profit / place</th></tr></thead><tbody>
     ${r.mix.map(x => `<tr><td>${esc(x.ratio)}</td><td>${n0(x.rangers)}</td><td>${n0(x.triaires)}</td><td>${pc(x.taux)}</td><td>${n0(x.valeurPertes)}</td><td>${n0(x.profit)}</td><td>${n0(x.valeurArmee)}</td><td>${pc(x.profitArmee)}</td><td>${n1(x.profitPlace)}</td></tr>`).join("")}</tbody></table></div>
     <p class="note">« À envoyer » couvre tout le butin après les pertes du raid (× la marge). Pertes = coefficient × défense des monstres / ton attaque, calé sur des raids d'infanterie en forêt 6 : à confirmer pour la cavalerie et la mystique.</p>`)}`;
 }
@@ -723,8 +726,8 @@ function renderSynth(){
 function renderUnits(){
   const us = E.unitStats(unites(), num(S.rValeurOr, 1));
   $("unitsOut").innerHTML = `<table class="t"><thead><tr><th>Unité</th><th class="l">Type d'attaque</th><th>Coût bois / fer / or</th><th>Attaque</th><th>Bonus recherche (%)</th><th>Attaque effective</th><th>Transport</th><th>Places</th><th>Coût valorisé</th></tr></thead><tbody>
-    ${us.map(u => `<tr><td>${esc(u.nom)}</td><td class="l">${esc(u.type)}</td><td>${n0(u.bois)} / ${n0(u.fer)} / ${n0(u.or)}</td><td>${u.att}</td><td><input type="text" inputmode="decimal" data-num step="0.5" min="0" data-ub="${esc(u.nom)}" aria-label="${esc(u.nom)} : bonus en %" value="${Math.round((u.bonus || 0) * 1000) / 10}"></td><td>${n1(u.attEff)}</td><td>${u.transport}</td><td>${u.places}</td><td>${n0(u.cout)}</td></tr>`).join("")}</tbody></table>
-    <p class="note">« Zerk » = Vanquisher. Sources : fiches d'unités du jeu ; transport et places : script COTG Raiding Helper.</p>`;
+    ${us.map(u => `<tr><td>${nomU(u.nom)}</td><td class="l">${esc(u.type)}</td><td>${n0(u.bois)} / ${n0(u.fer)} / ${n0(u.or)}</td><td>${u.att}</td><td><input type="text" inputmode="decimal" data-num step="0.5" min="0" data-ub="${esc(u.nom)}" aria-label="${nomU(u.nom)} : bonus en %" value="${Math.round((u.bonus || 0) * 1000) / 10}"></td><td>${n1(u.attEff)}</td><td>${u.transport}</td><td>${u.places}</td><td>${n0(u.cout)}</td></tr>`).join("")}</tbody></table>
+    <p class="note">Vanquisher : le « zerk » des joueurs. Sources : fiches d'unités du jeu ; transport et places : script COTG Raiding Helper.</p>`;
 }
 $("unitsOut").addEventListener("change", e => { const i = e.target.closest("[data-ub]"); if (!i) return; S.bonusUnites = {...(S.bonusUnites || {}), [i.dataset.ub]: pn0(i.value) / 100}; renderRaidsAll(); renderUnits(); scheduleSave(); });
 function renderRaidsAll(){ renderRaid(); renderJournal(); renderSynth(); }
@@ -768,22 +771,22 @@ function renderRecrutRes(){
     conseil += r.tropRapide ? ` <span class="warn">C'est plus rapide que ce que ton fer paie : la file s'arrêtera faute de fer.</span> ` + manque : ` <span class="ok">Le fer suit : recrutement continu.</span>`;
   } else if (r.choix){
     const nxt = r.niveaux[r.choix.niveau];
-    conseil = `<span class="ok">${r.arena10 ? "1 Arena au niveau 10 + " : ""}${r.autres} Arena${r.autres > 1 ? "s" : ""} au niveau ${r.choix.niveau}</span> : vitesse ${n0(r.choix.vitesse * 100)} %, soit ${n0(r.choix.zerksHeure)} zerks par heure, en recrutement continu.`
+    conseil = `<span class="ok">${r.arena10 ? "1 Arena au niveau 10 + " : ""}${r.autres} Arena${r.autres > 1 ? "s" : ""} au niveau ${r.choix.niveau}</span> : vitesse ${n0(r.choix.vitesse * 100)} %, soit ${n0(r.choix.zerksHeure)} Vanquishers par heure, en recrutement continu.`
       + (nxt ? ` Au niveau ${nxt.niveau}, la file s'arrêterait faute de fer (ton fer n'en couvrirait que ${pc(nxt.couverture, 0)}).` : ` C'est le niveau maximum : le fer en trop part au raffinage.`);
   } else conseil = `<span class="warn">Même au niveau 1, tes Arenas recrutent plus vite que ton fer ne le permet</span> (${n0(r.niveaux[0].vitesse * 100)} % contre ${n0(vc * 100)} % finançables). ` + manque;
   const rf = r.raffinage, chantier = !!v.chantier, cell = x => `<b class="${x < -0.5 ? "neg" : ""}">${n0(x)}</b>`, cellC = x => chantier ? `<b style="color:var(--muted)">${n0(x)}</b><small class="note" style="margin:0">au chantier</small>` : cell(x);
-  const titre = r.autres > 0 ? (r.choix ? `${r.arena10 ? "1 Arena niveau 10 + " : ""}${r.autres} Arena${r.autres > 1 ? "s" : ""} au niveau ${r.choix.niveau} → ${n0(r.choix.zerksHeure)} zerks / heure` : `Ton fer ne suffit pas : il en faut ${n1(r.facteurManquant)} fois plus`)
-    : (r.tropRapide ? `Ton fer ne suit pas : il en faut ${n1(r.facteurManquant)} fois plus` : `Recrutement continu : ${n1(r.zerksHeure)} zerks / heure`);
+  const titre = r.autres > 0 ? (r.choix ? `${r.arena10 ? "1 Arena niveau 10 + " : ""}${r.autres} Arena${r.autres > 1 ? "s" : ""} au niveau ${r.choix.niveau} → ${n0(r.choix.zerksHeure)} Vanquishers / heure` : `Ton fer ne suffit pas : il en faut ${n1(r.facteurManquant)} fois plus`)
+    : (r.tropRapide ? `Ton fer ne suit pas : il en faut ${n1(r.facteurManquant)} fois plus` : `Recrutement continu : ${n1(r.zerksHeure)} Vanquishers / heure`);
   host.innerHTML = `<div class="panel hl"><h2>Résultat</h2>
     <div class="reponse"><span class="lbl">Réponse</span><p class="big">${titre}</p><p style="margin:0">${conseil}</p></div>
-    <div class="kpis" style="margin-top:10px"><div><span class="lbl">Fer net par heure</span><b>${n0(H.ferNet)}</b></div><div><span class="lbl">Zerks gagnés par heure</span><b>${n1(r.zerksHeure)}</b></div><div><span class="lbl">Zerks par jour</span><b>${n0(Math.floor(r.zerksJour))}</b></div></div>
+    <div class="kpis" style="margin-top:10px"><div><span class="lbl">Fer net par heure</span><b>${n0(H.ferNet)}</b></div><div><span class="lbl">Vanquishers gagnés par heure</span><b>${n1(r.zerksHeure)}</b></div><div><span class="lbl">Vanquishers par jour</span><b>${n0(Math.floor(r.zerksJour))}</b></div></div>
     ${detail("recDet", `<div class="kpis">
-      ${r.remplacesHeure > 0 ? `<div><span class="lbl">Zerks re-recrutés (pertes)</span><b>${n1(r.remplacesHeure)} <small>/ heure</small></b></div>` : ""}
+      ${r.remplacesHeure > 0 ? `<div><span class="lbl">Vanquishers re-recrutés (pertes)</span><b>${n1(r.remplacesHeure)} <small>/ heure</small></b></div>` : ""}
       
       <div><span class="lbl">Vitesse de recrutement à viser</span><b>${n0(vc * 100)} <small>% de la base</small></b></div>
       <div><span class="lbl">Fer perdu (pertes)</span><b>${n0(H.ferPertes)} <small>/ heure</small></b></div></div>
-    <p class="note">${r.n} armée${r.n > 1 ? "s" : ""} en boucle, débits additionnés${r.sansTrajet ? ` · <span class="warn">${r.sansTrajet} ligne${r.sansTrajet > 1 ? "s" : ""} sans trajet, non comptée${r.sansTrajet > 1 ? "s" : ""}</span>` : ""}. Aller-retour = 2 × trajet aller. Fer net = fer ramené − pertes en fer (« Expended ») ; ${sp} % du fer net gardés pour le raffinage.${r.remplacesHeure > 0 ? ` Armées de zerks : les ${n1(r.remplacesHeure)} zerks perdus par heure sont re-recrutés, la file traite donc ${n1(r.fileHeure)} zerks par heure.` : ""}</p>
-    <h3>Vitesse selon le niveau des Arenas</h3><div class="scroll"><table class="t"><thead><tr><th>Niveau${r.arena10 ? " des autres Arenas" : ""}</th><th>Vitesse</th><th>Zerks / heure</th><th>Zerks / jour</th><th>Fer nécessaire / heure</th><th>Ton fer couvre</th><th class="l">Recrutement</th></tr></thead><tbody>
+    <p class="note">${r.n} armée${r.n > 1 ? "s" : ""} en boucle, débits additionnés${r.sansTrajet ? ` · <span class="warn">${r.sansTrajet} ligne${r.sansTrajet > 1 ? "s" : ""} sans trajet, non comptée${r.sansTrajet > 1 ? "s" : ""}</span>` : ""}. Aller-retour = 2 × trajet aller. Fer net = fer ramené − pertes en fer (« Expended ») ; ${sp} % du fer net gardés pour le raffinage.${r.remplacesHeure > 0 ? ` Armées de Vanquishers : les ${n1(r.remplacesHeure)} Vanquishers perdus par heure sont re-recrutés, la file traite donc ${n1(r.fileHeure)} Vanquishers par heure.` : ""}</p>
+    <h3>Vitesse selon le niveau des Arenas</h3><div class="scroll"><table class="t"><thead><tr><th>Niveau${r.arena10 ? " des autres Arenas" : ""}</th><th>Vitesse</th><th>Vanquishers / heure</th><th>Vanquishers / jour</th><th>Fer nécessaire / heure</th><th>Ton fer couvre</th><th class="l">Recrutement</th></tr></thead><tbody>
     ${r.autres > 0 ? r.niveaux.map(x => `<tr class="${r.choix && x.niveau === r.choix.niveau ? "best" : ""}"><td>${x.niveau}</td><td>${n0(x.vitesse * 100)} %</td><td>${n1(x.zerksHeure)}</td><td>${n0(x.zerksJour)}</td><td>${n0(x.ferHeure)}</td><td>${pc(Math.min(x.couverture, 9.99), 0)}</td><td class="l">${x.continu ? '<span class="ok">continu</span>' : '<span class="warn">file à sec</span>'}</td></tr>`).join("")
                    : `<tr><td colspan="7" class="l">Aucune Arena à régler (${r.arenas === 0 ? "pas d'Arena posée" : "la seule Arena est au niveau 10"}).</td></tr>`}</tbody></table></div>`)}</div>
     <div class="panel"><h2>À raffiner par jour</h2>
@@ -822,7 +825,7 @@ function renderRecrutRaids(){
     <p class="note" id="rrCapMsg" style="margin:-4px 0 10px" hidden></p>
     <form id="rrForm" class="form">
       <label class="field"><span>Nom du raid (facultatif)</span><input name="date" placeholder="Mountain Level 8 (351:330)"></label>
-      <label class="field"><span>Armée</span><select name="armee"><option value="rt">Rangers / Triaires</option><option value="zerks">Zerks</option></select></label>
+      <label class="field"><span>Armée</span><select name="armee"><option value="rt">Rangers / Triari</option><option value="zerks">Vanquishers</option></select></label>
       <label class="field"><span>Trajet aller (h:mm:ss)</span><input name="trajet" placeholder="02:45:30"></label>
       <label class="field"><span>Fer ramené</span><input name="fer" type="text" inputmode="decimal" data-num min="0" required></label>
       <label class="field"><span>Bois ramené</span><input name="bois" type="text" inputmode="decimal" data-num min="0"></label>
@@ -833,7 +836,7 @@ function renderRecrutRaids(){
       <label class="field"><span>Pertes en bois (Expended)</span><input name="dBois" type="text" inputmode="decimal" data-num min="0"></label>
       <label class="field"><span>Pertes en or (Expended)</span><input name="dOr" type="text" inputmode="decimal" data-num min="0"></label>
       <label class="field" data-rt-only><span>Rangers envoyés</span><input name="rEnv" type="text" inputmode="decimal" data-num min="0"><small>Pour le Journal des raids.</small></label>
-      <label class="field" data-rt-only><span>Triaires envoyés</span><input name="tEnv" type="text" inputmode="decimal" data-num min="0"><small>Pour le Journal des raids.</small></label>
+      <label class="field" data-rt-only><span>Triari envoyés</span><input name="tEnv" type="text" inputmode="decimal" data-num min="0"><small>Pour le Journal des raids.</small></label>
       <label class="field" data-rt-only><span>Caverne</span><select name="caverne"><option value="">—</option><option>Forêt</option><option>Montagne</option><option>Colline</option></select><small>Pour le Journal des raids.</small></label>
       <label class="field" data-rt-only><span>Niveau de la caverne</span><select name="niveauCav"><option value="">—</option>${[1,2,3,4,5,6,7,8,9,10].map(n => `<option>${n}</option>`).join("")}</select><small>Pour le Journal des raids.</small></label>
       <label class="field" data-rt-only><span>% du donjon avant le raid</span><input name="pct" type="text" inputmode="decimal" data-num min="0" max="100" step="1"><small>Facultatif, pour la synthèse.</small></label>
@@ -841,9 +844,9 @@ function renderRecrutRaids(){
       <input type="hidden" name="dPierre"><input type="hidden" name="dNourriture"><input type="hidden" name="rapportDate">
       <div class="btns" style="grid-column:1/-1;margin-top:4px"><button type="submit" class="primary">Ajouter le raid</button><span id="rrMajBox" hidden><button type="button" id="rrMaj">Remplacer les chiffres</button></span></div>
     </form>
-    ${rRapports.length ? `<div class="scroll" style="margin-top:12px"><table class="t" id="rvTable"><thead><tr><th class="l">Raid</th><th class="l">Armée</th>${RR_COLS.map(c => `<th>${c[1]}</th>`).join("")}<th>Aller-retour</th><th>Raids / jour</th><th>Fer net / h</th><th>Zerks par raid</th><th></th></tr></thead><tbody>
+    ${rRapports.length ? `<div class="scroll" style="margin-top:12px"><table class="t" id="rvTable"><thead><tr><th class="l">Raid</th><th class="l">Armée</th>${RR_COLS.map(c => `<th>${c[1]}</th>`).join("")}<th>Aller-retour</th><th>Raids / jour</th><th>Fer net / h</th><th>Vanquishers par raid</th><th></th></tr></thead><tbody>
       ${rRapports.map(x => `<tr data-row="${esc(x.id)}"><td class="l"><input data-rr-id="${esc(x.id)}" data-rr-k="date" value="${esc(x.date || "")}" style="width:138px;min-width:0" title="${esc(x.date || "")}"></td>
-        <td class="l"><select data-rr-id="${esc(x.id)}" data-rr-k="armee" style="width:auto;min-width:0"><option value="rt" ${x.armee !== "zerks" ? "selected" : ""}>R / T</option><option value="zerks" ${x.armee === "zerks" ? "selected" : ""}>Zerks</option></select></td>
+        <td class="l"><select data-rr-id="${esc(x.id)}" data-rr-k="armee" style="width:auto;min-width:0"><option value="rt" ${x.armee !== "zerks" ? "selected" : ""}>R / T</option><option value="zerks" ${x.armee === "zerks" ? "selected" : ""}>Vanquishers</option></select></td>
         ${RR_COLS.map(([k, , t]) => `<td><input data-rr-id="${esc(x.id)}" data-rr-k="${k}" ${t === "number" ? 'type="text" inputmode="decimal" data-num' : 'placeholder="h:mm:ss"'} value="${esc(t === "number" ? fmtIn(rrVal(x, k) === "" ? "" : +rrVal(x, k)) : rrVal(x, k))}" style="width:${k === "trajet" ? 70 : 66}px;min-width:0"></td>`).join("")}
         <td class="c-cycle"></td><td class="c-rj"></td><td class="c-fh"></td><td class="c-z"></td><td><button type="button" class="link danger" data-rr-del="${esc(x.id)}">Supprimer</button></td></tr>`).join("")}
       </tbody></table></div>` : ""}`;
@@ -894,12 +897,12 @@ document.addEventListener("submit", async e => { if (e.target.id !== "rrForm") r
   if (isLocal(rVille)){ rRapports.push({id: "local" + Date.now(), ...r}); rrVider(); rrLu = null; renderRecrutRaids(); setStatus("Raid ajouté (non enregistré : choisis ta fiche)"); capMsg(jr); return; }
   try { await db.collection(`${rvPath()}/${rVille}/rapports`).add(r); rrVider(); rrLu = null; setStatus("Raid enregistré"); capMsg(`<span class="ok">Raid ajouté au Recrutement.</span> ` + jr); } catch (err){ setStatus("Raid non enregistré : " + (err.message || err.code)); } });
 
-// Un rapport alimente aussi le Journal des raids (onglet Raids) : armées Rangers / Triaires uniquement
+// Un rapport alimente aussi le Journal des raids (onglet Raids) : armées Rangers / Triari uniquement
 const RR_TEXTE = new Set(["date", "trajet", "armee", "caverne", "rapportDate", "niveauCav"]);
 async function versJournal(r){
-  if (r.armee === "zerks") return `<span class="note">Raid de zerks : pas inscrit au Journal des raids, qui compare les mélanges Rangers / Triaires.</span>`;
+  if (r.armee === "zerks") return `<span class="note">Raid de Vanquishers : pas inscrit au Journal des raids, qui compare les mélanges Rangers / Triari.</span>`;
   const rEnv = +r.rEnv || 0, tEnv = +r.tEnv || 0;
-  if (!rEnv && !tEnv) return `<span class="warn">Journal des raids : indique les Rangers / Triaires envoyés pour l'y inscrire aussi.</span>`;
+  if (!rEnv && !tEnv) return `<span class="warn">Journal des raids : indique les Rangers / Triari envoyés pour l'y inscrire aussi.</span>`;
   const q = tEnv ? rEnv / tEnv : 0, cfg = !tEnv ? "R pur" : q >= 1.75 ? Math.round(q) + ":1" : q >= 1.25 ? "1,5:1" : "1:1";
   const h = E.heures(r.trajet);
   const j = { date: r.rapportDate || r.date || new Date().toLocaleString("fr-FR"), type: r.caverne || "", niveau: +r.niveauCav || "", config: cfg,
@@ -907,7 +910,7 @@ async function versJournal(r){
     or: +r.or || 0, bois: +r.bois || 0, pierre: +r.pierre || 0, fer: +r.fer || 0, nourriture: +r.nourriture || 0, nonTransporte: +r.nonTransporte || 0,
     duree: h ? 2 * h : "", pct: r.pct === "" || r.pct == null || !+r.pct ? "" : +r.pct / 100 };
   await addRaid(j);
-  return `<span class="ok">Inscrit aussi au Journal des raids</span> (${esc(j.type || "caverne ?")} ${j.niveau || ""}, ${esc(cfg)}, ${n0(j.rPerdus)} Rangers et ${n0(j.tPerdus)} Triaires perdus).` + (j.type ? "" : ` <span class="warn">Caverne non indiquée : la synthèse ne pourra pas classer ce raid.</span>`);
+  return `<span class="ok">Inscrit aussi au Journal des raids</span> (${esc(j.type || "caverne ?")} ${j.niveau || ""}, ${esc(cfg)}, ${n0(j.rPerdus)} Rangers et ${n0(j.tPerdus)} Triari perdus).` + (j.type ? "" : ` <span class="warn">Caverne non indiquée : la synthèse ne pourra pas classer ce raid.</span>`);
 }
 
 async function addVille(nomSaisi, extra){
@@ -964,7 +967,7 @@ async function lireCapture(file){
     rrLu = r; const ex = rRapports.find(x => (x.date || "").trim() && (x.date || "").trim() === r.sujet);
     let lie = ""; if (!S.lienVille && curVille()){ S.lienVille = rVille; subscribeLien(); scheduleSave(); lie = ` Ma cité reprend désormais le fer, la pierre et le bois des raids de « ${esc(curVille().nom || "la ville")} ».`; }
     $("rrMajBox").hidden = !ex; if (ex){ $("rrMaj").textContent = "Remplacer les chiffres de « " + ex.date + " »"; $("rrMaj").dataset.id = ex.id; }
-    const armee = zerks ? "Armée de zerks (" + n0(r.depense.fer / 150) + " zerks perdus)" : "Armée Rangers / Triaires";
+    const armee = zerks ? "Armée de Vanquishers (" + n0(r.depense.fer / 150) + " Vanquishers perdus)" : "Armée Rangers / Triari";
     capMsg((r.fiable ? `<span class="ok">✓ Lecture vérifiée</span> : Carried − Expended = Profit sur les 5 colonnes, totaux cohérents. `
                      : `<span class="warn">⚠ À vérifier</span> : ${r.douteux.map(k => NOMS[k] || k).join(", ")} (encadré en rouge) ne colle pas avec les totaux du rapport. `)
       + `${esc(r.sujet || "Raid")} · ${armee} (modifiable). ` + (ex ? "Ce raid existe déjà : tu peux remplacer ses chiffres en gardant son trajet." : `<br><span class="warn">⏱ Il me manque le temps de trajet aller</span> (h:mm:ss, affiché dans le jeu à l'envoi) : sans lui, je ne peux pas calculer le fer à l'heure. Saisis-le puis clique sur « Ajouter le raid ».`) + lie, r.fiable ? "" : "warn");
@@ -1040,8 +1043,8 @@ document.addEventListener("change", e => { if (e.target.id !== "lienSel") return
 let pVilles = [], unsubPV = null;
 const unitTot = (c, t, k) => +(((c || {}).units || {})[t] || {})[k || "home"] || 0;
 function troupesTxt(c){ if (!c) return "Relie la ville pour reprendre ses troupes."; if (!c.units) return "Pas de troupes importées pour cette ville.";
-  const parts = [["Ranger","Rangers"],["Triari","Triaires"],["Vanquisher","zerks"]].map(([t, l]) => unitTot(c, t, "total") ? n0(unitTot(c, t, "total")) + " " + l : "").filter(Boolean);
-  return parts.length ? "Troupes (import CSV) : " + parts.join(", ") + "." : "Aucun Ranger, Triaire ni zerk dans l'import."; }
+  const parts = [["Ranger","Rangers"],["Triari","Triari"],["Vanquisher","Vanquishers"]].map(([t, l]) => unitTot(c, t, "total") ? n0(unitTot(c, t, "total")) + " " + l : "").filter(Boolean);
+  return parts.length ? "Troupes (import CSV) : " + parts.join(", ") + "." : "Aucun Ranger, Triari ni Vanquisher dans l'import."; }
 function subscribePVilles(){
   if (unsubPV) unsubPV(); unsubPV = null; pVilles = [];
   if (!db || !moi){ renderPVilles(); return; }
@@ -1063,7 +1066,7 @@ function villeRecrutRT(){ const v = curVille(), c = v && v.villeId ? pVilles.fin
 function syncTroupes(){
   const c = S.rTroupesSrc === "__recrut" ? villeRecrutRT() : null, fr = document.querySelector('[data-k="rDispo"]'), ft = document.querySelector('[data-k="tDispo"]');
   [fr, ft].forEach(el => { el.readOnly = !!c; el.classList.toggle("calc", !!c); el.title = c ? "Repris de la ville du Recrutement — choisis « saisie manuelle » pour modifier" : ""; });
-  const info = $("rTroupesInfo"); if (info) info.textContent = c ? "Suit la ville ouverte dans Recrutement." : "Reprend les Rangers et Triaires à la maison (import CSV).";
+  const info = $("rTroupesInfo"); if (info) info.textContent = c ? "Suit la ville ouverte dans Recrutement." : "Reprend les Rangers et Triari à la maison (import CSV).";
   if (!c) return false;
   const r = unitTot(c, "Ranger"), t = unitTot(c, "Triari"); if (S.rDispo === r && S.tDispo === t) return false;
   S.rDispo = r; S.tDispo = t; fr.value = fmtIn(r); ft.value = fmtIn(t); return true;
@@ -1115,10 +1118,10 @@ function renderAll(){ renderTroupe(); renderRappels(); renderPVilles(); renderCi
 /* ---------- vues ---------- */
 const GUIDE = {
   cite: ["À quoi sert Ma cité", "les réglages communs, saisis une fois : recherche, fer / pierre / bois par jour, plan de la cité. Les autres onglets s'en servent. Colle un rapport de raid pour remplir le fer, la pierre et le bois automatiquement."],
-  castle: ["À quoi sert Castle", "trouver le nombre et le niveau de Cabines pour que le château soit construit et rempli (objectif de troupes : zerks, mages, cavaliers…) le plus vite, sans construire plus vite que nécessaire, avec les bâtiments de recrutement et Barracks de ton plan, puis simuler une configuration jour par jour."],
+  castle: ["À quoi sert Castle", "trouver le nombre et le niveau de Cabines pour que le château soit construit et rempli (objectif de troupes : Vanquishers, Sorcerers, Horsemen…) le plus vite, sans construire plus vite que nécessaire, avec les bâtiments de recrutement et Barracks de ton plan, puis simuler une configuration jour par jour."],
   cabines: ["À quoi sert Cabines", "savoir combien de Cabines poser et à quel niveau pour construire toute la cité au niveau 10 le plus vite, puis préparer la démolition groupe par groupe."],
-  raids: ["À quoi sert Raids", "savoir combien de troupes envoyer sur une caverne, quel mélange Rangers / Triaires rapporte le plus, et comparer tes raids dans le journal."],
-  recrut: ["À quoi sert Recrutement", "coller un rapport de raid pour savoir combien de zerks ton fer paie à l'heure et à quel niveau mettre tes Training Arenas pour recruter sans arrêt."]
+  raids: ["À quoi sert Raids", "savoir combien de troupes envoyer sur une caverne, quel mélange Rangers / Triari rapporte le plus, et comparer tes raids dans le journal."],
+  recrut: ["À quoi sert Recrutement", "coller un rapport de raid pour savoir combien de Vanquishers ton fer paie à l'heure et à quel niveau mettre tes Training Arenas pour recruter sans arrêt."]
 };
 function showView(v){ if (!["cite","castle","cabines","raids","recrut"].includes(v)) v = "cite";
   const G = GUIDE[v]; $("guideTitre").textContent = G[0] + " :"; $("guideTexte").textContent = G[1]; document.querySelectorAll(".subviews .vbtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));

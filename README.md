@@ -479,6 +479,15 @@ Présentation seulement : aucune commande retirée, aucun calcul changé.
 
 Test : `tests/test_lisibilite.py`.
 
+## Noms, délai et import (281226 06)
+
+- **Pages** : `PAGE_NOM` donne le nom de chaque page pour le titre, les raccourcis et l'onglet du navigateur ; il doit rester égal au libellé du menu.
+- **Troupes** : partout le nom du jeu en anglais, c'est-à-dire la clé de l'unité. `NOMS_FR` ne sert qu'à comprendre les anciens fichiers à l'import. Dans `calculs.html`, `nomU` traduit à l'affichage : les données et les bonus enregistrés gardent leurs clés françaises.
+- **Délai** : `ageMax`, en jours, 7 au départ, réglable dans Réglages, sert à toutes les alertes « à mettre à jour » (`tropVieux`).
+- **Date d'import** en haut des pages : ouvre « Imports et villes ».
+
+Test : `tests/test_noms.py`.
+
 ## Bibliothèques extérieures (281226 03)
 
 - **Firebase 10.12.2**, chargé depuis gstatic. La 13.5.1 a été regardée le 28/12/26 et n'est pas prise : elle pèse 256 Ko au lieu de 173 Ko (compressés) à l'ouverture, aucune faille connue ne touche ce que le navigateur charge en 10.12.2, et `lectures réduites` a été réglé sur le comportement de cette version. À revoir si une faille est annoncée.
