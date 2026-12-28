@@ -459,6 +459,15 @@ Test : `tests/test_saisie.py`.
 
 Test : `tests/test_joueurs.py`.
 
+## Un clic amène au bon endroit (281226 04)
+
+- Les grands rendus sont regroupés sur la prochaine image. Après un tel rendu, passer par `apresRendu` pour défiler ou placer le curseur, jamais juste derrière l'appel.
+- `amene(bloc, champ, bouton)` : éditeur d'une case et ajout d'un renfort. `ramene(bloc)` revient à l'endroit du clic à la fermeture. Échap ferme ces deux blocs.
+- « Ses envois » attend que la liste des joueurs soit remplie. « Nouvelle opération » (Accueil) ouvre le bloc. Un « problème » cliqué depuis la Chronologie mène à sa case.
+- Sous 900 px de large, le plan défile dans son cadre (`minmax(0,1fr)`).
+
+Test : `tests/test_arrivees.py`.
+
 ## Bibliothèques extérieures (281226 03)
 
 - **Firebase 10.12.2**, chargé depuis gstatic. La 13.5.1 a été regardée le 28/12/26 et n'est pas prise : elle pèse 256 Ko au lieu de 173 Ko (compressés) à l'ouverture, aucune faille connue ne touche ce que le navigateur charge en 10.12.2, et `lectures réduites` a été réglé sur le comportement de cette version. À revoir si une faille est annoncée.
