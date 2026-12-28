@@ -14,19 +14,18 @@
   --brass:#9a6b12; --brass-soft:#f4e8cf;
   --off:#b23a3a; --off-soft:#f6dddd; --def:#2b5fa8; --def-soft:#dbe6f6; --mix:#7a4fa0; --mix-soft:#ebe0f4;
   --ref:#226340; --ref-soft:#d8efe2; --hub:#9a6b12; --hub-soft:#f4e8cf; --keep:#6b7385; --keep-soft:#e7e9ee; --c-off:#b23a3a; --c-def:#2b5fa8;
-  --p0:#b0306f; --p0-soft:#f7dde9; --p1:#0f7f86; --p1-soft:#d6eff0; --p2:#b85a12; --p2-soft:#f6e3d2; --p3:#5f6f12; --p3-soft:#e7ecd0;
   --f-display:"Cormorant SC",Georgia,serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#141821; --panel:#1c212d; --ink:#e6e8ee; --muted:#9aa2b4; --line:#2e3545;
   --brass:#d9a64a; --brass-soft:#3a2f19;
   --off:#e07070; --off-soft:#3d2224; --def:#6f9ee6; --def-soft:#1e2c44; --mix:#b593d6; --mix-soft:#2f2540;
-  --ref:#5fbf8a; --ref-soft:#1c3529; --hub:#d9a64a; --hub-soft:#3a2f19; --keep:#9aa2b4; --keep-soft:#2a3040; --c-off:#d65f5f; --c-def:#5b8ad6; --p0:#ec84b6; --p0-soft:#3e2130; --p1:#5cc6cc; --p1-soft:#173538; --p2:#eea062; --p2-soft:#3a2818; --p3:#bccb63; --p3-soft:#2d3219; color-scheme:dark}}
+  --ref:#5fbf8a; --ref-soft:#1c3529; --hub:#d9a64a; --hub-soft:#3a2f19; --keep:#9aa2b4; --keep-soft:#2a3040; --c-off:#d65f5f; --c-def:#5b8ad6; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#141821; --panel:#1c212d; --ink:#e6e8ee; --muted:#9aa2b4; --line:#2e3545;
   --brass:#d9a64a; --brass-soft:#3a2f19;
   --off:#e07070; --off-soft:#3d2224; --def:#6f9ee6; --def-soft:#1e2c44; --mix:#b593d6; --mix-soft:#2f2540;
-  --ref:#5fbf8a; --ref-soft:#1c3529; --hub:#d9a64a; --hub-soft:#3a2f19; --keep:#9aa2b4; --keep-soft:#2a3040; --c-off:#d65f5f; --c-def:#5b8ad6; --p0:#ec84b6; --p0-soft:#3e2130; --p1:#5cc6cc; --p1-soft:#173538; --p2:#eea062; --p2-soft:#3a2818; --p3:#bccb63; --p3-soft:#2d3219; color-scheme:dark}
+  --ref:#5fbf8a; --ref-soft:#1c3529; --hub:#d9a64a; --hub-soft:#3a2f19; --keep:#9aa2b4; --keep-soft:#2a3040; --c-off:#d65f5f; --c-def:#5b8ad6; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -393,7 +392,7 @@ select:not(.csel){font-family:var(--f-body)!important;font-variant:normal;font-s
       <h2>Recrutement de zerks financé par les raids</h2>
       <p class="note" style="margin:0 0 12px">Chaque ville est indépendante : ses rapports ne financent que ses propres zerks. Un zerk (Vanquisher) coûte 150 de fer et s'enrôle en 200 s à la vitesse de base.</p>
       <div class="btns"><div class="seg" id="rvTabs" role="tablist" aria-label="Villes"></div>
-        <span class="btns"><select id="rvNewPick" style="font:inherit;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></select><input id="rvNewName" placeholder="Nom de la ville" hidden style="font:inherit;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"><button type="button" id="rvAdd">+ Ajouter une ville</button></span></div>
+        <span class="btns"><select id="rvNewPick" aria-label="Ville à ajouter" style="font:inherit;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></select><input id="rvNewName" aria-label="Nom de la ville" placeholder="Nom de la ville" hidden style="font:inherit;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"><button type="button" id="rvAdd">+ Ajouter une ville</button></span></div>
       <div id="rvParams" style="margin-top:14px"></div>
     </div>
     <div id="rvBody" style="display:grid;gap:16px"></div>
@@ -541,9 +540,9 @@ function buildSimBats(){
   if ($("simBats").children.length) return;
   $("simBats").innerHTML = Object.entries(E.BATS_CASTLE).map(([b, B]) => {
     const tr = Object.entries(E.TROUPES_CASTLE).filter(([, u]) => u.bat === b);
-    return `<tr><td class="l">${esc(B.pl)}</td><td><input data-sb-n="${b}" type="text" inputmode="decimal" data-num style="width:80px" value="0"></td>
-      <td class="l"><select data-sb-t="${b}" style="width:auto;min-width:0">${tr.map(([k, u]) => `<option value="${k}">${esc(u.nom)}</option>`).join("")}</select></td>
-      <td><input data-sb-o="${b}" type="text" inputmode="decimal" data-num style="width:110px" value="0"></td></tr>`; }).join("");
+    return `<tr><td class="l">${esc(B.pl)}</td><td><input data-sb-n="${b}" aria-label="${esc(B.pl)} : nombre" type="text" inputmode="decimal" data-num style="width:80px" value="0"></td>
+      <td class="l"><select data-sb-t="${b}" aria-label="${esc(B.pl)} : troupe" style="width:auto;min-width:0">${tr.map(([k, u]) => `<option value="${k}">${esc(u.nom)}</option>`).join("")}</select></td>
+      <td><input data-sb-o="${b}" aria-label="${esc(B.pl)} : objectif" type="text" inputmode="decimal" data-num style="width:110px" value="0"></td></tr>`; }).join("");
 }
 function setSim(na, n, l, fer){
   buildSimBats(); simInit = true; const U = TRP();
@@ -657,7 +656,7 @@ function renderDem(){
     <div><span class="lbl">Remboursement bois / pierre</span><b>${n0(d.rembBois)} <small>/ ${n0(d.rembPierre)}</small></b></div><div><span class="lbl">Coût des remplaçants bois / pierre</span><b>${n0(d.coutBois)} <small>/ ${n0(d.coutPierre)}</small></b></div></div>
     <p class="note">${p.n} Cabines niveau ${p.niveau}, groupes de ${p.groupe} · vitesse ${n0(d.speedDepart * 100)} % au départ, ${n0(d.speedFin * 100)} % à la fin.</p>
     <div class="scroll"><table class="t"><thead><tr><th>Groupe</th><th>Cabines</th><th class="l">Remplacer par</th><th>Restantes avant</th><th>Vitesse avant</th><th>Démolition (h)</th><th>Reconstruction (h)</th><th>Cumul (j)</th><th>Remb. pierre</th><th>Coût pierre</th></tr></thead><tbody>
-    ${d.groups.map(g => `<tr><td>${g.g}</td><td>${g.size}</td><td class="l"><select data-dem="${g.g}"><option ${g.type === "Barracks" ? "selected" : ""}>Barracks</option><option ${g.type === "Training Arena" ? "selected" : ""}>Training Arena</option></select></td><td>${g.rest}</td><td>${n0(g.speedAvant * 100)} %</td><td>${n2(g.demolition * 24)}</td><td>${n2(g.reconstruction * 24)}</td><td>${n2(g.cumul)}</td><td>${n0(g.rembPierre)}</td><td>${n0(g.coutPierre)}</td></tr>`).join("")}</tbody></table></div>`)}`;
+    ${d.groups.map(g => `<tr><td>${g.g}</td><td>${g.size}</td><td class="l"><select data-dem="${g.g}" aria-label="Groupe ${g.g} : bâtiment"><option ${g.type === "Barracks" ? "selected" : ""}>Barracks</option><option ${g.type === "Training Arena" ? "selected" : ""}>Training Arena</option></select></td><td>${g.rest}</td><td>${n0(g.speedAvant * 100)} %</td><td>${n2(g.demolition * 24)}</td><td>${n2(g.reconstruction * 24)}</td><td>${n2(g.cumul)}</td><td>${n0(g.rembPierre)}</td><td>${n0(g.coutPierre)}</td></tr>`).join("")}</tbody></table></div>`)}`;
 }
 $("demOut").addEventListener("change", e => { const s = e.target.closest("[data-dem]"); if (!s) return; S.demTypes = {...(S.demTypes || {})};
   if (s.value === S.demRemplacer) delete S.demTypes[s.dataset.dem]; else S.demTypes[s.dataset.dem] = s.value; renderDem(); scheduleSave(); });
@@ -724,7 +723,7 @@ function renderSynth(){
 function renderUnits(){
   const us = E.unitStats(unites(), num(S.rValeurOr, 1));
   $("unitsOut").innerHTML = `<table class="t"><thead><tr><th>Unité</th><th class="l">Type d'attaque</th><th>Coût bois / fer / or</th><th>Attaque</th><th>Bonus recherche (%)</th><th>Attaque effective</th><th>Transport</th><th>Places</th><th>Coût valorisé</th></tr></thead><tbody>
-    ${us.map(u => `<tr><td>${esc(u.nom)}</td><td class="l">${esc(u.type)}</td><td>${n0(u.bois)} / ${n0(u.fer)} / ${n0(u.or)}</td><td>${u.att}</td><td><input type="text" inputmode="decimal" data-num step="0.5" min="0" data-ub="${esc(u.nom)}" value="${Math.round((u.bonus || 0) * 1000) / 10}"></td><td>${n1(u.attEff)}</td><td>${u.transport}</td><td>${u.places}</td><td>${n0(u.cout)}</td></tr>`).join("")}</tbody></table>
+    ${us.map(u => `<tr><td>${esc(u.nom)}</td><td class="l">${esc(u.type)}</td><td>${n0(u.bois)} / ${n0(u.fer)} / ${n0(u.or)}</td><td>${u.att}</td><td><input type="text" inputmode="decimal" data-num step="0.5" min="0" data-ub="${esc(u.nom)}" aria-label="${esc(u.nom)} : bonus en %" value="${Math.round((u.bonus || 0) * 1000) / 10}"></td><td>${n1(u.attEff)}</td><td>${u.transport}</td><td>${u.places}</td><td>${n0(u.cout)}</td></tr>`).join("")}</tbody></table>
     <p class="note">« Zerk » = Vanquisher. Sources : fiches d'unités du jeu ; transport et places : script COTG Raiding Helper.</p>`;
 }
 $("unitsOut").addEventListener("change", e => { const i = e.target.closest("[data-ub]"); if (!i) return; S.bonusUnites = {...(S.bonusUnites || {}), [i.dataset.ub]: pn0(i.value) / 100}; renderRaidsAll(); renderUnits(); scheduleSave(); });
@@ -921,12 +920,13 @@ async function addVille(nomSaisi, extra){
 }
 
 /* ---------- lecture d'une capture de rapport (OCR dans le navigateur) ---------- */
-const TESS = Object.assign({ script: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js", langPath: "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int" }, window.__TESS__ || {});
+const TESS = Object.assign({ script: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js", sceau: "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F", langPath: "https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int" }, window.__TESS__ || {});
 let tessWorker = null, rrLu = null;
-function loadScript(src){ return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ko(new Error("chargement de l'outil de lecture impossible")); document.head.appendChild(s); }); }
+function loadScript(src, sceau){   /* sceau : empreinte du fichier, le navigateur refuse un fichier modifié */
+  return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; if (sceau){ s.integrity = sceau; s.crossOrigin = "anonymous"; } s.onload = ok; s.onerror = () => ko(new Error("chargement de l'outil de lecture impossible")); document.head.appendChild(s); }); }
 async function getWorker(msg){
   if (tessWorker) return tessWorker;
-  if (!window.Tesseract){ msg("Chargement de l'outil de lecture (une seule fois)…"); await loadScript(TESS.script); }
+  if (!window.Tesseract){ msg("Chargement de l'outil de lecture (une seule fois)…"); await loadScript(TESS.script, TESS.sceau); }
   const o = { langPath: TESS.langPath }; if (TESS.workerPath) o.workerPath = TESS.workerPath; if (TESS.corePath) o.corePath = TESS.corePath;
   tessWorker = await Tesseract.createWorker("eng", 1, o); return tessWorker;
 }
