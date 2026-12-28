@@ -19,18 +19,18 @@
     forge:    { nom: "Forge",           pl: "Forges",           bt: FORGE_T }
   };
   const TROUPES = {
-    vanq:      { nom: "Vanquisher (zerk)", pl: "zerks",       t: 200,  places: 1,  cout: { fer: 150 },                        bat: "arena" },
+    vanq:      { nom: "Vanquisher", pl: "Vanquishers",       t: 200,  places: 1,  cout: { fer: 150 },                        bat: "arena" },
     ranger:    { nom: "Ranger",            pl: "Rangers",     t: 250,  places: 1,  cout: { bois: 160 },                       bat: "arena" },
-    triari:    { nom: "Triaire",           pl: "Triaires",    t: 300,  places: 1,  cout: { fer: 140, or: 40 },                bat: "arena" },
-    scout:     { nom: "Éclaireur",         pl: "Éclaireurs",  t: 300,  places: 2,  cout: { fer: 40, or: 120 },                bat: "ecurie" },
-    arba:      { nom: "Arbalétrier",       pl: "Arbalétriers", t: 600, places: 2,  cout: { bois: 150, or: 200 },              bat: "ecurie" },
-    cava:      { nom: "Cavalier",          pl: "Cavaliers",   t: 500,  places: 2,  cout: { fer: 250, or: 100 },               bat: "ecurie" },
-    sorc:      { nom: "Sorcière",          pl: "Sorcières",   t: 600,  places: 1,  cout: { fer: 50, or: 150 },                bat: "tour" },
-    druide:    { nom: "Druide",            pl: "Druides",     t: 1300, places: 2,  cout: { fer: 100, or: 350 },               bat: "tour" },
-    priestess: { nom: "Priestess",         pl: "Priestess",   t: 350,  places: 1,  cout: { fer: 90, or: 100 },                bat: "academie" },
+    triari:    { nom: "Triari",           pl: "Triari",    t: 300,  places: 1,  cout: { fer: 140, or: 40 },                bat: "arena" },
+    scout:     { nom: "Scout",         pl: "Scouts",  t: 300,  places: 2,  cout: { fer: 40, or: 120 },                bat: "ecurie" },
+    arba:      { nom: "Arbalist",       pl: "Arbalists", t: 600, places: 2,  cout: { bois: 150, or: 200 },              bat: "ecurie" },
+    cava:      { nom: "Horseman",          pl: "Horsemen",   t: 500,  places: 2,  cout: { fer: 250, or: 100 },               bat: "ecurie" },
+    sorc:      { nom: "Sorcerer",          pl: "Sorcerers",   t: 600,  places: 1,  cout: { fer: 50, or: 150 },                bat: "tour" },
+    druide:    { nom: "Druid",            pl: "Druids",     t: 1300, places: 2,  cout: { fer: 100, or: 350 },               bat: "tour" },
+    priestess: { nom: "Priestess",         pl: "Priestesses",   t: 350,  places: 1,  cout: { fer: 90, or: 100 },                bat: "academie" },
     praetor:   { nom: "Praetor",           pl: "Praetors",    t: 700,  places: 2,  cout: { fer: 200, or: 160 },               bat: "academie" },
-    belier:    { nom: "Bélier",            pl: "Béliers",     t: 2500, places: 10, cout: { bois: 500, fer: 300 },             bat: "forge" },
-    baliste:   { nom: "Baliste",           pl: "Balistes",    t: 3500, places: 10, cout: { bois: 400, fer: 600 },             bat: "forge" },
+    belier:    { nom: "Ram",            pl: "Rams",     t: 2500, places: 10, cout: { bois: 500, fer: 300 },             bat: "forge" },
+    baliste:   { nom: "Ballista",           pl: "Ballistas",    t: 3500, places: 10, cout: { bois: 400, fer: 600 },             bat: "forge" },
     scorpion:  { nom: "Scorpion",          pl: "Scorpions",   t: 4000, places: 10, cout: { bois: 300, pierre: 600, fer: 200 }, bat: "forge" }
   };
   const RESS = ["fer", "bois", "pierre"]; // l'or (au niveau de l'empire) n'est pas limité dans le calcul

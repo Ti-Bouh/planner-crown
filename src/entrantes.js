@@ -2,7 +2,7 @@
    L'unité la plus lente se déduit de la vitesse (arrivée - détection) / distance : le bonus de vitesse doit tomber sur un pourcentage entier.
    Base : reglages/attaquesEntrantes {json, vu, off, exp, nom, par, t} · reglages/attaquesDecisions {d:{x_y:décision}}. */
 const EN_BASE = [["ecl", 8], ["cav", 10], ["inf", 20], ["siege", 30], ["sen", 40]];
-const EN_NOM = {sen:"Sénateur probable", dou:"Siège ou sénateur", siege:"Siège", inf:"Infanterie", cav:"Cavalerie", mer:"Flotte, contenu caché", ecl:"Éclaireurs", inc:"Unité inconnue"};
+const EN_NOM = {sen:"Sénateur probable", dou:"Siège ou sénateur", siege:"Siège", inf:"Infanterie", cav:"Cavalerie", mer:"Flotte, contenu caché", ecl:"Scouts", inc:"Unité inconnue"};
 const EN_UNITES = {inf:["Vanquisher","Ranger","Triari","Sorcerer","Priestess"], cav:["Horseman","Arbalist","Druid","Praetor"], siege:["Ram","Scorpion","Ballista"]};
 const EN_FAKE = 5000;         /* TS réels (connus après l'impact) jusqu'auxquels une attaque est un fake */
 const EN_SEUIL = 3;            /* villes visées par un même château à partir desquelles ses attaques sont dites dispersées */
@@ -17,12 +17,12 @@ const EN_ICO = {
 };
 /* icône et nom de chaque troupe, quand un rapport de combat la donne */
 const EN_TR = {
-  Senator:["Sénateur", EN_ICO.sen], Vanquisher:["Vanquisher (zerk)", EN_ICO.inf], Horseman:["Cavalier", EN_ICO.cav], Warship:["Navire de guerre", EN_ICO.mer], Scout:["Éclaireur", EN_ICO.ecl],
-  Sorcerer:["Sorcière", "M4 21L13 11M17 2l1.3 3.7L22 7l-3.7 1.3L17 12l-1.3-3.7L12 7l3.7-1.3z"], Druid:["Druide", "M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19l9-9"],
-  Ram:["Bélier", "M4 6h15M7 6v6M16 6v6M2 12h15v5H2zM17 12l5 2.5-5 2.5"], Scorpion:["Scorpion", "M4 20L20 4M20 4h-5M20 4v5M5 7c6 0 12 6 12 12"],
-  Galley:["Galère", "M3 14h18l-3 5H6zM12 14V4h6v6h-6M7 19v3M12 19v3M17 19v3"], Stinger:["Stinger", "M3 15h18l-3 5H6zM12 15V5M8 9l4-4 4 4"],
-  Ranger:["Ranger", "M7 3c9 3 9 15 0 18M7 3v18M3 12h17M17 9l3 3-3 3"], Triari:["Triaire", "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"], Priestess:["Priestess", "M12 10v12M7 15h10M12 10a4 4 0 1 1 .1 0"],
-  Arbalist:["Arbalétrier", "M12 3v18M3 9c6-4 12-4 18 0M3 9l9 6 9-6"], Praetor:["Praetor", "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM12 8v7M9 11h6"], Ballista:["Baliste", "M4 21h16M7 21l5-9 5 9M4 8c5-4 11-4 16 0M12 3v9"]
+  Senator:["Senator", EN_ICO.sen], Vanquisher:["Vanquisher", EN_ICO.inf], Horseman:["Horseman", EN_ICO.cav], Warship:["Warship", EN_ICO.mer], Scout:["Scout", EN_ICO.ecl],
+  Sorcerer:["Sorcerer", "M4 21L13 11M17 2l1.3 3.7L22 7l-3.7 1.3L17 12l-1.3-3.7L12 7l3.7-1.3z"], Druid:["Druid", "M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19l9-9"],
+  Ram:["Ram", "M4 6h15M7 6v6M16 6v6M2 12h15v5H2zM17 12l5 2.5-5 2.5"], Scorpion:["Scorpion", "M4 20L20 4M20 4h-5M20 4v5M5 7c6 0 12 6 12 12"],
+  Galley:["Galley", "M3 14h18l-3 5H6zM12 14V4h6v6h-6M7 19v3M12 19v3M17 19v3"], Stinger:["Stinger", "M3 15h18l-3 5H6zM12 15V5M8 9l4-4 4 4"],
+  Ranger:["Ranger", "M7 3c9 3 9 15 0 18M7 3v18M3 12h17M17 9l3 3-3 3"], Triari:["Triari", "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"], Priestess:["Priestess", "M12 10v12M7 15h10M12 10a4 4 0 1 1 .1 0"],
+  Arbalist:["Arbalist", "M12 3v18M3 9c6-4 12-4 18 0M3 9l9 6 9-6"], Praetor:["Praetor", "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM12 8v7M9 11h6"], Ballista:["Ballista", "M4 21h16M7 21l5-9 5 9M4 8c5-4 11-4 16 0M12 3v9"]
 };
 const EN_ORDRE = Object.keys(EN_TR), EN_MER = ["Warship", "Galley", "Stinger"];
 const EN_SIEGE = 12, EN_AGE = 2;   /* heures : un siège reste affiché 12 h après son tic ; au-delà de 2 h, on demande un nouvel export */

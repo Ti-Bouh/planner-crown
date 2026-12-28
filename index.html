@@ -39,7 +39,7 @@ h2{font-family:var(--f-display);font-size:1.25rem;margin:0 0 10px;letter-spacing
 .sub{color:var(--muted);margin:0}
 .status{font-size:12px;color:var(--muted)}
 .age{font-size:12px;color:var(--muted)}
-.age.vieux{color:var(--hub);font-weight:600}
+button.age{background:none;border:0;padding:4px 0;margin:-4px 0;min-height:0;font:inherit;font-size:12px;color:var(--muted);text-align:right;cursor:pointer}button.age:hover{background:none;text-decoration:underline}.age.vieux,button.age.vieux{color:var(--hub);font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
 .big{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
@@ -1087,7 +1087,7 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
     </div>
   </div></div>
   <div class="subbar"><div class="subin views" role="tablist" aria-label="Pages">
-    <div class="vgrp" data-sec="accueil"><button type="button" class="vbtn" role="tab" data-view="maintenant" aria-selected="false">Maintenant</button></div>
+    <div class="vgrp" data-sec="accueil"><button type="button" class="vbtn" role="tab" data-view="maintenant" aria-selected="false">Accueil</button></div>
     <div class="vgrp" data-sec="villes" hidden><button type="button" class="vbtn" role="tab" data-view="fiche" aria-selected="false">Registre</button><button type="button" class="vbtn" role="tab" data-view="rech" aria-selected="false">Recherches</button><a class="vbtn" href="calculs.html" style="text-decoration:none">Début de serveur</a></div>
     <div class="vgrp" data-sec="guerre" hidden><button type="button" class="vbtn" role="tab" data-view="attaques" aria-selected="false">Attaques</button><button type="button" class="vbtn" role="tab" data-view="carteatk" aria-selected="false">Carte</button><button type="button" class="vbtn" role="tab" data-view="defense" aria-selected="false">Défense</button><button type="button" class="vbtn" role="tab" data-view="binome" aria-selected="false">Équilibre</button></div>
     <div class="vgrp" data-sec="rens" hidden><button type="button" class="vbtn" role="tab" data-view="ennemis" aria-selected="false">Alliances ennemies</button><button type="button" class="vbtn" role="tab" data-view="classements" aria-selected="false">Classements</button><button type="button" class="vbtn" role="tab" data-view="fichesv" aria-selected="false">Fiches de villes<b class="fvbadge" id="fvBadge" hidden></b></button></div>
@@ -1107,7 +1107,7 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
     </div>
     <div class="hright">
       <span class="status" id="status">Connexion au registre…</span>
-      <span class="age" id="dataAge" hidden></span>
+      <button type="button" class="age" id="dataAge" hidden></button>
     </div>
   </header>
 
@@ -1168,7 +1168,7 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
     <div class="vmain">
       <div class="vchips" id="vChips" role="toolbar" aria-label="Filtrer les villes"></div>
       <div id="vConts"></div>
-      <p class="note vleg">Rouge = off, bleu = déf, violet = mixte, or = hub. Liseré orange = troupes à mettre à jour (aucune troupe enregistrée, ou dernier import de plus de 7 jours). Chaque continent se replie ; clic sur une vignette : la fiche de la ville s'ouvre sur le côté.</p>
+      <p class="note vleg">Rouge = off, bleu = def, violet = mixte, or = hub. Liseré orange = troupes à mettre à jour (aucune troupe enregistrée, ou import plus ancien que le délai choisi dans Réglages, 7 jours au départ). Chaque continent se replie ; clic sur une vignette : la fiche de la ville s'ouvre sur le côté.</p>
     </div>
     <aside class="panel vside" id="vSide" hidden aria-label="Fiche de la ville"></aside>
   </div>
@@ -1230,8 +1230,8 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
             <label class="field w-num" style="flex-basis:110px"><span class="lbl">Mur (niveau)</span><input id="f-wall" type="number" min="0" max="10" step="1" placeholder="0"></label>
             <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Rangers (nombre)</span><input id="f-rp-n" type="number" min="0" step="1" placeholder="0"></label>
             <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Rangers (niveau)</span><input id="f-rp-l" type="number" min="0" max="10" step="1" placeholder="0"></label>
-            <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Triaires (nombre)</span><input id="f-tp-n" type="number" min="0" step="1" placeholder="0"></label>
-            <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Triaires (niveau)</span><input id="f-tp-l" type="number" min="0" max="10" step="1" placeholder="0"></label>
+            <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Triari (nombre)</span><input id="f-tp-n" type="number" min="0" step="1" placeholder="0"></label>
+            <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Triari (niveau)</span><input id="f-tp-l" type="number" min="0" max="10" step="1" placeholder="0"></label>
           </div>
           <p class="note" style="margin:6px 0 0">Le niveau du mur est repris de l'export des troupes à chaque import. Les postes sont à saisir ici : si plusieurs postes n'ont pas le même niveau, mets le niveau le plus courant.</p>
         </fieldset>
@@ -1300,7 +1300,7 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
   <div class="view" id="view-allvilles" hidden>
     <section class="panel" aria-label="Toutes les villes de l'alliance">
       <div class="toolbar"><h2 style="margin:0">Toutes les villes de l'alliance <small class="note" id="avv-nb"></small></h2>
-        <div class="alfilt"><input id="avv-q" type="search" placeholder="Joueur ou ville" aria-label="Chercher"><select id="avv-cont" aria-label="Continent"></select><select id="avv-unit" aria-label="Troupe"></select><select id="avv-role" aria-label="Rôle"><option value="">Rôle : tous</option><option value="off">Off</option><option value="def">Déf</option><option value="mixte">Mixte</option><option value="hub">Hub</option></select></div></div>
+        <div class="alfilt"><input id="avv-q" type="search" placeholder="Joueur ou ville" aria-label="Chercher"><select id="avv-cont" aria-label="Continent"></select><select id="avv-unit" aria-label="Troupe"></select><select id="avv-role" aria-label="Rôle"><option value="">Rôle : tous</option><option value="off">Off</option><option value="def">Def</option><option value="mixte">Mixte</option><option value="hub">Hub</option></select></div></div>
       <div class="scroll"><table class="altab" id="avvTable"></table></div>
       <p class="note">Villes des membres ajoutés, avec leurs troupes. Les joueurs de Troupes C33 sans villes saisies apparaissent avec leurs châteaux relevés (sans coordonnées).</p>
     </section>
@@ -1316,12 +1316,6 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
       <p class="note" style="margin-top:0">Joueurs ajoutés à la main ou par import, sans compte ni adresse mail : vous tenez leurs villes à leur place. Leurs châteaux sont utilisables comme vos fiches : tuiles du planner, Envois par joueur (son propre texte), Équilibre, Défense et Troupes C33. Les joueurs qui se connectent au site sont dans Registre.</p>
       <div class="altabw"><table class="altab" id="alTable"></table></div>
     </section>
-  <section class="panel" aria-label="Troupes vues dans les rapports" id="mrPanel">
-    <div class="toolbar"><h2 style="margin:0">Troupes vues dans les rapports</h2><div class="row" style="gap:8px"><button type="button" class="primary" id="mr-ok" disabled>Mettre à jour</button></div></div>
-    <p class="note" style="margin-top:0">Ce que les rapports disent des villes de nos joueurs : seulement le type de troupes, jamais la quantité. <b>Partie en attaque</b> ou <b>en renfort</b> : les troupes viennent de cette ville, c'est sûr. <b>Vue sur place</b> : les troupes étaient dans la ville attaquée ou espionnée, ça peut être un renfort d'un autre joueur. Clique une tuile pour la choisir ou l'enlever.</p>
-    <p class="chint" data-cbetat></p>
-    <div id="mrList"></div>
-  </section>
   <section class="panel" aria-label="Ajouter ou importer des membres" id="alAddPanel">
     <div class="toolbar"><h2 style="margin:0">Ajouter ou importer des membres</h2></div>
     <details class="madet" id="memAddPanel"><summary>Ajouter un joueur à la main</summary>
@@ -1347,6 +1341,12 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <div id="memPrev" class="chint" style="margin-top:8px"></div>
       <div class="crow"><button type="button" class="primary" id="mem-save" hidden>Enregistrer ces joueurs</button></div>
     </details>
+  </section>
+  <section class="panel" aria-label="Troupes vues dans les rapports" id="mrPanel">
+    <div class="toolbar"><h2 style="margin:0">Troupes vues dans les rapports</h2><div class="row" style="gap:8px"><button type="button" class="primary" id="mr-ok" disabled>Mettre à jour</button></div></div>
+    <p class="note" style="margin-top:0">Ce que les rapports disent des villes de nos joueurs : seulement le type de troupes, jamais la quantité. <b>Partie en attaque</b> ou <b>en renfort</b> : les troupes viennent de cette ville, c'est sûr. <b>Vue sur place</b> : les troupes étaient dans la ville attaquée ou espionnée, ça peut être un renfort d'un autre joueur. Clique une tuile pour la choisir ou l'enlever.</p>
+    <p class="chint" data-cbetat></p>
+    <div id="mrList"></div>
   </section>
 
     <section class="panel" aria-label="Vus dans les classements">
@@ -1455,7 +1455,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
           <label class="field w-name"><span class="lbl">Joueur ciblé</span><input id="t-joueur" maxlength="30" required></label>
           <label class="field w-num"><span class="lbl">X</span><input id="t-x" type="number" min="0" max="999" required></label>
           <label class="field w-num"><span class="lbl">Y</span><input id="t-y" type="number" min="0" max="999" required></label>
-          <label class="field w-sel"><span class="lbl">Défense repérée</span><input id="t-def" maxlength="40" placeholder="ex. Baliste"></label>
+          <label class="field w-sel"><span class="lbl">Défense repérée</span><input id="t-def" maxlength="40" placeholder="ex. Ballista"></label>
           <label class="field w-name"><span class="lbl">Note</span><input id="t-note" maxlength="80"></label>
           <div class="btns"><button type="submit" class="primary" id="t-save">Ajouter la cible</button><button type="button" id="t-cancel" hidden>Annuler</button></div>
         </form></details>
@@ -1763,7 +1763,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <form id="tcForm" autocomplete="off">
         <div class="row">
           <label class="field w-name"><span class="lbl">Pseudo</span><input id="tc-nom" maxlength="30" required placeholder="pseudo dans le jeu"></label>
-          <label class="field w-name"><span class="lbl">Note</span><input id="tc-note" maxlength="80" placeholder="ex. 2 châteaux zerks, dispo le soir"></label>
+          <label class="field w-name"><span class="lbl">Note</span><input id="tc-note" maxlength="80" placeholder="ex. 2 châteaux Vanquisher, dispo le soir"></label>
         </div>
         <div id="tcGrid"></div>
         <p class="fmsg" id="tc-warn"></p>
@@ -1889,7 +1889,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
       <summary id="plTitle">Ajouter un plan</summary>
       <form id="plForm" autocomplete="off">
         <div class="row">
-          <label class="field w-name"><span class="lbl">Nom du plan</span><input id="pl-nom" required maxlength="60" placeholder="ex. Château zerks 56 Barracks"></label>
+          <label class="field w-name"><span class="lbl">Nom du plan</span><input id="pl-nom" required maxlength="60" placeholder="ex. Château Vanquisher 56 Barracks"></label>
           <label class="field w-name"><span class="lbl">Note</span><input id="pl-note" maxlength="120" placeholder="facultatif"></label>
         </div>
         <label class="field"><span class="lbl">Sharestring (copié depuis le jeu ou CotG Optimizer)</span><textarea id="pl-txt" rows="3" spellcheck="false" placeholder="[ShareString.1.3]:########…[/ShareString]"></textarea></label>
@@ -1986,7 +1986,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
     <h2>Mettre à jour depuis le jeu</h2>
     <p class="note" style="margin-top:0">Dépose l'export des villes (CotG_Dashboard) et/ou l'export des troupes (CotG_Troop_export). Les villes sont reconnues par leurs coordonnées. Tes choix (rôle, château, raffinage, hub) sont conservés.</p>
     <p class="note" style="margin-top:8px">L'import des CSV se fait maintenant dans <button type="button" class="link" data-goview="imports">⚙ Paramètres → Imports et villes</button>.</p>
-    <label class="field" style="margin-top:12px;max-width:340px"><span class="lbl">Signaler des données anciennes après (heures)</span><input id="ageMax" type="number" min="1" step="1" value="24"></label>
+    <label class="field" style="margin-top:12px;max-width:340px"><span class="lbl">Signaler des données anciennes après (jours)</span><input id="ageMax" type="number" min="1" step="1" value="7"></label>
     <p class="note" style="margin-top:4px">La date du dernier import s'affiche en haut à droite. Elle passe en orange au-delà de ce délai.</p>
   </section>
 
@@ -2019,6 +2019,9 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 function cityCont(c){ if (!c) return null; if (c.x !== "" && c.x != null && c.y !== "" && c.y != null) return continentOf(c.x, c.y); const n = c.cont === "" || c.cont == null ? NaN : +c.cont; return Number.isFinite(n) ? n : null; }
 const CONT_OPTS = sel => `<option value="">Continent ?</option>` + Array.from({length:56}, (_, i) => i).filter(i => i % 10 <= 5).map(i => `<option value="${i}"${+sel === i && sel !== "" && sel != null ? " selected" : ""}>C${String(i).padStart(2, "0")}</option>`).join("");
 function continentOf(x, y){ x = +x; y = +y; if (!Number.isFinite(x) || !Number.isFinite(y)) return null; return Math.floor(y/100)*10 + Math.floor(x/100); }
+let ageMax = 7; try { const j = +localStorage.getItem("ageJours"), h = +localStorage.getItem("ageMax"); ageMax = j || (h && h !== 24 ? Math.max(1, Math.ceil(h / 24)) : 7); } catch {}
+const tropVieux = d => !d || Date.now() - new Date(d) > ageMax * 864e5;   /* date d'un import ou d'une mise à jour */
+const delaiTxt = () => ageMax > 1 ? ageMax + " jours" : "1 jour";
 const TS_DEFAULT = {Guard:1,Ballista:10,Ranger:1,Triari:1,Priestess:1,Vanquisher:1,Sorcerer:1,Scout:2,Arbalist:2,Praetor:2,Horseman:2,Druid:2,Ram:10,Scorpion:10,Galley:100,Stinger:100,Warship:400,Senator:1};
 let tsW = {...TS_DEFAULT};
 function classTs(c, key="total"){
@@ -2250,8 +2253,8 @@ function toast(t, undo){
 
 const RECH_UNITS = [...TROOPS.def.filter(u => u !== "Guard"), ...TROOPS.off];
 /* Recherche de combat : % par niveau 0 à 12 ; foi : +0,5 % par point (max 100), selon le dieu de l'unité (scripts de joueurs GFunky / Dfunky) */
-const UNIT_FR = {Ranger:"Ranger", Triari:"Triaire", Priestess:"Priestess", Arbalist:"Arbalétrier", Praetor:"Praetor", Ballista:"Baliste", Stinger:"Stinger",
-  Vanquisher:"Vanquisher", Sorcerer:"Sorcière", Horseman:"Cavalier", Druid:"Druide", Ram:"Bélier", Scorpion:"Scorpion", Warship:"Navire de guerre"};
+/* 281226 06 : un seul nom par troupe, celui du jeu (Vanquisher, Horseman…). Les noms français restent compris à l'import. */
+const NOMS_FR = {Triari:"Triaire", Arbalist:"Arbalétrier", Ballista:"Baliste", Sorcerer:"Sorcière", Horseman:"Cavalier", Druid:"Druide", Ram:"Bélier", Warship:"Navire de guerre", Guard:"Garde", Scout:"Éclaireur", Galley:"Galère", Senator:"Sénateur"};
 const RES_PCT = [0, 1, 3, 6, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 const DIEUX = [["naera","Naera"],["vexemis","Vexemis"],["cyndros","Cyndros"],["ylanna","Ylanna"]];
 const DIEU_UNITE = {Ranger:"naera", Triari:"naera", Priestess:"naera", Arbalist:"naera", Praetor:"naera", Ballista:"naera",
@@ -2273,7 +2276,7 @@ function renderRech(){
     : "Choisis qui tu es dans « Je suis » en haut à droite pour saisir tes recherches. La foi des dieux, en bas, est commune à tous les joueurs.";
   $("foiGrid").innerHTML = DIEUX.map(([k,l]) => `<label class="field"><span class="lbl">${l} (%)</span><input type="number" min="0" max="100" step="1" data-foi="${k}" value="${fo[k] || ""}" placeholder="0"></label>`).join("");
   $("durGrid").innerHTML = [["batiments","Bâtiments"],["fortifs","Fortifications"]].map(([k,l]) => `<label class="field"><span class="lbl">${l}</span><select data-dur="${k}">${RES_PCT.map((pc, n) => `<option value="${n}"${(+((f && f.durabilite)||{})[k]||0) === n ? " selected" : ""}>niv. ${n} · +${pc} %</option>`).join("")}</select></label>`).join("");
-  $("rechGrid").innerHTML = RECH_UNITS.map(u => `<label class="field"><span class="lbl">${UNIT_FR[u] || u}</span><select data-rech="${u}">${RES_PCT.map((pc, n) => `<option value="${n}"${(+r[u]||0) === n ? " selected" : ""}>niv. ${n} · +${pc} %</option>`).join("")}</select></label>`).join("");
+  $("rechGrid").innerHTML = RECH_UNITS.map(u => `<label class="field"><span class="lbl">${u}</span><select data-rech="${u}">${RES_PCT.map((pc, n) => `<option value="${n}"${(+r[u]||0) === n ? " selected" : ""}>niv. ${n} · +${pc} %</option>`).join("")}</select></label>`).join("");
 }
 $("rechSave").addEventListener("click", async () => {
   if (!db){ setStatus("Registre indisponible ici."); return; }
@@ -2429,6 +2432,9 @@ const COMMON_VIEWS = ["maintenant","alliance","allvue","allvilles","imports","bi
 const AUTO = ["Enregistré automatiquement", "Lecture seule", "En attente de la base"];
 const countStatus = () => { const auto = AUTO[lectureSeule() ? 1 : db && db.coupee && db.coupee() ? 2 : 0]; return COMMON_VIEWS.includes(curView) ? auto : (countTxt || auto); };
 const col = () => db.collection(`fiches/${currentFiche}/villes`);
+/* le nom de chaque page : le même dans le menu, le titre, les raccourcis et l'onglet du navigateur */
+const PAGE_NOM = {maintenant:"Accueil", fiche:"Registre", rech:"Recherches", attaques:"Attaques", carteatk:"Carte", defense:"Défense", binome:"Équilibre", ennemis:"Alliances ennemies", classements:"Classements", fichesv:"Fiches de villes", plans:"Plans",
+  allvue:"Vue d'ensemble", allvilles:"Toutes les villes", alliance:"Membres ajoutés", c33:"Troupes C33", imports:"Imports et villes", outils:"Réglages"};
 function renderTabs(){
   const sub = curView === "rech";
   $("ficheTabs").innerHTML = (siteFiches().length > 1 ? `<button type="button" class="tab" role="tab" aria-selected="${sub ? false : isAll()}" data-fiche="__all">Tous</button>` : "") + fiches.filter(f => !f.membre || f.id === currentFiche).map(f => `<button type="button" class="tab" role="tab" aria-selected="${!sub && !isAll() && f.id===currentFiche}" data-fiche="${esc(f.id)}"><i class="pdot" style="background:${pMap(f.id)}"></i>${esc(f.nom)}${f.id===moi ? " (moi)" : ""}${f.membre ? " · membre" : ""}</button>`).join("")
@@ -2436,7 +2442,9 @@ function renderTabs(){
     || `<span class="note">Aucune fiche : crée la tienne dans Réglages.</span>`;
   const f = fiches.find(x => x.id === currentFiche);
   const common = COMMON_VIEWS.includes(curView);
-  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : common ? ({maintenant:"Maintenant", binome:"Équilibre", attaques:"Attaques", carteatk:"Carte", defense:"Défense", plans:"Plans", c33:"Troupes C33", allvue:"Alliance", allvilles:"Toutes les villes", imports:"Imports et villes", outils:"Réglages", classements:"Classements", ennemis:"Alliances ennemies", fichesv:"Fiches de villes", alliance:"Membres ajoutés"})[curView] : curView === "rech" ? "Recherches" : isAll() ? "Nos villes" : (f ? (f.id === moi ? "Mes villes" : "Villes de " + f.nom) : "Mes villes");
+  const nomP = PAGE_NOM[curView] || "Attaques";
+  document.querySelector("h1").textContent = curView === "maintenant" ? (moi ? "Bonjour " + ficheNom(moi) : "Bonjour") : curView !== "fiche" ? nomP : isAll() ? nomP + " de tous les joueurs" : f && f.id !== moi ? nomP + " de " + f.nom : nomP;
+  document.title = nomP + " · Planner Crown";
   $("subTitle").textContent = curView === "maintenant" ? (moi ? "Ce qui a bougé depuis ta dernière visite, l'alliance et tes raccourcis." : "Choisis qui tu es avec l'avatar en haut à droite.")
     : curView === "alliance" ? "Membres de l'alliance sans compte sur le site, avec leurs châteaux."
     : curView === "imports" ? "Importer les CSV d'un joueur (le tien ou celui d'un autre) et corriger ses villes."
@@ -3427,7 +3435,7 @@ function renderWelcome(){
   $("welcomeSteps").innerHTML = [
     moi ? `<li><s>Choisis qui tu es</s> : c'est fait.</li>` : `<li><b>Crée ta fiche</b> avec ton pseudo dans <b>⚙ Réglages</b>, puis choisis-toi dans <b>Je suis</b> en haut à droite.</li>`,
     `<li>Clique <b>Importer mes CSV</b> en haut à droite et sélectionne tes deux exports du jeu : CotG_Dashboard (villes) et CotG_Troop_export (troupes).</li>`,
-    `<li><b>Maintenant</b> te montre tes ordres et ce qui a changé. <b>Attaques</b>, <b>Défense</b> et <b>Équilibre</b> sont communs à tous les joueurs.</li>`
+    `<li><b>Accueil</b> te montre tes ordres et ce qui a changé. <b>Attaques</b>, <b>Défense</b> et <b>Équilibre</b> sont communs à tous les joueurs.</li>`
   ].join("");
 }
 $("welcomeClose").addEventListener("click", () => { try { localStorage.setItem("accueilVu", "1"); } catch {} $("welcome").hidden = true; });
@@ -3445,14 +3453,13 @@ let menaces = [], renforts = [], editMen = null, openRf = null;
    d = défense contre [infanterie, cavalerie, mystique, artillerie] ; cout = ressources + or (or compté 1) ; vit = minutes par case */
 const ATK_TYPES = ["infanterie","cavalerie","mystique","artillerie"];
 const OFF_ATK = {Vanquisher:{t:0,a:50}, Horseman:{t:1,a:90}, Sorcerer:{t:2,a:70}, Druid:{t:2,a:120}, Ram:{t:3,a:50}, Scorpion:{t:3,a:150}, Warship:{t:3,a:12000}};
-const OFF_LABEL = {Vanquisher:"Vanquisher (zerk)", Horseman:"Cavalier", Sorcerer:"Sorcière", Druid:"Druide", Ram:"Bélier", Scorpion:"Scorpion", Warship:"Navire de guerre"};
 const DEF_STATS = {
   Ranger:   {d:[40,10,25,15],       cout:160,   vit:20, nom:"Ranger"},
-  Triari:   {d:[30,50,20,15],       cout:180,   vit:20, nom:"Triaire"},
+  Triari:   {d:[30,50,20,15],       cout:180,   vit:20, nom:"Triari"},
   Priestess:{d:[20,30,50,15],       cout:190,   vit:20, nom:"Priestess"},
-  Arbalist: {d:[40,90,30,40],       cout:350,   vit:10, nom:"Arbalétrier"},
+  Arbalist: {d:[40,90,30,40],       cout:350,   vit:10, nom:"Arbalist"},
   Praetor:  {d:[50,20,90,40],       cout:360,   vit:10, nom:"Praetor"},
-  Ballista: {d:[200,100,200,400],   cout:1000,  vit:30, nom:"Baliste"},
+  Ballista: {d:[200,100,200,400],   cout:1000,  vit:30, nom:"Ballista"},
   Stinger:  {d:[4500,4500,2000,6000], cout:12000, vit:5, nom:"Stinger", mer:true}
 };
 const WALL_BONUS = [0, .01, .03, .06, .10, .15, .20, .26, .33, .41, .50];   /* City Wall niveau 0 à 10 : bonus de défense des unités terrestres (fiche du bâtiment) */
@@ -3549,7 +3556,7 @@ function recoDef(m){
   return `<div class="reco"><h4>Def conseillée</h4>
     <p class="rnote">Attaque estimée : <b>${fmt(tot)}</b> points (${mix}). ${wl != null ? `Mur niveau ${wl} : <b>+${Math.round(wb*100)} %</b> de défense pour les unités terrestres.` : "Niveau du mur inconnu : non compté."}
       ${owner ? (compte ? `Recherches de ${esc(owner.nom)} comptées.` : `Pas de recherches saisies pour ${esc(owner.nom)}.`) : "Ville alliée : recherches non comptées."} ${foiOk ? "Foi de l'alliance comptée." : ""}
-      ${["Ranger","Triari"].map(u => postCap(tgt, u) ? `${fmt(postCap(tgt, u))} ${DEF_STATS[u].nom}s comptent double (postes).` : "").filter(Boolean).join(" ")}</p>
+      ${["Ranger","Triari"].map(u => postCap(tgt, u) ? `${fmt(postCap(tgt, u))} ${u === "Ranger" ? "Rangers" : "Triari"} comptent double (postes).` : "").filter(Boolean).join(" ")}</p>
     <div class="scroll"><table class="rftab"><thead><tr><th>Unité</th><th>Défense par unité</th><th>≈ Pour égaler</th><th>≈ Pour écraser</th><th>Villes qui en ont (trajet)</th></tr></thead><tbody>
     ${rows.map((r,i) => `<tr class="${i===0?"r1":""}"><td><b>${r.st.nom}</b>${i===0?`<span class="tag">Conseillée</span>`:i===1?`<span class="tag alt">Alternative</span>`:""}</td>
       <td class="mono">${r.v.toFixed(1)}${Math.abs(r.v - r.eff) > 0.05 ? `<span class="base">base ${r.eff.toFixed(1)}</span>` : ""}</td><td class="mono">${fmt(r.nb)}</td><td class="mono">${fmt(r.nb4)}</td><td>${villesTxt(r)}</td></tr>`).join("")}
@@ -3559,7 +3566,7 @@ function recoDef(m){
   </div>`;
 }
 function buildCompo(){
-  $("m-compo").innerHTML = Object.keys(OFF_ATK).map(u => `<label class="field"><span class="lbl">${OFF_LABEL[u]}</span><input type="number" min="0" step="1" data-compo="${u}"></label>`).join("");
+  $("m-compo").innerHTML = Object.keys(OFF_ATK).map(u => `<label class="field"><span class="lbl">${u}</span><input type="number" min="0" step="1" data-compo="${u}"></label>`).join("");
 }
 function readCompo(){ const o = {}; document.querySelectorAll("[data-compo]").forEach(i => { o[i.dataset.compo] = Math.max(0, +i.value||0); }); return o; }   /* zéros compris : la base fusionne les mises à jour */
 function fillCompo(c){ document.querySelectorAll("[data-compo]").forEach(i => { i.value = (c||{})[i.dataset.compo] || ""; }); $("m-compoBox").open = !!c && Object.values(c).some(v => +v > 0); }
@@ -3995,7 +4002,6 @@ let tcList = [], editTc = null;
 const TC_GROUPS = [["Offensives",["Vanquisher","Sorcerer","Horseman","Druid"]],["Siège",["Ram","Scorpion"]],
   ["Défensives",["Guard","Ranger","Triari","Priestess","Arbalist","Praetor","Ballista"]],["Navales",["Warship","Stinger","Galley"]],["Autres",["Scout","Senator"]]];
 const TC_UNITS = TC_GROUPS.flatMap(g => g[1]);
-const TC_FR = {...UNIT_FR, Vanquisher:"Vanquisher (zerk)", Guard:"Garde", Scout:"Éclaireur", Galley:"Galère", Senator:"Sénateur"};
 const tcN = (p, u) => Math.max(0, +((p.troupes||{})[u]) || 0);
 const tcTs = (p, cls) => TC_UNITS.reduce((t, u) => t + (!cls || TROOP_CLASS[u] === cls ? tcN(p, u) * (+tsW[u]||0) : 0), 0);
 const TC_ROLE_TABS = [["tous","Off et def"],["off","Off"],["def","Def"]];
@@ -4005,7 +4011,7 @@ const tcKey = s => String(s||"").trim().toLowerCase();
 const tcDate = iso => iso ? new Date(iso).toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit"}) : "—";
 function buildTcGrid(){
   if ($("tcGrid").childElementCount) return;
-  $("tcGrid").innerHTML = TC_GROUPS.map(([g, list]) => `<h3>${g}</h3><div class="wgrid">${list.map(u => `<label class="field"><span class="lbl">${TC_FR[u]||u}</span><input type="number" min="0" step="1" inputmode="numeric" data-tc="${u}" placeholder="0"></label>`).join("")}</div>`).join("");
+  $("tcGrid").innerHTML = TC_GROUPS.map(([g, list]) => `<h3>${g}</h3><div class="wgrid">${list.map(u => `<label class="field"><span class="lbl">${u}</span><input type="number" min="0" step="1" inputmode="numeric" data-tc="${u}" placeholder="0"></label>`).join("")}</div>`).join("");
 }
 function renderTc(){
   const tcList = tcAll();
@@ -4013,17 +4019,17 @@ function renderTc(){
   buildTcGrid(); renderRecap(); $("tc-nb").textContent = "(" + tcList.length + " joueur" + (tcList.length > 1 ? "s" : "") + ")";
   const fu = $("tc-f-unit"), keep = fu.value;
   const owned = TC_UNITS.filter(u => tcIn(u) && tcList.some(p => tcN(p, u) > 0));
-  fu.innerHTML = `<option value="">Toutes</option>` + owned.map(u => `<option value="${u}"${u===keep?" selected":""}>${TC_FR[u]||u}</option>`).join("");
+  fu.innerHTML = `<option value="">Toutes</option>` + owned.map(u => `<option value="${u}"${u===keep?" selected":""}>${u}</option>`).join("");
   const unit = owned.includes(keep) ? keep : "", q = tcKey($("tc-f-q").value);
   const tsOff = tcList.reduce((t, p) => t + tcTs(p, "off"), 0), tsDef = tcList.reduce((t, p) => t + tcTs(p, "def"), 0);
   $("tc-kpis").innerHTML = `<div><span class="lbl">Joueurs</span><b>${tcList.length}</b></div><div><span class="lbl">TS off</span><b>${fmt(tsOff)}</b></div><div><span class="lbl">TS def</span><b>${fmt(tsDef)}</b></div>`
-    + (unit ? `<div><span class="lbl">${esc(TC_FR[unit]||unit)}</span><b>${fmt(tcList.reduce((t, p) => t + tcN(p, unit), 0))} <small>chez ${tcList.filter(p => tcN(p, unit) > 0).length} joueur(s)</small></b></div>` : "");
+    + (unit ? `<div><span class="lbl">${esc(unit)}</span><b>${fmt(tcList.reduce((t, p) => t + tcN(p, unit), 0))} <small>chez ${tcList.filter(p => tcN(p, unit) > 0).length} joueur(s)</small></b></div>` : "");
   $("tcRoleTabs").innerHTML = TC_ROLE_TABS.map(([k, l]) => `<button type="button" role="tab" data-tcrole="${k}" aria-selected="${k === tcRoleF}">${l}<small>${k === "tous" ? tcList.length : tcList.filter(p => tcTs(p, k) > 0).length}</small></button>`).join("");
   let list = tcList.filter(p => (!q || tcKey(p.nom).includes(q)) && (!unit || tcN(p, unit) > 0) && (tcRoleF === "tous" || tcTs(p, tcRoleF) > 0));
   list.sort(unit ? (a, b) => tcN(b, unit) - tcN(a, unit) : tcRoleF !== "tous" ? (a, b) => tcTs(b, tcRoleF) - tcTs(a, tcRoleF) : (a, b) => tcKey(a.nom).localeCompare(tcKey(b.nom)));
   if (!list.length){ $("tcTable").innerHTML = `<tbody><tr><td class="empty">${tcList.length ? "Aucun joueur ne correspond au filtre." : "Aucun joueur noté pour l'instant : clique « + Ajouter un joueur »."}</td></tr></tbody>`; return; }
   const chips = (get) => { const us = (unit ? [unit] : []).concat(TC_UNITS.filter(u => u !== unit)).filter(u => tcIn(u) && get(u) > 0);
-    return us.length ? us.map(u => `<span class="tcchip ${TROOP_CLASS[u]||"neu"}${u === unit ? " hl" : ""}"><b>${fmt(get(u))}</b> ${esc(TC_FR[u]||u)}</span>`).join("") : `<span class="note">aucune troupe notée</span>`; };
+    return us.length ? us.map(u => `<span class="tcchip ${TROOP_CLASS[u]||"neu"}${u === unit ? " hl" : ""}"><b>${fmt(get(u))}</b> ${esc(u)}</span>`).join("") : `<span class="note">aucune troupe notée</span>`; };
   $("tcTable").innerHTML = `<thead><tr><th>Joueur</th><th>Troupes</th><th class="n">TS off</th><th class="n">TS def</th><th>Mis à jour</th><th>Note</th><th></th></tr></thead><tbody>`
     + list.map(p => `<tr><td><strong>${esc(p.nom)}</strong></td><td>${chips(u => tcN(p, u))}</td><td class="n">${fmt(tcTs(p, "off"))}</td><td class="n">${fmt(tcTs(p, "def"))}</td><td class="mono">${tcDate(p.maj)}</td><td>${esc(p.note||"")}</td>
       <td style="white-space:nowrap">${p.auto ? `<span class="note" title="Calculé depuis sa fiche du site : se met à jour quand il réimporte ses exports">auto</span>` : `<button class="link" data-tcedit="${esc(p.id)}">Modifier</button><button class="link danger" data-tcdel="${esc(p.id)}">Supprimer</button>`}</td></tr>`).join("")
@@ -4082,7 +4088,7 @@ function tcAll(){ const auto = tcFromFiches(), keys = new Set(auto.map(p => psCl
 
 /* import CSV : une ligne par joueur, une colonne par troupe ; « Mix … » va en note, Total est ignoré */
 const tcNorm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)/g, "").trim().toLowerCase();
-const TC_ALIAS = (() => { const m = {}; TC_UNITS.forEach(u => [u, TC_FR[u], UNIT_FR[u]].forEach(n => { if (n) m[tcNorm(n)] = u; }));
+const TC_ALIAS = (() => { const m = {}; TC_UNITS.forEach(u => [u, NOMS_FR[u]].forEach(n => { if (n) m[tcNorm(n)] = u; }));
   return Object.assign(m, {zerk:"Vanquisher", mage:"Sorcerer", cava:"Horseman"}); })();
 function tcUnitOf(h){ const n = tcNorm(h); if (!n) return null;
   for (const c of [n, n.replace(/men$/, "man"), n.replace(/es$/, ""), n.replace(/s$/, "")]) if (TC_ALIAS[c]) return TC_ALIAS[c];
@@ -4142,10 +4148,10 @@ $("tc-import-btn").addEventListener("click", () => $("tc-import").click());
 $("tc-import").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) tcImport(f); });
 /* récap C33 : villes par type et troupes par unité, tous joueurs confondus */
 /* cases « Châteaux par type » en haut de Troupes C33 ; clic = joueurs qui en ont, avec leurs troupes de ce type */
-const RC_GRP = [["Zerks",/^vanquishers?$/,["Vanquisher"]],["Sorciers",/^sorcerers?$/,["Sorcerer"]],["Druides",/^druids?$/,["Druid"]],["Cavaliers",/^horsem[ae]n$/,["Horseman"]],
+const RC_GRP = [["Vanquishers",/^vanquishers?$/,["Vanquisher"]],["Sorcerers",/^sorcerers?$/,["Sorcerer"]],["Druids",/^druids?$/,["Druid"]],["Horsemen",/^horsem[ae]n$/,["Horseman"]],
   ["Siège",/scorpion|ram/,["Ram","Scorpion"]],["Rangers",/^rangers?$/,["Ranger"]],["Triari",/^triari$/,["Triari"]],["Rangers + Triari",/^rangers?\/triari$/,["Ranger","Triari"]],
-  ["Zerks + Triari",/^triari\/vanquishers?$/,["Triari","Vanquisher"]],["Rangers + Triari + Zerks",/^rangers?\/triari\/vanquishers?$/,["Ranger","Triari","Vanquisher"]],
-  ["Priestess",/^priestess(es)?$/,["Priestess"]],["Arbalètes",/^arbalists?/,["Arbalist"]],["Praetors",/^praetors?/,["Praetor"]],["Balistes",/^ballistas?$/,["Ballista"]],
+  ["Triari + Vanquishers",/^triari\/vanquishers?$/,["Triari","Vanquisher"]],["Rangers + Triari + Vanquishers",/^rangers?\/triari\/vanquishers?$/,["Ranger","Triari","Vanquisher"]],
+  ["Priestess",/^priestess(es)?$/,["Priestess"]],["Arbalists",/^arbalists?/,["Arbalist"]],["Praetors",/^praetors?/,["Praetor"]],["Ballistas",/^ballistas?$/,["Ballista"]],
   ["Navires",/stinger|galley|warship/,["Stinger","Galley","Warship"]]];
 let rcSel = "";
 const rcGrpOf = t => (RC_GRP.find(g => g[1].test(tcNorm(t))) || [t, null, []]);
@@ -4710,18 +4716,19 @@ async function impApply(){
 })();
 
 /* ---------- âge des données importées ---------- */
-let ageMax = 24; try { ageMax = +localStorage.getItem("ageMax") || 24; } catch {}
+/* un seul délai pour toutes les alertes « à mettre à jour », en jours (281226 06) ; un ancien réglage en heures, changé à la main, est repris */
 $("ageMax").value = ageMax;
-$("ageMax").addEventListener("change", e => { ageMax = Math.max(1, +e.target.value || 24); e.target.value = ageMax; try { localStorage.setItem("ageMax", ageMax); } catch {} renderAge(); });
+$("ageMax").addEventListener("change", e => { ageMax = Math.max(1, Math.round(+e.target.value) || 7); e.target.value = ageMax; try { localStorage.setItem("ageJours", ageMax); } catch {} renderAge(); renderRegComptes(); renderVilles(); renderAllVue(); renderAlliance(); });
+$("dataAge").addEventListener("click", () => { showView("imports"); scrollTo(0, 0); });
 function depuis(iso){ const h = (Date.now() - new Date(iso)) / 36e5;
   return h < 1 ? "il y a moins d'une heure" : h < 48 ? `il y a ${Math.floor(h)} h` : `il y a ${Math.floor(h / 24)} j`; }
 function renderAge(){
   const el = $("dataAge"), f = fiches.find(x => x.id === moi);
   if (!f){ el.hidden = true; return; }
   const parts = [["Villes", f.importVilles], ["Troupes", f.importTroupes]].map(([l, d]) => d ? `${l} importées ${depuis(d)}` : `${l} : pas encore d'import daté`);
-  const vieux = [f.importVilles, f.importTroupes].some(d => !d || (Date.now() - new Date(d)) / 36e5 > ageMax);
+  const vieux = [f.importVilles, f.importTroupes].some(tropVieux);
   el.textContent = parts.join(" · "); el.className = "age" + (vieux ? " vieux" : ""); el.hidden = false;
-  el.title = vieux ? `Plus de ${ageMax} h : réimporte tes CSV avant de planifier.` : "";
+  el.title = (vieux ? `Plus de ${delaiTxt()} : réimporte tes CSV avant de planifier. ` : "") + "Clique pour ouvrir « Imports et villes ».";
 }
 /* ---------- vue carte d'attaque ----------
    La seule carte du site : à qui est chaque case (maSitu), terrain, et les cibles de l'opération choisie (la même que dans Attaques). Clic sur une case : ajout comme cible et
@@ -4729,7 +4736,7 @@ function renderAge(){
    Vitesses de base en minutes par case : page Troops du site du jeu (crownofthegods.com/about/troops) ; une armée avance
    à la vitesse de son unité la plus lente. Recherches de vitesse non comptées. */
 var MA_VIT = {Vanquisher:20, Sorcerer:20, Ranger:20, Triari:20, Priestess:20, Horseman:10, Druid:10, Arbalist:10, Praetor:10, Scout:8, Ram:30, Scorpion:30, Ballista:30, Senator:40};
-var MA_UNITS = [["Ram+Scorpion","Cata (Ram / Scorpion)"],["Vanquisher","Vanquisher (zerk)"],["Sorcerer","Sorcerer"],["Horseman","Horseman"],["Druid","Druid"],["Senator","Senator"],["Scout","Scout"]];
+var MA_UNITS = [["Ram+Scorpion","Cata (Ram / Scorpion)"],["Vanquisher","Vanquisher"],["Sorcerer","Sorcerer"],["Horseman","Horseman"],["Druid","Druid"],["Senator","Senator"],["Scout","Scout"]];
 var maSel = null, maCell = 9, maInit = false;
 function maVit(g){ return Math.max(...unitParts(g).map(t => MA_VIT[t] || 0)); }
 function maUnit(){ return $("ma-unit").value || "Vanquisher"; }
@@ -5005,7 +5012,7 @@ function maSide(propOnly){
       else if (!db) {}
       else if (!op) h += `<p class="chint">Choisis une opération en haut (ou crées-en une dans Attaques) pour ajouter des cibles.</p>`;
       else h += (au ? "" : `<details class="hors"><summary>Ajouter quand même cette case comme cible</summary>`) + `<div class="maform"><label><span class="lbl">Joueur ciblé</span><input id="ma-tj" maxlength="30" value="${esc(au ? au.player || "" : "")}"></label>
-        <label><span class="lbl">Défense repérée (facultatif)</span><input id="ma-td" maxlength="40" placeholder="ex. Baliste"></label>
+        <label><span class="lbl">Défense repérée (facultatif)</span><input id="ma-td" maxlength="40" placeholder="ex. Ballista"></label>
         <label><span class="lbl">Note (facultatif)</span><input id="ma-tn" maxlength="80"></label>
         <div class="crow"><button type="button" class="primary" id="ma-tadd">Ajouter comme cible de « ${esc(op.nom)} »</button></div></div>` + (au ? "" : `</details>`);
       if (box.dataset.h === h) return maSideProp(op);
@@ -5079,7 +5086,7 @@ var intel = {}, maRules = [], vitJoueurs = {};
 var MA_TROOP_IDS = ["Guard","Ballista","Ranger","Triari","Priestess","Vanquisher","Sorcerer","Scout","Arbalist","Praetor","Horseman","Druid","Ram","Scorpion","Galley","Stinger","Warship","Senator"];
 var MA_NAV = {Galley:1, Stinger:1, Warship:1};
 var MA_CAT = {Vanquisher:"inf", Sorcerer:"inf", Ranger:"inf", Triari:"inf", Priestess:"inf", Horseman:"cav", Druid:"cav", Arbalist:"cav", Praetor:"cav", Scout:"sct", Ram:"art", Scorpion:"art", Ballista:"art", Galley:"nav", Stinger:"nav", Warship:"nav", Senator:"sen"};
-var MA_CATN = {inf:"Infanterie", cav:"Cavalerie", sct:"Éclaireur", art:"Artillerie", nav:"Navires", sen:"Sénateur"};
+var MA_CATN = {inf:"Infanterie", cav:"Cavalerie", sct:"Scout", art:"Artillerie", nav:"Navires", sen:"Sénateur"};
 var MA_LVL = [0, 1, 3, 6, 10, 15, 20, 25, 30, 35, 40, 45, 50];   /* bonus de vitesse (%) par niveau de recherche : niveaux 1-2 confirmés (wiki), suite supposée */
 var MA_ZCOL = {Vanquisher:"#e53935", Sorcerer:"#8e24aa", Ranger:"#43a047", Triari:"#1e88e5", Priestess:"#f06292", Horseman:"#c0ca33", Druid:"#26a69a", Arbalist:"#00acc1", Praetor:"#fb8c00", Scout:"#fdd835", Ram:"#795548", Scorpion:"#ab47bc", Ballista:"#8d6e63", Galley:"#29b6f6", Stinger:"#5c6bc0", Warship:"#3949ab", Senator:"#607d8b"};
 var maZ = {on:false, from:0, to:3, atk:true, off:{}};
@@ -5441,7 +5448,7 @@ function maPreview(res, source){
   const nNew = list.filter(v => !intel[ck(v.x, v.y)]).length;
   box.innerHTML = `<div class="cinfo"><span><b style="font-family:inherit;font-size:inherit">${esc(source)}</b> : ${list.length} ville(s) ennemie(s) reconnue(s), dont ${nNew} nouvelle(s) et ${list.length - nNew} mise(s) à jour${skip ? ` · ${skip} de nos villes ignorée(s)` : ""}.</span>
     <span class="lbl">Colonnes lues${res.side ? " (côté attaquant)" : ""} : ${esc(res.cols.join(" · "))}</span>
-    ${list.slice(0, 5).map(v => `<span class="mono" style="font-size:12px">${v.x}:${v.y} · ${esc(v.player || "?")}${v.alliance ? " [" + esc(v.alliance) + "]" : ""}${v.city ? " · " + esc(v.city) : ""}${(v.def || []).length ? " · déf. " + esc(v.def.join(", ")) : ""}${(v.atk || []).length ? " · att. " + esc(v.atk.join(", ")) : ""}</span>`).join("")}${list.length > 5 ? `<span class="lbl">… et ${list.length - 5} autre(s)</span>` : ""}</div>
+    ${list.slice(0, 5).map(v => `<span class="mono" style="font-size:12px">${v.x}:${v.y} · ${esc(v.player || "?")}${v.alliance ? " [" + esc(v.alliance) + "]" : ""}${v.city ? " · " + esc(v.city) : ""}${(v.def || []).length ? " · def. " + esc(v.def.join(", ")) : ""}${(v.atk || []).length ? " · att. " + esc(v.atk.join(", ")) : ""}</span>`).join("")}${list.length > 5 ? `<span class="lbl">… et ${list.length - 5} autre(s)</span>` : ""}</div>
     <div class="crow"><button type="button" class="primary" id="maImpOk"${list.length ? "" : " disabled"}>Enregistrer ${list.length} ville(s)</button><button type="button" id="maImpNo">Annuler</button></div>`;
   $("maImpNo").onclick = () => { maPending = null; box.innerHTML = ""; };
   $("maImpOk").onclick = maCommit;
@@ -6379,7 +6386,7 @@ function avPlayers(){
     const tsOff = fromCities ? st.tsOff : P.tc ? tcTs(P.tc, "off") : 0, tsDef = fromCities ? st.tsDef : P.tc ? tcTs(P.tc, "def") : 0;
     const maj = Math.max(...P.fs.map(f => alInfo(f).maj), 0, P.tc ? Date.parse(P.tc.maj || "") || 0 : 0);
     const ch = P.tc ? Object.entries(P.tc.chateaux || {}).filter(([, n]) => +n > 0) : [], nCh = ch.reduce((t, [, n]) => t + (+n), 0);
-    return {...P, key, vs, conts, U, tsOff, tsDef, maj, ch, nCh, vieux:!maj || Date.now() - maj > 7 * 864e5};
+    return {...P, key, vs, conts, U, tsOff, tsDef, maj, ch, nCh, vieux:tropVieux(maj)};
   }).sort((a, b) => a.key.localeCompare(b.key));
 }
 /* ville sans coordonnées : petit choix du continent, enregistré tout de suite */
@@ -6395,7 +6402,7 @@ function renderAllVue(){
   if (!avOk || !$("avTable") || curView !== "allvue") return;
   const all = avPlayers();
   const c = avFill("av-cont", [...new Set(all.flatMap(P => P.conts))].sort((a, b) => a - b).map(x => [x, "C" + x]), "Continent : tous");
-  const u = avFill("av-unit", TC_UNITS.filter(t => all.some(P => P.U[t] > 0)).map(t => [t, TC_FR[t] || t]), "Troupe : toutes");
+  const u = avFill("av-unit", TC_UNITS.filter(t => all.some(P => P.U[t] > 0)).map(t => [t, t]), "Troupe : toutes");
   const q = tcKey($("av-q").value);
   const nA = all.filter(P => P.f).length, nT = all.filter(P => P.tc).length;
   $("av-src").innerHTML = [["", "Tous", all.length], ["aj", `<span class="src s-aj">AJOUTÉ</span>`, nA], ["c33", `<span class="src s-c33">C33</span>`, nT]].map(([k, l, n]) => `<button type="button" class="chip${avSrc === k ? " on" : ""}" data-avsrc="${k}">${l} ${n}</button>`).join("");
@@ -6403,10 +6410,10 @@ function renderAllVue(){
   const list = all.filter(P => (!q || P.noms.some(n => tcKey(n).includes(q))) && (!c || P.conts.includes(+c)) && (!u || P.U[u] > 0) && (!avSrc || (avSrc === "aj" ? P.f : P.tc)));
   if (u) list.sort((a, b) => (b.U[u] || 0) - (a.U[u] || 0));
   $("av-kpis").innerHTML = `<div><span class="lbl">Joueurs</span><b>${all.length}</b></div><div><span class="lbl">Villes connues</span><b>${fmt(all.reduce((t, P) => t + P.vs.length, 0))}</b></div>`
-    + `<div><span class="lbl">TS off</span><b class="off">${nC(all.reduce((t, P) => t + P.tsOff, 0))}</b></div><div><span class="lbl">TS déf</span><b class="def">${nC(all.reduce((t, P) => t + P.tsDef, 0))}</b></div>`
-    + `<div><span class="lbl">À mettre à jour</span><b>${all.filter(P => P.vieux).length}</b></div>` + (u ? `<div><span class="lbl">${esc(TC_FR[u] || u)}</span><b>${nC(all.reduce((t, P) => t + (P.U[u] || 0), 0))}</b></div>` : "");
+    + `<div><span class="lbl">TS off</span><b class="off">${nC(all.reduce((t, P) => t + P.tsOff, 0))}</b></div><div><span class="lbl">TS def</span><b class="def">${nC(all.reduce((t, P) => t + P.tsDef, 0))}</b></div>`
+    + `<div><span class="lbl">À mettre à jour</span><b>${all.filter(P => P.vieux).length}</b></div>` + (u ? `<div><span class="lbl">${esc(u)}</span><b>${nC(all.reduce((t, P) => t + (P.U[u] || 0), 0))}</b></div>` : "");
   $("avTable").innerHTML = !all.length ? `<tbody><tr><td class="empty">Aucun joueur pour l'instant : ajoute des membres dans « Membres ajoutés » ou des troupes dans « Troupes C33 ».</td></tr></tbody>`
-    : `<thead><tr><th>Joueur</th><th>Source</th><th class="num">Villes</th><th>Continents</th><th class="num">TS off</th><th class="num">TS déf</th><th>Troupes principales</th><th>Mis à jour</th></tr></thead><tbody>`
+    : `<thead><tr><th>Joueur</th><th>Source</th><th class="num">Villes</th><th>Continents</th><th class="num">TS off</th><th class="num">TS def</th><th>Troupes principales</th><th>Mis à jour</th></tr></thead><tbody>`
       + (list.length ? list.map(P => `<tr data-avsel="${esc(P.key)}" class="${P.key === avSel ? "sel" : ""}" tabindex="0"><th scope="row"><button type="button" class="link">${esc(P.nom)}</button>${P.aussi.length ? ` <small class="note">aussi ${esc(P.aussi.join(", "))}</small>` : ""}</th><td>${avSrcHtml(P)}</td>`
         + `<td class="num">${P.vs.length ? P.vs.length : P.nCh ? `<span class="note">${P.nCh} château${P.nCh > 1 ? "x" : ""}</span>` : "—"}</td><td class="mono">${P.conts.map(x => "C" + x).join(" · ") || "—"}</td>`
         + `<td class="num off">${P.tsOff ? nC(P.tsOff) : "—"}</td><td class="num def">${P.tsDef ? nC(P.tsDef) : "—"}</td><td>${avTop(P.U)}</td><td class="${P.vieux ? "alwarn" : ""}">${P.maj ? alQuand(P.maj) : "jamais"}</td></tr>`).join("")
@@ -6421,7 +6428,7 @@ function renderAvSide(all){
   const tr = c => (c.units ? Object.entries(c.units).filter(([, x]) => +x.total > 0).sort((a, b) => b[1].total - a[1].total).slice(0, 2).map(([t, x]) => tChip(t, `${esc(t)} ${nC(+x.total)}`)).join(" ") : (c.troops || []).map(t => tChip(t)).join(" ")) || "—";
   box.innerHTML = `<div class="alsh"><b>${esc(P.nom)}</b><small>${[P.f ? "membre ajouté à la main" : "", P.tc ? "relevé dans Troupes C33" : ""].filter(Boolean).join(" · ")}</small><button type="button" class="alx" data-avact="close" aria-label="Fermer">×</button></div>
     ${P.aussi.length ? `<p class="note">Aussi connu sous : ${P.aussi.map(n => `${esc(n)}${lectureSeule() ? "" : ` <button type="button" class="link" data-ps="${esc(tcKey(n))}|">séparer</button>`}`).join(", ")}</p>` : ""}
-    <div class="alkpi"><div><b>${P.vs.length || P.nCh || 0}</b><span>${P.vs.length ? "villes" : "châteaux"}</span></div><div><b class="off">${P.tsOff ? nC(P.tsOff) : "—"}</b><span>TS off</span></div><div><b class="def">${P.tsDef ? nC(P.tsDef) : "—"}</b><span>TS déf</span></div></div>
+    <div class="alkpi"><div><b>${P.vs.length || P.nCh || 0}</b><span>${P.vs.length ? "villes" : "châteaux"}</span></div><div><b class="off">${P.tsOff ? nC(P.tsOff) : "—"}</b><span>TS off</span></div><div><b class="def">${P.tsDef ? nC(P.tsDef) : "—"}</b><span>TS def</span></div></div>
     ${P.vieux ? `<p class="alwarn">⚠ ${P.maj ? "mis à jour " + alQuand(P.maj) : "jamais mis à jour"}</p>` : ""}
     ${vs.length ? `<div class="alcw"><table class="altab"><thead><tr><th>Ville</th><th>Coord.</th><th>Troupes</th><th class="num">TS</th></tr></thead><tbody>${vs.map(c => `<tr><td>${esc(c.name || "")}</td><td class="mono">${hasXY(c) ? "C" + contOf(+c.x, +c.y) + " · " + c.x + ":" + c.y : contSel(c._f || P.f, c)}</td><td>${tr(c)}</td><td class="num">${nC(cityTs(c))}</td></tr>`).join("")}</tbody></table></div>` : ""}
     ${P.tc ? `<div class="avc33"><b>Relevé Troupes C33</b> (${tcDate(P.tc.maj)})${P.ch.length ? " : " + P.ch.map(([t, n]) => `${n} château${n > 1 ? "x" : ""} ${esc(t)}`).join(", ") : ""}<div style="margin-top:4px">${avTop(Object.fromEntries(TC_UNITS.map(u => [u, tcN(P.tc, u)])), 6)}</div>${P.tc.note ? `<div class="note" style="margin:4px 0 0">${esc(P.tc.note)}</div>` : ""}</div>` : ""}
@@ -6432,7 +6439,7 @@ function renderAllVilles(){
   const all = avPlayers(), rows = [];
   all.forEach(P => { P.vs.forEach(c => rows.push({P, c})); if (!P.vs.length && P.tc) rows.push({P, c:null}); });
   const cont = avFill("avv-cont", [...new Set(rows.map(r => r.c ? cityCont(r.c) : 33).filter(x => x != null))].sort((a, b) => a - b).map(x => [x, "C" + x]), "Continent : tous");
-  const unit = avFill("avv-unit", TC_UNITS.filter(t => rows.some(r => r.c ? unitCount(r.c, t) > 0 : tcN(r.P.tc, t) > 0)).map(t => [t, TC_FR[t] || t]), "Troupe : toutes");
+  const unit = avFill("avv-unit", TC_UNITS.filter(t => rows.some(r => r.c ? unitCount(r.c, t) > 0 : tcN(r.P.tc, t) > 0)).map(t => [t, t]), "Troupe : toutes");
   const q = tcKey($("avv-q").value), role = $("avv-role").value;
   const L = rows.filter(({P, c}) => (!q || P.noms.some(n => tcKey(n).includes(q)) || (c && tcKey(c.name).includes(q)))
     && (!cont || (c ? cityCont(c) === +cont : +cont === 33))
@@ -6476,7 +6483,7 @@ function alInfo(f){
   const alerts = [], sans = vs.filter(c => !hasXY(c)).length;
   if (!vs.length) alerts.push("aucun château");
   else if (sans) alerts.push(`${sans} sans coordonnées` + (vs.some(c => !hasXY(c) && cityCont(c) == null) ? "" : " (continent noté)"));
-  if (vs.length && maj && Date.now() - maj > 7 * 864e5) alerts.push("troupes de plus de 7 jours");
+  if (vs.length && maj && tropVieux(maj)) alerts.push("troupes de plus de " + delaiTxt());
   return {vs, st, conts, maj, alerts};
 }
 const alTs = n => n ? clCompact(n) : "—";
@@ -6491,7 +6498,7 @@ function renderAlliance(){
   const list = mem.filter(m => (!q || alNorm(m.f.nom).includes(q)) && (!wa || m.i.alerts.length) && (!c || m.i.conts.includes(+c)));
   $("alTable").innerHTML = !mem.length
     ? `<tbody><tr><td class="empty">Aucun membre ajouté pour l'instant. « Ajouter un joueur à la main » ou « Importer » ci-dessous, ou « + Ajouter » depuis les classements.</td></tr></tbody>`
-    : `<thead><tr><th>Joueur</th><th class="num">Châteaux</th><th>Continents</th><th class="num">TS off</th><th class="num">TS déf</th><th>Mis à jour</th></tr></thead><tbody>`
+    : `<thead><tr><th>Joueur</th><th class="num">Châteaux</th><th>Continents</th><th class="num">TS off</th><th class="num">TS def</th><th>Mis à jour</th></tr></thead><tbody>`
       + (list.length ? list.map(({f, i}) => `<tr data-alsel="${esc(f.id)}" class="${f.id === alSel ? "sel" : ""}" tabindex="0"><th scope="row"><button type="button" class="link">${esc(f.nom)}</button>${i.alerts.map(a => `<span class="alwarn">⚠ ${esc(a)}</span>`).join("")}</th>`
         + `<td class="num">${i.vs.length}</td><td class="mono">${i.conts.map(x => "C" + x).join(" · ") || "—"}</td><td class="num off">${alTs(i.st.tsOff)}</td><td class="num def">${alTs(i.st.tsDef)}</td><td>${alQuand(i.maj)}</td></tr>`).join("")
         : `<tr><td colspan="6" class="empty">Aucun membre ne correspond aux filtres.</td></tr>`) + `</tbody>`;
@@ -6504,7 +6511,7 @@ function renderAlSide(){
   const tr = c => cityTroops(c).map(t => `${uIco(t)}${esc(t)} ${fmt(+(c.units && c.units[t] && c.units[t].total) || 0)}`).join(", ") || "—";
   box.hidden = false;
   box.innerHTML = `<div class="alsh"><b>${esc(f.nom)}</b><small>membre ajouté${f.creeLe ? " le " + new Date(f.creeLe).toLocaleDateString("fr-FR") : ""}</small><button type="button" class="alx" data-alact="close" aria-label="Fermer">×</button></div>
-    <div class="alkpi"><div><b>${vs.length}</b><span>châteaux</span></div><div><b class="off">${alTs(st.tsOff)}</b><span>TS off</span></div><div><b class="def">${alTs(st.tsDef)}</b><span>TS déf</span></div></div>
+    <div class="alkpi"><div><b>${vs.length}</b><span>châteaux</span></div><div><b class="off">${alTs(st.tsOff)}</b><span>TS off</span></div><div><b class="def">${alTs(st.tsDef)}</b><span>TS def</span></div></div>
     ${alerts.map(a => `<p class="alwarn">⚠ ${esc(a)}</p>`).join("")}
     <div class="alcw"><table class="altab"><thead><tr><th>Coord.</th><th>Château</th><th>Troupes</th></tr></thead><tbody>${vs.length ? vs.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))).map(c => `<tr><td class="mono">${hasXY(c) ? c.x + ":" + c.y : contSel(f, c)}</td><td>${esc(c.name || "")}</td><td>${tr(c)}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">Aucun château : « Mettre à jour » pour en ajouter.</td></tr>`}</tbody></table></div>
     <div class="alacts"><button type="button" class="primary" data-alact="maj">Mettre à jour ses châteaux</button><button type="button" data-alact="detail">Modifier ville par ville</button><button type="button" data-alact="planner">Voir dans le planner</button>${estChef() ? `<button type="button" class="aldel" data-alact="del">Retirer</button>` : ""}</div>`;
@@ -6545,10 +6552,10 @@ function renderRegComptes(){
   const box = $("regComptes"); if (!box) return;
   const cur = fiches.find(f => f.id === currentFiche && f.membre);
   const list = siteFiches().concat(cur ? [cur] : []);
-  box.innerHTML = (siteFiches().length > 1 ? `<button type="button" class="regc regtous${isAll() ? " sel" : ""}" data-regc="__all"><span class="regh"><b>Tous les joueurs</b><small>${siteFiches().length} joueurs du site</small></span><span class="regs"><span><b>${siteFiches().reduce((n, f) => n + (allCities[f.id] || []).length, 0)}</b> villes</span></span></button>` : "") + list.map(f => { const vs = allCities[f.id] || [], st = statsOf(vs), t = f.importTroupes, vieux = !t || (Date.now() - new Date(t)) / 36e5 > ageMax;
+  box.innerHTML = (siteFiches().length > 1 ? `<button type="button" class="regc regtous${isAll() ? " sel" : ""}" data-regc="__all"><span class="regh"><b>Tous les joueurs</b><small>${siteFiches().length} joueurs du site</small></span><span class="regs"><span><b>${siteFiches().reduce((n, f) => n + (allCities[f.id] || []).length, 0)}</b> villes</span></span></button>` : "") + list.map(f => { const vs = allCities[f.id] || [], st = statsOf(vs), t = f.importTroupes, vieux = tropVieux(t);
     return `<button type="button" class="regc${!isAll() && f.id === currentFiche ? " sel" : ""}" data-regc="${esc(f.id)}"><span class="regh"><b>${esc(f.nom)}${f.id === moi ? " (moi)" : ""}</b><small class="mono">${f.membre ? "membre de l'alliance, sans compte" : f.email ? "reliée à un compte" : "pas encore reliée à un compte"}</small></span>`
-      + `<span class="regs"><span><b>${vs.length}</b> villes</span><span class="off">off ${alTs(st.tsOff)}</span><span class="def">déf ${alTs(st.tsDef)}</span><span class="regd">${t ? "troupes " + depuis(t) : "pas d'import daté"}</span></span>`
-      + (vieux && vs.length ? `<span class="alwarn">⚠ troupes de plus de ${ageMax} h</span>` : "") + `</button>`; }).join("");
+      + `<span class="regs"><span><b>${vs.length}</b> villes</span><span class="off">off ${alTs(st.tsOff)}</span><span class="def">def ${alTs(st.tsDef)}</span><span class="regd">${t ? "troupes " + depuis(t) : "pas d'import daté"}</span></span>`
+      + (vieux && vs.length ? `<span class="alwarn">⚠ troupes de plus de ${delaiTxt()}</span>` : "") + `</button>`; }).join("");
 }
 $("regComptes").addEventListener("click", e => { const b = e.target.closest("[data-regc]"); if (!b) return;
   const id = b.dataset.regc; viewAll = id === "__all"; try { localStorage.setItem("villesTous", viewAll ? "1" : "0"); } catch {}
@@ -6606,7 +6613,7 @@ $("meSel").addEventListener("change", () => { updAvatar(); });
 let vMode = "compact", vChip = "", vSel = "", vOpenMap = {};
 try { vMode = localStorage.getItem("villesMode") || "compact"; vOpenMap = JSON.parse(localStorage.getItem("villesOuverts") || "{}") || {}; } catch {}
 const vKey = c => c._fid + "/" + c.id;
-const V_ABR = {Vanquisher:"Vanq", Scorpion:"Scorp", Horseman:"Horse", Arbalist:"Arba", Praetor:"Praet", Sorcerer:"Sorc", Senator:"Séna", Ballista:"Balli", Priestess:"Prêt", Warship:"Warsh", Stinger:"Sting"};
+const V_ABR = {Vanquisher:"Vanq", Scorpion:"Scorp", Horseman:"Horse", Arbalist:"Arba", Praetor:"Praet", Sorcerer:"Sorc", Senator:"Senat", Ballista:"Balli", Priestess:"Priest", Warship:"Warsh", Stinger:"Sting"};
 const vAbr = t => V_ABR[t] || (t.length > 7 ? t.slice(0, 6) : t);   /* noms courts dans les vignettes compactes ; nom complet dans la bulle et la fiche */
 const vQty = nC;
 function vMain(c){ if (c.units){ const e = Object.entries(c.units).filter(([, u]) => +u.total > 0).sort((a, b) => b[1].total - a[1].total)[0]; if (e) return [e[0], +e[1].total]; }
@@ -6615,7 +6622,7 @@ function vStale(c){
   const f = fiches.find(x => x.id === c._fid);
   if (!c.units || !Object.values(c.units).some(u => +u.total > 0)) return !(c.troops || []).length;
   const t = Date.parse((f && f.membre && c.majMembre) || (f && f.importTroupes) || "") || 0;
-  return !t || (Date.now() - t) / 36e5 > 168;   /* liseré orange : aucune troupe, ou dernier import de plus de 7 jours (l'alerte à ageMax h reste sur la carte du joueur) */
+  return tropVieux(t);   /* liseré orange : aucune troupe, ou dernier import trop ancien */
 }
 function vPass(c){
   if (!vChip) return true; const r = effRole(c);
@@ -6633,7 +6640,7 @@ function renderVilles(){
   const types = {}; L.forEach(c => cityTroops(c).forEach(t => types[t] = (types[t] || 0) + 1));
   const topT = Object.keys(types).sort((a, b) => types[b] - types[a]).slice(0, 5);
   const nMaj = L.filter(vStale).length;
-  const chips = [["", "Toutes"], ["off", "Off"], ["def", "Déf"], ["mixte", "Mixte"], ["hub", "Hub"], ...topT.map(t => ["t:" + t, t]), ["maj", `À mettre à jour (${nMaj})`]];
+  const chips = [["", "Toutes"], ["off", "Off"], ["def", "Def"], ["mixte", "Mixte"], ["hub", "Hub"], ...topT.map(t => ["t:" + t, t]), ["maj", `À mettre à jour (${nMaj})`]];
   if (!chips.some(([k]) => k === vChip)) vChip = "";
   $("vChips").innerHTML = chips.map(([k, l]) => `<button type="button" class="chip${vChip === k ? " on" : ""}" data-vchip="${esc(k)}" aria-pressed="${vChip === k}">${esc(l)}</button>`).join("");
   const shown = gCont == null ? conts : conts.filter(n => n === gCont);
@@ -6652,7 +6659,7 @@ function renderVilles(){
       return `<button type="button" class="vt r-${r}${st ? " stale" : ""}${vSel === vKey(c) ? " sel" : ""}" data-vcity="${esc(vKey(c))}" title="${esc(c.name)} · ${c.x}:${c.y}${st ? " · troupes à mettre à jour" : ""}">${own}<b>${esc(c.name)}</b>${det}</button>`;
     }).join("");
     return `<section class="vcont${open ? " open" : ""}"><button type="button" class="vch" data-vfold="${key}" aria-expanded="${open}"><span class="vchev">${open ? "▾" : "▸"}</span><b>${n == null ? "Sans coordonnées" : c2(n)}</b>`
-      + `<span class="vsum">${all.length} ville${all.length > 1 ? "s" : ""} · ${roles.off} off · ${roles.def} déf · TS off ${vQty(Math.round(tsOff))}</span>${maj ? `<span class="vmaj">${maj} à mettre à jour</span>` : ""}</button>`
+      + `<span class="vsum">${all.length} ville${all.length > 1 ? "s" : ""} · ${roles.off} off · ${roles.def} def · TS off ${vQty(Math.round(tsOff))}</span>${maj ? `<span class="vmaj">${maj} à mettre à jour</span>` : ""}</button>`
       + (open ? `<div class="vtiles${vMode === "detail" ? " det" : ""}">${tiles || `<p class="note">Aucune ville de ce continent ne correspond au filtre.</p>`}</div>` : "") + `</section>`;
   }).join("");
   $("vConts").innerHTML = L.length ? (gCont != null && !shown.length ? `<p class="note">Aucune ville sur ${c2(gCont)}. <button type="button" class="link" data-vallc>Voir tous les continents</button></p>` : blocks)
@@ -6864,8 +6871,8 @@ function pinsLus(){ let p = []; try { p = JSON.parse(localStorage.getItem("racco
   p = p.map(x => x.v === "carte" || x.v === "carteatk" ? {v:"carteatk", l:"Carte"} : x); return p.filter((x, i) => VIEW_SEC[x.v] && p.findIndex(y => y.v === x.v) === i); }
 function renderAccPins(){
   const box = $("accPins"); if (!box) return; let pins = pinsLus();
-  if (!pins.length) pins = [{v:"attaques", l:"Planner d'attaque"}, {v:"fiche", l:"Mes villes"}, {v:"carteatk", l:"Carte"}];
-  box.innerHTML = pins.map(p => `<button type="button" class="link accpin" data-goview="${esc(p.v)}">${esc(p.l === "Binôme" ? "Équilibre" : p.l)}</button>`).join("");
+  if (!pins.length) pins = [{v:"attaques", l:"Attaques"}, {v:"fiche", l:"Registre"}, {v:"carteatk", l:"Carte"}];
+  box.innerHTML = pins.map(p => `<button type="button" class="link accpin" data-goview="${esc(p.v)}">${esc(PAGE_NOM[p.v] || p.l)}</button>`).join("");
 }
 function renderAccueil(){
   if (!$("accAnn") || annonce === undefined) return;
@@ -6893,7 +6900,7 @@ function pinState(){ const b = $("pinBtn"); if (!b) return;   /* déclaration de
   const on = pinsLus().some(p => p.v === curView); b.textContent = on ? "★" : "☆"; b.setAttribute("aria-pressed", on); b.hidden = curView === "maintenant"; }
 $("pinBtn").addEventListener("click", () => { const pins = pinsLus();
   const i = pins.findIndex(p => p.v === curView);
-  if (i >= 0){ pins.splice(i, 1); setStatus("Page retirée des raccourcis."); } else { pins.push({v:curView, l:document.querySelector("h1").textContent}); setStatus("Page ajoutée aux raccourcis de l'accueil."); }
+  if (i >= 0){ pins.splice(i, 1); setStatus("Page retirée des raccourcis."); } else { pins.push({v:curView, l:PAGE_NOM[curView]}); setStatus("Page ajoutée aux raccourcis de l'accueil."); }
   try { localStorage.setItem("raccourcis", JSON.stringify(pins)); } catch {} pinState(); renderAccPins(); });
 
 $("set-srv").addEventListener("change", async e => { if (!db) return; try { await db.doc("reglages/serveur").set({decalage:+e.target.value}); setStatus("Heure du serveur réglée."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } });
@@ -7000,7 +7007,7 @@ function renderEnJoueur(c){
       ${kpi("Score · " + cont, rc ? fmt(enLast(rc, "score") || 0) : "—", enSpark(rc, "score", "#7a1a16"), evS ? {t:enPctTxt(evS, ""), cls:evS.pct > 0.5 ? "up" : evS.pct < -0.5 ? "down" : ""} : null)}
       ${kpi("Unités tuées · tous continents", ra && enLast(ra, "kills") != null ? fmt(enLast(ra, "kills")) : "—", enSpark(ra, "kills", "#7a4fb0"), evK ? {t:enPctTxt(evK, ""), cls:""} : null)}</div>
     <p class="note">Le jeu cache la défense, l'offense et le militaire des joueurs hors de notre alliance : la défense indiquée est celle vue dans les rapports.</p>
-    <section class="panel acc-card"><h2>Ses villes connues</h2><div class="envilles">${mine.length ? mine.sort((a, b) => a.y - b.y || a.x - b.x).map(x => `<div class="enville"><b>${esc(x.city || "?")}</b> <span class="mono">${x.x}:${x.y}</span>${x.castle === true ? " · château" : ""}<br><span class="lbl">${(x.def || []).length || (x.atk || []).length ? [(x.def || []).length ? "Déf. " + enTroops(x.def, x.defN) : "", (x.atk || []).length ? "Off. " + enTroops(x.atk, x.atkN) : ""].filter(Boolean).join(" · ") : "Pas encore de rapport"}</span></div>`).join("") : `<p class="note">Aucune ville de ce joueur dans les rapports.</p>`}</div></section>`;
+    <section class="panel acc-card"><h2>Ses villes connues</h2><div class="envilles">${mine.length ? mine.sort((a, b) => a.y - b.y || a.x - b.x).map(x => `<div class="enville"><b>${esc(x.city || "?")}</b> <span class="mono">${x.x}:${x.y}</span>${x.castle === true ? " · château" : ""}<br><span class="lbl">${(x.def || []).length || (x.atk || []).length ? [(x.def || []).length ? "Def. " + enTroops(x.def, x.defN) : "", (x.atk || []).length ? "Off. " + enTroops(x.atk, x.atkN) : ""].filter(Boolean).join(" · ") : "Pas encore de rapport"}</span></div>`).join("") : `<p class="note">Aucune ville de ce joueur dans les rapports.</p>`}</div></section>`;
 }
 function renderEnSuivi(){
   const box = $("enSuivi"), I = enIntel();
@@ -7172,7 +7179,7 @@ function fpPlayer(name){
   const f = fiches.find(x => x.nom.toLowerCase() === low);
   if (f){ const vs = allCities[f.id] || [], st = statsOf(vs), env = Object.values(opAff).filter(a => a.fiche === f.id && a.villeId);
     fpOpen(f.nom, `<p class="fpsub">${f.membre ? "Membre de l'alliance (ajouté à la main)" : "Joueur du site"}${f.email ? " · relié à un compte" : ""}</p>
-      <div class="alkpi"><div><b>${vs.length}</b><span>villes</span></div><div><b class="off">${enM(st.tsOff)}</b><span>TS off</span></div><div><b class="def">${enM(st.tsDef)}</b><span>TS déf</span></div></div>
+      <div class="alkpi"><div><b>${vs.length}</b><span>villes</span></div><div><b class="off">${enM(st.tsOff)}</b><span>TS off</span></div><div><b class="def">${enM(st.tsDef)}</b><span>TS def</span></div></div>
       <p><b>Dans l'opé en cours</b> : ${env.length} envoi${env.length > 1 ? "s" : ""}</p>
       <div class="fpacts"><button type="button" data-fpgo="villes" data-fpid="${esc(f.id)}">${f.membre ? "Ouvrir dans Alliance" : "Ouvrir ses villes"}</button>${env.length ? `<button type="button" data-fpgo="envois" data-fpid="${esc(f.id)}">Ses envois</button>` : ""}</div>`); return; }
   const I = enIntel().filter(x => (x.player || "").toLowerCase() === low);

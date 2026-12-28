@@ -27,3 +27,4 @@ jobs:
       - run: python tests/test_joueurs.py
       - run: python tests/test_arrivees.py
       - run: python tests/test_lisibilite.py
+      - run: python tests/test_noms.py

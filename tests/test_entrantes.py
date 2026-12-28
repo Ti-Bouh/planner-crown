@@ -53,7 +53,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     verifie("menace à l'heure du jeu, sur ma ville", (m["heure"], m["date"], m["villeId"]) == ("10:00:00", "2026-01-10", "v1"), m)
     for v in ("carte", "liste"): pg.click(f"[data-envue={v}]")
     pg.click("[data-enj='*']"); pg.set_input_files("#enFile", f2); pg.wait_for_function("enVilles.length===4 && enVilles[0].claim===24"); v = pg.evaluate("[enDoc.off,enDoc.diff,enLecture(enVilles[0]),enNoms(enVilles[0].att[0])]")
-    verifie("2e export : comparaison et claim", v == [-5, "1 nouvelle, 4 disparues depuis l'export précédent", "Prise en cours : claim à 24 %, siège de 229\u202f852 TS.", "Sénateur + Vanquisher (zerk)"], v)
+    verifie("2e export : comparaison et claim", v == [-5, "1 nouvelle, 4 disparues depuis l'export précédent", "Prise en cours : claim à 24 %, siège de 229\u202f852 TS.", "Senator + Vanquisher"], v)
     k = pg.evaluate("Object.fromEntries(enVilles.map(v=>[v.x+':'+v.y,[v.sc,v.att.map(a=>a.g+(a.fake?'!':'')).join(' ')]]))")
     verifie("TS réels : le vrai siège ressort, les 3 000 TS sont des fakes", k["255:441"] == [4, "cible"] and k["247:443"] == k["252:447"] == [5, "disp!"], k)
     verifie("siège interne écarté", "120:110" not in k, k); verifie("rapport ancien : à confirmer", "à confirmer" in pg.evaluate("enSource(enVilles.find(v=>v.x===255).att[0])"))
