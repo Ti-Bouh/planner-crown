@@ -906,9 +906,6 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .ae-det{border:1px solid var(--line);border-radius:10px;overflow:hidden}.ae-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:#162233;color:#f0c674;padding:10px 14px;font-size:18px}.ae-h .mono{font-size:16px;color:#f1e7d0}.ae-b{padding:12px 14px;display:grid;gap:11px}.ae-lec{font-size:15px;font-weight:600}
 .ae-att{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}.ae-att li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.ae-att .g{flex:1;min-width:0;display:grid}.ae-att .d{text-align:right;display:grid}
 .ae-dec{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}.ae-dec button{padding:7px 2px;font-size:13px;font-weight:600}
-.ae-map{position:relative;width:100%;aspect-ratio:1;overflow:hidden;background:#7f9a55}.ae-b .ae-map{border-radius:8px;max-width:240px;margin:0 auto}.ae-map img{position:absolute;max-width:none}.ae-map>svg{position:absolute;inset:0;width:100%;height:100%}.ae-map .l{fill:none}.ae-map i{position:absolute;font:12px var(--f-mono);background:#0b0f1c;color:#f1e7d0;padding:0 5px;border-radius:3px}
-.ae-v{position:absolute;transform:translate(-50%,-50%);padding:0;min-height:0;border:1px solid #fff8e6;border-radius:4px;display:flex;align-items:center;justify-content:center;z-index:2}.ae-v svg{width:78%;height:78%;fill:currentColor}.ae-v.b1{background:#8a1c12;color:#ffd98a;z-index:4}.ae-v.b2{background:#1d2a44;color:#f1e7d0;z-index:3}.ae-v.b3{background:#efe5cd;color:#4b3d28}.ae-v.on{border:3px solid #f0c674;z-index:5}
-.ae-nom{position:absolute;z-index:6;transform:translate(-50%,18px);background:#162233;color:#f0c674;border-radius:4px;padding:2px 9px;font-weight:600;white-space:nowrap;pointer-events:none}.ae-zs{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}.ae-zs button{background:transparent;color:#f0c674;border-color:#8a6a2f;border-radius:99px;padding:4px 12px;font-size:13px}.ae-zs button[aria-pressed="true"]{background:#f0c674;color:#0b0f1c}.ae-pied{padding:8px 14px}
 @media (max-width:1000px){.ae-cols{grid-template-columns:minmax(0,1fr)}}
 .bgrid2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start;margin-bottom:14px}
 #view-binome .acc-card{margin-bottom:14px}
@@ -4037,7 +4034,7 @@ function startPlans(){
 }
 
 function startDefense(){
-  db.collection("menaces").onSnapshot(s => { menaces = s.docs.map(d => ({id:d.id, ...d.data()})); renderDefense(); }, () => {});
+  db.collection("menaces").onSnapshot(s => { menaces = s.docs.map(d => ({id:d.id, ...d.data()})); renderDefense(); if (curView === "defense" && typeof renderEntrantes === "function") renderEntrantes(); }, () => {});
   db.collection("renforts").onSnapshot(s => { renforts = s.docs.map(d => ({id:d.id, ...d.data()})); renderDefense(); }, () => {});
 }
 
@@ -7389,5 +7386,5 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
 
 <script src="src/controle-export.js?v=29122601"></script>
 <script src="src/planner-addons.js?v=27122605"></script>
-<script src="src/entrantes.js?v=29122602"></script>
+<script src="src/entrantes.js?v=29122604"></script>
 <script src="src/sauvegarde.js?v=27122604"></script>

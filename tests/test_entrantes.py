@@ -51,7 +51,6 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     pg.click("[data-ensel='250_440']"); pg.click("[data-endec=Tenir]"); pg.wait_for_timeout(200); verifie("décision enregistrée", pg.evaluate("__S['reglages/attaquesDecisions'].d['250_440']") == "Tenir")
     pg.click("[data-enrf]"); pg.wait_for_function("menaces.length===1"); m = pg.evaluate("menaces[0]")
     verifie("menace à l'heure du jeu, sur ma ville", (m["heure"], m["date"], m["villeId"]) == ("10:00:00", "2026-01-10", "v1"), m)
-    for v in ("carte", "liste"): pg.click(f"[data-envue={v}]")
     pg.click("[data-enj='*']"); pg.set_input_files("#enFile", f2); pg.wait_for_function("enVilles.length===4 && enVilles[0].claim===24"); v = pg.evaluate("[enDoc.off,enDoc.diff,enLecture(enVilles[0]),enNoms(enVilles[0].att[0])]")
     verifie("2e export : comparaison et claim", v == [-5, "1 nouvelle, 4 disparues depuis l'export précédent", "Prise en cours : claim à 24 %, siège de 229\u202f852 TS.", "Senator + Vanquisher"], v)
     k = pg.evaluate("Object.fromEntries(enVilles.map(v=>[v.x+':'+v.y,[v.sc,v.att.map(a=>a.g+(a.fake?'!':'')).join(' ')]]))")
@@ -72,6 +71,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     pg.set_input_files("#enFile", f4); pg.wait_for_function("enVilles.length===1"); v = pg.evaluate("[enVilles[0].claim,enVilles[0].att[0].attTs]"); verifie("liste triée : claim lu malgré la flèche", v == [49, 229852], v)
     v = pg.evaluate("t=>enLire(t,'Alliance_Incoming-16510012026.csv',null,null).off", pathlib.Path(f2).read_text(encoding="utf-8")); verifie("décalage retrouvé pendant un siège, sans import précédent", v == -5, v)
     # « Notre alliance » réglé par erreur sur l'alliance qui attaque : la liste s'affiche quand même, avec un avertissement
+    pg.once("dialog", lambda d: d.accept())   # fichier plus ancien que la liste affichée : le site demande confirmation
     heure("14:55:00"); pg.evaluate("window.__S['reglages/classements']={notre:{w1:'Ennemis'}}"); pg.set_input_files("#enFile", f1); pg.wait_for_function("document.querySelector('.ae-al') && enDoc.nom.endsWith('155010012026.csv')", timeout=5000)
     v = pg.evaluate("[notreAl(),enDoc.nom,enVilles.length,(document.querySelector('.ae-al')||{}).textContent||'']"); verifie("mauvaise alliance réglée : liste gardée et signalée", v[0] == "Ennemis" and v[1].endswith("155010012026.csv") and v[2] == 5 and "Ennemis" in v[3], v)
     verifie("aucune erreur de page", not errs, errs); b.close()
