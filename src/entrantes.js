@@ -1,7 +1,7 @@
 /* Planner Crown — Guerre → Défense : attaques entrantes lues dans l'export « Alliance Incoming » du jeu.
    L'unité la plus lente se déduit de la vitesse (arrivée - détection) / distance : bonus = recherche du joueur (0, 1, 3, 6, 10, 15 … 50 %) + la moitié de la foi de son
    alliance, donc un multiple de 0,5 %. Une même vitesse peut aller à deux troupes : la foi (saisie, ou déduite des attaques sûres) tranche, sinon les deux sont affichées.
-   Base : reglages/attaquesEntrantes {json, vu, off, exp, nom, par, t} · reglages/attaquesDecisions {d:{x_y:décision}} · reglages/foiEnnemie {al:{alliance:{ibria, domdis, evara}}}. */
+   Base : reglages/attaquesEntrantes {json, vu, off, exp, nom, par, t} · reglages/attaquesDecisions {d:{x_y:décision}, q:{x_y:{t, c:"x_y,…" châteaux qui attaquaient}}} · reglages/foiEnnemie {al:{alliance:{ibria, domdis, evara}}}. */
 const EN_BASE = [["ecl", 8], ["cav", 10], ["inf", 20], ["siege", 30], ["sen", 40]];
 const EN_NOM = {sen:"Sénateur probable", dou:"Siège ou sénateur", siege:"Siège", inf:"Infanterie", cav:"Cavalerie", mer:"Flotte, contenu caché", ecl:"Scouts", inc:"Unité inconnue"};
 const EN_DEUX = {cav:"Cavalerie ou scouts", siege:"Siège ou infanterie"};   /* deux lectures possibles : la plus gênante est retenue, l'autre est dans « alt » */
@@ -31,15 +31,15 @@ const EN_TR = {
 };
 const EN_ORDRE = Object.keys(EN_TR), EN_MER = ["Warship", "Galley", "Stinger"];
 const EN_SIEGE = 12, EN_AGE = 2;   /* heures : un siège reste affiché 12 h après son tic ; au-delà de 2 h, on demande un nouvel export */
-let enDoc = null, enVilles = [], enA = [], enN = 0, enP = 0, enTout = false, enDec = {}, enJoueur = null, enSel = "", enMasque = false, enFauxAl = "", enFoi = {}, enFoiOuv = false, enCalc = {foi:{}, dou:0, faux:[]};
+let enDoc = null, enVilles = [], enA = [], enN = 0, enP = 0, enTout = false, enDec = {}, enDecQ = {}, enT = 0, enJoueur = null, enSel = "", enMasque = false, enFauxAl = "", enFoi = {}, enFoiOuv = false, enCalc = {foi:{}, dou:0, faux:[]};
 try { enJoueur = localStorage.getItem("enJoueur"); } catch {}
 
 /* ---- lecture du fichier ---- */
-function enDateExport(nom, modifie){   /* Alliance_Incoming-HMJJMMAAAA : heure et minutes sans zéro devant (16:05 → « 165 ») ; en cas de doute, la lecture la plus proche de la date du fichier */
+function enDateExport(nom, modifie, colle){   /* Alliance_Incoming-HMJJMMAAAA : heure et minutes sans zéro devant (16:05 → « 165 ») ; en cas de doute (« 211 » : 02:11 ou 21:01), la lecture qui colle aux attaques, sinon la plus proche de la date du fichier */
   const m = String(nom || "").match(/(\d{2,6})(\d{2})(\d{2})(20\d{2})(?!\d)/), ref = +new Date(modifie || Date.now()), C = [];
   if (m && +m[3] >= 1 && +m[3] <= 12 && +m[2] >= 1 && +m[2] <= 31){ const h = m[1], ok = (a, b) => { if (a !== "" && b !== "" && +a < 24 && +b < 60) C.push(new Date(+m[4], +m[3] - 1, +m[2], +a, +b)); };
     if (h.length >= 5) ok(h.slice(0, 2), h.slice(2, 4)); else for (let i = 1; i <= 2; i++) if (h.length - i <= 2) ok(h.slice(0, i), h.slice(i)); }
-  return C.length ? C.sort((a, b) => Math.abs(a - ref) - Math.abs(b - ref))[0] : new Date(ref);
+  const B = colle && C.length > 1 ? C.filter(colle) : []; return C.length ? (B.length ? B : C).sort((a, b) => Math.abs(a - ref) - Math.abs(b - ref))[0] : new Date(ref);
 }
 const enHeure = s => { const m = String(s).match(/^(\d{1,2}):(\d{2}):(\d{2})/); return m ? m[1] * 3600 + m[2] * 60 + +m[3] : null; };
 /* notre alliance, sauf si l'export montre qu'elle nous attaque : le réglage « Notre alliance » est alors faux, et il ferait disparaître toute la liste.
@@ -56,12 +56,13 @@ function enLire(texte, nom, modifie, offConnu){
   if (!lignes.length) throw new Error("aucune attaque ennemie dans ce fichier");
   /* décalage du serveur (heures par rapport à UTC) : la dernière détection est passée, la première arrivée est à venir.
      Une ligne en siège porte l'heure du prochain tic, et sa détection avance d'une heure à chaque tic : elle dit seulement qu'on est dans l'heure avant ce tic. */
-  const exp = enDateExport(nom, modifie), sansDate = v => !/\d+\/\d+/.test(v);
+  const sansDate = v => !/\d+\/\d+/.test(v);
   const enSiege = l => /sieg/i.test(r0(l.r[iTy])), maxVu = Math.max(0, ...lignes.filter(l => !enSiege(l) && l.vu != null && sansDate(l.r[iV])).map(l => l.vu), ...lignes.filter(l => enSiege(l) && sansDate(l.r[iA])).map(l => l.arr - 3600)), minArr = Math.min(86400, ...lignes.filter(l => sansDate(l.r[iA])).map(l => l.arr));
-  const jour = off => (((exp / 1000 + off * 3600) % 86400) + 86400) % 86400;
+  const jourDe = (d, off) => (((d / 1000 + off * 3600) % 86400) + 86400) % 86400, tient = d => offConnu != null && jourDe(d, offConnu) >= maxVu - 90 && jourDe(d, offConnu) <= minArr + 900;   /* liste du jeu pas rafraîchie : une attaque tombée depuis moins d'un quart d'heure peut y être encore */
+  const exp = enDateExport(nom, modifie, tient), jour = off => jourDe(exp, off);
   const apres = []; for (let o = -12; o <= 14; o++) if (jour(o) >= maxVu - 90) apres.push(o);
   const surs = apres.filter(o => jour(o) <= minArr + 60);
-  const off = surs.length === 1 ? surs[0] : offConnu != null && (!surs.length || surs.includes(offConnu)) ? offConnu : (surs.length ? surs : apres).sort((a, b) => jour(a) - jour(b))[0] ?? 0;
+  const off = tient(exp) ? offConnu : surs.length === 1 ? surs[0] : offConnu != null && (!surs.length || surs.includes(offConnu)) ? offConnu : (surs.length ? surs : apres).sort((a, b) => jour(a) - jour(b))[0] ?? 0;
   const srv = new Date(+exp + off * 3600e3), base = Date.UTC(srv.getUTCFullYear(), srv.getUTCMonth(), srv.getUTCDate()) / 1000;
   const quand = (sec, txt) => { const m = String(txt).match(/(\d{1,2})\/(\d{1,2})/); if (!m) return base + sec;
     let t = Date.UTC(srv.getUTCFullYear(), m[1] - 1, +m[2]) / 1000; if (t - base > 180 * 86400) t = Date.UTC(srv.getUTCFullYear() - 1, m[1] - 1, +m[2]) / 1000; if (base - t > 180 * 86400) t = Date.UTC(srv.getUTCFullYear() + 1, m[1] - 1, +m[2]) / 1000; return t + sec; };
@@ -81,14 +82,19 @@ function enRapport(a){
 const enPalier = (b, c, marge) => RES_PCT.some(p => Math.abs(b - c - p) <= marge);
 function enFoiDe(al, dieu, B){ const f = (enFoi[al] || {})[dieu]; if (f != null && f !== "") return [Math.min(100, +f || 0) / 2];
   if (!B || !B.length) return []; const C = []; for (let c = 0; c <= 50; c += .5) if (B.every(b => enPalier(b, c, .1))) C.push(c); return C; }
+/* nouvelles attaques : comptées une par une, car un château peut en envoyer deux sur la même ville ; à nombre égal rien n'est nouveau, sinon les dernières détectées le sont */
+const enCompte = l => l.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {});
+function enNeuves(att, vus){ const G = {}, N = new Set(); if (!vus) return N; const si = a => /sieg/i.test(a[13]) ? 0 : 1;
+  att.forEach(a => (G[enCle(a)] ||= []).push(a)); for (const k in G) G[k].sort((a, b) => si(a) - si(b) || a[10] - b[10] || a[9] - b[9]).slice(vus[k] || 0).forEach(a => N.add(a)); return N; }
 function enAnalyse(att, vus, garde){
+  const neuves = enNeuves(att, vus);
   const cibles = {}, L = att.map(a => { const [def, ville, x, y, ts, joueur, al, x2, y2, arr, vu, attTs, claim, type] = a;
     const s = ck(x2, y2); (cibles[s] ||= new Set()).add(ck(x, y));
     const d = Math.hypot(x - x2, y - y2), siege = /sieg/i.test(type), min = vu && !(siege && arr - vu === 3600) ? (arr - vu) / 60 : 0, mer = contOf(x, y) !== contOf(x2, y2), tard = !mer && !siege && vu > 0 && arr - vu === EN_VU_MAX, u = {};
     const teste = (n, base, m) => { if (m <= 0 || !d) return; const b = (base * d / m - 1) * 100, tol = Math.max(.02, (100 + b) * 1.5 / (m * 60)); if (b >= -tol && b <= 100 + tol && Math.abs(b * 2 - Math.round(b * 2)) / 2 <= tol) u[n] = Math.round(b * 2) / 2; };   /* heures à la seconde : 1,5 s d'écart au plus (vérifié sur 126 attaques) */
     if (!mer && !tard) EN_BASE.forEach(([n, base]) => teste(n, base, min));
     let mm = mer; if (!mer && !tard && !Object.keys(u).length){ teste("mer", 5, min - 60); if (u.mer != null){ mm = true; delete u.mer; } }
-    const o = {def, ville, x, y, ts, joueur, al, x2, y2, arr, attTs, claim, type, siege, u, mer:mm, tard:tard && d * 40 >= 1200, neuf:vus ? !vus.has(enCle(a)) : false}; o.rap = enRapport(o); return o; });
+    const o = {def, ville, x, y, ts, joueur, al, x2, y2, arr, attTs, claim, type, siege, u, mer:mm, tard:tard && d * 40 >= 1200, neuf:neuves.has(a)}; o.rap = enRapport(o); return o; });
   /* lectures écartées : celles qu'aucune foi possible de l'alliance n'explique */
   const B = {}, C = {}, cleF = (al, n) => al + "|" + EN_DIEU[n]; enCalc = {foi:C, dou:0, faux:[]};
   L.forEach(l => { const k = Object.keys(l.u); if (k.length === 1 && !l.mer){ const q = B[cleF(l.al, k[0])] ||= []; if (!q.includes(l.u[k[0]])) q.push(l.u[k[0]]); } });
@@ -152,19 +158,25 @@ function enJetons(v){
 }
 const enTs = n => n >= 1e6 ? (n / 1e6).toLocaleString("fr-FR", {maximumFractionDigits:1}) + " M" : n >= 1e4 ? Math.round(n / 1e3) + " k" : fmt(n);
 function enCarte(v, sel){
-  const neuf = v.att.filter(a => a.neuf).length;
+  const neuf = v.att.filter(a => a.neuf).length, dc = enDecDe(v);
   return `<button type="button" class="ae-card${v === sel ? " on" : ""}" data-ensel="${v.k}" aria-pressed="${v === sel}" title="${esc(v.nom)} (${esc(v.joueur)}), def ${fmt(v.ts)} TS, ${v.siege ? "tic" : "arrivée"} ${enHM(v.arr)}"><span class="ae-l"><b>${esc(v.nom)}</b><span class="mono">${v.siege ? "siège" : enHC(v.arr)}</span></span>
-    <span class="ae-l"><span class="mono ae-xy">${v.x}:${v.y}</span><span>${enTs(v.ts)} TS</span></span><span class="ae-js">${enJetons(v)}</span>${enJoueur === "*" ? `<span class="msub">${esc(v.joueur)}</span>` : ""}${v.claim || neuf || enDec[v.k] ? `<span class="ae-js">${v.claim ? `<span class="pill p-ko">Claim ${v.claim} %</span>` : ""}${neuf ? `<span class="pill p-none">${neuf} nouv.</span>` : ""}${enDec[v.k] ? `<span class="pill p-ok">${esc(enDec[v.k])}</span>` : ""}</span>` : ""}</button>`;
+    <span class="ae-l"><span class="mono ae-xy">${v.x}:${v.y}</span><span>${enTs(v.ts)} TS</span></span><span class="ae-js">${enJetons(v)}</span>${enJoueur === "*" ? `<span class="msub">${esc(v.joueur)}</span>` : ""}${v.claim || neuf || dc.d ? `<span class="ae-js">${v.claim ? `<span class="pill p-ko">Claim ${v.claim} %</span>` : ""}${neuf ? `<span class="pill p-none">${neuf} nouv.</span>` : ""}${dc.d ? `<span class="pill ${dc.revoir ? "p-ko" : "p-ok"}"${dc.revoir ? ` title="Décision prise avant l'arrivée d'une autre attaque"` : ""}>${esc(dc.d)}${dc.revoir ? ", à revoir" : ""}</span>` : ""}</span>` : ""}</button>`;
 }
 const enBloc = v => v.sc <= 2 ? 1 : v.sc <= 4 ? 2 : 3;
-const enMenace = v => menaces.find(m => { const p = menPos(m); return m.statut !== "terminee" && p.x === v.x && p.y === v.y; });
+/* menace ouverte pour cette vague : pas une menace finie, ni celle d'une vague passée depuis plus de 6 h quand la ville n'est pas en siège */
+const enMenT = m => Date.parse(`${m.date}T${normT(m.heure) || "00:00:00"}Z`) / 1000;
+const enMenace = v => menaces.find(m => { if (menFinie(m)) return false; const p = menPos(m); return p.x === v.x && p.y === v.y && (v.siege || !(v.arr - enMenT(m) > 21600)); });
+/* décision d'une ville : elle vaut pour les châteaux qui l'attaquaient quand elle a été prise, 48 h au plus ; « à revoir » si un autre s'y est ajouté depuis */
+const enSrc = v => [...new Set(v.att.map(a => `${a.x2}_${a.y2}`))];
+function enDecDe(v){ const d = enDec[v.k], q = enDecQ[v.k]; if (!d) return {d:"", revoir:false}; if (!q) return {d, revoir:false};
+  const c = String(q.c || "").split(","), S = enSrc(v); return Date.now() - q.t > 1728e5 || !S.some(k => c.includes(k)) ? {d:"", revoir:false} : {d, revoir:S.some(k => !c.includes(k))}; }
 function enDetail(v){
-  const m = enMenace(v), rf = m ? renforts.filter(r => r.menaceId === m.id && rfLive(r)).length : 0;
+  const dc = enDecDe(v), m = enMenace(v), tot = m && !v.siege && enMenT(m) - v.arr > 60, rf = m ? renforts.filter(r => r.menaceId === m.id && rfLive(r)).length : 0;
   return `<aside class="ae-det"><div class="ae-h"><b>${esc(v.nom)}</b><span class="mono">${v.x}:${v.y}</span></div><div class="ae-b">
     <p class="msub">Ville de ${esc(v.joueur)}, def ${fmt(v.ts)} TS</p><p class="ae-lec">${enLecture(v)}</p>
     <ul class="ae-att">${enVu(v.att).map(a => `<li><span class="ae-j ${a.g} ${a.kind}">${enIcos(a)}</span><span class="g"><b>${esc(enNoms(a))}</b><span class="msub">${esc(a.joueur)} · C${contOf(a.x2, a.y2)} <span class="mono">${a.x2}:${a.y2}</span>${a.neuf ? " · nouvelle" : ""}</span><span class="msub">${enSource(a)}</span></span><span class="d">${a.attTs ? `<b>${fmt(a.attTs)} TS</b>` : ""}${a.claim ? `<span class="pill p-ko">claim ${a.claim} %</span>` : a.fake ? `<span class="pill p-none">fake</span>` : ""}<span class="msub">${a.siege ? "tic " + enHM(a.arr) : `<span class="mono">${enHM(a.arr)}</span>`}</span>${a.attTs ? "" : `<span class="msub">vise ${a.vise} ville${a.vise > 1 ? "s" : ""}</span>`}</span></li>`).join("")}</ul>
-    <div><span class="lbl">Décision pour cette ville</span><div class="ae-dec">${["Tenir", "Renforcer", "Évacuer", "Ignorer"].map(d => `<button type="button" data-endec="${d}" aria-pressed="${enDec[v.k] === d}">${d}</button>`).join("")}</div></div>
-    <button type="button" class="primary" data-enrf="${v.k}">${m ? `Voir les renforts (${rf})` : "Organiser les renforts"}</button></div></aside>`;
+    <div><span class="lbl">Décision pour cette ville${dc.revoir ? " · à revoir, une autre attaque est arrivée depuis" : ""}</span><div class="ae-dec">${["Tenir", "Renforcer", "Évacuer", "Ignorer"].map(d => `<button type="button" data-endec="${d}" aria-pressed="${dc.d === d}">${d}</button>`).join("")}</div></div>
+    <button type="button" class="primary" data-enrf="${v.k}">${m ? `Voir les renforts (${rf})` : "Organiser les renforts"}</button>${tot ? `<p class="ae-al">La menace est réglée sur ${enHM(enMenT(m))}, mais une attaque arrive avant. <button type="button" class="link" data-enavance="${v.k}">La passer à ${enHM(v.arr)}</button></p>` : ""}</div></aside>`;
 }
 function enChoisitJoueur(){   /* par défaut : le joueur dont les villes attaquées sont dans ma fiche */
   const js = [...new Set(enVilles.map(v => v.joueur))]; if (enJoueur === "*" || js.includes(enJoueur)) return;
@@ -217,38 +229,47 @@ function enRenseigne(){ if (enDoc && !$("view-defense").hidden) enCharge(enPropr
 /* ---- base ---- (menaces créées ici : date et heure du serveur, à régler telles quelles dans le jeu ; impactMs = l'instant réel, pour « partir avant ») */
 function enCharge(d){
   try { enDoc = d && d.json ? {...d, att:JSON.parse(d.json)} : null; const nous = enDoc ? enNous(enDoc.att.map(a => [a[6], a[13]])) : ""; enFauxAl = enDoc && !nous ? notreAl() : ""; enA = enDoc ? enDoc.att.filter(a => !a[6] || a[6] !== nous) : [];
-    enN = enA.length; enP = enNbArr(); enVilles = enAnalyse(enA, enDoc && d.vu ? new Set(JSON.parse(d.vu).map(k => k.split("|").slice(0, 2).join("|"))) : null, enTout ? null : l => !enArrivee(l)); }
+    enN = enA.length; enP = enNbArr(); enVilles = enAnalyse(enA, enDoc && d.vu ? enCompte(JSON.parse(d.vu).map(k => k.split("|").slice(0, 2).join("|"))) : null, enTout ? null : l => !enArrivee(l)); }
   catch(e){ console.warn("Attaques entrantes illisibles", e); enDoc = null; enVilles = enA = []; enN = enP = 0; }
   renderEntrantes();
 }
 function startEntrantes(){
-  db.doc("reglages/attaquesEntrantes").onSnapshot(d => enCharge(d.exists ? d.data() : null), err => setStatus("Attaques entrantes indisponibles : " + (err.message || err.code)));
+  db.doc("reglages/attaquesEntrantes").onSnapshot(d => { const v = d.exists ? d.data() : null, t = v ? v.t || 0 : 0; if (t !== enT){ enT = t; enTout = false; }   /* nouvel export : on revient aux attaques à venir */
+    enCharge(v); }, err => setStatus("Attaques entrantes indisponibles : " + (err.message || err.code)));
   db.doc("reglages/foiEnnemie").onSnapshot(d => { enFoi = (d.exists && d.data().al) || {}; if (enDoc) enCharge(enPropre()); }, () => {});
-  db.doc("reglages/attaquesDecisions").onSnapshot(d => { enDec = (d.exists && d.data().d) || {}; renderEntrantes(); }, () => {});
+  db.doc("reglages/attaquesDecisions").onSnapshot(d => { enDec = (d.exists && d.data().d) || {}; enDecQ = (d.exists && d.data().q) || {}; renderEntrantes(); }, () => {});
 }
 /* les attaques arrivent pendant que la page est ouverte : la liste suit */
 setInterval(() => { if (enDoc && !enTout && curView === "defense" && !document.hidden && enNbArr() !== enP) enCharge(enPropre()); }, 60000);
 const enPropre = () => enDoc ? {json:enDoc.json, vu:enDoc.vu || "", off:enDoc.off, exp:enDoc.exp, nom:enDoc.nom || "", par:enDoc.par || "", diff:enDoc.diff || "", t:enDoc.t || 0} : null;
 async function enImporte(file){
   if (!file) return; if (!db){ setStatus("Base indisponible : recharge la page."); return; }
+  const quandTxt = iso => new Date(iso).toLocaleString("fr-FR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
   try {
-    const avant = enPropre(), r = enLire(await file.text(), file.name, file.lastModified, avant ? avant.off : srvDec), cles = new Set(r.att.map(enCle));
+    const texte = await file.text(), avant = enPropre(), r = enLire(texte, file.name, file.lastModified, avant ? avant.off : srvDec), json = JSON.stringify(r.att), t = Date.now(), ici = enCompte(r.att.map(enCle));
+    if (avant && avant.exp === r.exp && avant.json === json){ setStatus("Cet export est déjà affiché : rien à changer."); return; }
+    if (avant && Date.parse(r.exp) < Date.parse(avant.exp) - 6e4 && !confirm(`Ce fichier date du ${quandTxt(r.exp)}. La liste affichée est plus récente : ${quandTxt(avant.exp)}${avant.par ? ", par " + avant.par : ""}.\n\nRevenir quand même à l'ancien fichier ?`)){ setStatus("Import annulé : la liste affichée est plus récente."); return; }
     let vu = "", diff = "";
-    if (avant){ const old = new Set(enDoc.att.map(enCle)), n = [...cles].filter(k => !old.has(k)).length, p = [...old].filter(k => !cles.has(k)).length;
-      if (n < cles.size){ vu = JSON.stringify([...old]); diff = `${n} nouvelle${n > 1 ? "s" : ""}, ${p} disparue${p > 1 ? "s" : ""} depuis l'export précédent`; } }
-    await db.doc("reglages/attaquesEntrantes").set({json:JSON.stringify(r.att), vu, off:r.off, exp:r.exp, nom:file.name, par:(moi && ficheNom(moi)) || "", diff, t:Date.now()});
-    setStatus(`${r.att.length} attaques importées.`, avant ? () => db.doc("reglages/attaquesEntrantes").set(avant) : undefined);
+    if (avant){ const cles = enDoc.att.map(enCle), old = enCompte(cles), plus = (a, b) => Object.keys(a).reduce((n, k) => n + Math.max(0, a[k] - (b[k] || 0)), 0), n = plus(ici, old), p = plus(old, ici);
+      if (n < r.att.length){ vu = JSON.stringify(cles); diff = `${n} nouvelle${n > 1 ? "s" : ""}, ${p} disparue${p > 1 ? "s" : ""} depuis l'export précédent`; } }
+    if (enSaisitFoi()) document.activeElement.blur();
+    await db.doc("reglages/attaquesEntrantes").set({json, vu, off:r.off, exp:r.exp, nom:file.name, par:(moi && ficheNom(moi)) || "", diff, t});
+    setStatus(`${r.att.length} attaques importées.`, avant ? () => { if (!enDoc || enDoc.t !== t) return setStatus("La liste a changé depuis : rien n'est annulé."); return db.doc("reglages/attaquesEntrantes").set(avant); } : undefined);
   } catch(err){ setStatus("Import impossible : " + (err.message || err.code)); }
 }
+/* impact d'une menace créée d'ici : date et heure du serveur, et l'instant réel */
+function enImpact(v){ const srv = new Date(v.arr * 1000).toISOString(), date = srv.slice(0, 10), heure = srv.slice(11, 19); return {date, heure, impactMs:+enLocal(v.arr), impactCle:date + "T" + heure}; }
+const enCree = {};   /* double clic : une seule menace */
 async function enRenforts(v){
   const m = enMenace(v), vers = () => $("menList").scrollIntoView({block:"start", behavior:"smooth"});
   if (m){ openRf = m.id; $("rfEditor").dataset.m = ""; renderDefense(); vers(); return; }
-  if (!db) return; const c = cityMap()[v.k], ville = c && (allCities[c.fid] || []).find(x => +x.x === v.x && +x.y === v.y), srv = new Date(v.arr * 1000).toISOString(), date = srv.slice(0, 10), heure = srv.slice(11, 19), S = enVu(v.att).filter(a => a.g !== "disp");
+  if (!db || Date.now() - (enCree[v.k] || 0) < 5000) return; enCree[v.k] = Date.now();
+  const c = cityMap()[v.k], ville = c && (allCities[c.fid] || []).find(x => +x.x === v.x && +x.y === v.y), imp = enImpact(v), S = enVu(v.att).filter(a => a.g !== "disp");
   const txt = [...new Set((S.length ? S : v.att).map(enNoms))].join(" + ").slice(0, 60);
   try { const ref = await db.collection("menaces").add({fiche:ville ? c.fid : "", villeId:ville ? ville.id : "", nom:ville ? "" : `${v.nom} (${v.joueur})`.slice(0, 40), x:ville ? null : v.x, y:ville ? null : v.y,
-      date, heure, impactMs:+enLocal(v.arr), impactCle:date + "T" + heure, type:v.att.every(a => a.mer) ? "mer" : "terre", attaque:txt, tsVoulu:0, note:`${v.att.length} attaque${v.att.length > 1 ? "s" : ""}, heure du jeu ${heure.slice(0, 5)} = ${enHM(v.arr)} chez toi`, compo:{}, statut:"ouverte", creeLe:new Date().toISOString()});
+      ...imp, type:v.att.every(a => a.mer) ? "mer" : "terre", attaque:txt, tsVoulu:0, note:`${v.att.length} attaque${v.att.length > 1 ? "s" : ""}, heure du jeu ${imp.heure.slice(0, 5)} = ${enHM(v.arr)} chez toi`, compo:{}, statut:"ouverte", creeLe:new Date().toISOString()});
     openRf = ref && ref.id || null; setStatus("Menace créée : ajoute les renforts ci-dessous."); setTimeout(vers, 400); }
-  catch(err){ setStatus("Menace non enregistrée : " + (err.message || err.code)); }
+  catch(err){ enCree[v.k] = 0; setStatus("Menace non enregistrée : " + (err.message || err.code)); }
 }
 $("enFile").addEventListener("change", e => { enImporte(e.target.files[0]); e.target.value = ""; });
 $("entr").addEventListener("dragover", e => { e.preventDefault(); $("entr").classList.add("over"); });
@@ -272,7 +293,8 @@ $("enBody").addEventListener("click", async e => {
   if (D.enj){ enJoueur = D.enj; enSel = ""; try { localStorage.setItem("enJoueur", enJoueur); } catch {} }
   else if (D.ensel) enSel = D.ensel;
   else if (D.enrf) return enRenforts(enSelV(L));
-  else if (D.endec){ if (!db) return; const v = enSelV(L), d = enDec[v.k] === D.endec ? "" : D.endec; enDec = {...enDec, [v.k]:d};
-    try { await db.doc("reglages/attaquesDecisions").set({d:{[v.k]:d}}, {merge:true}); } catch(err){ setStatus("Décision non enregistrée : " + (err.message || err.code)); } }
+  else if (D.enavance){ const v = enSelV(L), m = enMenace(v); if (!db || !m) return; try { await db.doc("menaces/" + m.id).update(enImpact(v)); setStatus("Heure de la menace avancée : revois les départs des renforts."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } }
+  else if (D.endec){ if (!db) return; const v = enSelV(L), dc = enDecDe(v), d = dc.d === D.endec && !dc.revoir ? "" : D.endec, q = {t:Date.now(), c:enSrc(v).join(",")}; enDec = {...enDec, [v.k]:d}; enDecQ = {...enDecQ, [v.k]:q};
+    try { await db.doc("reglages/attaquesDecisions").set({d:{[v.k]:d}, q:{[v.k]:q}}, {merge:true}); } catch(err){ setStatus("Décision non enregistrée : " + (err.message || err.code)); } }
   renderEntrantes();
 });

@@ -4034,7 +4034,7 @@ function startPlans(){
 }
 
 function startDefense(){
-  db.collection("menaces").onSnapshot(s => { menaces = s.docs.map(d => ({id:d.id, ...d.data()})); renderDefense(); }, () => {});
+  db.collection("menaces").onSnapshot(s => { menaces = s.docs.map(d => ({id:d.id, ...d.data()})); renderDefense(); if (curView === "defense" && typeof renderEntrantes === "function") renderEntrantes(); }, () => {});
   db.collection("renforts").onSnapshot(s => { renforts = s.docs.map(d => ({id:d.id, ...d.data()})); renderDefense(); }, () => {});
 }
 
@@ -7386,5 +7386,5 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
 
 <script src="src/controle-export.js?v=29122601"></script>
 <script src="src/planner-addons.js?v=27122605"></script>
-<script src="src/entrantes.js?v=29122603"></script>
+<script src="src/entrantes.js?v=29122604"></script>
 <script src="src/sauvegarde.js?v=27122604"></script>

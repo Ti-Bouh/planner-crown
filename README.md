@@ -394,7 +394,9 @@ Guerre → Défense, panneau **Attaques entrantes** (`src/entrantes.js`) au-dess
 - **Export suivant** : attaques nouvelles et disparues, TS attaquant et claim dès que le jeu les donne. « Annuler » remet l'export précédent.
 
 Firestore : `reglages/attaquesEntrantes` {json (toutes les attaques dans un seul document), vu (clés de l'export précédent), off (UTC), exp, nom, par, diff, t} · `reglages/attaquesDecisions` {d:{x_y:décision}} · `reglages/foiEnnemie` {al:{alliance:{ibria, domdis, evara}}}, facultatif (bloc « Foi de l'alliance ennemie »).
-Tests : `tests/test_entrantes.py` et `tests/test_defense.py` (données inventées).
+Importer plusieurs fois : chaque export remplace le précédent. Le même fichier deux fois ne change rien ; un fichier plus ancien que la liste affichée demande confirmation ; « Annuler » n'efface pas l'export d'un autre joueur. Les attaques « nouvelles » sont comptées une par une, même si un château en envoie deux sur la même ville. Une décision vaut pour les châteaux qui attaquaient quand elle a été prise (48 h au plus) : elle passe « à revoir » si un autre s'y ajoute, et disparaît avec eux. Une menace finie ne se rattache plus à une nouvelle vague ; si une attaque arrive avant l'heure de la menace, un lien l'avance.
+
+Tests : `tests/test_entrantes.py`, `tests/test_defense.py` et `tests/test_imports.py` (données inventées).
 
 ## Heure du jeu, troupes et cases à deux (271226 02)
 

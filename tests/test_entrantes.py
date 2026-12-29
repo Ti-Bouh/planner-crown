@@ -71,6 +71,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     pg.set_input_files("#enFile", f4); pg.wait_for_function("enVilles.length===1"); v = pg.evaluate("[enVilles[0].claim,enVilles[0].att[0].attTs]"); verifie("liste triée : claim lu malgré la flèche", v == [49, 229852], v)
     v = pg.evaluate("t=>enLire(t,'Alliance_Incoming-16510012026.csv',null,null).off", pathlib.Path(f2).read_text(encoding="utf-8")); verifie("décalage retrouvé pendant un siège, sans import précédent", v == -5, v)
     # « Notre alliance » réglé par erreur sur l'alliance qui attaque : la liste s'affiche quand même, avec un avertissement
+    pg.once("dialog", lambda d: d.accept())   # fichier plus ancien que la liste affichée : le site demande confirmation
     heure("14:55:00"); pg.evaluate("window.__S['reglages/classements']={notre:{w1:'Ennemis'}}"); pg.set_input_files("#enFile", f1); pg.wait_for_function("document.querySelector('.ae-al') && enDoc.nom.endsWith('155010012026.csv')", timeout=5000)
     v = pg.evaluate("[notreAl(),enDoc.nom,enVilles.length,(document.querySelector('.ae-al')||{}).textContent||'']"); verifie("mauvaise alliance réglée : liste gardée et signalée", v[0] == "Ennemis" and v[1].endswith("155010012026.csv") and v[2] == 5 and "Ennemis" in v[3], v)
     verifie("aucune erreur de page", not errs, errs); b.close()
