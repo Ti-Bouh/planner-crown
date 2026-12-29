@@ -28,3 +28,4 @@ jobs:
       - run: python tests/test_arrivees.py
       - run: python tests/test_lisibilite.py
       - run: python tests/test_noms.py
+      - run: python tests/test_departs.py

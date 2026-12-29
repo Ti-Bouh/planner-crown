@@ -61,7 +61,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
 
     print("— Vitesse sans unité de vague"); d = B.evaluate("Object.fromEntries(pvRows().map(r=>[r.a.id,r.dep&&Math.round((r.arr-r.dep)/6e4/dist(r.city,r.c))]))")
     verifie("cavalerie 10, béliers 30, infanterie 20 minutes par case", (d["c0__w1"], d["c0__w2"], d["c3__w1"], d["c0__w1__2"]) == (10, 30, 20, 20), d)
-    verifie("cases vides : châteaux à temps comptés", "dispo à temps" in B.inner_text("#planTable") and "aucune à temps" not in B.inner_text("#planTable")); verifie("troupe inconnue : pas de départ inventé", B.evaluate("envVit('',{troops:[]})") == 0 and B.evaluate("envVit('Horseman',{troops:['Ram']})") == 10)
+    verifie("cases vides : châteaux à temps comptés", "dispo à temps" in B.inner_text("#planTable") and "aucune à temps" not in B.inner_text("#planTable")); verifie("troupe inconnue : pas de départ inventé", B.evaluate("trajetEnv('',{x:250,y:440,troops:[]},{x:250,y:450})") is None and B.evaluate("trajetEnv('Horseman',{x:250,y:440,troops:['Ram']},{x:250,y:450})") == 100)
 
     print("— Journal"); j = lambda: [v for k, v in base.S.items() if k.startswith("operations/o/journal/")]; B.wait_for_timeout(1700); n = len(j())
     B.evaluate("(async()=>{for(const id of ['c0__w1','c1__w1','c2__w1','c3__w1','c0__w1__2']){await db.doc('operations/o/affectations/'+id).delete();await new Promise(r=>setTimeout(r,900));} await db.doc('operations/o/vagues/w1').delete();})()"); B.wait_for_timeout(3200); l = j(); verifie("série de 6 changements : une ligne, complète, sans attendre le suivant", len(l) == n + 1 and sorted(len(x["undo"]) for x in l)[-1] == 6 and any(x["txt"] == "a supprimé la vague 10:00 · Assaut et ses 5 envois" for x in l), [(len(x["undo"]), x["txt"]) for x in l])

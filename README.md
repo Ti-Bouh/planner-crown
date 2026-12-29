@@ -78,7 +78,7 @@ Test : `tests/test_carte.py`.
 
 ## Guerre : vues Tableau, Chronologie, Par joueur (12/12/26)
 - **Tableau** (maquette G) : vagues en lignes, cibles en colonnes par défaut ; « Sens » permet de revenir aux cibles en lignes. Tuiles, glisser-déposer, éditeur de case inchangés. Résumé en tête : impact, nombre d'envois, cases vides.
-- **Chronologie** (maquette H) : une ligne par joueur, une barre par envoi du départ à l'arrivée (départ calculé avec la vitesse de base de l'unité de la vague, comme « Attaquer »), ligne d'impact, alertes : deux départs à moins de 2 min, départs dépassés non marqués partis, premier départ de l'opé. Jour affiché quand le départ n'est pas le jour de l'impact.
+- **Chronologie** (maquette H) : une ligne par joueur, une barre par envoi du départ à l'arrivée (départ calculé avec l'unité de la vague, comme « Attaquer » ; voir « Départs ») et une barre rayée pour le sénateur, ligne d'impact, alertes : deux départs à moins de 2 min, départs dépassés non marqués partis, premier départ de l'opé. Jour affiché quand le départ n'est pas le jour de l'impact.
 - **Par joueur** (maquette I) : une carte par joueur (membres compris) avec ses envois, sa charge, ses villes off libres et un conseil d'équilibrage ; glisser un envoi sur une ville libre d'un autre joueur (ou cliquer l'envoi puis la ville) le lui confie, avec Annuler.
 - Le menu Continent de la barre du haut ignore les châteaux sans coordonnées (plus de « C00 »).
 
@@ -109,6 +109,19 @@ Les sections reprennent la dernière page vue (`localStorage.secLast`). Pastille
 les troupes de ma fiche sont anciennes), Renseignement (vert < 24 h, orange < 72 h, rouge au-delà, d'après le dernier
 relevé de classements ou de rapports). Couleurs reprises de l'interface du jeu : parchemin, bleu nuit, or, titres
 rouge sombre, liens bleus, boutons sarcelle.
+
+## Départs (29/12/26)
+Une seule règle de trajet pour tout le site (`trajetU`, `trajetEnv`, `trajetSen`) : tableau, éditeur, Chronologie, Par joueur, Carte, « Attaquer », zones, Défense.
+- Minutes = distance × minutes par case ÷ (1 + bonus). Navires : 5 min par case plus 1 h, et eux seuls passent d'un continent à l'autre.
+- Bonus = recherche de vitesse du joueur (`reglages/vitessesJoueurs` {joueurs:{pseudo:{inf, cav, sct, art, nav, sen}}}, niveaux 0 à 12, même table de % que le combat)
+  + 0,5 % par point de foi (`reglages/foi`) : Ibria pour l'infanterie, la cavalerie et les scouts, Domdis pour l'artillerie et les navires, Evara pour les sénateurs.
+  Saisie dans Mes villes → Recherches ; notre foi n'est jamais comptée pour un ennemi. Sans rien de saisi : vitesses de base.
+- Sénateur : il part de la même ville que sa frappe, à sa propre vitesse, donc plus tôt. « À temps » veut dire que les deux peuvent encore partir.
+- Jour d'arrivée : `vague.jour` = 1 pour une vague du lendemain (case « Lendemain »), absent ou 0 pour le jour de l'opé. Une heure décalée et celle du sénateur sont prises au
+  plus près de l'heure qu'elles décalent. Sharestrings, message (« Arrival 00:30:00 (1 Jan 2027) ») et `src/controle-export.js` portent la date de chaque bloc.
+- Dupliquer une opé avec une autre heure d'impact fait passer minuit aux vagues concernées.
+
+Test : `tests/test_departs.py`.
 
 ## Organisation du planner (`index.html`)
 
@@ -142,12 +155,12 @@ ajout comme cible (`operations/{op}/cibles`, joueur prérempli depuis les autres
 du même continent, triées par temps de trajet pour l'unité la plus lente choisie (ou celle d'une vague de l'opération),
 avec « partir avant » si une arrivée est indiquée. Vitesses de base en minutes par case (page Troops du site du jeu) :
 Scout 8 ; Horseman, Druid, Arbalist, Praetor 10 ; Vanquisher, Sorcerer, Ranger, Triari, Priestess 20 ; Ram, Scorpion,
-Ballista 30 ; Senator 40. Recherches de vitesse et trajets par la mer non calculés.
+Ballista 30 ; Senator 40 ; navires 5, plus 1 h de chargement. Bonus : voir « Départs ».
 Repris de l'extension « CotG Map » : villes ennemies importées depuis l'export JSON de la bibliothèque de rapports
 (`renseignements/{x_y}` : joueur, alliance, ville, château, types de troupes vus en défense / attaque, note partagée ;
 troupes 0 à 17 dans l'ordre de TS_DEFAULT, à vérifier), règles de couleur communes (`reglages/couleursCarte`), zones de
 déplacement d'une ville choisie (anneaux par heure, unités de même vitesse regroupées, navires + 1 h) avec recherches de
-vitesse par joueur (`reglages/vitessesJoueurs`, niveaux 0 à 12, bonus 0/1/3/6/10/15/20/25/30/35/40/45/50 %, temps ÷ (1 + bonus) : à vérifier).
+vitesse par joueur (`reglages/vitessesJoueurs`, niveaux 0 à 12, voir « Départs »).
 Carte dessinée : rendu original de style carte de jeu (prairie nuancée et touffes d'herbe, rives sableuses, eau aux
 bords arrondis, forêts de feuillus et conifères, collines ombrées, montagnes enneigées, lumière douce ; petits
 châteaux aux couleurs des joueurs) dessiné à partir du terrain enregistré, sans aucune image du jeu.
