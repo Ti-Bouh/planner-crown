@@ -245,10 +245,14 @@ cible, arrivée, trajet, fake, note, puis ses sharestrings.
   plus loin). Classement : unités disponibles d'abord, puis défense par ressource dépensée (pas de limite de place en
   renfort). L'ajout de renfort présélectionne l'unité conseillée.
 - Couverture réelle : défense en points face à l'attaque (sur place + renforts, avec mur, recherches, foi et postes),
-  repères égaler (= attaque) et écraser (4 × l'attaque) ; la pastille et le compteur « Couvertes » en découlent.
-  Plan de renfort en un clic (unité conseillée d'abord, villes les plus proches, villes trop tardives écartées).
+  repères égaler (= attaque) et écraser (4 × l'attaque). « Couverte » = écrasée ; entre 1 et 4 fois, « Tient un assaut ».
+  Plan de renfort en un clic (unité conseillée d'abord, villes les plus proches, villes trop tardives écartées) : d'abord pour
+  égaler, puis, une fois égalée, pour écraser.
+- Siège (29/12/26, `vaguesSiege`) : 10 % de pertes par vague au lieu de 50 %, une vague par heure ; 4 fois l'attaque = 3 vagues, 11,1 fois = une seule.
+- Continents (`rfPasse`) : les troupes à pied d'un autre continent ne sont ni proposées ni comptées comme disponibles ; les Stinger viennent par la mer.
+  L'ajout à la main reste possible (Galleys, portail ouvert), avec un avertissement.
 - Pour la ville menacée sont comptés : le mur (unités terrestres ; +1 % au niveau 1 à +50 % au niveau 10), les
-  recherches de son propriétaire et les unités doublées par les postes (30 au niveau 1 à 2 000 au niveau 10 par poste).
+  recherches de son propriétaire et les unités doublées par les postes : Ranger, Triari et Priestess (30 au niveau 1 à 2 000 au niveau 10 par poste), Ballista (4 à 250).
 - Données (`DEF_STATS`, `OFF_ATK` dans `index.html`) : wiki Crown of the Gods, valeurs de base. Ranger d'après sa
   fiche (déf. 40 / 10 / 25 / 15).
 
@@ -381,7 +385,7 @@ Guerre → Carte, panneau **Relevé des villes (CSV)** sous la carte : on dépos
 ## Attaques entrantes (251226 01, cases compactes 251226 02)
 
 Guerre → Défense, panneau **Attaques entrantes** (`src/entrantes.js`) au-dessus des trois colonnes, inchangées. On dépose l'export du jeu « Alliance_Incoming-HHMMSSJJMMAAAA.csv » ; les attaques internes sont écartées.
-- **Unité la plus lente** : (arrivée − détection) ÷ distance donne les minutes par case ; l'unité retenue est celle dont le bonus de vitesse (0 à 100 %) tombe sur un pourcentage entier (bases 8 / 10 / 20 / 30 / 40). Autre continent = flotte, contenu caché. « Siège ou sénateur » est tranché quand le même joueur a un siège certain à un autre bonus ; ce bonus de sénateur vaut pour son alliance dans le même export. Un claim au-dessus de 0 vaut sénateur.
+- **Unité la plus lente** : (arrivée − détection) ÷ distance donne les minutes par case ; l'unité retenue est celle dont le bonus de vitesse (0 à 100 %) tombe sur un demi-pourcent (bases 8 / 10 / 20 / 30 / 40), à 1,5 s près. Bonus = palier de recherche + moitié de la foi : `enFoiDe` prend la foi saisie, sinon les valeurs qui expliquent toutes les attaques sûres de l'alliance, et écarte les lectures impossibles (marge de 2 points de foi). S'il en reste deux, elles sont affichées toutes les deux (« Cavalerie ou scouts », « Siège ou infanterie », « Siège ou sénateur »). Autre continent = flotte, contenu caché. « Siège ou sénateur » est tranché quand le même joueur a un siège certain à un autre bonus ; ce bonus de sénateur vaut pour son alliance dans le même export. Un claim au-dessus de 0 vaut sénateur.
 - **Ciblée / dispersée** : dispersée = le château vise 3 villes ou plus (`EN_SEUIL`). C'est un indice, pas une preuve.
 - **Après l'impact** (251226 03, vu sur l'export du 25/12 à 16:05) : le type devient « Sieging », « Arrives » donne l'heure du prochain tic, « Attacking TS » et « Senator Claim » se remplissent. Jusqu'à 5 000 TS (`EN_FAKE`) c'est un fake, au-dessus l'attaque est réelle même si le château vise plusieurs villes. Les sièges de notre propre alliance sont écartés.
 - **Troupes** : icône et nom de chaque troupe (`EN_TR`) d'après le rapport de combat du château (`renseignements`) ; « vu en rapport » s'il date de cette attaque, « à confirmer » s'il est plus ancien, sinon unité déduite de la vitesse. Mise à jour dès qu'un rapport arrive.
@@ -389,8 +393,8 @@ Guerre → Défense, panneau **Attaques entrantes** (`src/entrantes.js`) au-dess
 - **Heures** : le décalage du serveur se déduit de l'heure de l'export (dans le nom du fichier), modifiable par « Avance sur le serveur ». Affichage à l'heure de l'ordinateur ; « Organiser les renforts » crée une menace à l'heure du serveur (celle à régler dans le jeu).
 - **Export suivant** : attaques nouvelles et disparues, TS attaquant et claim dès que le jeu les donne. « Annuler » remet l'export précédent.
 
-Firestore : `reglages/attaquesEntrantes` {json (toutes les attaques dans un seul document), vu (clés de l'export précédent), off (UTC), exp, nom, par, diff, t} · `reglages/attaquesDecisions` {d:{x_y:décision}}.
-Test : `tests/test_entrantes.py` (données inventées).
+Firestore : `reglages/attaquesEntrantes` {json (toutes les attaques dans un seul document), vu (clés de l'export précédent), off (UTC), exp, nom, par, diff, t} · `reglages/attaquesDecisions` {d:{x_y:décision}} · `reglages/foiEnnemie` {al:{alliance:{ibria, domdis, evara}}}, facultatif (bloc « Foi de l'alliance ennemie »).
+Tests : `tests/test_entrantes.py` et `tests/test_defense.py` (données inventées).
 
 ## Heure du jeu, troupes et cases à deux (271226 02)
 
