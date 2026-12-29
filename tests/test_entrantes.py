@@ -51,7 +51,6 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as t:
     pg.click("[data-ensel='250_440']"); pg.click("[data-endec=Tenir]"); pg.wait_for_timeout(200); verifie("décision enregistrée", pg.evaluate("__S['reglages/attaquesDecisions'].d['250_440']") == "Tenir")
     pg.click("[data-enrf]"); pg.wait_for_function("menaces.length===1"); m = pg.evaluate("menaces[0]")
     verifie("menace à l'heure du jeu, sur ma ville", (m["heure"], m["date"], m["villeId"]) == ("10:00:00", "2026-01-10", "v1"), m)
-    for v in ("carte", "liste"): pg.click(f"[data-envue={v}]")
     pg.click("[data-enj='*']"); pg.set_input_files("#enFile", f2); pg.wait_for_function("enVilles.length===4 && enVilles[0].claim===24"); v = pg.evaluate("[enDoc.off,enDoc.diff,enLecture(enVilles[0]),enNoms(enVilles[0].att[0])]")
     verifie("2e export : comparaison et claim", v == [-5, "1 nouvelle, 4 disparues depuis l'export précédent", "Prise en cours : claim à 24 %, siège de 229\u202f852 TS.", "Senator + Vanquisher"], v)
     k = pg.evaluate("Object.fromEntries(enVilles.map(v=>[v.x+':'+v.y,[v.sc,v.att.map(a=>a.g+(a.fake?'!':'')).join(' ')]]))")

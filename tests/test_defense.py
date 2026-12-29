@@ -63,6 +63,14 @@ with sync_playwright() as p:
     P.fill('[data-enfoi="ibria"]', "60"); P.press('[data-enfoi="ibria"]', "Tab"); P.keyboard.type("4"); P.wait_for_timeout(900); r = P.evaluate("[document.activeElement.dataset.enfoi,document.activeElement.value]")
     verifie("saisie à l'écran : enregistrée, la case suivante garde sa frappe", base.S["reglages/foiEnnemie"] == {"al": {"Eux": {"ibria": 60}}} and r == ["domdis", "4"], (r, base.S.get("reglages/foiEnnemie"))); P.keyboard.type("1"); P.keyboard.press("Enter"); P.wait_for_timeout(900)
     verifie("Entrée : la liste suit", base.S["reglages/foiEnnemie"] == {"al": {"Eux": {"ibria": 60, "domdis": 41}}} and "à deux lectures" not in P.inner_text(".ae-foi summary") and "Cavalerie ou scouts" not in P.inner_text("#enBody") and P.input_value('[data-enfoi="domdis"]') == "41" and P.evaluate("document.querySelector('.ae-foi').open"), base.S["reglages/foiEnnemie"])
-    P.fill('[data-enfoi="domdis"]', ""); P.click('[data-envue="carte"]'); P.wait_for_timeout(600); verifie("case vidée : foi oubliée, et le bouton cliqué ensuite répond", base.S["reglages/foiEnnemie"]["al"]["Eux"]["domdis"] == "" and P.evaluate("enVue") == "carte"); P.click('[data-envue="liste"]')
+    P.fill('[data-enfoi="domdis"]', ""); P.click('[data-enj="*"]'); P.wait_for_timeout(600); verifie("case vidée : foi oubliée, et le bouton cliqué ensuite répond", base.S["reglages/foiEnnemie"]["al"]["Eux"]["domdis"] == "" and P.evaluate("enJoueur") == "*")
+    # vues 20 h pile avant l'arrivée : l'heure de détection n'est pas celle du départ
+    def tard(j, dep, avant=72000, arr=EXP + 60000): return ["Ana", "Alpha", 250, 440, 1000, j, "Eux", *dep, arr, arr - avant, 0, 0, ""]
+    r = charge([tard("T1", (290, 480)), tard("T2", (212, 440)), tard("T3", (255, 445))]); t = P.inner_text("#enBody")
+    verifie("vue 20 h avant : siège ou sénateur, jamais une troupe déduite", r["T1"][0] == "dou" and r["T2"][0] == "dou" and r["T1"][2] == "Siège ou sénateur" and "vue 20 h avant, vitesse inconnue" in t and "à deux lectures" not in t, (r, t))
+    verifie("trop près pour un sénateur en 20 h : inconnue", r["T3"][0] == "inc", r)
+    P.evaluate("intel['290_480']={player:'T1',atk:['Vanquisher'],atkDate:'2026-12-10 10:00:00'}"); r = charge([tard("T1", (290, 480))]); verifie("vieux rapport sans siège : le doute reste écrit", r["T1"][2] == "Siège ou sénateur ? Au rapport : Vanquisher", r)
+    verifie("heure seule dans les 24 h", P.inner_text(".ae-card .ae-l .mono") == "04:40", P.inner_text(".ae-card")); charge([tard("T1", (290, 480), arr=EXP + 100000)]); verifie("au-delà : la date aussi", P.inner_text(".ae-card .ae-l .mono") == "29/12 15:46", P.inner_text(".ae-card"))
+    verifie("plus aucune carte dans les attaques entrantes", P.locator("#entr img, #entr .ae-map, #entr [data-envue]").count() == 0)
     verifie("aucune erreur de page", not getattr(P, "erreurs", []), getattr(P, "erreurs", [])); nav.close()
 print(f"\n{len(rate)} échec(s)"); sys.exit(1 if rate else 0)
