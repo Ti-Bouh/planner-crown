@@ -221,7 +221,7 @@ function enDessine(){
   enChoisitJoueur();
   const L = enListe(), V = enSelV(L), js = [...new Set(enVilles.map(v => v.joueur))].sort((a, b) => a.localeCompare(b, "fr")), nS = l => l.filter(v => v.sc <= 2).length;
   const tot = g => L.reduce((n, v) => n + v.att.filter(a => a.g === g).length, 0), dec = Math.round(-exp.getTimezoneOffset() / 60 - enDoc.off), s = nS(L);
-  const blocs = [[1, "Sénateur en approche", "à défendre en premier"], [2, "À surveiller", "sénateur possible ou attaques ciblées"], [3, "Attaques dispersées", "fakes probables, sans sénateur visible"], [4, "Défendues", "def envoyée"]];
+  const blocs = [[4, "Défendues", "def envoyée"], [1, "Sénateur en approche", "à défendre en premier"], [2, "À surveiller", "sénateur possible ou attaques ciblées"], [3, "Attaques dispersées", "fakes probables, sans sénateur visible"]];
   box.innerHTML = `${alerte}${enFauxAl ? `<p class="ae-al" role="status"><b>« Notre alliance » est réglé sur ${esc(enFauxAl)}, qui vous attaque.</b> À corriger dans Renseignement, Classements : d'autres pages la traitent comme alliée.</p>` : ""}<div class="ae-top"><div><h3>${s} ville${s > 1 ? "s" : ""} ${enJoueur === "*" ? "de l'alliance" : "de " + esc(enJoueur)} visée${s > 1 ? "s" : ""} par un sénateur</h3>
       <p class="msub">${L.some(v => v.siege) ? "Prochain tic" : "Première arrivée"} : ${enHM(Math.min(...L.map(v => v.arr)))}, à l'heure de ton ordinateur.</p></div>
       <label class="field"><span class="lbl">Avance sur le serveur</span><select id="enOff">${Array.from({length:27}, (_, i) => i - 12).map(n => `<option value="${n}"${n === dec ? " selected" : ""}>${n > 0 ? "+" : ""}${n} h</option>`).join("")}</select></label></div>
@@ -302,7 +302,9 @@ $("enBody").addEventListener("click", async e => {
   if ("entout" in D){ enTout = !enTout; return enCharge(enPropre()); }
   if (D.enj){ enJoueur = D.enj; enSel = ""; try { localStorage.setItem("enJoueur", enJoueur); } catch {} }
   else if (D.ensel) enSel = D.ensel;
-  else if (D.endf){ if (e.detail > 1) return; const v = L.find(q => q.k === D.endf), der = b.closest(".ae-det"); if (!v) return; const p = enDefend(v), c = $("enBody").querySelector(`${der ? ".ae-det" : ".ae-cw"} [data-endf="${D.endf}"]`); if (c) c.focus({preventScroll:true}); return p; }   /* double clic : la carte suivante prend la place, elle ne doit pas partir aussi */
+  else if (D.endf){ if (e.detail > 1) return; const v = L.find(q => q.k === D.endf), der = b.closest(".ae-det"); if (!v) return;
+    const bl = b.closest(".ae-bl"), cl = bl && [...bl.classList].find(n => /^b\d$/.test(n)), haut = bl ? bl.getBoundingClientRect().top : 0, p = enDefend(v), ap = cl && $("enBody").querySelector(".ae-bl." + cl); if (ap) window.scrollBy({top:ap.getBoundingClientRect().top - haut, behavior:"instant"});   /* « Défendues » s'agrandit au-dessus : la liste ne bouge pas sous la souris */
+    const c = $("enBody").querySelector(`${der ? ".ae-det" : ".ae-cw"} [data-endf="${D.endf}"]`); if (c) c.focus({preventScroll:true}); return p; }   /* double clic : la carte suivante prend la place, elle ne doit pas partir aussi */
   else if (D.enrf) return enRenforts(enSelV(L));
   else if (D.enavance){ const v = enSelV(L), m = enMenace(v); if (!db || !m) return; try { await db.doc("menaces/" + m.id).update(enImpact(v)); setStatus("Heure de la menace avancée : revois les départs des renforts."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } }
   else if (D.endec){ if (!db) return; const v = enSelV(L), dc = enDecDe(v), d = dc.d === D.endec && !dc.revoir ? "" : D.endec, q = {t:Date.now(), c:enSrc(v).join(",")}; enDec = {...enDec, [v.k]:d}; enDecQ = {...enDecQ, [v.k]:q};
