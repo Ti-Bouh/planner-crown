@@ -906,6 +906,8 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .ae-det{border:1px solid var(--line);border-radius:10px;overflow:hidden}.ae-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:#162233;color:#f0c674;padding:10px 14px;font-size:18px}.ae-h .mono{font-size:16px;color:#f1e7d0}.ae-b{padding:12px 14px;display:grid;gap:11px}.ae-lec{font-size:15px;font-weight:600}
 .ae-att{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}.ae-att li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.ae-att .g{flex:1;min-width:0;display:grid}.ae-att .d{text-align:right;display:grid}
 .ae-dec{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}.ae-dec button{padding:7px 2px;font-size:13px;font-weight:600}
+.ae-cw{position:relative;display:grid}.ae-cw .ae-card>.ae-js,.ae-cw .ae-card>.msub{padding-right:26px}.ae-cw .ae-card>:last-child{min-height:23px;align-items:center}.ae-dfb{position:absolute;right:5px;bottom:5px;width:24px;height:24px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:5px;border:1px solid #2f6b4a;background:var(--bg);color:#2f6b4a;box-shadow:none}.ae-dfb svg,.ae-dfp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2}.ae-dfb:hover,.ae-dfb[aria-pressed="true"]{background:#2f6b4a;color:#f4f0df}[data-theme="dark"] .ae-dfb:not(:hover):not([aria-pressed="true"]){color:#8fd0ac}
+.ae-cw.fait .ae-card:not(.on){border-color:#2f6b4a}.ae-bl.b4{border-color:#2f6b4a}.ae-bl.b4 .ae-bt{background:#2f6b4a;color:#f4f0df}.ae-dfp{display:grid;gap:5px}.ae-dfp button{display:flex;align-items:center;justify-content:center;gap:8px;border-color:#2f6b4a;color:var(--ink);font-weight:600}.ae-dfp button svg{width:17px;height:17px}.ae-dfp button:hover,.ae-dfp.on button{background:#2f6b4a;color:#f4f0df}.ae-dfp .ko{color:var(--off)}
 @media (max-width:1000px){.ae-cols{grid-template-columns:minmax(0,1fr)}}
 .bgrid2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start;margin-bottom:14px}
 #view-binome .acc-card{margin-bottom:14px}
@@ -7386,5 +7388,5 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
 
 <script src="src/controle-export.js?v=29122601"></script>
 <script src="src/planner-addons.js?v=27122605"></script>
-<script src="src/entrantes.js?v=29122604"></script>
+<script src="src/entrantes.js?v=29122605"></script>
 <script src="src/sauvegarde.js?v=27122604"></script>
