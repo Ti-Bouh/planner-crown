@@ -1,8 +1,12 @@
 /* Planner Crown — Guerre → Défense : attaques entrantes lues dans l'export « Alliance Incoming » du jeu.
-   L'unité la plus lente se déduit de la vitesse (arrivée - détection) / distance : le bonus de vitesse doit tomber sur un pourcentage entier.
-   Base : reglages/attaquesEntrantes {json, vu, off, exp, nom, par, t} · reglages/attaquesDecisions {d:{x_y:décision}}. */
+   L'unité la plus lente se déduit de la vitesse (arrivée - détection) / distance : bonus = recherche du joueur (0, 1, 3, 6, 10, 15 … 50 %) + la moitié de la foi de son
+   alliance, donc un multiple de 0,5 %. Une même vitesse peut aller à deux troupes : la foi (saisie, ou déduite des attaques sûres) tranche, sinon les deux sont affichées.
+   Base : reglages/attaquesEntrantes {json, vu, off, exp, nom, par, t} · reglages/attaquesDecisions {d:{x_y:décision}} · reglages/foiEnnemie {al:{alliance:{ibria, domdis, evara}}}. */
 const EN_BASE = [["ecl", 8], ["cav", 10], ["inf", 20], ["siege", 30], ["sen", 40]];
 const EN_NOM = {sen:"Sénateur probable", dou:"Siège ou sénateur", siege:"Siège", inf:"Infanterie", cav:"Cavalerie", mer:"Flotte, contenu caché", ecl:"Scouts", inc:"Unité inconnue"};
+const EN_DEUX = {cav:"Cavalerie ou scouts", siege:"Siège ou infanterie"};   /* deux lectures possibles : la plus gênante est retenue, l'autre est dans « alt » */
+const EN_DIEU = {ecl:"ibria", cav:"ibria", inf:"ibria", siege:"domdis", mer:"domdis", sen:"evara"}, EN_DIEUX = [["ibria", "Ibria", "infanterie, cavalerie, scouts"], ["domdis", "Domdis", "siège, navires"], ["evara", "Evara", "sénateurs"]];
+const EN_DERIVE = 1;   /* la foi bouge d'un jour à l'autre : 2 points, soit 1 % de vitesse, de marge avant d'écarter une lecture */
 const EN_UNITES = {inf:["Vanquisher","Ranger","Triari","Sorcerer","Priestess"], cav:["Horseman","Arbalist","Druid","Praetor"], siege:["Ram","Scorpion","Ballista"]};
 const EN_FAKE = 5000;         /* TS réels (connus après l'impact) jusqu'auxquels une attaque est un fake */
 const EN_SEUIL = 3;            /* villes visées par un même château à partir desquelles ses attaques sont dites dispersées */
@@ -26,7 +30,7 @@ const EN_TR = {
 };
 const EN_ORDRE = Object.keys(EN_TR), EN_MER = ["Warship", "Galley", "Stinger"];
 const EN_SIEGE = 12, EN_AGE = 2;   /* heures : un siège reste affiché 12 h après son tic ; au-delà de 2 h, on demande un nouvel export */
-let enDoc = null, enVilles = [], enA = [], enN = 0, enP = 0, enTout = false, enDec = {}, enJoueur = null, enSel = "", enVue = "liste", enZoom = "zone", enMasque = false, enFauxAl = "";
+let enDoc = null, enVilles = [], enA = [], enN = 0, enP = 0, enTout = false, enDec = {}, enJoueur = null, enSel = "", enVue = "liste", enZoom = "zone", enMasque = false, enFauxAl = "", enFoi = {}, enFoiOuv = false, enCalc = {foi:{}, dou:0, faux:[]};
 try { enJoueur = localStorage.getItem("enJoueur"); enVue = localStorage.getItem("enVue") === "carte" ? "carte" : "liste"; } catch {}
 
 /* ---- lecture du fichier ---- */
@@ -72,24 +76,34 @@ function enRapport(a){
   const d = String(v.atkDate || v.defDate || ""), t = Date.parse(d.slice(0, 10) + "T" + (d.slice(11, 19) || "00:00:00") + "Z") / 1000, T = EN_ORDRE.filter(u => (v.atk || []).includes(u));
   return T.length ? {T, sur:t >= a.arr - 43200, date:d} : null;
 }
+/* foi possible d'une alliance pour un dieu, en % de vitesse (0 à 50) : celle qui est saisie, sinon toutes celles qui expliquent chaque bonus sûr avec une recherche du jeu ; [] = on ne sait pas */
+const enPalier = (b, c, marge) => RES_PCT.some(p => Math.abs(b - c - p) <= marge);
+function enFoiDe(al, dieu, B){ const f = (enFoi[al] || {})[dieu]; if (f != null && f !== "") return [Math.min(100, +f || 0) / 2];
+  if (!B || !B.length) return []; const C = []; for (let c = 0; c <= 50; c += .5) if (B.every(b => enPalier(b, c, .1))) C.push(c); return C; }
 function enAnalyse(att, vus, garde){
   const cibles = {}, L = att.map(a => { const [def, ville, x, y, ts, joueur, al, x2, y2, arr, vu, attTs, claim, type] = a;
     const s = ck(x2, y2); (cibles[s] ||= new Set()).add(ck(x, y));
     const d = Math.hypot(x - x2, y - y2), siege = /sieg/i.test(type), min = vu && !(siege && arr - vu === 3600) ? (arr - vu) / 60 : 0, mer = contOf(x, y) !== contOf(x2, y2), u = {};
-    const teste = (n, base, m) => { if (m <= 0 || !d) return; const b = (base * d / m - 1) * 100, tol = Math.max(.05, (100 + b) * 1.5 / (m * 60)); if (b >= -tol && b <= 100 + tol && Math.abs(b - Math.round(b)) <= tol) u[n] = Math.round(b); };
+    const teste = (n, base, m) => { if (m <= 0 || !d) return; const b = (base * d / m - 1) * 100, tol = Math.max(.02, (100 + b) * 1.5 / (m * 60)); if (b >= -tol && b <= 100 + tol && Math.abs(b * 2 - Math.round(b * 2)) / 2 <= tol) u[n] = Math.round(b * 2) / 2; };   /* heures à la seconde : 1,5 s d'écart au plus (vérifié sur 126 attaques) */
     if (!mer) EN_BASE.forEach(([n, base]) => teste(n, base, min));
     let mm = mer; if (!mer && !Object.keys(u).length){ teste("mer", 5, min - 60); if (u.mer != null){ mm = true; delete u.mer; } }
     const o = {def, ville, x, y, ts, joueur, al, x2, y2, arr, attTs, claim, type, siege, u, mer:mm, neuf:vus ? !vus.has(enCle(a)) : false}; o.rap = enRapport(o); return o; });
+  /* lectures écartées : celles qu'aucune foi possible de l'alliance n'explique */
+  const B = {}, C = {}, cleF = (al, n) => al + "|" + EN_DIEU[n]; enCalc = {foi:C, dou:0, faux:[]};
+  L.forEach(l => { const k = Object.keys(l.u); if (k.length === 1 && !l.mer){ const q = B[cleF(l.al, k[0])] ||= []; if (!q.includes(l.u[k[0]])) q.push(l.u[k[0]]); } });
+  [...new Set(L.map(l => l.al))].forEach(al => EN_DIEUX.forEach(([d]) => { const q = B[al + "|" + d], c = C[al + "|" + d] = enFoiDe(al, d, q); if (((enFoi[al] || {})[d] ?? "") !== "" && q){ const ko = q.filter(b => !c.some(x => enPalier(b, x, EN_DERIVE))).length; if (ko > 1 || ko && ko === q.length) enCalc.faux.push([al, d]); } }));
+  L.forEach(l => { const k = Object.keys(l.u); if (k.length < 2) return; const ok = k.filter(n => { const c = C[cleF(l.al, n)]; return !c.length || c.some(x => enPalier(l.u[n], x, EN_DERIVE)); }); if (ok.length && ok.length < k.length) k.forEach(n => { if (!ok.includes(n)) delete l.u[n]; }); });
   /* siège à +n % ou sénateur : tranché si le même joueur a par ailleurs un siège certain à un autre bonus ; ce bonus de sénateur vaut alors pour son alliance */
   const siegeSur = {}, senSur = {};
   L.forEach(l => { if (l.u.siege != null && l.u.sen == null) (siegeSur[l.joueur] ||= new Set()).add(l.u.siege); });
   L.forEach(l => { if (l.u.siege != null && l.u.sen != null && siegeSur[l.joueur] && [...siegeSur[l.joueur]].every(b => Math.abs(b - l.u.siege) > 5)) (senSur[l.al] ||= new Set()).add(l.u.sen); });
   const V = new Map();
   L.forEach(l => { const u = l.u, k = Object.keys(u);
-    l.kind = l.mer ? "mer" : u.sen != null && (u.siege == null || (senSur[l.al] && senSur[l.al].has(u.sen))) ? "sen" : u.sen != null ? "dou" : k.length === 1 ? k[0] : k.length ? k.sort((a, b) => u[a] - u[b])[0] : "inc";
+    l.kind = l.mer ? "mer" : u.sen != null && (u.siege == null || (senSur[l.al] && senSur[l.al].has(u.sen))) ? "sen" : u.sen != null ? "dou" : k.length === 1 ? k[0] : k.length ? (k.includes("siege") ? "siege" : k.includes("cav") ? "cav" : k[0]) : "inc";
+    l.alt = l.mer || l.kind === "dou" || l.kind === "sen" ? "" : k.find(n => n !== l.kind) || "";
     if (l.rap && l.rap.sur){ const T = l.rap.T, est = c => T.some(t => (EN_UNITES[c] || []).includes(t));
-      if (T.includes("Senator")) l.kind = "sen"; else if (["dou", "inc"].includes(l.kind)) l.kind = T.some(t => EN_MER.includes(t)) ? "mer" : est("siege") ? "siege" : est("inf") ? "inf" : est("cav") ? "cav" : l.kind; }
-    if (l.claim > 0) l.kind = "sen";
+      if (T.includes("Senator")) l.kind = "sen"; else if (l.alt && est(l.kind) !== (est(l.alt) || (l.alt === "ecl" && T.includes("Scout")))){ if (!est(l.kind)) l.kind = l.alt; l.alt = ""; } else if (["dou", "inc"].includes(l.kind)) l.kind = T.some(t => EN_MER.includes(t)) ? "mer" : est("siege") ? "siege" : est("inf") ? "inf" : est("cav") ? "cav" : l.kind; }
+    if (l.claim > 0) l.kind = "sen"; if (l.kind === "sen") l.alt = ""; if (l.alt || l.kind === "dou") enCalc.dou++;
     l.vise = cibles[ck(l.x2, l.y2)].size; l.fake = l.attTs > 0 && l.attTs <= EN_FAKE && !l.claim; l.g = l.fake ? "disp" : l.kind === "sen" ? "sen" : l.attTs > EN_FAKE ? "cible" : l.vise >= EN_SEUIL ? "disp" : "cible";   /* les TS réels priment sur l'indice « vise plusieurs villes » */
     if (garde && !garde(l)) return;   /* attaque déjà arrivée : elle sert encore à reconnaître les autres (château qui vise plusieurs villes, bonus de vitesse) */
     const c = ck(l.x, l.y); if (!V.has(c)) V.set(c, {k:c, joueur:l.def, nom:l.ville, x:l.x, y:l.y, ts:l.ts, att:[]}); V.get(c).att.push(l); });
@@ -121,12 +135,12 @@ const enVu = l => enMasque ? l.filter(a => a.g !== "disp" || (!a.fake && (a.kind
 const enListe = () => enJoueur === "*" ? enVilles : enVilles.filter(v => v.joueur === enJoueur);
 const enSelV = l => l.find(v => v.k === enSel) || l[0];
 /* troupes à montrer : celles du rapport ; un sénateur déduit garde sa couronne devant la troupe */
-function enTroupes(a){ const T = a.rap ? a.rap.T : [], ok = a.rap && (a.rap.sur || a.kind === "sen" || a.kind === "inc" || T.some(t => (EN_UNITES[a.kind] || []).includes(t) || (a.kind === "mer" && EN_MER.includes(t))));
+function enTroupes(a){ const T = a.rap ? a.rap.T : [], ok = a.rap && (a.rap.sur || a.kind === "sen" || a.kind === "inc" || T.some(t => (EN_UNITES[a.kind] || []).includes(t) || (EN_UNITES[a.alt] || []).includes(t) || (a.kind === "mer" && EN_MER.includes(t))));
   return ok ? (a.kind === "sen" && !T.includes("Senator") ? ["Senator", ...T] : T) : []; }
 const enSvg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const enIcos = a => { const T = enTroupes(a); return T.length ? T.slice(0, 3).map(t => enSvg(EN_TR[t][1])).join("") : enIco(a.kind); };
-const enNoms = a => { const T = enTroupes(a); return T.length ? T.map(t => EN_TR[t][0]).join(" + ") : EN_NOM[a.kind]; };
-const enSource = a => !enTroupes(a).length ? (a.kind === "sen" ? "troupe inconnue, pas de rapport" : "déduit de la vitesse") : a.rap.sur ? "vu en rapport" : a.rap.date ? `à confirmer, rapport du ${a.rap.date.slice(8, 10)}/${a.rap.date.slice(5, 7)}` : "à confirmer, rapport sans date";
+const enIcos = a => { const T = enTroupes(a); return T.length ? T.slice(0, 3).map(t => enSvg(EN_TR[t][1])).join("") : enIco(a.kind) + (a.alt ? enIco(a.alt) : ""); };
+const enNoms = a => { const T = enTroupes(a); return T.length ? T.map(t => EN_TR[t][0]).join(" + ") : a.alt ? EN_DEUX[a.kind] : EN_NOM[a.kind]; };
+const enSource = a => !enTroupes(a).length ? (a.kind === "sen" ? "troupe inconnue, pas de rapport" : a.alt || a.kind === "dou" ? "deux lectures possibles" : "déduit de la vitesse") : a.rap.sur ? "vu en rapport" : a.rap.date ? `à confirmer, rapport du ${a.rap.date.slice(8, 10)}/${a.rap.date.slice(5, 7)}` : "à confirmer, rapport sans date";
 function enJetons(v){
   const P = {}; enVu(v.att).forEach(a => (P[a.g + a.kind + enNoms(a)] ||= []).push(a));
   const j = (a, n) => `<span class="ae-j ${a.g} ${a.kind}${a.rap && !a.rap.sur && enTroupes(a).length ? " flou" : ""}" title="${esc(enNoms(a))}, ${n ? n + " attaques" : esc(a.joueur)}${a.attTs && !n ? ", " + fmt(a.attTs) + " TS" : ""} (${enSource(a)})">${enIcos(a)}${n ? "×" + n : ""}</span>`;
@@ -177,10 +191,22 @@ function enChoisitJoueur(){   /* par défaut : le joueur dont les villes attaqu�
   enJoueur = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "*";
 }
 function enLegende(L){   /* seulement les icônes présentes à l'écran */
-  const A = L.flatMap(v => enVu(v.att)), T = new Set(A.flatMap(enTroupes)), K = new Set(A.filter(a => !enTroupes(a).length).map(a => a.kind === "dou" ? "sen" : a.kind)); if (K.has("sen")){ K.delete("sen"); T.add("Senator"); }
+  const A = L.flatMap(v => enVu(v.att)), T = new Set(A.flatMap(enTroupes)), K = new Set(A.filter(a => !enTroupes(a).length).flatMap(a => a.alt ? [a.kind, a.alt] : [a.kind === "dou" ? "sen" : a.kind])); if (K.has("sen")){ K.delete("sen"); T.add("Senator"); }
   return EN_ORDRE.filter(t => T.has(t)).map(t => `<span>${enSvg(EN_TR[t][1])}${EN_TR[t][0]}</span>`).join("") + Object.keys(EN_NOM).filter(k => K.has(k)).map(k => `<span>${enIco(k)}${EN_NOM[k]} (déduit)</span>`).join("");
 }
-function renderEntrantes(){
+/* foi de l'alliance qui attaque : saisie facultative, une ligne par alliance de l'export */
+function enFoiBloc(){
+  const als = [...new Set(enA.map(a => a[6]).filter(Boolean))].slice(0, 6), nd = d => EN_DIEUX.find(x => x[0] === d)[1]; if (!als.length) return "";
+  const seul = (al, d) => { const c = enCalc.foi[al + "|" + d] || []; return ((enFoi[al] || {})[d] ?? "") === "" && c.length === 1 ? `l'export donne ${c[0] * 2}` : ""; };
+  return `<details class="ae-foi"${enFoiOuv ? " open" : ""}><summary>Foi de l'alliance ennemie${enCalc.dou ? ` · ${enCalc.dou} attaque${enCalc.dou > 1 ? "s" : ""} à deux lectures` : ""}</summary>
+    <p class="msub">Facultatif. Dans le jeu : Rankings, onglet Temples. Elle dit quelle troupe va à cette vitesse quand deux sont possibles.</p>
+    ${enCalc.faux.map(([al, d]) => `<p class="ae-al">La foi de ${nd(d)} saisie pour ${esc(al)} ne colle pas avec les attaques sûres de l'export : à vérifier.</p>`).join("")}
+    ${als.map(al => `<div class="row"><b>${esc(al)}</b>${EN_DIEUX.map(([d, n, t]) => `<label class="field"><span class="lbl">${n} (%)</span><input type="number" min="0" max="999" step="any" data-enfoi="${d}" data-al="${esc(al)}" value="${esc((enFoi[al] || {})[d] ?? "")}" placeholder="?"><span class="chint">${seul(al, d) || t}</span></label>`).join("")}</div>`).join("")}</details>`;
+}
+/* pendant la saisie de la foi, la liste attend : la redessiner couperait la frappe. Elle suit dès qu'on sort du bloc. */
+const enSaisitFoi = () => !!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.enfoi);
+function renderEntrantes(){ if (!enSaisitFoi()) enDessine(); }
+function enDessine(){
   const box = $("enBody"); if (!box || $("view-defense").hidden) return;
   $("enVider").hidden = !enN;
   if (!enN){ $("enInfo").textContent = ""; box.innerHTML = `<p class="empty">Aucun export chargé. Dans le jeu, exporte la liste des attaques entrantes de l'alliance (fichier « Alliance_Incoming »), puis dépose-la ici ou utilise le bouton « Importer ».</p>`; return; }
@@ -200,7 +226,7 @@ function renderEntrantes(){
     <div class="ae-bar">${[["sen", "Sénateur probable"], ["cible", "Attaque ciblée ou forte"], ["disp", "Dispersée ou très faible, fake possible"]].map(([g, t]) => { const n = tot(g); return n ? `<span class="${g}" style="flex:${n} 1 0" title="${t}">${n}</span>` : ""; }).join("")}</div>
     <div class="ae-leg"><span><i class="sen"></i>Sénateur probable</span><span><i class="cible"></i>Attaque ciblée ou forte</span><span><i class="disp"></i>Dispersée ou très faible, fake possible</span>
       <label class="chk"><input type="checkbox" id="enMasque"${enMasque ? " checked" : ""}> Masquer les fakes possibles</label></div>
-    <div class="ae-leg ico">${enLegende(L)}</div>
+    <div class="ae-leg ico">${enLegende(L)}</div>${enFoiBloc()}
     <div class="ae-cols"><div class="ae-main"><div class="ae-chips" role="group" aria-label="Affichage"><button type="button" data-envue="liste" aria-pressed="${enVue === "liste"}">Villes</button><button type="button" data-envue="carte" aria-pressed="${enVue === "carte"}">Carte du C${contOf(V.x, V.y)}</button></div>
       ${enVue === "carte" ? `<section class="ae-bl b2"><div class="ae-bt"><b>Carte du C${contOf(V.x, V.y)}</b><span class="ae-zs">${[["zone", "Zone attaquée"], ["ville", "Ville choisie"], ["tout", "Continent entier"]].map(([z, t]) => `<button type="button" data-enz="${z}" aria-pressed="${z === enZoom}">${t}</button>`).join("")}</span></div>${enPlan(L, V, enZoom)}
           <p class="msub ae-pied">Carrés : vos villes. Points : châteaux ennemis. Les attaques dispersées ne sont tracées que pour la ville choisie.</p></section>`
@@ -219,6 +245,7 @@ function enCharge(d){
 }
 function startEntrantes(){
   db.doc("reglages/attaquesEntrantes").onSnapshot(d => enCharge(d.exists ? d.data() : null), err => setStatus("Attaques entrantes indisponibles : " + (err.message || err.code)));
+  db.doc("reglages/foiEnnemie").onSnapshot(d => { enFoi = (d.exists && d.data().al) || {}; if (enDoc) enCharge(enPropre()); }, () => {});
   db.doc("reglages/attaquesDecisions").onSnapshot(d => { enDec = (d.exists && d.data().d) || {}; renderEntrantes(); }, () => {});
 }
 /* les attaques arrivent pendant que la page est ouverte : la liste suit */
@@ -251,7 +278,12 @@ $("entr").addEventListener("dragleave", e => { if (!$("entr").contains(e.related
 $("entr").addEventListener("drop", e => { e.preventDefault(); $("entr").classList.remove("over"); enImporte(e.dataTransfer.files[0]); });
 $("enVider").addEventListener("click", async () => { const avant = enPropre(); if (!avant || !db) return;
   try { await db.doc("reglages/attaquesEntrantes").delete(); setStatus("Attaques entrantes retirées.", () => db.doc("reglages/attaquesEntrantes").set(avant)); } catch(err){ setStatus("Suppression impossible : " + (err.message || err.code)); } });
+$("enBody").addEventListener("focusout", e => { if (e.target.dataset.enfoi) setTimeout(renderEntrantes, 300); });
+$("enBody").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.enfoi) e.target.blur(); });
+$("enBody").addEventListener("toggle", e => { if (e.target.matches(".ae-foi")) enFoiOuv = e.target.open; }, true);
 $("enBody").addEventListener("change", async e => {
+  if (e.target.dataset.enfoi && db){ const {enfoi:d, al} = e.target.dataset, t = e.target.value.trim(), v = t === "" ? "" : Math.max(0, +t || 0);
+    try { await db.doc("reglages/foiEnnemie").set({al:{[al]:{[d]:v}}}, {merge:true}); setStatus(v === "" ? "Foi retirée." : `Foi enregistrée pour ${al}.`); } catch(err){ setStatus("Foi non enregistrée : " + (err.message || err.code)); } return; }
   if (e.target.id === "enMasque"){ enMasque = e.target.checked; renderEntrantes(); }
   if (e.target.id === "enOff" && db && enDoc){ const n = +e.target.value, exp = new Date(enDoc.exp);
     try { await db.doc("reglages/attaquesEntrantes").update({off:-exp.getTimezoneOffset() / 60 - n}); setStatus("Décalage du serveur corrigé."); } catch(err){ setStatus("Non enregistré : " + (err.message || err.code)); } }

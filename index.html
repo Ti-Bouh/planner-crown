@@ -735,6 +735,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .pvbar span{overflow:hidden;text-overflow:ellipsis}
 .pvbar.pvsen.pvsen{background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(122,79,176,.16) 6px 10px)}
 #e-warn{white-space:pre-line}
+.plan.ok .rftab th{background:none}
 .wj{font-size:.85em;font-weight:700;color:#f1d98a;white-space:nowrap}
 .pvbar.risque{outline:2px dashed #b3402e;outline-offset:3px}.pvbar.nodep{border-style:dashed}
 .pvalerts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -896,7 +897,7 @@ table.plan th.wrow{position:sticky;left:0;z-index:1;text-align:left}
 .ae-chips>button span{display:inline-flex;align-items:center;gap:3px;background:#8a1c12;color:#ffe7b0;border-radius:99px;padding:0 8px;font-size:12.5px}.ae-chips svg{width:13px;height:13px}
 #entr svg path{stroke-linecap:round;stroke-linejoin:round}.ae-j svg,.ae-chips svg,.ae-leg svg{fill:none;stroke:currentColor;stroke-width:2}
 .ae-bar{display:flex;height:20px;font-size:12.5px;border-radius:6px;overflow:hidden;font-weight:600}.ae-bar span{min-width:30px;display:flex;align-items:center;justify-content:center}.ae-bar .sen,.ae-leg i.sen{background:#8a1c12;color:#ffe7b0}.ae-bar .cible,.ae-leg i.cible{background:#1d2a44;color:#f1e7d0}.ae-bar .disp,.ae-leg i.disp{background:#d3c29b;color:#4b3d28}
-.ae-leg{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13px}.ae-leg span{display:flex;align-items:center;gap:6px}.ae-leg i{width:13px;height:13px;border-radius:3px;border:1px solid var(--line)}.ae-leg i.disp{border:1px dashed #5b4b33}.ae-leg .chk{margin-left:auto;font-weight:600}.ae-leg.ico{color:var(--muted)}.ae-leg svg{width:18px;height:18px}
+.ae-foi summary{cursor:pointer;font-weight:600}.ae-foi .row{align-items:flex-end;margin-top:8px}.ae-foi .field{flex:0 1 190px}.ae-foi b{flex:0 0 100%}.ae-leg{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:13px}.ae-leg span{display:flex;align-items:center;gap:6px}.ae-leg i{width:13px;height:13px;border-radius:3px;border:1px solid var(--line)}.ae-leg i.disp{border:1px dashed #5b4b33}.ae-leg .chk{margin-left:auto;font-weight:600}.ae-leg.ico{color:var(--muted)}.ae-leg svg{width:18px;height:18px}
 .ae-cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}.ae-main{display:grid;gap:12px;min-width:0}
 .ae-bl{border:1px solid var(--line);border-radius:10px;overflow:hidden}.ae-bt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:5px 10px;font-size:12.5px}.ae-bt b{font-size:14px}.ae-bl.b1 .ae-bt{background:#8a1c12;color:#ffe7b0}.ae-bl.b2 .ae-bt{background:#1d2a44;color:#f1e7d0}.ae-bl.b3 .ae-bt{background:#d3c29b;color:#3b2f1c}
 .ae-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr));gap:6px;padding:8px}
@@ -1235,6 +1236,10 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
             <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Rangers (niveau)</span><input id="f-rp-l" type="number" min="0" max="10" step="1" placeholder="0"></label>
             <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Triari (nombre)</span><input id="f-tp-n" type="number" min="0" step="1" placeholder="0"></label>
             <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Triari (niveau)</span><input id="f-tp-l" type="number" min="0" max="10" step="1" placeholder="0"></label>
+            <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Priestess (nombre)</span><input id="f-pp-n" type="number" min="0" step="1" placeholder="0"></label>
+            <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Priestess (niveau)</span><input id="f-pp-l" type="number" min="0" max="10" step="1" placeholder="0"></label>
+            <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Ballistas (nombre)</span><input id="f-bp-n" type="number" min="0" step="1" placeholder="0"></label>
+            <label class="field w-num" style="flex-basis:150px"><span class="lbl">Postes de Ballistas (niveau)</span><input id="f-bp-l" type="number" min="0" max="10" step="1" placeholder="0"></label>
           </div>
           <p class="note" style="margin:6px 0 0">Le niveau du mur est repris de l'export des troupes à chaque import. Les postes sont à saisir ici : si plusieurs postes n'ont pas le même niveau, mets le niveau le plus courant.</p>
         </fieldset>
@@ -2083,6 +2088,7 @@ function startEdit(id, fid){
   document.querySelectorAll("#troopChips input").forEach(i => i.checked = (c.troops||[]).includes(i.value));
   const po = c.postes || {};
   $("f-wall").value = c.wall ?? ""; $("f-rp-n").value = po.ranger?.n || ""; $("f-rp-l").value = po.ranger?.niv || ""; $("f-tp-n").value = po.triari?.n || ""; $("f-tp-l").value = po.triari?.niv || "";
+  $("f-pp-n").value = po.priestess?.n || ""; $("f-pp-l").value = po.priestess?.niv || ""; $("f-bp-n").value = po.ballista?.n || ""; $("f-bp-l").value = po.ballista?.niv || "";
   $("formTitle").textContent = "Modifier : " + c.name; $("saveBtn").textContent = "Enregistrer les modifications"; $("cancelBtn").hidden = false;
   $("delZone").hidden = false;
   if (curView !== "fiche") showView("fiche"); else render();
@@ -2206,7 +2212,8 @@ $("cityForm").addEventListener("submit", async e => {
     castle: $("f-castle").value === "1", milieu: $("f-milieu").value, role: $("f-role").value,
     troops: [...document.querySelectorAll("#troopChips input:checked")].map(i => i.value),
     updatedAt: new Date().toISOString(),
-    postes: {ranger:{n:+$("f-rp-n").value||0, niv:Math.min(10, +$("f-rp-l").value||0)}, triari:{n:+$("f-tp-n").value||0, niv:Math.min(10, +$("f-tp-l").value||0)}}
+    postes: {ranger:{n:+$("f-rp-n").value||0, niv:Math.min(10, +$("f-rp-l").value||0)}, triari:{n:+$("f-tp-n").value||0, niv:Math.min(10, +$("f-tp-l").value||0)},
+      priestess:{n:+$("f-pp-n").value||0, niv:Math.min(10, +$("f-pp-l").value||0)}, ballista:{n:+$("f-bp-n").value||0, niv:Math.min(10, +$("f-bp-l").value||0)}}
   };
   if ($("f-wall").value !== "") data.wall = Math.max(0, Math.min(10, +$("f-wall").value||0));
   /* troupes saisies à la main : elles remplacent les nombres importés (CSV de troupes, membres), sinon le plan d'attaque
@@ -2266,7 +2273,7 @@ const NOMS_FR = {Triari:"Triaire", Arbalist:"Arbalétrier", Ballista:"Baliste", 
 const RES_PCT = [0, 1, 3, 6, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 const DIEUX = [["naera","Naera"],["vexemis","Vexemis"],["cyndros","Cyndros"],["ylanna","Ylanna"]];
 const DIEUX_VIT = [["ibria","Ibria","infanterie, cavalerie, scouts"],["domdis","Domdis","artillerie, navires"],["evara","Evara","sénateurs"]];   /* vitesse des trajets */
-const DIEU_UNITE = {Ranger:"naera", Triari:"naera", Priestess:"naera", Arbalist:"naera", Praetor:"naera", Ballista:"naera",
+const DIEU_UNITE = {Ranger:"naera", Triari:"naera", Priestess:"naera", Arbalist:"naera", Praetor:"naera", Ballista:"ylanna",
   Vanquisher:"vexemis", Sorcerer:"vexemis", Horseman:"vexemis", Druid:"vexemis", Ram:"cyndros", Scorpion:"cyndros", Warship:"cyndros", Stinger:"ylanna"};
 let foiAlliance = {};   /* foi des dieux : commune à l'alliance, document reglages/foi */
 function bonusRech(f, u){   /* bonus total en % pour l'unité u : recherche du joueur (si connu) + foi de l'alliance */
@@ -3533,8 +3540,10 @@ const DEF_STATS = {
   Stinger:  {d:[4500,4500,2000,6000], cout:12000, nom:"Stinger", mer:true}
 };
 const WALL_BONUS = [0, .01, .03, .06, .10, .15, .20, .26, .33, .41, .50];   /* City Wall niveau 0 à 10 : bonus de défense des unités terrestres (fiche du bâtiment) */
-const POST_CAP = [0, 30, 60, 120, 200, 320, 480, 700, 1000, 1400, 2000];   /* Ranger Post / Triari Post : unités doublées par poste selon le niveau */
-function postCap(c, u){ const k = u === "Ranger" ? "ranger" : u === "Triari" ? "triari" : null, p = k && c && c.postes && c.postes[k]; return p ? (+p.n||0) * POST_CAP[Math.max(0, Math.min(10, +p.niv||0))] : 0; }
+/* postes : unités doublées par poste selon le niveau (page Buildings du jeu) ; Ballista Post en double dix fois moins */
+const POST_CAP = [0, 30, 60, 120, 200, 320, 480, 700, 1000, 1400, 2000], POST_CAP_BAL = [0, 4, 8, 15, 25, 40, 60, 88, 125, 175, 250];
+const POSTES = [["ranger","Ranger","Rangers"],["triari","Triari","Triari"],["priestess","Priestess","Priestess"],["ballista","Ballista","Ballistas"]];
+function postCap(c, u){ const k = (POSTES.find(x => x[1] === u) || [])[0], p = k && c && c.postes && c.postes[k]; return p ? (+p.n||0) * (k === "ballista" ? POST_CAP_BAL : POST_CAP)[Math.max(0, Math.min(10, +p.niv||0))] : 0; }
 function compoAtk(m){
   const parts = [0,0,0,0]; const c = m.compo || {};
   for (const u in OFF_ATK) parts[OFF_ATK[u].t] += (+c[u]||0) * OFF_ATK[u].a;
@@ -3549,15 +3558,25 @@ function freeDef(u){ /* unités disponibles (en ville, non engagées) dans toute
   return {n, villes};
 }
 function villesTxt(r){
-  if (!r.villes.length) return `<span class="msub">aucune ville : à recruter</span>`;
+  if (!r.villes.length) return `<span class="msub">${r.loin.length ? "aucune sur ce continent" : "aucune ville : à recruter"}</span>`;
   const MAX = 6, list = r.villes.slice(0, MAX).map(v => `<div class="vdispo">${esc(v.c.name)} <span class="msub">(${pName(v.fid)})</span> · <span class="mono">${dureeTxt(trajetU(r.u, v.d, v.fid))}</span></div>`).join("");
   return list + (r.villes.length > MAX ? `<div class="msub">+ ${r.villes.length - MAX} autre(s) ville(s)</div>` : "");
 }
 function dureeTxt(min){ const h = Math.floor(min/60), mm = Math.round(min%60); return h ? `${h} h ${String(mm).padStart(2,"0")}` : `${mm} min`; }
 /* Analyse d'une menace : attaque, défense réelle (sur place + renforts) et plan de renfort.
    Formule de combat (script GFunky) : chaque défenseur oppose sa défense contre chaque type, pondérée par la part de ce type dans l'attaque.
-   R = attaque / défense : R = 1 → échange à 50/50 en assaut ; R ≤ 0,25 → l'attaque est détruite. */
-const SEUIL_ECRASER = 4;
+   Pertes de l'attaque (assaut) = 50 % × m × √(défense / attaque), m = 2 à partir de 4 fois l'attaque, 3 à partir de 9 fois ; celles de la défense, l'inverse.
+   Assaut : 1 fois → échange à 50/50, 4 fois → détruit. Siège : 10 % au lieu de 50 %, une vague par heure ; 4 fois → détruit en 3 vagues, 11,1 fois → dès la première.
+   Sources : pages PvP du jeu (50 % / 10 %, écarts de 4 et 9) et forum, sujet 1125 (racine carrée). */
+const SEUIL_ECRASER = 4, SEUIL_SIEGE = 100 / 9;
+const ecartArmee = q => q >= 9 ? 3 : q >= 4 ? 2 : 1;
+/* nombre de vagues pour qu'un siège d'attaque A soit détruit par une défense D ; null = la défense cède ou plus de 48 vagues */
+function vaguesSiege(A, D){ if (!(D > A * (1 + 1e-9))) return null;
+  for (let n = 1; n <= 48; n++){ const q = D / A, pA = .1 * ecartArmee(q) * Math.sqrt(q), pD = .1 * ecartArmee(1 / q) * Math.sqrt(1 / q); if (pA >= 1 - 1e-9) return n; A *= 1 - pA; D *= 1 - pD; }
+  return null; }
+const vaguesTxt = n => n == null ? "plus de 48 vagues, soit plus de 2 jours" : n === 1 ? "1 vague, dès l'impact" : `${n} vagues, ${n - 1} h après l'impact`;
+/* renfort : les troupes à pied ne changent pas de continent (Galleys ou portail ouvert), les navires si */
+const rfPasse = (u, c, pos) => hasXY(c) && (NAVAL.includes(u) || contOf(+c.x, +c.y) === contOf(+pos.x, +pos.y));
 const unitsFor = (N, cap) => N + Math.min(N, cap);   /* unités comptées, postes compris */
 function defAnalyse(m){
   const parts = compoAtk(m), tot = parts.reduce((a,b) => a+b, 0);
@@ -3571,15 +3590,15 @@ function defAnalyse(m){
     const v = eff * (1 + (st.mer ? 0 : wb)) * (1 + bonusRech(owner, u) / 100);   /* le mur ne renforce que les unités terrestres */
     const cap = postCap(tgt, u);                                             /* les « cap » premières unités comptent double */
     const need = T => T <= 2 * cap * v ? Math.ceil(T / (2 * v)) : Math.ceil(T / v - cap);
-    const nb = need(tot), nb4 = need(SEUIL_ECRASER * tot), dispo = freeDef(u);
-    const villes = dispo.villes.filter(x => !(tgt && x.c.id === tgt.id)).map(x => ({...x, d: dist(x.c, pos)})).sort((a,b) => a.d - b.d);
+    const nb = need(tot), nb4 = need(SEUIL_ECRASER * tot), nbS = need(SEUIL_SIEGE * tot), dispo = freeDef(u).villes.filter(x => !(tgt && x.c.id === tgt.id && x.fid === m.fiche));
+    const villes = dispo.filter(x => rfPasse(u, x.c, pos)).map(x => ({...x, d: dist(x.c, pos)})).sort((a,b) => a.d - b.d);
     const home = tgt ? +((tgt.units||{})[u]||{}).home || 0 : 0, rf = live.filter(r => r.unite === u).reduce((n, r) => n + (+r.nombre||0), 0);
-    return {u, st, eff, v, cap, nb, nb4, ratio: eff / st.cout, dispo, villes, N: home + rf};
-  }).sort((a,b) => (b.dispo.n > 0) - (a.dispo.n > 0) || b.ratio - a.ratio);   /* d'abord ce qu'on a en ville, puis le meilleur rendement */
+    return {u, st, eff, v, cap, nb, nb4, nbS, ratio: eff / st.cout, villes, loin: dispo.filter(x => !rfPasse(u, x.c, pos)), N: home + rf};
+  }).sort((a,b) => (b.villes.length > 0) - (a.villes.length > 0) || b.ratio - a.ratio);   /* d'abord ce qui peut venir, puis le meilleur rendement */
   const defNow = rows.reduce((n, r) => n + r.v * unitsFor(r.N, r.cap), 0);
-  /* plan : on comble ce qui manque pour égaler l'attaque, unité conseillée d'abord, villes les plus proches d'abord, en écartant celles qui partiraient trop tard */
+  /* plan : on comble ce qui manque pour égaler l'attaque, puis, une fois égalée, pour l'écraser ; unité conseillée d'abord, villes les plus proches d'abord, en écartant celles qui partiraient trop tard */
   const impact = m.impactMs && m.impactCle === `${m.date}T${normT(m.heure)}` ? new Date(m.impactMs) : m.date && m.heure ? jeuReel(jeuD(m.date, m.heure)) : null, now = Date.now();   /* instants réels */
-  let manque = tot - defNow; const plan = [];
+  const but = defNow >= tot ? SEUIL_ECRASER * tot : tot; let manque = but - defNow; const plan = [];
   for (const r of rows){
     if (manque <= 0) break;
     let N = r.N;
@@ -3595,29 +3614,33 @@ function defAnalyse(m){
     }
   }
   const tard = rows.flatMap(r => r.villes.map(x => ({r, x, depart: impact ? new Date(impact - trajetU(r.u, x.d, x.fid) * 60000) : null}))).filter(o => o.depart && o.depart < now);
-  return {parts, tot, pos, tgt, wl, wb, owner, compte, foiOk, rows, defNow, plan, reste: Math.max(0, manque), tard};
+  const loin = new Set(rows.flatMap(r => r.loin.map(x => x.fid + "/" + x.c.id))).size;   /* villes qui ont de la def, mais sur un autre continent */
+  return {parts, tot, pos, tgt, wl, wb, owner, compte, foiOk, rows, defNow, but, plan, reste: Math.max(0, manque), tard, loin};
 }
 const hm = d => d.toLocaleString("fr-FR", {weekday:"short", hour:"2-digit", minute:"2-digit"});
 function planTxt(m, A){
-  if (A.defNow >= A.tot) return `<div class="plan ok"><b>L'attaque est déjà égalée</b> avec la def sur place et les renforts prévus. Pour l'écraser, il manque ${fmt(Math.max(0, SEUIL_ECRASER * A.tot - A.defNow))} points de défense.</div>`;
-  if (!A.plan.length) return `<div class="plan"><b>Plan de renfort :</b> aucune ville ne peut arriver à temps avec des troupes disponibles.</div>`;
-  return `<div class="plan"><b>Plan de renfort proposé</b> <span class="msub">pour égaler l'attaque</span>
+  const tenu = A.defNow >= A.tot, note = A.loin ? `<p class="msub" style="margin:6px 0 0">${A.loin} ville(s) d'un autre continent non proposée(s) : leurs troupes ne viennent pas par la terre, il faut des Galleys ou un portail ouvert.</p>` : "";
+  if (A.defNow >= A.but) return `<div class="plan ok"><b>L'attaque est déjà écrasée</b> avec la def sur place et les renforts prévus${A.defNow >= SEUIL_SIEGE * A.tot ? "" : ` : un siège tomberait en ${vaguesTxt(vaguesSiege(A.tot, A.defNow))}`}.</div>`;
+  const tete = tenu ? `<b>L'attaque est déjà égalée</b> avec la def sur place et les renforts prévus. Il manque ${fmt(Math.ceil(A.but - A.defNow))} points de défense pour l'écraser.` : "";
+  if (!A.plan.length) return `<div class="plan${tenu ? " ok" : ""}">${tete || "<b>Plan de renfort :</b>"} ${tenu ? "Aucune" : "aucune"} ville ne peut arriver à temps avec des troupes disponibles.${note}</div>`;
+  return `<div class="plan${tenu ? " ok" : ""}">${tete ? `<p style="margin:0 0 8px">${tete}</p>` : ""}<b>Plan de renfort proposé</b> <span class="msub">${tenu ? "pour écraser un assaut, ou casser un siège en 3 vagues" : "pour égaler l'attaque"}</span>
     <table class="rftab"><thead><tr><th>Depuis</th><th>Troupes</th><th>Trajet</th><th>Partir avant (chez toi)</th></tr></thead><tbody>
     ${A.plan.map(o => `<tr><td>${esc(o.x.c.name)} <span class="msub">(${pName(o.x.fid)})</span></td><td>${o.r.st.nom} × <span class="mono">${fmt(o.k)}</span></td><td class="mono">${dureeTxt(o.trajet)}</td><td class="mono">${o.depart ? hm(o.depart) : "—"}</td></tr>`).join("")}
     </tbody></table>
     ${A.reste > 0 ? `<p class="warn" style="margin:6px 0 0">Même avec tout ce plan, il manque ${fmt(A.reste)} points : recrute ou demande de l'aide à l'alliance.</p>` : ""}
-    ${A.tard.length ? `<p class="msub" style="margin:6px 0 0">${A.tard.length} ville(s) écartée(s) : elles partiraient trop tard.</p>` : ""}
+    ${A.tard.length ? `<p class="msub" style="margin:6px 0 0">${A.tard.length} ville(s) écartée(s) : elles partiraient trop tard.</p>` : ""}${note}
     <div class="btns" style="margin-top:8px"><button type="button" class="primary" data-plan="${esc(m.id)}">Créer ces ${A.plan.length} renfort(s)</button></div></div>`;
 }
 function couvTxt(m){
   const A = defAnalyse(m); if (!A) return "";
   const ratio = A.defNow / A.tot, max = SEUIL_ECRASER * A.tot * 1.05;
-  const etat = ratio >= SEUIL_ECRASER ? ["p-ok","Écrasée"] : ratio >= 1 ? ["p-ok","Tenue"] : ["p-ko","À couvrir"];
+  const etat = ratio >= SEUIL_ECRASER ? ["p-ok","Écrasée"] : ratio >= 1 ? ["p-none","Tient un assaut"] : ["p-ko","À couvrir"];
+  const suite = ratio >= SEUIL_ECRASER ? `Assaut : écrasé. Siège : détruit en ${vaguesTxt(vaguesSiege(A.tot, A.defNow))}.` : ratio >= 1 ? `Assaut : tenu, avec de lourdes pertes des deux côtés. Siège : détruit en ${vaguesTxt(vaguesSiege(A.tot, A.defNow))}.` : "Assaut : pas tenu. Siège : la def s'use plus vite que l'attaque.";
   return `<div class="cov"><div class="covtxt">Défense face à cette attaque : <b>${fmt(A.defNow)}</b> points · <b>${Math.round(ratio*100)} %</b> de l'attaque
       <span class="pill ${etat[0]}" style="margin-left:6px">${etat[1]}</span></div>
     <div class="bar" style="position:relative"><span style="width:${Math.min(100, A.defNow/max*100)}%;background:var(--c-def)"></span>
       <i class="seuil" style="left:${A.tot/max*100}%" title="Égaler l'attaque"></i><i class="seuil fort" style="left:${SEUIL_ECRASER*A.tot/max*100}%" title="Écraser l'attaque"></i></div>
-    <div class="seuils"><span style="left:${A.tot/max*100}%">égaler · ${fmt(A.tot)}</span><span style="left:${SEUIL_ECRASER*A.tot/max*100}%">écraser · ${fmt(SEUIL_ECRASER*A.tot)}</span></div></div>`;
+    <div class="seuils"><span style="left:${A.tot/max*100}%">égaler · ${fmt(A.tot)}</span><span style="left:${SEUIL_ECRASER*A.tot/max*100}%">écraser · ${fmt(SEUIL_ECRASER*A.tot)}</span></div><div class="covtxt">${suite}</div></div>`;
 }
 function recoDef(m){
   const A = defAnalyse(m); if (!A) return "";
@@ -3626,13 +3649,13 @@ function recoDef(m){
   return `<div class="reco"><h4>Def conseillée</h4>
     <p class="rnote">Attaque estimée : <b>${fmt(tot)}</b> points (${mix}). ${wl != null ? `Mur niveau ${wl} : <b>+${Math.round(wb*100)} %</b> de défense pour les unités terrestres.` : "Niveau du mur inconnu : non compté."}
       ${owner ? (compte ? `Recherches de ${esc(owner.nom)} comptées.` : `Pas de recherches saisies pour ${esc(owner.nom)}.`) : "Ville alliée : recherches non comptées."} ${foiOk ? "Foi de l'alliance comptée." : ""}
-      ${["Ranger","Triari"].map(u => postCap(tgt, u) ? `${fmt(postCap(tgt, u))} ${u === "Ranger" ? "Rangers" : "Triari"} comptent double (postes).` : "").filter(Boolean).join(" ")}</p>
-    <div class="scroll"><table class="rftab"><thead><tr><th>Unité</th><th>Défense par unité</th><th>≈ Pour égaler</th><th>≈ Pour écraser</th><th>Villes qui en ont (trajet)</th></tr></thead><tbody>
+      ${POSTES.map(([, u, l]) => postCap(tgt, u) ? `${fmt(postCap(tgt, u))} ${l} comptent double (postes).` : "").filter(Boolean).join(" ")}</p>
+    <div class="scroll"><table class="rftab"><thead><tr><th>Unité</th><th>Défense par unité</th><th>≈ Pour égaler</th><th>≈ Pour écraser</th><th>≈ Siège en 1 vague</th><th>Villes qui en ont (trajet)</th></tr></thead><tbody>
     ${rows.map((r,i) => `<tr class="${i===0?"r1":""}"><td><b>${r.st.nom}</b>${i===0?`<span class="tag">Conseillée</span>`:i===1?`<span class="tag alt">Alternative</span>`:""}</td>
-      <td class="mono">${r.v.toFixed(1)}${Math.abs(r.v - r.eff) > 0.05 ? `<span class="base">base ${r.eff.toFixed(1)}</span>` : ""}</td><td class="mono">${fmt(r.nb)}</td><td class="mono">${fmt(r.nb4)}</td><td>${villesTxt(r)}</td></tr>`).join("")}
+      <td class="mono">${r.v.toFixed(1)}${Math.abs(r.v - r.eff) > 0.05 ? `<span class="base">base ${r.eff.toFixed(1)}</span>` : ""}</td><td class="mono">${fmt(r.nb)}</td><td class="mono">${fmt(r.nb4)}</td><td class="mono">${fmt(r.nbS)}</td><td>${villesTxt(r)}</td></tr>`).join("")}
     </tbody></table></div>
     ${planTxt(m, A)}
-    <p class="rnote" title="Classement : d'abord les unités présentes dans vos villes, puis la défense obtenue par ressource dépensée (on peut empiler autant de def qu'on veut). « Pour égaler l'attaque » = défense totale égale à l'attaque : en assaut, chaque camp perd environ la moitié. Défense par unité = bonus compris (mur, recherches, foi). Les postes et l'arrondi peuvent faire varier le nombre. Pas comptés : recherches de l'attaquant, protection de nuit. ${vitAucune() ? "Trajets aux vitesses de base." : "Trajets avec les recherches de vitesse et la foi saisies."}">Classées par troupes disponibles puis rendement. « Pour égaler » = échange à 50/50 en assaut. Détail au survol.</p>
+    <p class="rnote" title="Classement : d'abord les unités présentes dans vos villes, puis la défense obtenue par ressource dépensée (on peut empiler autant de def qu'on veut). « Pour égaler l'attaque » = défense totale égale à l'attaque : en assaut, chaque camp perd environ la moitié. Un siège frappe cinq fois moins fort, une fois par heure. Défense par unité = bonus compris (mur, recherches, foi). Les postes et l'arrondi peuvent faire varier le nombre. Pas comptés : recherches de l'attaquant, protection de nuit. ${vitAucune() ? "Trajets aux vitesses de base." : "Trajets avec les recherches de vitesse et la foi saisies."}">Égaler : assaut à 50/50. Écraser : assaut détruit, ou siège cassé en 3 vagues. Siège en 1 vague : siège détruit dès l'impact. Classées par troupes disponibles puis rendement, détail au survol.</p>
   </div>`;
 }
 function buildCompo(){
@@ -3661,7 +3684,7 @@ function menStats(m){
   const surPlace = homeDefTs(menCity(m)), engage = list.reduce((n, r) => n + rfTs(r), 0);
   const voulu = +m.tsVoulu || 0, total = surPlace + engage;
   const A = typeof defAnalyse === "function" ? defAnalyse(m) : null;   /* composition connue : couverture réelle (défense ≥ attaque) */
-  if (A) return {list, surPlace, engage, total, voulu, couverte: A.defNow >= A.tot};
+  if (A) return {list, surPlace, engage, total, voulu, couverte: A.defNow >= SEUIL_ECRASER * A.tot, assaut: A.defNow >= A.tot};
   return {list, surPlace, engage, total, voulu, couverte: voulu ? total >= voulu : null};
 }
 
@@ -3691,7 +3714,7 @@ function renderDefense(){
     : !list.length ? `<p class="empty">Aucune menace ${showDone ? "" : "ouverte "}pour l'instant. Signale une attaque repérée ci-dessus : la ville, l'heure d'impact et, si tu la connais, la def voulue.</p>`
     : list.map(m => {
       const s = menStats(m), c = menCity(m), pos = menPos(m), done = menFinie(m), apres = menPasse(m);
-      const pill = done ? `<span class="pill p-done">Terminée</span>` : apres >= 0 ? `<span class="pill p-none">Impact passé</span>` : s.couverte === true ? `<span class="pill p-ok">Couverte</span>` : s.couverte === false ? `<span class="pill p-ko">À couvrir</span>` : `<span class="pill p-none">Sans objectif</span>`;
+      const pill = done ? `<span class="pill p-done">Terminée</span>` : apres >= 0 ? `<span class="pill p-none">Impact passé</span>` : s.couverte === true ? `<span class="pill p-ok">Couverte</span>` : s.couverte === false ? (s.assaut ? `<span class="pill p-none">Tient un assaut</span>` : `<span class="pill p-ko">À couvrir</span>`) : `<span class="pill p-none">Sans objectif</span>`;
       const max = Math.max(s.voulu, s.total, 1);
       const cov = `<div class="cov"><div class="covtxt">Def sur place <b>${fmt(s.surPlace)}</b> TS + renforts <b>${fmt(s.engage)}</b> TS = <b>${fmt(s.total)}</b> TS${s.voulu ? ` sur <b>${fmt(s.voulu)}</b> voulus${s.total < s.voulu ? ` · il manque <b>${fmt(s.voulu - s.total)}</b>` : ""}` : ""}</div>
         <div class="bar"><span style="width:${s.surPlace/max*100}%;background:var(--keep)" title="Def sur place"></span><span style="width:${s.engage/max*100}%;background:var(--c-def)" title="Renforts"></span></div></div>`;
@@ -3732,8 +3755,8 @@ function fillRfVilles(m){
   const list = (allCities[fid]||[]).filter(c => !(tgt && m.fiche === fid && c.id === tgt.id) && !pdDe(fid, c)).map(c => {
     const free = DEF_UNITS.reduce((n, u) => n + Math.max(0, (+((c.units||{})[u]||{}).home||0) - committed(fid, c.id, u)) * (+tsW[u]||0), 0);
     return {c, r:effRole(c), d:dist(c, pos), free}; })
-    .sort((a,b) => (b.free > 0) - (a.free > 0) || (["def","mixte"].includes(b.r) - ["def","mixte"].includes(a.r)) || a.d - b.d);
-  $("r-ville").innerHTML = `<option value="">Choisir…</option>` + list.map(o => `<option value="${esc(o.c.id)}">${esc(o.c.name)} (${o.c.x}:${o.c.y}) · ${ROLE_LABEL[o.r]} · ${o.free ? fmt(o.free) + " TS def dispo" : "pas de def dispo"} · ${o.d.toFixed(1)} cases</option>`).join("");
+    .sort((a,b) => (b.free > 0) - (a.free > 0) || (cityCont(b.c) === continentOf(pos.x, pos.y)) - (cityCont(a.c) === continentOf(pos.x, pos.y)) || (["def","mixte"].includes(b.r) - ["def","mixte"].includes(a.r)) || a.d - b.d);
+  $("r-ville").innerHTML = `<option value="">Choisir…</option>` + list.map(o => `<option value="${esc(o.c.id)}">${esc(o.c.name)} (${o.c.x}:${o.c.y}) · ${ROLE_LABEL[o.r]} · ${o.free ? fmt(o.free) + " TS def dispo" : "pas de def dispo"} · ${o.d.toFixed(1)} cases${cityCont(o.c) === continentOf(pos.x, pos.y) ? "" : `, C${cityCont(o.c) ?? "?"}`}</option>`).join("");
   fillRfUnits(m);
 }
 function fillRfUnits(m){
@@ -3758,7 +3781,7 @@ function warnRf(m){
   if (c){
     const home = +((c.units||{})[u]||{}).home||0, other = committed(fid, c.id, u);
     if (c.units && n + other > home) w.push(`${c.name} n'a que ${fmt(home)} ${u} en ville${other ? `, dont ${fmt(other)} déjà engagés dans d'autres renforts en cours` : ""}.`);
-    if (cityCont(c) !== continentOf(pos.x, pos.y)) w.push(`Autre continent que la ville menacée : vérifie que l'envoi est possible par la mer.`);
+    if (!NAVAL.includes(u) && cityCont(c) !== continentOf(pos.x, pos.y)) w.push(`Autre continent que la ville menacée : ${u} n'y va pas par la terre, il faut des Galleys ou un portail ouvert.`);
   }
   $("r-warn").textContent = w.join(" ");
 }
@@ -7366,5 +7389,5 @@ document.addEventListener("dragend", __endDrag, true); document.addEventListener
 
 <script src="src/controle-export.js?v=29122601"></script>
 <script src="src/planner-addons.js?v=27122605"></script>
-<script src="src/entrantes.js?v=28122601"></script>
+<script src="src/entrantes.js?v=29122602"></script>
 <script src="src/sauvegarde.js?v=27122604"></script>
