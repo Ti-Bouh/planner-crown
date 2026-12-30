@@ -34,3 +34,4 @@ jobs:
       - run: python tests/test_continents.py
       - run: python tests/test_plein.py
       - run: python tests/test_croix.py
+      - run: python tests/test_langue.py
