@@ -31,8 +31,8 @@ const EN_TR = {
 };
 const EN_ORDRE = Object.keys(EN_TR), EN_MER = ["Warship", "Galley", "Stinger"];
 const EN_SIEGE = 12, EN_AGE = 2;   /* heures : un siège reste affiché 12 h après son tic ; au-delà de 2 h, on demande un nouvel export */
-let enDoc = null, enVilles = [], enA = [], enN = 0, enP = 0, enTout = false, enDec = {}, enDecQ = {}, enDf = {}, enT = 0, enJoueur = null, enSel = "", enMasque = false, enFauxAl = "", enFoi = {}, enFoiOuv = false, enCalc = {foi:{}, dou:0, faux:[]};
-try { enJoueur = localStorage.getItem("enJoueur"); } catch {}
+let enDoc = null, enVilles = [], enA = [], enN = 0, enP = 0, enTout = false, enDec = {}, enDecQ = {}, enDf = {}, enT = 0, enJoueur = null, enCtChoix = [], enSel = "", enMasque = false, enFauxAl = "", enFoi = {}, enFoiOuv = false, enCalc = {foi:{}, dou:0, faux:[]};
+try { enJoueur = localStorage.getItem("enJoueur"); enCtChoix = JSON.parse(localStorage.getItem("enCtChoix") || "[]").filter(Number.isInteger); } catch {}
 
 /* ---- lecture du fichier ---- */
 function enDateExport(nom, modifie, colle){   /* Alliance_Incoming-HMJJMMAAAA : heure et minutes sans zéro devant (16:05 → « 165 ») ; en cas de doute (« 211 » : 02:11 ou 21:01), la lecture qui colle aux attaques, sinon la plus proche de la date du fichier */
@@ -140,7 +140,14 @@ const enArrivee = l => +enLocal(l.arr) + (l.siege ? EN_SIEGE * 36e5 : 0) < Date.
 const enHM = t => { const d = enLocal(t), j = d.toDateString() !== new Date().toDateString(); return (j ? d.toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit"}) + " " : "") + d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}); };
 const enHC = t => { const e = +enLocal(t) - Date.now(); return e > 0 && e < 864e5 ? enLocal(t).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}) : enHM(t); };   /* cartes : l'heure seule dans les 24 h */
 const enVu = l => enMasque ? l.filter(a => a.g !== "disp" || (!a.fake && (a.kind === "dou" || a.kind === "mer"))) : l;   /* un sénateur possible n'est jamais masqué */
-const enListe = () => enJoueur === "*" ? enVilles : enVilles.filter(v => v.joueur === enJoueur);
+const enDuJoueur = () => enJoueur === "*" ? enVilles : enVilles.filter(v => v.joueur === enJoueur), enCtDe = v => contOf(v.x, v.y);
+/* continents choisis, gardés sur cet ordinateur : ceux où le joueur affiché a une ville attaquée ; aucun = tous, pour ne jamais donner une page vide */
+const enCtVus = () => { const l = enDuJoueur(); return enCtChoix.filter(c => l.some(v => enCtDe(v) === c)); };
+const enListe = () => { const c = enCtVus(), l = enDuJoueur(); return c.length ? l.filter(v => c.includes(enCtDe(v))) : l; };
+function enCtBoutons(){   /* une ligne de boutons, dès que l'alliance est attaquée sur deux continents */
+  if (new Set(enVilles.map(enCtDe)).size < 2) return ""; const l = enDuJoueur(), n = l.reduce((o, v) => (o[enCtDe(v)] = (o[enCtDe(v)] || 0) + 1, o), {}), vus = enCtVus(), t = q => `<span>${q} ville${q > 1 ? "s" : ""}</span>`;
+  return `<div class="ae-chips ae-co" role="group" aria-label="Continents affichés"><span class="lbl">Continents</span><button type="button" data-enct="*" aria-pressed="${!vus.length}">Tous${t(l.length)}</button>${Object.keys(n).map(Number).sort((a, b) => a - b).map(c => `<button type="button" data-enct="${c}" aria-pressed="${vus.includes(c)}">C${enCtTxt(c)}${t(n[c])}</button>`).join("")}</div>`; }
+const enCtTxt = c => String(c).padStart(2, "0");
 const enSelV = l => l.find(v => v.k === enSel) || l[0];
 /* troupes à montrer : celles du rapport ; un sénateur déduit garde sa couronne devant la troupe */
 function enTroupes(a){ const T = a.rap ? a.rap.T : [], ok = a.rap && (a.rap.sur || a.kind === "sen" || a.kind === "inc" || a.tard || T.some(t => (EN_UNITES[a.kind] || []).includes(t) || (EN_UNITES[a.alt] || []).includes(t) || (a.kind === "mer" && EN_MER.includes(t))));
@@ -220,12 +227,12 @@ function enDessine(){
   const alerte = vieux || enP ? `<p class="ae-vieux${vieux ? "" : " doux"}" role="status">${[vieux, enP ? `${enP} attaque${enP > 1 ? "s" : ""} déjà arrivée${enP > 1 ? "s" : ""}${enTout ? "" : enP > 1 ? ", masquées" : ", masquée"}.${lien}` : ""].filter(Boolean).join(" ")}</p>` : "";
   enChoisitJoueur();
   const L = enListe(), V = enSelV(L), js = [...new Set(enVilles.map(v => v.joueur))].sort((a, b) => a.localeCompare(b, "fr")), nS = l => l.filter(v => v.sc <= 2).length;
-  const tot = g => L.reduce((n, v) => n + v.att.filter(a => a.g === g).length, 0), dec = Math.round(-exp.getTimezoneOffset() / 60 - enDoc.off), s = nS(L);
+  const tot = g => L.reduce((n, v) => n + v.att.filter(a => a.g === g).length, 0), dec = Math.round(-exp.getTimezoneOffset() / 60 - enDoc.off), s = nS(L), cv = enCtVus().sort((a, b) => a - b), hors = enDuJoueur().filter(v => !L.includes(v)), autres = hors.length, ac = [...new Set(hors.map(enCtDe))];
   const blocs = [[4, "Défendues", "def envoyée"], [1, "Sénateur en approche", "à défendre en premier"], [2, "À surveiller", "sénateur possible ou attaques ciblées"], [3, "Attaques dispersées", "fakes probables, sans sénateur visible"]];
-  box.innerHTML = `${alerte}${enFauxAl ? `<p class="ae-al" role="status"><b>« Notre alliance » est réglé sur ${esc(enFauxAl)}, qui vous attaque.</b> À corriger dans Renseignement, Classements : d'autres pages la traitent comme alliée.</p>` : ""}<div class="ae-top"><div><h3>${s} ville${s > 1 ? "s" : ""} ${enJoueur === "*" ? "de l'alliance" : "de " + esc(enJoueur)} visée${s > 1 ? "s" : ""} par un sénateur</h3>
-      <p class="msub">${L.some(v => v.siege) ? "Prochain tic" : "Première arrivée"} : ${enHM(Math.min(...L.map(v => v.arr)))}, à l'heure de ton ordinateur.</p></div>
+  box.innerHTML = `${alerte}${enFauxAl ? `<p class="ae-al" role="status"><b>« Notre alliance » est réglé sur ${esc(enFauxAl)}, qui vous attaque.</b> À corriger dans Renseignement, Classements : d'autres pages la traitent comme alliée.</p>` : ""}<div class="ae-top"><div><h3>${s} ville${s > 1 ? "s" : ""} ${enJoueur === "*" ? "de l'alliance" : "de " + esc(enJoueur)} visée${s > 1 ? "s" : ""} par un sénateur${cv.length ? `, sur ${cv.map(c => "C" + enCtTxt(c)).join(", ").replace(/, ([^,]*)$/, " et $1")}` : ""}</h3>
+      <p class="msub">${L.some(v => v.siege) ? "Prochain tic" : "Première arrivée"} : ${enHM(Math.min(...L.map(v => v.arr)))}, à l'heure de ton ordinateur.${autres ? ` <b>${autres} ville${autres > 1 ? "s" : ""} attaquée${autres > 1 ? "s" : ""} sur ${ac.length > 1 ? "d'autres continents" : "le C" + enCtTxt(ac[0])}, masquée${autres > 1 ? "s" : ""}.</b>` : ""}</p></div>
       <label class="field"><span class="lbl">Avance sur le serveur</span><select id="enOff">${Array.from({length:27}, (_, i) => i - 12).map(n => `<option value="${n}"${n === dec ? " selected" : ""}>${n > 0 ? "+" : ""}${n} h</option>`).join("")}</select></label></div>
-    <div class="ae-chips" role="group" aria-label="Joueur affiché">${[...js, "*"].map(j => `<button type="button" data-enj="${esc(j)}" aria-pressed="${j === enJoueur}">${j === "*" ? "Toute l'alliance" : esc(j)}<span title="Villes visées par un sénateur">${enIco("sen")}${nS(j === "*" ? enVilles : enVilles.filter(v => v.joueur === j))}</span></button>`).join("")}</div>
+    <div class="ae-chips" role="group" aria-label="Joueur affiché">${[...js, "*"].map(j => `<button type="button" data-enj="${esc(j)}" aria-pressed="${j === enJoueur}">${j === "*" ? "Toute l'alliance" : esc(j)}<span title="Villes visées par un sénateur">${enIco("sen")}${nS(j === "*" ? enVilles : enVilles.filter(v => v.joueur === j))}</span></button>`).join("")}</div>${enCtBoutons()}
     <div class="ae-bar">${[["sen", "Sénateur probable"], ["cible", "Attaque ciblée ou forte"], ["disp", "Dispersée ou très faible, fake possible"]].map(([g, t]) => { const n = tot(g); return n ? `<span class="${g}" style="flex:${n} 1 0" title="${t}">${n}</span>` : ""; }).join("")}</div>
     <div class="ae-leg"><span><i class="sen"></i>Sénateur probable</span><span><i class="cible"></i>Attaque ciblée ou forte</span><span><i class="disp"></i>Dispersée ou très faible, fake possible</span>
       <label class="chk"><input type="checkbox" id="enMasque"${enMasque ? " checked" : ""}> Masquer les fakes possibles</label></div>
@@ -300,6 +307,8 @@ $("enBody").addEventListener("change", async e => {
 $("enBody").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return; const D = b.dataset, L = enListe();
   if ("entout" in D){ enTout = !enTout; return enCharge(enPropre()); }
+  if (D.enct){ const c = +D.enct, vus = enCtVus(); let n = D.enct === "*" ? [] : vus.includes(c) ? vus.filter(q => q !== c) : [...vus, c]; if (n.length === new Set(enDuJoueur().map(enCtDe)).size && n.length > 1) n = [];   /* tous cochés un par un = « Tous » */
+    enCtChoix = n; try { localStorage.setItem("enCtChoix", JSON.stringify(n)); } catch {} enDessine(); const q = $("enBody").querySelector(`[data-enct="${D.enct}"]`); if (q) q.focus({preventScroll:true}); return; }
   if (D.enj){ enJoueur = D.enj; enSel = ""; try { localStorage.setItem("enJoueur", enJoueur); } catch {} }
   else if (D.ensel) enSel = D.ensel;
   else if (D.endf){ if (e.detail > 1) return; const v = L.find(q => q.k === D.endf), der = b.closest(".ae-det"); if (!v) return;
