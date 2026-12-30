@@ -515,3 +515,11 @@ Test : `tests/test_noms.py`.
 
 - **Firebase 10.12.2**, chargé depuis gstatic. La 13.5.1 a été regardée le 28/12/26 et n'est pas prise : elle pèse 256 Ko au lieu de 173 Ko (compressés) à l'ouverture, aucune faille connue ne touche ce que le navigateur charge en 10.12.2, et `lectures réduites` a été réglé sur le comportement de cette version. À revoir si une faille est annoncée.
 - **JSZip 3.10.1** et **Tesseract.js 5.1.1**, chargés à la demande depuis jsDelivr avec leur empreinte (`integrity`) : un fichier modifié est refusé. Changer de version demande de changer l'empreinte. Le moteur et la langue que Tesseract charge ensuite n'en ont pas.
+
+## Planneur d'attaque en plein écran (`src/plein.js`)
+
+Bouton « ⛶ Plein écran » de la vue Tableau : le tableau seul, une ligne par cible, rangées par joueur ennemi. Les vrais envois sont en grand avec leur premier départ (heure du jeu, ★ si c'est le sénateur), les fakes sont comptés ; « Voir les fakes » les détaille. « ☰ Tuiles » ouvre la colonne des châteaux à gauche. Les gestes sont ceux du tableau (clic, glisser, + joueur) : mêmes attributs `data-cell`, `data-drop`, `data-move`, donc mêmes écritures. Échap revient au tableau, qui n'est pas modifié. Test : `tests/test_plein.py`.
+
+## Retirer des châteaux perdus (`src/perdus.js`)
+
+Dans le bandeau rouge de Guerre → Attaques : une croix par château, ou « Tout retirer… » (aussi « à refaire » dans la barre du plein écran), une fenêtre où tout est coché d'avance. Le château part de la fiche ; ses envois partent des opés à venir et ses renforts en cours aussi, en une seule écriture. Les opés passées ne sont pas touchées. La trace est écrite d'abord dans le journal de l'opé affichée, avec tout ce qu'il faut pour remettre l'ensemble (« Annuler », dans le message ou dans le journal). Rien en lecture seule ni hors connexion. Test : `tests/test_croix.py`.
