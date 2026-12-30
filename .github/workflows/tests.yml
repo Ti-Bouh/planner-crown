@@ -31,3 +31,4 @@ jobs:
       - run: python tests/test_departs.py
       - run: python tests/test_defense.py
       - run: python tests/test_imports.py
+      - run: python tests/test_continents.py
