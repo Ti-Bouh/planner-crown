@@ -2278,6 +2278,9 @@ window.LG_EN = {
 "a déplacé {}":"moved {}",
 "a déplacé {} de {}":"moved {} from {}",
 "{} ville(s) mise(s) à jour":"{} city(ies) updated",
+"({} ville(s) mise(s) à jour)":"({} city(ies) updated)",
+"par {} ({} ville(s) mise(s) à jour)":"by {} ({} city(ies) updated)",
+"dernier envoi {} par {} ({} ville(s) mise(s) à jour)":"last send {} by {} ({} city(ies) updated)",
 "Rapport du {} à {}":"Report of {} at {}",
 "Rapport du {}":"Report of {}",
 "{} déjà à jour":"{} already up to date"
