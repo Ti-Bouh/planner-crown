@@ -495,7 +495,6 @@ window.LG_EN = {
 "Poids non enregistrés :":"Weights not saved:",
 "{} : format non reconnu (ni export des villes, ni export des troupes).":"{}: format not recognised (neither a city export nor a troop export).",
 "— export des {} : {} villes, dont {} mises à jour et {} nouvelles.":"— {} export: {} cities, {} updated and {} new.",
-"Absentes de l'export, gardées dans le planner : {}. Supprime-les à la main si tu les as perdues.":"Missing from the export, kept in the planner: {}. Delete them by hand if you lost them.",
 "Destination : fiche « {} »":"Destination: profile “{}”",
 "(pas la tienne : tu importes pour {})":"(not yours: you are importing for {})",
 "Aucune ville de l'export n'existe dans cette fiche : vérifie que c'est la bonne avant d'appliquer.":"None of the exported cities exists in this profile: check that it is the right one before applying.",
@@ -2279,9 +2278,19 @@ window.LG_EN = {
 "a déplacé {} de {}":"moved {} from {}",
 "{} ville(s) mise(s) à jour":"{} city(ies) updated",
 "({} ville(s) mise(s) à jour)":"({} city(ies) updated)",
+"dernier envoi {} par {} ({} ville(s) mise(s) à jour).":"last send {} by {} ({} city(ies) updated).",
 "par {} ({} ville(s) mise(s) à jour)":"by {} ({} city(ies) updated)",
 "dernier envoi {} par {} ({} ville(s) mise(s) à jour)":"last send {} by {} ({} city(ies) updated)",
 "Rapport du {} à {}":"Report of {} at {}",
 "Rapport du {}":"Report of {}",
-"{} déjà à jour":"{} already up to date"
+"{} déjà à jour":"{} already up to date",
+"{} (sénateur) {}":"{} (senator) {}",
+"Bibliothèque de rapports : {} · dernier envoi {} par {} ({} ville(s) mise(s) à jour).":"Report library: {} · last send {} by {} ({} city(ies) updated).",
+"{} perdue{}, masquée{}":"{} lost, hidden",
+"Retirer…":"Remove…",
+"Absentes de l'export ({}) : {}.":"Missing from the export ({}): {}.",
+"Les retirer du planner : je ne les ai plus":"Remove them from the planner: I no longer have them",
+"Import terminé : {} ville{} à jour. {} retirée{}.":"Import finished: {} cit{1:y|ies} up to date. {} removed.",
+"{} retirée{}.":"{} removed.",
+"{} gardée{}, car engagée{}.":"{} kept because committed."
 };

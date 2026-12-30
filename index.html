@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Planner Crown</title>
-<script>try{if(localStorage.getItem("langue")==="en")document.write('<script src="src/en.js?v=30122605"><\/script>')}catch(e){}</script>
+<script>try{if(localStorage.getItem("langue")==="en")document.write('<script src="src/en.js?v=30122606"><\/script>')}catch(e){}</script>
 <script src="src/langue.js?v=30122605"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script>/* 151226 27 : thème « Automatique » = on pose clair ou sombre selon l'ordinateur, pour que toutes les règles du mode sombre s'appliquent */window.applyTheme=function(v){const d=document.documentElement;if(v!=="dark"&&v!=="light"){const mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");v=mq&&mq.matches?"dark":"light";}d.dataset.theme=v;};try{const t=localStorage.getItem("theme");applyTheme(t);const mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",()=>{let u=null;try{u=localStorage.getItem("theme")}catch(e){}if(u!=="dark"&&u!=="light")applyTheme(u);});if(localStorage.getItem("densite")==="compact")document.documentElement.classList.add("compact")}catch(e){}</script>
@@ -679,7 +679,7 @@ html[lang="en"] details.addp>summary::after{content:"  ✕ close"}html[lang="en"
 .vch{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;width:100%;padding:10px 0;box-sizing:border-box;flex-wrap:wrap}
 .vch b{font-size:19px}.vchev{color:var(--muted);width:12px}.vsum{color:var(--muted);font-size:14.5px}.vmaj{margin-left:auto;color:#8a4f10;font-size:13px}[data-theme="dark"] .vmaj{color:#f0b060}
 .vch:focus-visible{outline:2px solid #68acf8;border-radius:6px}
-.vtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.vtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
 .vtiles.det{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 #vConts .vt{all:unset;box-sizing:border-box;font-family:var(--f-body);text-transform:none;letter-spacing:normal;position:relative;text-align:left;cursor:pointer;border:2px solid transparent;border-radius:8px;padding:4px 7px;display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.3;box-shadow:none;min-height:0;min-width:0;color:var(--ink);background:#e9e2d2}
 #vConts .vt b{font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2042,7 +2042,7 @@ Praetor 3965   (château et coordonnées inconnus)"></textarea></label>
 </div>
 
 <script src="src/firebase-shim.js?v=28122602"></script>
-<script src="src/perdus.js?v=30122603"></script>
+<script src="src/perdus.js?v=30122606"></script>
 <script>
 const TROOPS = {
   off: ["Vanquisher","Sorcerer","Horseman","Druid","Ram","Scorpion","Warship"],
@@ -2071,7 +2071,12 @@ function classTs(c, key="total"){
   return o;
 }
 /* ville lue dans la base : des types connus sans aucun nombre (vieilles saisies de membres) → on se fie aux types, sinon le château passe pour vide */
-const villeLue = d => { const c = {id:d.id, ...d.data()}; if (c.units && (c.troops || []).length && !Object.values(c.units).some(u => +((u || {}).total) > 0)) c.units = null; return c; };
+const villeLue = d => { const c = {id:d.id, ...d.data()}; if (c.units && (c.troops || []).length && !Object.values(c.units).some(u => +((u || {}).total) > 0)) c.units = null; if (!c.castle && !c.pasChateau && cityTs(c) > TS_CHATEAU) c.castle = true; return c; };
+const TS_CHATEAU = 100000;   /* 301226 : au-dessus, une de nos villes est un château d'office, sauf si on a répondu « Non » dans sa fiche (pasChateau) */
+const villesOk = fid => (allCities[fid] || []).filter(c => typeof pdDe !== "function" || !pdDe(fid, c));   /* sans les villes prises par l'ennemi (src/perdus.js) */
+/* filtre de troupe : une troupe, ou un groupe — RT : Rangers et/ou Triari sans Vanquisher ; VT : Vanquisher et Triari dans la même ville */
+const TR_GROUPES = [["RT", "Rangers / Triari", ["Ranger", "Triari"]], ["VT", "Vanquisher + Triari", ["Vanquisher", "Triari"]]];
+function aTroupe(c, v){ const t = cityTroops(c), a = x => t.includes(x); return v === "RT" ? (a("Ranger") || a("Triari")) && !a("Vanquisher") : v === "VT" ? a("Vanquisher") && a("Triari") : a(v); }
 const cityTroops = c => c.units ? Object.keys(c.units).filter(t => +c.units[t].total > 0) : (c.troops||[]);
 function cityTs(c){ if (!c.units) return +c.ts||0; const o = classTs(c); return o.off+o.def+o.neu; }
 const NAVAL = ["Galley","Stinger","Warship"];
@@ -2094,7 +2099,7 @@ const colOf = fid => db.collection(`fiches/${fid}/villes`);
 const siteFiches = () => fiches.filter(f => !f.membre);   /* joueurs qui se connectent ; les membres ajoutés sont dans Alliance */
 const isAll = () => viewAll && siteFiches().length > 1;
 function regList(){
-  return isAll() ? siteFiches().flatMap(f => (allCities[f.id]||[]).map(c => ({...c, _fid:f.id}))) : cities.map(c => ({...c, _fid:currentFiche}));
+  return isAll() ? siteFiches().flatMap(f => villesOk(f.id).map(c => ({...c, _fid:f.id}))) : cities.filter(c => typeof pdDe !== "function" || !pdDe(currentFiche, c)).map(c => ({...c, _fid:currentFiche}));
 }
 const ROLE_TABS = [["","Toutes",r => true],["off","Off",r => r==="off"||r==="mixte"],["def","Def",r => r==="def"||r==="mixte"],["hub","Hub",r => r==="hub"]];
 function homeForm(){
@@ -2156,10 +2161,10 @@ function render(){
 
   const tps = [...new Set(L.flatMap(cityTroops))].sort((a,b) => ALL_TYPES.indexOf(a) - ALL_TYPES.indexOf(b) || a.localeCompare(b));
   const ft = $("fl-troupe"), keepT = ft.value;
-  ft.innerHTML = `<option value="">Toutes</option>` + tps.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
-  ft.value = tps.includes(keepT) ? keepT : "";
+  ft.innerHTML = `<option value="">Toutes</option>` + TR_GROUPES.map(([k, l]) => `<option value="${k}">${l}</option>`).join("") + tps.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  ft.value = tps.includes(keepT) || TR_GROUPES.some(g => g[0] === keepT) ? keepT : "";
   const fMil = $("fl-milieu").value, fCont = fc.value, fTr = ft.value, sort = $("fl-sort").value;
-  const base = L.filter(c => (!fMil || milieuOf(c)===fMil) && (!fCont || String(cityCont(c))===fCont) && (!fTr || cityTroops(c).includes(fTr)));
+  const base = L.filter(c => (!fMil || milieuOf(c)===fMil) && (!fCont || String(cityCont(c))===fCont) && (!fTr || aTroupe(c, fTr)));
   const rt = ROLE_TABS.find(t => t[0] === roleTab) || ROLE_TABS[0];
   $("roleTabs").innerHTML = ROLE_TABS.map(([k,l,fn]) => `<button type="button" role="tab" data-role="${k}" aria-selected="${k===rt[0]}">${l}<small>${base.filter(c => fn(effRole(c))).length}</small></button>`).join("");
   let rows = base.filter(c => rt[2](effRole(c)));
@@ -2208,7 +2213,7 @@ $("regBody").addEventListener("click", async e => {
   if (b.dataset.castle){
     const c = pool.find(x => x.id === b.dataset.castle); if (!c) return;
     b.disabled = true;
-    try { await colOf(fid).doc(c.id).update({castle:!c.castle}); } catch(err){ setStatus("Changement non enregistré : " + (err.message||err.code)); }
+    try { await colOf(fid).doc(c.id).update({castle:!c.castle, pasChateau:!!c.castle}); } catch(err){ setStatus("Changement non enregistré : " + (err.message||err.code)); }
     b.disabled = false; return;
   }
   if (b.dataset.edit){ if (editingId === b.dataset.edit && (b.dataset.fid || currentFiche) === currentFiche) resetForm(), render(); else startEdit(b.dataset.edit, fid); }
@@ -2237,7 +2242,7 @@ $("cityForm").addEventListener("submit", async e => {
   if (sansXY && $("f-cont").value === ""){ setStatus("Sans coordonnées, choisis au moins le continent de la ville."); $("f-cont").focus(); return; }
   const data = {
     name: $("f-name").value.trim(), x: sansXY ? "" : +$("f-x").value, y: sansXY ? "" : +$("f-y").value, cont: sansXY ? +$("f-cont").value : "", ts: +$("f-ts").value || 0,
-    castle: $("f-castle").value === "1", milieu: $("f-milieu").value, role: $("f-role").value,
+    castle: $("f-castle").value === "1", pasChateau: $("f-castle").value === "0" && cityTs((allCities[currentFiche] || []).find(c => c.id === editingId) || {}) > TS_CHATEAU, milieu: $("f-milieu").value, role: $("f-role").value,
     troops: [...document.querySelectorAll("#troopChips input:checked")].map(i => i.value),
     updatedAt: new Date().toISOString(),
     postes: {ranger:{n:+$("f-rp-n").value||0, niv:Math.min(10, +$("f-rp-l").value||0)}, triari:{n:+$("f-tp-n").value||0, niv:Math.min(10, +$("f-tp-l").value||0)},
@@ -2399,12 +2404,12 @@ function readExport(text, fileName){
 function villeDe(pool, x, y, nom){ const l = pool.filter(c => hasXY(c) && +c.x === +x && +c.y === +y); if (l.length) return l.find(c => c.id === `${x}-${y}`) || l[0];
   const k = t => String(t || "").trim().toLowerCase(), s = k(nom) ? pool.filter(c => !hasXY(c) && k(c.name) === k(nom) && [null, contOf(+x, +y)].includes(cityCont(c))) : []; return s.length === 1 ? s[0] : null; }
 const villeDoubles = pool => { const v = {}; pool.forEach(c => { if (hasXY(c)) (v[`${+c.x}:${+c.y}`] ||= []).push(c); }); return Object.keys(v).filter(k => v[k].length > 1); };
-let pendingImport = null, pendingKinds = [];
+let pendingImport = null, pendingKinds = [], pendingGone = [];
 const impExiste = (pool, recs) => { const n = {}; recs.forEach(r => n[r.name] = (n[r.name] || 0) + 1); return new Map(recs.map(r => [r.id, villeDe(pool, r.x, r.y, n[r.name] === 1 ? r.name : "")]).filter(([, c]) => c)); };
 async function handleFiles(files){
   const parts = [];
   for (const f of files){ try { parts.push({file:f.name, ...readExport(await f.text(), f.name)}); } catch { parts.push({file:f.name, kind:null, recs:[]}); } }
-  const pool = allCities[currentFiche] || cities;
+  const pool = allCities[currentFiche] || cities; pendingGone = [];
   const lines = [], merged = {};
   for (const p of parts){
     if (!p.kind){ lines.push(`<li class="warn">${esc(p.file)} : format non reconnu (ni export des villes, ni export des troupes).</li>`); continue; }
@@ -2412,7 +2417,8 @@ async function handleFiles(files){
     lines.push(`<li><b>${esc(p.file)}</b> — export des ${p.kind} : ${p.recs.length} villes, dont ${p.recs.length-nNew} mises à jour et ${nNew} nouvelles.</li>`);
     if (p.kind === "villes"){
       const seen = new Set([...known.values()].map(c => c.id)); const gone = pool.filter(c => !seen.has(c.id));
-      if (gone.length) lines.push(`<li class="warn">Absentes de l'export, gardées dans le planner : ${gone.map(c => esc(c.name)).join(", ")}. Supprime-les à la main si tu les as perdues.</li>`);
+      pendingGone = gone;
+      if (gone.length) lines.push(`<li class="warn">Absentes de l'export (${gone.length}) : ${gone.map(c => esc(c.name)).join(", ")}.<br><label class="chk"><input type="checkbox" id="impGone"> Les retirer du planner : je ne les ai plus</label></li>`);
     }
     for (const r of p.recs){ const m = merged[r.id] ||= {id:r.id, name:r.name, x:r.x, y:r.y, patch:{}}; Object.assign(m.patch, r.patch); }
   }
@@ -2462,13 +2468,17 @@ $("impApply").addEventListener("click", async () => {
   const pool = allCities[fid] || cities, known = impExiste(pool, pendingImport), now = new Date().toISOString(); const hubImp = pendingImport.find(r => /hub/i.test(r.patch.reference||"")); const hubExist = pool.find(c => effRole(c)==="hub");
   const hub = hubExist || (hubImp ? known.get(hubImp.id) || {id:hubImp.id} : null);
   const lot = pendingImport.map(r => { const patch = {...r.patch, updatedAt:now}, c = known.get(r.id), isHub = /hub/i.test(patch.reference||"");
+    if (c && c.castle) patch.castle = true;   /* un château le reste, même quand ses troupes baissent */
     if (c) return {p:`fiches/${fid}/villes/${c.id}`, d:hasXY(c) ? patch : {...patch, x:r.x, y:r.y, cont:""}, m:true};
     return {p:`fiches/${fid}/villes/${r.id}`, d:{name:r.name, x:r.x, y:r.y, ts:0, castle:false, role:isHub?"hub":"auto", troops:[], res:{}, hubId:(!isHub && hub) ? hub.id : "", ...patch}}; });
   const upd = {}; if (pendingKinds.includes("villes")) upd.importVilles = now; if (pendingKinds.includes("troupes")) upd.importTroupes = now;
+  const recues = new Set([...known.values()].map(c => c.id));   /* présentes dans l'export des troupes */
+  const partir = $("impGone") && $("impGone").checked ? pendingGone.filter(c => !recues.has(c.id) && !villesEngagees(fid, [c.id]).nb) : [], gardees = $("impGone") && $("impGone").checked ? pendingGone.filter(c => !recues.has(c.id)).length - partir.length : 0;   /* une ville engagée dans une opé ou un renfort n'est jamais retirée ici */
   setStatus(`Import : 0/${total}…`);
-  try { await db.lot([...lot, {p:"fiches/" + fid, d:upd, m:true}], n => { ok = Math.min(n, total); setStatus(`Import : ${ok}/${total}…`); }); } catch(err){ rate = err.message || err.code || "erreur"; }   /* tout part ensemble : 225 villes en une fois */
+  try { await db.lot([...lot, ...partir.map(c => ({p:`fiches/${fid}/villes/${c.id}`, d:null})), {p:"fiches/" + fid, d:upd, m:true}], n => { ok = Math.min(n, total); setStatus(`Import : ${ok}/${total}…`); }); } catch(err){ rate = err.message || err.code || "erreur"; }   /* tout part ensemble : 225 villes en une fois */
   btn.disabled = false; pendingImport = null; $("impPreview").hidden = true;
-  setStatus(rate ? `Import incomplet : ${ok} ville${ok > 1 ? "s" : ""} enregistrée${ok > 1 ? "s" : ""} sur ${total} (${rate}). Relance l'import pour reprendre.` : `Import terminé : ${ok} ville${ok > 1 ? "s" : ""} à jour.`);
+  setStatus(rate ? `Import incomplet : ${ok} ville${ok > 1 ? "s" : ""} enregistrée${ok > 1 ? "s" : ""} sur ${total} (${rate}). Relance l'import pour reprendre.` : `Import terminé : ${ok} ville${ok > 1 ? "s" : ""} à jour.${partir.length ? ` ${partir.length} retirée${partir.length > 1 ? "s" : ""}.` : ""}${gardees ? ` ${gardees} gardée${gardees > 1 ? "s" : ""}, car engagée${gardees > 1 ? "s" : ""}.` : ""}`,
+    !rate && partir.length ? async () => { await db.lot(partir.map(({id, _fid, ...d}) => ({p:`fiches/${fid}/villes/${id}`, d}))); } : undefined);
 });
 
 /* ---------- fiches ---------- */
@@ -2658,7 +2668,7 @@ function gapTo(st, t){
 }
 // filtre continent de la vue Équilibre (mémorisé sur cet appareil)
 let bCont = ""; try { bCont = localStorage.getItem("bCont") || ""; } catch {}
-function bCities(fid){ const l = allCities[fid] || []; return bCont ? l.filter(c => String(cityCont(c)) === bCont) : l; }
+function bCities(fid){ const l = villesOk(fid); return bCont ? l.filter(c => String(cityCont(c)) === bCont) : l; }
 function fillBCont(){
   const conts = [...new Set(fiches.flatMap(f => (allCities[f.id]||[]).map(c => cityCont(c))).filter(c => c !== null))].sort((a,b) => a - b);
   if (bCont && !conts.includes(+bCont)) conts.push(+bCont);
@@ -6500,7 +6510,7 @@ function avPlayers(){
   fiches.filter(f => f.membre).forEach(f => { const P = pose(f.nom); P.fs.push(f); });
   (tcList || []).forEach(p => { if (p.nom){ const P = pose(p.nom); if (!P.tc || String(p.maj || "") > String(P.tc.maj || "")) P.tc = p; } });
   return Object.entries(by).map(([key, P]) => { const g = P.fs.find(f => tcKey(f.nom) === key) || P.fs[0]; P.f = g || null; P.nom = P.noms.find(n => tcKey(n) === key) || (g ? g.nom : P.nom); P.aussi = P.noms.filter(n => tcKey(n) !== tcKey(P.nom));
-    let vs = P.fs.flatMap(f => (allCities[f.id] || []).map(c => P.fs.length > 1 ? {...c, _f:f} : c)); if (P.fs.length > 1 && vs.length > 1) vs = vs.filter(c => c.id !== "sans-chateau-a-preciser"); const st = statsOf(vs);
+    let vs = P.fs.flatMap(f => villesOk(f.id).map(c => P.fs.length > 1 ? {...c, _f:f} : c)); if (P.fs.length > 1 && vs.length > 1) vs = vs.filter(c => c.id !== "sans-chateau-a-preciser"); const st = statsOf(vs);
     const conts = [...new Set(vs.map(cityCont).filter(n => n != null))]; if (P.tc && !conts.includes(33)) conts.push(33); conts.sort((a, b) => a - b);
     const units = {}; vs.forEach(c => { if (c.units) for (const t in c.units) units[t] = (units[t] || 0) + (+((c.units[t] || {}).total) || 0); });
     const tcU = {}; if (P.tc) TC_UNITS.forEach(u => { const n = tcN(P.tc, u); if (n > 0) tcU[u] = n; });
@@ -6599,7 +6609,7 @@ $("avTable").addEventListener("keydown", e => { if (e.key !== "Enter") return; c
 let alSel = "";
 const alNorm = n => String(n || "").trim().toLowerCase();
 function alInfo(f){
-  const vs = allCities[f.id] || [], st = statsOf(vs);
+  const vs = villesOk(f.id), st = statsOf(vs);
   const conts = [...new Set(vs.map(cityCont).filter(n => n != null))].sort((a, b) => a - b);
   const majs = vs.map(c => Date.parse(c.majMembre || "") || 0).concat(Date.parse(f.importTroupes || "") || 0);
   const maj = Math.max(0, ...majs);
@@ -6675,7 +6685,7 @@ function renderRegComptes(){
   const box = $("regComptes"); if (!box) return;
   const cur = fiches.find(f => f.id === currentFiche && f.membre);
   const list = siteFiches().concat(cur ? [cur] : []);
-  box.innerHTML = (siteFiches().length > 1 ? `<button type="button" class="regc regtous${isAll() ? " sel" : ""}" data-regc="__all"><span class="regh"><b>Tous les joueurs</b><small>${siteFiches().length} joueurs du site</small></span><span class="regs"><span><b>${siteFiches().reduce((n, f) => n + (allCities[f.id] || []).length, 0)}</b> villes</span></span></button>` : "") + list.map(f => { const vs = allCities[f.id] || [], st = statsOf(vs), t = f.importTroupes, vieux = tropVieux(t);
+  box.innerHTML = (siteFiches().length > 1 ? `<button type="button" class="regc regtous${isAll() ? " sel" : ""}" data-regc="__all"><span class="regh"><b>Tous les joueurs</b><small>${siteFiches().length} joueurs du site</small></span><span class="regs"><span><b>${siteFiches().reduce((n, f) => n + villesOk(f.id).length, 0)}</b> villes</span></span></button>` : "") + list.map(f => { const vs = villesOk(f.id), st = statsOf(vs), t = f.importTroupes, vieux = tropVieux(t);
     return `<button type="button" class="regc${!isAll() && f.id === currentFiche ? " sel" : ""}" data-regc="${esc(f.id)}"><span class="regh"><b>${esc(f.nom)}${f.id === moi ? " (moi)" : ""}</b><small class="mono">${f.membre ? "membre de l'alliance, sans compte" : f.email ? "reliée à un compte" : "pas encore reliée à un compte"}</small></span>`
       + `<span class="regs"><span><b>${vs.length}</b> villes</span><span class="off">off ${alTs(st.tsOff)}</span><span class="def">def ${alTs(st.tsDef)}</span><span class="regd">${t ? "troupes " + depuis(t) : "pas d'import daté"}</span></span>`
       + (vieux && vs.length ? `<span class="alwarn">⚠ troupes de plus de ${delaiTxt()}</span>` : "") + `</button>`; }).join("");
@@ -6750,20 +6760,22 @@ function vStale(c){
 function vPass(c){
   if (!vChip) return true; const r = effRole(c);
   if (vChip === "maj") return vStale(c);
-  if (vChip.startsWith("t:")) return cityTroops(c).includes(vChip.slice(2));
+  if (vChip.startsWith("t:")) return aTroupe(c, vChip.slice(2));
   return vChip === "off" ? r === "off" || r === "mixte" : vChip === "def" ? r === "def" || r === "mixte" : r === vChip;
 }
+function pdNote(){ const n = typeof pdDe !== "function" ? 0 : pdL.filter(o => isAll() ? !o.f.membre : o.f.id === currentFiche).length;
+  return n ? ` · ${n} perdue${n > 1 ? "s" : ""}, masquée${n > 1 ? "s" : ""}${lectureSeule() ? "" : ` <button type="button" class="link" data-pd="fenetre"${isAll() ? "" : ` data-pdj="${esc(currentFiche)}"`}>Retirer…</button>`}` : ""; }
 function renderVilles(){
   const view = $("view-fiche"); if (!view) return;
   ["compact","detail","table"].forEach(m => view.classList.toggle("vm-" + m, vMode === m));
   document.querySelectorAll("[data-vmode]").forEach(b => b.setAttribute("aria-selected", b.dataset.vmode === vMode));
   const L = regList(), conts = [...new Set(L.map(c => cityCont(c)))].sort((a, b) => (a ?? 999) - (b ?? 999));
-  $("vCount").innerHTML = `<b>${L.length}</b> ville${L.length > 1 ? "s" : ""} sur ${conts.filter(n => n != null).length} continent${conts.length > 1 ? "s" : ""}${isAll() ? " · tous les joueurs" : ""}`;
+  $("vCount").innerHTML = `<b>${L.length}</b> ville${L.length > 1 ? "s" : ""} sur ${conts.filter(n => n != null).length} continent${conts.length > 1 ? "s" : ""}${isAll() ? " · tous les joueurs" : ""}${pdNote()}`;
   if (vMode === "table"){ $("vSide").hidden = true; return; }
   const types = {}; L.forEach(c => cityTroops(c).forEach(t => types[t] = (types[t] || 0) + 1));
-  const topT = Object.keys(types).sort((a, b) => types[b] - types[a]).slice(0, 5);
+  const tousT = Object.keys(types).sort((a, b) => types[b] - types[a]);   /* toutes les troupes présentes, les plus fréquentes d'abord */
   const nMaj = L.filter(vStale).length;
-  const chips = [["", "Toutes"], ["off", "Off"], ["def", "Def"], ["mixte", "Mixte"], ["hub", "Hub"], ...topT.map(t => ["t:" + t, t]), ["maj", `À mettre à jour (${nMaj})`]];
+  const chips = [["", "Toutes"], ["off", "Off"], ["def", "Def"], ["mixte", "Mixte"], ["hub", "Hub"], ...TR_GROUPES.filter(([k]) => L.some(c => aTroupe(c, k))).map(([k, l]) => ["t:" + k, l]), ...tousT.filter(t => t !== "Ranger" && t !== "Triari").map(t => ["t:" + t, t]), ["maj", `À mettre à jour (${nMaj})`]];
   if (!chips.some(([k]) => k === vChip)) vChip = "";
   $("vChips").innerHTML = chips.map(([k, l]) => `<button type="button" class="chip${vChip === k ? " on" : ""}" data-vchip="${esc(k)}" aria-pressed="${vChip === k}">${esc(l)}</button>`).join("");
   const shown = gCont == null ? conts : conts.filter(n => n === gCont);
@@ -6774,10 +6786,11 @@ function renderVilles(){
     const maj = all.filter(vStale).length, key = n == null ? "x" : String(n);
     const open = key in vOpenMap ? vOpenMap[key] : (!many || i === 0 || gCont != null);
     const tiles = list.sort((a, b) => String(a.name).localeCompare(String(b.name), "fr", {numeric:true})).map(c => {
-      const r = effRole(c), m = vMain(c), st = vStale(c);
+      const r = effRole(c), fT = vChip.startsWith("t:") ? vChip.slice(2) : "", gT = (TR_GROUPES.find(g => g[0] === fT) || [])[2], m = fT ? [fT, +((c.units || {})[fT] || {}).total || 0] : vMain(c), st = vStale(c);   /* filtre sur une troupe : la tuile montre celle-là */
       const own = isAll() ? `<i class="vown" style="background:${pMap(c._fid)}" title="${esc(ficheNom(c._fid))}"></i>` : "";
       const det = vMode === "detail"
         ? `<span class="vxy mono">${c.x}:${c.y}</span><span class="vtr">${(c.units ? Object.entries(c.units).filter(([, u]) => +u.total > 0).sort((a, b) => b[1].total - a[1].total).map(([t, u]) => `${uIco(t)}${esc(t)} ${vQty(+u.total)}`) : (c.troops || []).map(t => uIco(t) + esc(t))).join(" · ") || "aucune troupe"}</span><span class="vts">${ROLE_LABEL[r]} · ${vQty(cityTs(c))} TS</span>`
+        : gT ? gT.filter(t => cityTroops(c).includes(t)).map(t => `<span class="vtr">${uIco(t)}${esc(vAbr(t))} ${vQty(+((c.units || {})[t] || {}).total || 0)}</span>`).join("")
         : `<span class="vtr">${m ? `${uIco(m[0])}${esc(vAbr(m[0]))}${m[1] ? " " + vQty(m[1]) : ""}` : "à saisir"}</span>`;
       return `<button type="button" class="vt r-${r}${st ? " stale" : ""}${vSel === vKey(c) ? " sel" : ""}" data-vcity="${esc(vKey(c))}" title="${esc(c.name)} · ${c.x}:${c.y}${st ? " · troupes à mettre à jour" : ""}">${own}<b>${esc(c.name)}</b>${det}</button>`;
     }).join("");
@@ -7302,7 +7315,7 @@ const fpQ = t => `<button type="button" class="helpq" aria-label="Aide" title="$
 function fpPlayer(name){
   fpNotesStart(); fpCur = {k:"p", v:name}; const low = String(name).toLowerCase();
   const f = fiches.find(x => x.nom.toLowerCase() === low);
-  if (f){ const vs = allCities[f.id] || [], st = statsOf(vs), env = Object.values(opAff).filter(a => a.fiche === f.id && a.villeId);
+  if (f){ const vs = villesOk(f.id), st = statsOf(vs), env = Object.values(opAff).filter(a => a.fiche === f.id && a.villeId);
     fpOpen(f.nom, `<p class="fpsub">${f.membre ? "Membre de l'alliance (ajouté à la main)" : "Joueur du site"}${f.email ? " · relié à un compte" : ""}</p>
       <div class="alkpi"><div><b>${vs.length}</b><span>villes</span></div><div><b class="off">${enM(st.tsOff)}</b><span>TS off</span></div><div><b class="def">${enM(st.tsDef)}</b><span>TS def</span></div></div>
       <p><b>Dans l'opé en cours</b> : ${env.length} envoi${env.length > 1 ? "s" : ""}</p>

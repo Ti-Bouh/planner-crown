@@ -35,7 +35,7 @@ couleurs = lambda t: re.findall(r"--(\w[\w-]*):([^;]+);", t[t.index("--f-nav:"):
 
 with sync_playwright() as p:
     base, nav = Base(), navigateur(p); base.remplit(S); pages = []
-    def pret(pg): pg.wait_for_function("ops.length===2 && opCibles.length===1 && fiches.length===4 && fiches.every(f=>(allCities[f.id]||[]).length>=5) && Object.keys(opAll).length===2", timeout=20000); pg.wait_for_timeout(300)
+    def pret(pg): pg.wait_for_function("typeof ops==='object' && typeof opAll==='object' && ops.length===2 && opCibles.length===1 && fiches.length===4 && fiches.every(f=>(allCities[f.id]||[]).length>=5) && Object.keys(opAll).length===2", timeout=20000); pg.wait_for_timeout(300)
     def ouvre(moi="ana", **k): pg = base.ouvre(nav, moi, maintenant=SOIR, **k); pages.append(pg); k.get("page") or pret(pg); return pg
 
     print("— Pages"); A = ouvre(); vues = A.evaluate("Object.keys(VIEW_SEC)"); verifie("17 pages, chacune avec son onglet", len(vues) == 17 and all(A.locator(f'.vbtn[data-view="{v}"]').count() for v in vues), vues)
