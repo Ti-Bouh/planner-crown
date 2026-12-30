@@ -2269,5 +2269,16 @@ window.LG_EN = {
 "jeu":"game",
 "membre ajouté le {}":"member added on {}",
 "Journal de l'{}":"Log of {}",
-"tic {}":"tick {}"
+"tic {}":"tick {}",
+"✕ {} château{} perdu{}, retiré{} de cette liste":"✕ {} lost castle{1:|s}, removed from this list",
+"troupes il y a {}":"troops {} ago",
+"troupes {}":"troops {}",
+"il y a {}":"{} ago",
+"{} sans coordonnées (continent noté)":"{} without coordinates (continent noted)",
+"a déplacé {}":"moved {}",
+"a déplacé {} de {}":"moved {} from {}",
+"{} ville(s) mise(s) à jour":"{} city(ies) updated",
+"Rapport du {} à {}":"Report of {} at {}",
+"Rapport du {}":"Report of {}",
+"{} déjà à jour":"{} already up to date"
 };

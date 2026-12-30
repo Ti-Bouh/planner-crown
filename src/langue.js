@@ -17,6 +17,7 @@
 
   const D = window.LG_EN || {}, exact = new Map(), motifs = [], cache = new Map();
   const net = s => s.replace(/[\s\u00a0\u202f]+/g, " ").trim(), rx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  for (const [fr, an] of Object.entries(D)) if (fr.startsWith("· ") && an.startsWith("· ") && !(fr.slice(2) in D)) D[fr.slice(2)] = an.slice(2);   /* les phrases sont aussi découpées sur « · » */
   for (const [fr, an] of Object.entries(D)){
     if (!fr.includes("{}")){ exact.set(fr, an); if (/[:(«]$/.test(fr)) motifs.push(motif(fr + " {}", an + " {}")); continue; }
     motifs.push(motif(fr, an));
