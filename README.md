@@ -519,3 +519,7 @@ Test : `tests/test_noms.py`.
 ## Planneur d'attaque en plein écran (`src/plein.js`)
 
 Bouton « ⛶ Plein écran » de la vue Tableau : le tableau seul, une ligne par cible, rangées par joueur ennemi. Les vrais envois sont en grand avec leur premier départ (heure du jeu, ★ si c'est le sénateur), les fakes sont comptés ; « Voir les fakes » les détaille. « ☰ Tuiles » ouvre la colonne des châteaux à gauche. Les gestes sont ceux du tableau (clic, glisser, + joueur) : mêmes attributs `data-cell`, `data-drop`, `data-move`, donc mêmes écritures. Échap revient au tableau, qui n'est pas modifié. Test : `tests/test_plein.py`.
+
+## Retirer des châteaux perdus (`src/perdus.js`)
+
+Dans le bandeau rouge de Guerre → Attaques : une croix par château, ou « Tout retirer… » (aussi « à refaire » dans la barre du plein écran), une fenêtre où tout est coché d'avance. Le château part de la fiche ; ses envois partent des opés à venir et ses renforts en cours aussi, en une seule écriture. Les opés passées ne sont pas touchées. La trace est écrite d'abord dans le journal de l'opé affichée, avec tout ce qu'il faut pour remettre l'ensemble (« Annuler », dans le message ou dans le journal). Rien en lecture seule ni hors connexion. Test : `tests/test_croix.py`.
