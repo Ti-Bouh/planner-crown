@@ -17,6 +17,7 @@
 
   const D = window.LG_EN || {}, exact = new Map(), motifs = [], cache = new Map();
   const net = s => s.replace(/[\s\u00a0\u202f]+/g, " ").trim(), rx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  for (const [fr, an] of Object.entries(D)) if (fr.startsWith("· ") && an.startsWith("· ") && !(fr.slice(2) in D)) D[fr.slice(2)] = an.slice(2);   /* les phrases sont aussi découpées sur « · » */
   for (const [fr, an] of Object.entries(D)){
     if (!fr.includes("{}")){ exact.set(fr, an); if (/[:(«]$/.test(fr)) motifs.push(motif(fr + " {}", an + " {}")); continue; }
     motifs.push(motif(fr, an));
@@ -43,7 +44,7 @@
     if (cache.has(s)) return cache.get(s);
     const k = net(s), g = s.match(/^[\s\u00a0\u202f]*/)[0], d = k ? s.match(/[\s\u00a0\u202f]*$/)[0] : ""; let t = court(k);
     if (t === undefined){   /* signes de bord (« · », parenthèses, deux-points…), puis morceaux séparés */
-      const b = k.match(/^([^A-Za-zÀ-ÿ0-9«{]*)(.*?)([\s:.,;()…→▾▸▼▲]*)$/); if (b && (b[1] || b[3]) && b[2]){ const c = court(b[2]) ?? (/[.?!] [A-ZÉÀ«]/.test(k) ? undefined : court(b[2], true)); if (c !== undefined) t = b[1] + c + b[3].replace(/^ (?=[:;])/, ""); }
+      const b = k.match(/^([^A-Za-zÀ-ÿ0-9«{]*)(.*?)([\s:.,;()…→▾▸▼▲·]*)$/); if (b && (b[1] || b[3]) && b[2]){ const c = court(b[2]) ?? (/[.?!] [A-ZÉÀ«]/.test(k) ? undefined : court(b[2], true)); if (c !== undefined) t = b[1] + c + b[3].replace(/^ (?=[:;])/, ""); }
       for (const sep of [" ; ", " · ", " | ", " → ", ". ", " (", ", ", " : ", " + "]) if (t === undefined && k.includes(sep)){
         const coupe = sep === ". " ? /(?<=[.?!]) (?=[A-ZÉÀ«])/ : sep === " (" ? / (?=\()/ : sep, p = k.split(coupe), q = p.length > 1 ? p.map(trad) : p; if (q.some((x, i) => x !== p[i])) t = q.join(sep === " : " ? ": " : typeof coupe === "string" ? sep : " "); }
       if (t === undefined) t = court(k, true);
