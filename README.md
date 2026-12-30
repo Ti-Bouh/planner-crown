@@ -523,3 +523,11 @@ Bouton « ⛶ Plein écran » de la vue Tableau : le tableau seul, une ligne par
 ## Retirer des châteaux perdus (`src/perdus.js`)
 
 Dans le bandeau rouge de Guerre → Attaques : une croix par château, ou « Tout retirer… » (aussi « à refaire » dans la barre du plein écran), une fenêtre où tout est coché d'avance. Le château part de la fiche ; ses envois partent des opés à venir et ses renforts en cours aussi, en une seule écriture. Les opés passées ne sont pas touchées. La trace est écrite d'abord dans le journal de l'opé affichée, avec tout ce qu'il faut pour remettre l'ensemble (« Annuler », dans le message ou dans le journal). Rien en lecture seule ni hors connexion. Test : `tests/test_croix.py`.
+
+## Français / English (`src/langue.js`, `src/en.js`)
+
+Sous « Planner Crown », dans la barre du haut : **Français · English**. Le choix est gardé dans le navigateur de chacun (`localStorage.langue`) ; la page se recharge et rouvre le même onglet.
+- Le code et la base restent en français. En anglais seulement, `src/en.js` (dictionnaire) est chargé et `src/langue.js` traduit les textes au moment où ils arrivent dans la page. Un texte absent du dictionnaire reste en français.
+- **Nouveau texte dans le site = une ligne à ajouter dans `src/en.js`** (`{}` à la place des valeurs, `{:|s}` pour les pluriels). `tests/test_langue.py` parcourt les pages en anglais et signale les oublis.
+- Jamais traduits : noms de joueurs, notes, champs de saisie, message et sharestrings pour le jeu. Le code qui relit un texte affiché passe par `texteSource(élément)`.
+- « Début de serveur » (`calculs.html`) est encore en français.

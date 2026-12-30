@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Planner Crown</title>
+<script>try{if(localStorage.getItem("langue")==="en")document.write('<script src="src/en.js?v=30122604"><\/script>')}catch(e){}</script>
+<script src="src/langue.js?v=30122604"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script>/* 151226 27 : thème « Automatique » = on pose clair ou sombre selon l'ordinateur, pour que toutes les règles du mode sombre s'appliquent */window.applyTheme=function(v){const d=document.documentElement;if(v!=="dark"&&v!=="light"){const mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");v=mq&&mq.matches?"dark":"light";}d.dataset.theme=v;};try{const t=localStorage.getItem("theme");applyTheme(t);const mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",()=>{let u=null;try{u=localStorage.getItem("theme")}catch(e){}if(u!=="dark"&&u!=="light")applyTheme(u);});if(localStorage.getItem("densite")==="compact")document.documentElement.classList.add("compact")}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=MedievalSharp&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -569,6 +571,10 @@ table.env tbody tr:nth-child(even){background:rgba(120,90,40,.07)}
 .topin,.subin{margin:0 auto;display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap}
 .topin{min-height:56px}
 .logo{font-family:var(--f-nav);font-size:24px;color:var(--gold);white-space:nowrap}
+.marque{display:grid;justify-items:start;gap:1px;padding:3px 0 4px}.marque .logo{line-height:1.15}
+.lgs{display:flex;gap:4px}.lgs button{background:none;border:0;border-radius:6px;box-shadow:none;color:#d6a95f;font:500 12px/1 var(--f-body);min-height:24px;padding:0 8px;cursor:pointer}.lgs button:first-child{margin-left:-8px}
+.lgs button:hover{color:#f1e7d0}.lgs button[aria-pressed="true"]{color:#f0c674;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;cursor:default}
+html[lang="en"] details.addp>summary::after{content:"  ✕ close"}html[lang="en"] body.dropcib .planmain::after{content:"Drop here: new target"}
 .secs{display:flex;flex-wrap:wrap;align-self:stretch}
 .sec{background:none;border:0;border-radius:0;color:#d6a95f;font-family:var(--f-nav);font-size:16px;font-weight:400;padding:0 14px;min-height:56px;display:flex;align-items:center;gap:7px;cursor:pointer}
 .sec:hover{color:var(--gold)}
@@ -1085,7 +1091,8 @@ button.danger{background:#8a1c12;color:#fff;border-color:#8a1c12}button.danger:d
 
 <div class="navbar">
   <div class="topbar"><div class="topin">
-    <div class="logo">Planner Crown</div>
+    <div class="marque"><div class="logo">Planner Crown</div>
+      <div class="lgs" role="group" aria-label="Langue / Language"><button type="button" data-lg="fr" lang="fr" aria-pressed="false">Français</button><button type="button" data-lg="en" lang="en" aria-pressed="false">English</button></div></div>
     <nav class="secs" aria-label="Sections">
       <button type="button" class="sec" data-sec="accueil" aria-selected="true">Accueil</button>
       <button type="button" class="sec" data-sec="villes" aria-selected="false">Mes villes<i class="fresh" id="fr-villes" hidden></i></button>
@@ -4328,7 +4335,7 @@ function accInscrit(){ if (db && db.role && estChef() && db.acces().maj && !accL
 function accDroits(){ $("op-del").hidden = !curOp || !estChef();   /* droits connus ou changés */
   renderAcc(); renderPlayers(); if (curView === "alliance") renderAlliance(); accEtat();
 }
-function accEtat(){ if (AUTO.includes($("status").textContent)) setStatus(countStatus()); }   /* ne dit plus « Enregistré automatiquement » quand rien ne part */
+function accEtat(){ if (AUTO.includes(texteSource($("status")))) setStatus(countStatus()); }   /* ne dit plus « Enregistré automatiquement » quand rien ne part */
 $("accForm").addEventListener("submit", async e => {
   e.preventDefault(); if (!db) return;
   const m = accNorm($("acc-mail").value), k = $("acc-droit").value === "lecture" ? "lecture" : "emails";
@@ -4359,7 +4366,7 @@ function showView(v, demarrage){
   const ici = location.hash.slice(1);
   if (!demarrage && (ici || "maintenant") !== v) try { history[!ici || VIEW_SEC[ici] ? "pushState" : "replaceState"](null, "", "#" + v); } catch {}
   if (v === "outils" && moi && !editingId && currentFiche !== moi && fiches.some(f => f.id === moi)) selectFiche(moi);
-  const st = $("status").textContent; const wasCount = !st || st === countTxt || AUTO.includes(st);
+  const st = texteSource($("status")); const wasCount = !st || st === countTxt || AUTO.includes(st);
   curView = v; lazyStart(v); renderTabs(); if (wasCount && countTxt) setStatus(countStatus()); renderWelcome();
   document.querySelectorAll(".vbtn[data-view]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
   const sec = VIEW_SEC[v] || "";
